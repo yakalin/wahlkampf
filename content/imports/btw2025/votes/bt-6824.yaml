@@ -1,0 +1,31 @@
+id: bt-6824
+title: Reform des Erneuerbare-Energien-Gesetzes (EEG)
+date: 2026-12-10
+url: https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/reform-des-erneuerbare-energien-gesetzes-eeg
+source: aw-poll-6824
+results:
+  cdu-csu:
+    yes: 196
+    no: 0
+    abstain: 0
+    absent: 12
+  afd:
+    yes: 0
+    no: 136
+    abstain: 0
+    absent: 14
+  spd:
+    yes: 110
+    no: 0
+    abstain: 0
+    absent: 10
+  gruene:
+    yes: 0
+    no: 0
+    abstain: 76
+    absent: 9
+  linke:
+    yes: 0
+    no: 57
+    abstain: 0
+    absent: 7

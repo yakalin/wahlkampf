@@ -1,0 +1,313 @@
+import { describe, expect, it } from 'vitest';
+import type { PartyMatch } from '@wk/matching';
+import {
+  buildShowdownScript,
+  formatPercent,
+  formatRank,
+  fromGroupMatches,
+  fromPartyMatches,
+  SHOWDOWN_TEXTS,
+  type ShowdownFighterInput,
+  type ShowdownTopicInput,
+} from './index';
+
+const topics: ShowdownTopicInput[] = [
+  { id: 'klima', title: 'Klima & Energie' },
+  { id: 'wirtschaft', title: 'Wirtschaft' },
+  { id: 'soziales', title: 'Soziales' },
+  { id: 'bildung', title: 'Bildung' },
+  { id: 'digital', title: 'Digitales' },
+];
+
+const five: ShowdownFighterInput[] = [
+  {
+    partyId: 'p1',
+    percent: 78.5,
+    byTopic: { klima: 90, wirtschaft: 70, soziales: 60, bildung: 80, digital: 85 },
+  },
+  {
+    partyId: 'p2',
+    percent: 66,
+    byTopic: { klima: 55, wirtschaft: 80, soziales: 70, bildung: 65, digital: 60 },
+  },
+  {
+    partyId: 'p3',
+    percent: 52.5,
+    byTopic: { klima: 45, wirtschaft: 50, soziales: 80, bildung: 40, digital: 55 },
+  },
+  {
+    partyId: 'p4',
+    percent: 41,
+    byTopic: { klima: 30, wirtschaft: 35, soziales: 25, bildung: 70, digital: 45 },
+  },
+  {
+    partyId: 'p5',
+    percent: 29,
+    byTopic: { klima: 20, wirtschaft: 25, soziales: 15, bildung: 10, digital: 50 },
+  },
+];
+
+const two: ShowdownFighterInput[] = [
+  {
+    partyId: 'a',
+    percent: 62.5,
+    byTopic: { klima: 80, wirtschaft: 40, soziales: 70, bildung: 55, digital: 90 },
+  },
+  {
+    partyId: 'b',
+    percent: 48,
+    byTopic: { klima: 50, wirtschaft: 65, soziales: 30, bildung: 50, digital: 20 },
+  },
+];
+
+describe('buildShowdownScript', () => {
+  it('ist mit demselben Seed deterministisch', () => {
+    const a = buildShowdownScript(five, topics, { seed: 'demo-42' });
+    const b = buildShowdownScript(five, topics, { seed: 'demo-42' });
+    expect(b).toEqual(a);
+  });
+
+  it('mischt die Intro-Reihenfolge unabhängig vom Ergebnis', () => {
+    const ranking = five.map((f) => f.partyId);
+    let differsFromRanking = false;
+    let seedVariation = false;
+    const first = buildShowdownScript(five, topics, { seed: 1 }).introOrder;
+    for (let seed = 1; seed <= 20; seed++) {
+      const { introOrder } = buildShowdownScript(five, topics, { seed });
+      expect([...introOrder].sort()).toEqual([...ranking].sort());
+      if (introOrder.join() !== ranking.join()) differsFromRanking = true;
+      if (introOrder.join() !== first.join()) seedVariation = true;
+    }
+    expect(differsFromRanking).toBe(true);
+    expect(seedVariation).toBe(true);
+  });
+
+  it('Endplatzierung entspricht exakt dem Gesamtranking (5 Parteien)', () => {
+    for (let seed = 0; seed < 15; seed++) {
+      const script = buildShowdownScript(five, topics, { seed });
+      expect(script.ranking).toEqual(['p1', 'p2', 'p3', 'p4', 'p5']);
+      expect(script.placements.map((p) => p.rank)).toEqual([1, 2, 3, 4, 5]);
+      expect(script.placements.map((p) => p.status)).toEqual([
+        'ranked',
+        'ranked',
+        'ranked',
+        'ranked',
+        'ranked',
+      ]);
+      expect(script.winnerIds).toEqual(['p1']);
+      expect(script.isTie).toBe(false);
+      expect(script.hasUnranked).toBe(false);
+
+      // Jede Runde ist einem Thema zugeordnet und zeigt die echten Werte
+      expect(script.rounds.length).toBeGreaterThanOrEqual(topics.length);
+      for (const round of script.rounds) {
+        expect(topics.map((t) => t.id)).toContain(round.topicId);
+        expect(round.topicTitle.length).toBeGreaterThan(0);
+        for (const f of five) {
+          expect(round.topicValues[f.partyId]).toBe(f.byTopic[round.topicId] ?? null);
+          expect(round.overall[f.partyId]).toBe(f.percent);
+        }
+        expect(round.events[0]?.type).toBe('round');
+        for (const ev of round.events) expect(ev.text.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('funktioniert mit 2 Parteien und trifft immer die höhere Themenübereinstimmung', () => {
+    for (let seed = 0; seed < 10; seed++) {
+      const script = buildShowdownScript(two, topics, { seed });
+      expect(script.ranking).toEqual(['a', 'b']);
+      expect(script.winnerIds).toEqual(['a']);
+      for (const round of script.rounds) {
+        const va = round.topicValues['a'] ?? null;
+        const vb = round.topicValues['b'] ?? null;
+        if (va !== null && vb !== null && va !== vb) {
+          const expectedAttacker = va > vb ? 'a' : 'b';
+          const expectedDefender = va > vb ? 'b' : 'a';
+          expect(round.attackerId).toBe(expectedAttacker);
+          expect(round.defenderId).toBe(expectedDefender);
+          expect(round.damage).toBeGreaterThan(0);
+          const attack = round.events.find((e) => e.type === 'attack');
+          expect(attack).toBeDefined();
+          if (attack?.type === 'attack') {
+            expect(attack.attackerId).toBe(expectedAttacker);
+            expect(attack.defenderId).toBe(expectedDefender);
+            expect(attack.damage).toBe(round.damage);
+            expect(attack.text).toBe(SHOWDOWN_TEXTS.hit(round.topicTitle));
+            expect(attack.hpAfter[expectedDefender]).toBeLessThan(100);
+          }
+        }
+      }
+      expect(script.finale.hp['a']).toBe(63); // 62.5 gerundet
+      expect(script.finale.hp['b']).toBe(48);
+    }
+  });
+
+  it('Schaden wächst mit der Themendifferenz und hat ein Minimum', () => {
+    const fighters: ShowdownFighterInput[] = [
+      { partyId: 'x', percent: 80, byTopic: { t1: 90, t2: 55, t3: 60, t4: 50 } },
+      { partyId: 'y', percent: 20, byTopic: { t1: 20, t2: 50, t3: 60, t4: null } },
+    ];
+    const topicsT: ShowdownTopicInput[] = [
+      { id: 't1', title: 'T1' },
+      { id: 't2', title: 'T2' },
+      { id: 't3', title: 'T3' },
+      { id: 't4', title: 'T4' },
+    ];
+    const script = buildShowdownScript(fighters, topicsT, { seed: 'dmg' });
+    const byTopic = new Map(script.rounds.map((r, i) => [topicsT[i % topicsT.length]!.id, r]));
+    // t1: Differenz 70 → deutlich mehr Schaden als t2 (Differenz 5) und t4 (ohne Wertung → Minimum)
+    const t1 = byTopic.get('t1')!;
+    const t2 = byTopic.get('t2')!;
+    const t3 = byTopic.get('t3')!;
+    const t4 = byTopic.get('t4')!;
+    expect(t1.damage).toBeGreaterThan(t2.damage);
+    expect(t2.damage).toBeGreaterThan(0);
+    expect(t4.damage).toBeGreaterThanOrEqual(2);
+    expect(t3.attackerId).toBeNull();
+    expect(t3.damage).toBe(0);
+    expect(t3.events.some((e) => e.type === 'tie' && e.text === 'KOALITIONSVERHANDLUNGEN!')).toBe(true);
+  });
+
+  it('Gleichstand ergibt gemeinsamen Rang und „KOALITIONSVERHANDLUNGEN!“', () => {
+    const inputs: ShowdownFighterInput[] = [
+      { partyId: 'a', percent: 70, byTopic: { klima: 70 } },
+      { partyId: 'b', percent: 55, byTopic: { klima: 55 } },
+      { partyId: 'c', percent: 55, byTopic: { klima: 55 } },
+      { partyId: 'd', percent: 40, byTopic: { klima: 40 } },
+      { partyId: 'e', percent: null, byTopic: { klima: null } },
+    ];
+    const script = buildShowdownScript(inputs, [{ id: 'klima', title: 'Klima' }], { seed: 7 });
+    const byId = new Map(script.placements.map((p) => [p.partyId, p]));
+    expect(byId.get('a')).toMatchObject({ rank: 1, percent: 70, status: 'ranked', tie: false });
+    expect(byId.get('b')).toMatchObject({ rank: 2, percent: 55, status: 'ranked', tie: true });
+    expect(byId.get('c')).toMatchObject({ rank: 2, percent: 55, status: 'ranked', tie: true });
+    expect(byId.get('d')).toMatchObject({ rank: 4, percent: 40, status: 'ranked', tie: false });
+    expect(byId.get('e')).toMatchObject({ rank: null, percent: null, status: 'unranked', tie: false });
+    expect(script.isTie).toBe(true);
+    expect(script.hasUnranked).toBe(true);
+    expect(script.winnerIds).toEqual(['a']);
+    expect(script.finale.events.some((e) => e.type === 'tie' && e.text === 'KOALITIONSVERHANDLUNGEN!')).toBe(
+      true,
+    );
+    expect(formatRank(byId.get('b')!)).toBe('2. (geteilt)');
+    expect(formatRank(byId.get('e')!)).toBe('ohne Wertung');
+  });
+
+  it('Gleichstand an der Spitze teilt Sieg und Rang 1', () => {
+    const inputs: ShowdownFighterInput[] = [
+      { partyId: 'a', percent: 61.5, byTopic: { klima: 70, wirtschaft: 40 } },
+      { partyId: 'b', percent: 61.5, byTopic: { klima: 50, wirtschaft: 80 } },
+      { partyId: 'c', percent: 30, byTopic: { klima: 30, wirtschaft: 30 } },
+    ];
+    const script = buildShowdownScript(
+      inputs,
+      [
+        { id: 'klima', title: 'Klima' },
+        { id: 'wirtschaft', title: 'Wirtschaft' },
+      ],
+      { seed: 'tie-top' },
+    );
+    expect(script.winnerIds.slice().sort()).toEqual(['a', 'b']);
+    expect(script.placements.slice(0, 2).every((p) => p.rank === 1 && p.tie)).toBe(true);
+    expect(script.placements[2]).toMatchObject({ partyId: 'c', rank: 3, tie: false });
+    const victory = script.events.find((e) => e.type === 'victory');
+    expect(victory?.type).toBe('victory');
+    if (victory?.type === 'victory') {
+      expect(victory.winnerIds.slice().sort()).toEqual(['a', 'b']);
+      expect(victory.text).toBe('KOALITIONSVERHANDLUNGEN!');
+    }
+    const topTie = script.finale.events.find((e) => e.type === 'tie');
+    expect(topTie).toMatchObject({ type: 'tie', text: 'KOALITIONSVERHANDLUNGEN!', rank: 1, percent: 61.5 });
+  });
+
+  it('Parteien ohne Wertung treten an, scheiden aber ohne Rang aus', () => {
+    const inputs: ShowdownFighterInput[] = [
+      { partyId: 'a', percent: 55, byTopic: { klima: 60 } },
+      { partyId: 'b', percent: null, byTopic: { klima: null } },
+      { partyId: 'c', percent: 40, byTopic: { klima: 30 } },
+    ];
+    const script = buildShowdownScript(inputs, [{ id: 'klima', title: 'Klima' }], { seed: 'null' });
+    expect(script.hasUnranked).toBe(true);
+    expect(script.ranking).toEqual(['a', 'c', 'b']);
+    expect(script.placements.find((p) => p.partyId === 'b')).toMatchObject({
+      rank: null,
+      percent: null,
+      status: 'unranked',
+    });
+    expect(script.finale.hp['b']).toBe(0);
+    const koB = script.events.find((e) => e.type === 'ko' && e.fighterId === 'b');
+    expect(koB).toMatchObject({ type: 'ko', fighterId: 'b', rank: null, percent: null });
+    if (koB?.type === 'ko') expect(koB.text).toBe('Ohne Wertung ausgeschieden.');
+    expect(script.events.some((e) => e.type === 'intro')).toBe(true);
+    expect(script.events.some((e) => e.type === 'finale')).toBe(true);
+    expect(script.events.at(-1)).toMatchObject({ type: 'commentary', text: 'Wahlkampf beendet!' });
+  });
+
+  it('alle Parteien ohne Wertung → kein Sieger, neutrale Kommentare', () => {
+    const inputs: ShowdownFighterInput[] = [
+      { partyId: 'a', percent: null, byTopic: { klima: null } },
+      { partyId: 'b', percent: null, byTopic: { klima: null } },
+    ];
+    const script = buildShowdownScript(inputs, [{ id: 'klima', title: 'Klima' }], { seed: 3 });
+    expect(script.winnerIds).toEqual([]);
+    expect(script.placements.every((p) => p.status === 'unranked' && p.rank === null)).toBe(true);
+    expect(script.events.some((e) => e.type === 'victory')).toBe(false);
+    expect(script.events.some((e) => e.type === 'commentary' && e.text === SHOWDOWN_TEXTS.noResult)).toBe(true);
+    expect(script.events.at(-1)).toMatchObject({ type: 'commentary', text: 'Wahlkampf beendet!' });
+  });
+
+  it('K.O.-Reihenfolge im Finale entspricht aufsteigendem Ranking', () => {
+    const script = buildShowdownScript(five, topics, { seed: 11 });
+    const kos = script.finale.events.filter((e) => e.type === 'ko');
+    expect(kos.map((e) => (e.type === 'ko' ? e.fighterId : ''))).toEqual(['p5', 'p4', 'p3', 'p2']);
+    expect(kos.map((e) => (e.type === 'ko' ? e.rank : null))).toEqual([5, 4, 3, 2]);
+    expect(script.events.some((e) => e.type === 'finale' && e.text === 'Die Glocke des Präsidiums läutet!')).toBe(
+      true,
+    );
+    expect(
+      script.events.some((e) => e.type === 'victory' && e.text === 'Die Stimme des Volkes hat gesprochen!'),
+    ).toBe(true);
+  });
+
+  it('kommt mit fehlenden Themen zurecht (Fallback Gesamtwertung)', () => {
+    const script = buildShowdownScript(two, [], { seed: 'empty' });
+    expect(script.topics).toEqual([{ id: 'gesamt', title: 'Gesamtergebnis' }]);
+    expect(script.rounds.length).toBeGreaterThan(0);
+    for (const r of script.rounds) expect(r.topicId).toBe('gesamt');
+    expect(script.ranking).toEqual(['a', 'b']);
+  });
+});
+
+describe('Adapter', () => {
+  it('fromPartyMatches übernimmt Prozentwerte gesamt und je Thema', () => {
+    const match = (partyId: string, percent: number | null): PartyMatch => ({
+      partyId,
+      source: 'program',
+      points: 10,
+      max: 20,
+      percent,
+      counted: 5,
+      byTopic: {
+        klima: { points: 3, max: 4, percent: 75 },
+        wirtschaft: { points: 0, max: 0, percent: null },
+      },
+      contributions: [],
+    });
+    const inputs = fromPartyMatches([match('a', 63.5), match('b', null)]);
+    expect(inputs).toEqual([
+      { partyId: 'a', percent: 63.5, byTopic: { klima: 75, wirtschaft: null } },
+      { partyId: 'b', percent: null, byTopic: { klima: 75, wirtschaft: null } },
+    ]);
+    expect(formatPercent(63.5)).toBe('63,5 %');
+    expect(formatPercent(null)).toBe('ohne Wertung');
+  });
+
+  it('fromGroupMatches erstellt eine unabhängige Kopie', () => {
+    const byTopic = { klima: 50 };
+    const inputs = fromGroupMatches([{ partyId: 'a', percent: 50, byTopic, n: 12 }]);
+    expect(inputs).toEqual([{ partyId: 'a', percent: 50, byTopic: { klima: 50 } }]);
+    inputs[0]!.byTopic['klima'] = 99;
+    expect(byTopic.klima).toBe(50);
+  });
+});
