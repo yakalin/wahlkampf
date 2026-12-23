@@ -212,6 +212,7 @@ export class Session {
 
     const planAffectingChanged =
       prev.revote !== this.options.revote ||
+      prev.thesisSet !== this.options.thesisSet ||
       prev.quiz !== this.options.quiz ||
       JSON.stringify(prev.topics ?? null) !== JSON.stringify(this.options.topics ?? null);
 

@@ -10,6 +10,7 @@
     "content:build": "tsx scripts/build-content.ts",
     "content:validate": "tsx scripts/build-content.ts --check",
     "test": "vitest run",
+    "e2e": "playwright test",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write .",
     "content:report": "tsx scripts/build-content.ts --report"

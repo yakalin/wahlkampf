@@ -313,6 +313,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<S
         const keys = [
           'minGroupSize',
           'revote',
+          'thesisSet',
           'quiz',
           'fighterMode',
           'discussionSeconds',

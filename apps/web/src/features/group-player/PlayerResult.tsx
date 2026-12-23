@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { computeMatches } from '@wk/matching';
+import { selectTheses } from '@wk/protocol';
 import { useContent } from '../../lib/content';
 import { Card, cx } from '../../ui';
 import { PartyMatchBars } from '../results';
@@ -15,12 +16,32 @@ export function PlayerResult({ heading = 'Dein persönliches Ergebnis' }: { head
   const { bundle } = useContent();
   const answers = usePlayerStore((s) => s.answers);
   const self = usePlayerStore((s) => s.self);
+  const sessionOptions = usePlayerStore((s) => s.session?.options ?? null);
   const [source, setSource] = useState<Source>('program');
 
-  const match = useMemo(
-    () => computeMatches(bundle, localAnswersForMatching(answers), {}),
-    [bundle, answers],
-  );
+  // Nur die Thesen berücksichtigen, die in dieser Session tatsächlich gespielt wurden
+  // (Themenauswahl + thesisSet der Session).
+  const allowedTheses = useMemo<Set<string> | null>(() => {
+    if (!sessionOptions) return null;
+    const selectedTopics = sessionOptions.topics?.length
+      ? sessionOptions.topics
+          .map((id) => bundle.topics.find((t) => t.id === id))
+          .filter((t): t is NonNullable<typeof t> => !!t)
+      : bundle.topics;
+    const ids = new Set<string>();
+    for (const topic of selectedTopics) {
+      for (const id of selectTheses(bundle, topic, sessionOptions.thesisSet)) ids.add(id);
+    }
+    return ids;
+  }, [bundle, sessionOptions]);
+
+  const match = useMemo(() => {
+    const local = localAnswersForMatching(answers);
+    const filtered = allowedTheses
+      ? Object.fromEntries(Object.entries(local).filter(([thesisId]) => allowedTheses.has(thesisId)))
+      : local;
+    return computeMatches(bundle, filtered, {});
+  }, [bundle, answers, allowedTheses]);
   const matches = source === 'program' ? match.program : match.votes;
   const items = [...matches]
     .sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1))

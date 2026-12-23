@@ -63,6 +63,7 @@ export function HostLobby({ session }: { session: PublicSessionState }) {
           <span>
             <strong className="text-ink">{opts.topics?.length ?? 'alle'}</strong> Themen
           </span>
+          <span>Thesen: {opts.thesisSet === 'core' ? 'Kernthesen' : 'alle'}</span>
           <span>Quiz: {opts.quiz ? 'an' : 'aus'}</span>
           <span>Zweitabstimmung: {opts.revote ? 'an' : 'aus'}</span>
           <span>Mindestgruppe: {opts.minGroupSize}</span>

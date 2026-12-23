@@ -406,6 +406,12 @@ describe('Session – k-Anonymität, Shifts und Gruppen-Matching', () => {
     // Nur Person 1 ändert in Runde 2 ihre Meinung
     session.submitAnswer(ids[0]!, { thesisId: 'these-a', round: 2, value: -2 });
 
+    advanceUntil(session, (p) => p.type === 'showdown');
+    const gmAtShowdown = session.getHostAggregate().groupMatches;
+    expect(gmAtShowdown?.suppressed).toBe(false);
+    if (!gmAtShowdown || gmAtShowdown.suppressed) throw new Error('groupMatches nicht freigegeben');
+    expect(gmAtShowdown.data.program.find((p) => p.partyId === 'alpha')?.percent).toBe(66.7);
+
     advanceUntil(session, (p) => p.type === 'summary');
     const gm = session.getHostAggregate().groupMatches;
     expect(gm?.suppressed).toBe(false);
@@ -454,5 +460,63 @@ describe('Session – k-Anonymität, Shifts und Gruppen-Matching', () => {
     const publicState = session.getPublicState();
     expect(publicState.leaderboard).toEqual(board);
     expect(publicState.answeredCount).toBe(12);
+  });
+});
+
+describe('Session – thesisSet und Reihenfolge', () => {
+  it('nutzt Standardoptionen: Kernthesen, kein Revote, 60 s Diskussion', () => {
+    const session = makeSession();
+    expect(session.options).toMatchObject({
+      thesisSet: 'core',
+      revote: false,
+      quiz: true,
+      discussionSeconds: 60,
+      minGroupSize: 5,
+    });
+    const thesisPhases = session.phases.filter((p) => p.type === 'thesis');
+    expect(thesisPhases.map((p) => (p.type === 'thesis' ? p.thesisId : ''))).toEqual(['these-a']);
+    expect(session.phases.slice(-3).map((p) => p.type)).toEqual(['showdown', 'summary', 'ended']);
+  });
+
+  it('wechselt thesisSet in der Lobby zwischen Kernthesen und allen Thesen', () => {
+    const session = makeSession({ options: { quiz: false, revote: false } });
+    const stepsCore = session.getPublicState().totalSteps;
+    const coreIds = session.phases
+      .filter((p) => p.type === 'thesis')
+      .map((p) => (p.type === 'thesis' ? p.thesisId : ''));
+    expect(coreIds).toEqual(['these-a']);
+
+    expect(session.setOptions({ thesisSet: 'all' })).toEqual({ ok: true });
+    expect(session.getPublicState().totalSteps).toBeGreaterThan(stepsCore);
+    const allIds = session.phases
+      .filter((p) => p.type === 'thesis')
+      .map((p) => (p.type === 'thesis' ? p.thesisId : ''));
+    expect(allIds).toEqual(['these-a', 'these-b']);
+
+    session.advance(); // intro
+    expect(session.setOptions({ thesisSet: 'core' })).toMatchObject({ ok: false });
+  });
+
+  it('stellt groupMatches bereits in der Showdown-Phase bereit', () => {
+    const session = makeSession({
+      options: { minGroupSize: 3, quiz: false, revote: false },
+    });
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const res = session.joinPlayer(`Person${i + 1}`, `sock-${i}`);
+      if (!res.ok) throw new Error(res.error);
+      ids.push(res.participantId);
+    }
+    advanceUntil(session, (p) => p.type === 'thesis');
+    for (const id of ids) {
+      expect(session.submitAnswer(id, { thesisId: 'these-a', round: 1, value: 2 })).toEqual({ ok: true });
+    }
+    advanceUntil(session, (p) => p.type === 'showdown');
+    const gm = session.getHostAggregate().groupMatches;
+    expect(gm?.suppressed).toBe(false);
+    if (!gm || gm.suppressed) throw new Error('groupMatches nicht freigegeben');
+    expect(gm.data.program.find((m) => m.partyId === 'alpha')?.percent).toBe(100);
+    session.advance();
+    expect(session.phase).toEqual({ type: 'summary' });
   });
 });

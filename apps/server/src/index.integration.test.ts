@@ -405,6 +405,77 @@ describe('Server-Integration (socket.io-client: Host + 5 Teilnehmende)', () => {
     }
   });
 
+  it('host:create ohne Optionen nutzt die Standardwerte und thesisSet core/all', async () => {
+    const temp = createTempContent();
+    const server = await createServer({ contentDir: temp.dir, port: 0, webDistDir: null });
+    const sockets: ClientSocket[] = [];
+    try {
+      const host = await connect(server.url);
+      sockets.push(host);
+      const states: PublicSessionState[] = [];
+      host.on('session:state', (s) => states.push(s));
+
+      const created = await new Promise<AckResult<{ code: string; hostToken: string }>>((resolve) =>
+        host.emit('host:create', { packId: TEST_PACK_ID }, resolve),
+      );
+      expect(created.ok).toBe(true);
+      await waitUntil(() => states.at(-1)?.phase.type === 'lobby', 'Lobby-State Standard');
+      const state = states.at(-1)!;
+      expect(state.options).toMatchObject({
+        minGroupSize: 5,
+        revote: false,
+        thesisSet: 'core',
+        quiz: true,
+        fighterMode: 'person',
+        discussionSeconds: 60,
+      });
+      expect(state.options.topics).toBeUndefined();
+      const coreSteps = state.totalSteps;
+
+      // In der Lobby lässt sich thesisSet umstellen → mehr Phasen (alle Thesen)
+      const opt = await new Promise<AckResult>((resolve) =>
+        host.emit('host:setOptions', { thesisSet: 'all' }, resolve),
+      );
+      expect(opt).toEqual({ ok: true });
+      await waitUntil(
+        () => states.at(-1)?.options.thesisSet === 'all' && states.at(-1)!.totalSteps > coreSteps,
+        'State mit allen Thesen',
+      );
+      const allSteps = states.at(-1)!.totalSteps;
+
+      // Zweite Session explizit mit allen Thesen: gleiche Phasenzahl wie umgestellte Session
+      const host2 = await connect(server.url);
+      sockets.push(host2);
+      const states2: PublicSessionState[] = [];
+      host2.on('session:state', (s) => states2.push(s));
+      const created2 = await new Promise<AckResult<{ code: string; hostToken: string }>>((resolve) =>
+        host2.emit('host:create', { packId: TEST_PACK_ID, options: { thesisSet: 'all' } }, resolve),
+      );
+      expect(created2.ok).toBe(true);
+      await waitUntil(() => states2.at(-1)?.phase.type === 'lobby', 'Lobby-State all');
+      expect(states2.at(-1)!.options.thesisSet).toBe('all');
+      expect(states2.at(-1)!.totalSteps).toBe(allSteps);
+
+      // Nach Lobby-Ende ist thesisSet nicht mehr änderbar
+      await new Promise<AckResult>((resolve) => host.emit('host:advance', resolve));
+      await waitUntil(() => states.at(-1)?.phase.type === 'intro', 'Intro-Phase');
+      const late = await new Promise<AckResult>((resolve) =>
+        host.emit('host:setOptions', { thesisSet: 'core' }, resolve),
+      );
+      expect(late.ok).toBe(false);
+    } finally {
+      for (const s of sockets) {
+        try {
+          s.disconnect();
+        } catch {
+          /* egal */
+        }
+      }
+      await server.close();
+      temp.cleanup();
+    }
+  });
+
   it('liefert die SPA inkl. Fallback aus und keine SPA für API-Pfade', async () => {
     const temp = createTempContent();
     const dist = mkdtempSync(join(tmpdir(), 'wk-web-dist-'));

@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
-import type { SessionOptions } from '@wk/protocol';
+import { estimateDurationSeconds, type SessionOptions } from '@wk/protocol';
 import { useContent } from '../../lib/content';
 import { Button, Card, cx } from '../../ui';
 import { useHostStore } from './hostStore';
+
+/** Zielkorridor des Gruppenmodus: 15–30 Minuten. */
+const SESSION_TARGET_SECONDS = 30 * 60;
 
 function ToggleRow({
   label,
@@ -58,11 +61,37 @@ export function HostSetup() {
 
   const allTopicIds = useMemo(() => bundle.topics.map((t) => t.id), [bundle.topics]);
   const [selectedTopics, setSelectedTopics] = useState<Set<string>>(() => new Set(allTopicIds));
+  const [thesisSet, setThesisSet] = useState<'core' | 'all'>('core');
   const [quiz, setQuiz] = useState(true);
-  const [revote, setRevote] = useState(true);
-  const [discussionSeconds, setDiscussionSeconds] = useState(120);
+  const [revote, setRevote] = useState(false);
+  const [discussionSeconds, setDiscussionSeconds] = useState(60);
   const [minGroupSize, setMinGroupSize] = useState(5);
   const [fighterMode, setFighterMode] = useState<'person' | 'logo'>('person');
+
+  const selectedTopicIds = useMemo(
+    () => allTopicIds.filter((id) => selectedTopics.has(id)),
+    [allTopicIds, selectedTopics],
+  );
+
+  const previewOptions = useMemo<SessionOptions>(
+    () => ({
+      minGroupSize,
+      revote,
+      thesisSet,
+      quiz,
+      fighterMode,
+      discussionSeconds,
+      topics: selectedTopicIds,
+    }),
+    [minGroupSize, revote, thesisSet, quiz, fighterMode, discussionSeconds, selectedTopicIds],
+  );
+
+  const estimatedSeconds = useMemo(
+    () => (selectedTopicIds.length === 0 ? 0 : estimateDurationSeconds(bundle, previewOptions)),
+    [bundle, previewOptions, selectedTopicIds.length],
+  );
+  const estimatedMinutes = estimatedSeconds > 0 ? Math.max(1, Math.round(estimatedSeconds / 60)) : null;
+  const tooLong = estimatedSeconds > SESSION_TARGET_SECONDS;
 
   const toggleTopic = (id: string) => {
     setSelectedTopics((prev) => {
@@ -74,16 +103,7 @@ export function HostSetup() {
   };
 
   const createSession = async () => {
-    const options: SessionOptions = {
-      minGroupSize,
-      revote,
-      thesisSet: 'core',
-      quiz,
-      fighterMode,
-      discussionSeconds,
-      topics: allTopicIds.filter((id) => selectedTopics.has(id)),
-    };
-    await create(bundle.pack.id, options);
+    await create(bundle.pack.id, previewOptions);
   };
 
   return (
@@ -149,8 +169,78 @@ export function HostSetup() {
         </Card>
 
         <div className="space-y-6">
+          <Card
+            className={cx(
+              'text-center',
+              tooLong && 'bg-kind-demand/10 ring-kind-demand/50',
+            )}
+          >
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+              Geschätzte Dauer
+            </p>
+            <p
+              className={cx(
+                'mt-1 font-display text-5xl font-semibold tabular-nums',
+                tooLong ? 'text-kind-demand' : 'text-accent',
+              )}
+              aria-live="polite"
+            >
+              {estimatedMinutes === null ? '–' : `≈ ${estimatedMinutes} min`}
+            </p>
+            <p className="mt-2 text-sm text-muted">
+              Richtwert inkl. Moderationspuffer · Ziel: 15–30 Minuten
+            </p>
+            {tooLong && (
+              <div
+                role="alert"
+                className="mt-4 rounded-2xl bg-kind-demand/15 p-4 text-left text-sm leading-relaxed text-kind-demand ring-1 ring-kind-demand/40"
+              >
+                <p className="font-semibold">Diese Session dauert voraussichtlich länger als 30 Minuten.</p>
+                <p className="mt-1">
+                  Tipp: Wähle einzelne Räume ab, schalte die Zweitabstimmung (Revote) aus oder wähle die
+                  Kernthesen.
+                </p>
+              </div>
+            )}
+          </Card>
+
           <Card className="space-y-3">
             <h2 className="text-xl font-semibold">Ablauf</h2>
+            <fieldset>
+              <legend className="mb-2 font-semibold">Thesen</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { value: 'core', label: 'Kernthesen', hint: 'empfohlen · 2 pro Raum' },
+                    { value: 'all', label: 'Alle Thesen', hint: 'ausführlich · länger' },
+                  ] as const
+                ).map((o) => (
+                  <label
+                    key={o.value}
+                    className={cx(
+                      'cursor-pointer rounded-2xl p-3 text-center ring-1 transition',
+                      thesisSet === o.value
+                        ? 'bg-accent text-accent-ink ring-transparent'
+                        : 'bg-surface ring-line hover:bg-surface-2',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="thesis-set"
+                      value={o.value}
+                      checked={thesisSet === o.value}
+                      onChange={() => setThesisSet(o.value)}
+                      className="sr-only"
+                    />
+                    <span className="block font-semibold">
+                      {o.label}
+                      {o.value === 'core' ? ' (empfohlen)' : ''}
+                    </span>
+                    <span className="block text-xs opacity-80">{o.hint}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <ToggleRow
               label="Quizfragen"
               hint="Fakten- und Schätzfragen mit Punkten und Rangliste"

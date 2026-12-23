@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { ANSWER_OPTIONS } from '@wk/content-schema';
-import type { Phase as ProtocolPhase } from '@wk/protocol';
+import { selectTheses, type Phase as ProtocolPhase } from '@wk/protocol';
 import { useContent } from '../../lib/content';
 import { AnswerScale } from '../../ui';
 import { answerKey, usePlayerStore } from './playerStore';
@@ -7,8 +8,9 @@ import { answerKey, usePlayerStore } from './playerStore';
 type ThesisPhase = Extract<ProtocolPhase, { type: 'thesis' }>;
 
 export function PlayerThesis({ phase }: { phase: ThesisPhase }) {
-  const { thesis: getThesis } = useContent();
+  const { bundle, thesis: getThesis, topic: getTopic } = useContent();
   const thesis = getThesis(phase.thesisId);
+  const topic = getTopic(phase.topicId);
   const answers = usePlayerStore((s) => s.answers);
   const savingKey = usePlayerStore((s) => s.savingKey);
   const error = usePlayerStore((s) => s.error);
@@ -29,6 +31,14 @@ export function PlayerThesis({ phase }: { phase: ThesisPhase }) {
   const total = session?.participants.length ?? 0;
   const answeredCount = session?.answeredCount ?? 0;
 
+  const playedTheses = useMemo(() => {
+    if (!topic) return [] as string[];
+    return selectTheses(bundle, topic, session?.options.thesisSet ?? 'all');
+  }, [bundle, topic, session?.options.thesisSet]);
+  const thesisIndex = playedTheses.indexOf(phase.thesisId);
+  const thesisNumber = thesisIndex >= 0 ? thesisIndex + 1 : 1;
+  const thesisTotal = playedTheses.length > 0 ? playedTheses.length : 1;
+
   if (!thesis) {
     return <p className="text-center text-muted">These nicht gefunden.</p>;
   }
@@ -36,9 +46,14 @@ export function PlayerThesis({ phase }: { phase: ThesisPhase }) {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          {phase.round === 2 ? 'Zweite Abstimmung nach der Diskussion' : 'Deine Einschätzung'}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+            {phase.round === 2 ? 'Zweite Abstimmung nach der Diskussion' : 'Deine Einschätzung'}
+          </p>
+          <p className="text-xs font-semibold text-muted">
+            These {thesisNumber} von {thesisTotal}
+          </p>
+        </div>
         <h2 className="mt-2 text-2xl font-semibold leading-snug">{thesis.statement}</h2>
       </div>
 

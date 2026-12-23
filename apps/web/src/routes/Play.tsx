@@ -151,15 +151,35 @@ export default function Play() {
       case 'discussion':
         content = <PlayerBetween phase={phase} />;
         break;
-      case 'summary':
       case 'showdown':
+        content = (
+          <div className="space-y-5 py-10 text-center">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-accent/15 text-4xl ring-1 ring-accent/40"
+            >
+              🎬
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Showdown</p>
+            <h1 className="text-2xl font-semibold leading-snug">
+              Schaut auf den großen Bildschirm – der Showdown läuft!
+            </h1>
+            <p className="mt-2 text-muted">
+              Im Plenarsaal treten die Parteien im Grand Reveal gegeneinander an. Dein persönliches
+              Ergebnis erscheint danach.
+            </p>
+          </div>
+        );
+        break;
+      case 'summary':
         content = (
           <div className="space-y-5 py-4">
             <div className="text-center">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Fast geschafft</p>
-              <h1 className="mt-2 text-2xl font-semibold">Schau auf den großen Bildschirm</h1>
+              <h1 className="mt-2 text-2xl font-semibold">Dein Ergebnis</h1>
               <p className="mt-2 text-muted">
-                Dort erscheint das Gruppenergebnis. Deine persönliche Auswertung siehst nur du hier:
+                Das Gruppenergebnis erscheint auf dem großen Bildschirm. Deine persönliche Auswertung
+                siehst nur du hier:
               </p>
             </div>
             <PlayerResult />
