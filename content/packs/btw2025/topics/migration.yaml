@@ -1,0 +1,72 @@
+id: "migration"
+title: "Migration"
+subtitle: "Ankommen, Steuern, Integrieren"
+color: "#8b5cf6"
+icon: "🧭"
+intro:
+  scenes:
+    - type: title
+      duration: 5
+      title: "Migration"
+      subtitle: "Ankommen, Steuern, Integrieren"
+      narration: "Willkommen im Themenraum Migration. Wie soll Deutschland mit Zuwanderung und Schutzsuchenden umgehen?"
+    - type: text
+      duration: 8
+      kind: context
+      heading: "Worum es geht"
+      text: "Deutschland ist Einwanderungsland und Schutzstaat zugleich. Gefragt wird, wie Flüchtlingsschutz, Grenzkontrolle und Integration ausbalanciert werden können."
+      narration: "Migration berührt viele Bereiche: Schutz, Arbeitsmarkt, Bildung und Zusammenleben. Hier stehen die Grundentscheidungen zur Debatte."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "≈ 236.000"
+      label: "Asylerstanträge in Deutschland im Jahr 2024 [PRÜFEN]"
+      source: bamf-asyl-2025
+      narration: "Rund 236.000 Menschen stellten 2024 erstmals einen Asylantrag in Deutschland."
+    - type: chart
+      duration: 8
+      chart: line
+      title: "Asylerstanträge in Deutschland [PRÜFEN]"
+      unit: "Anträge"
+      source: bamf-asyl-2025
+      data:
+        - label: "2021"
+          value: 190000
+        - label: "2022"
+          value: 218000
+        - label: "2023"
+          value: 329000
+        - label: "2024"
+          value: 236000
+      narration: "Die Zahl der Asylerstanträge schwankte stark: Nach dem Höchststand 2023 ging sie 2024 deutlich zurück."
+    - type: text
+      duration: 8
+      kind: interpretation
+      heading: "Einordnung"
+      text: "Ob ein strengerer oder ein offenerer Kurs die bessere Antwort ist, wird kontrovers bewertet. Deshalb zeigt dieser Raum die unterschiedlichen Schwerpunkte ohne Parteizuordnung."
+      narration: "Über den richtigen Weg gibt es unterschiedliche Bewertungen. Wir zeigen die Bandbreite der Positionen."
+    - type: positions
+      duration: 10
+      heading: "Positionen im Spektrum"
+      items:
+        - label: "Begrenzen"
+          text: "Grenzkontrollen verstärken und Zuwanderung stärker steuern."
+        - label: "Kontrolliert öffnen"
+          text: "EU-weite Verfahren mit klaren Regeln und schneller Integration."
+        - label: "Schutz und Teilhabe"
+          text: "Flüchtlingsschutz ausbauen und Bleibeperspektiven schaffen."
+      narration: "Die Positionen reichen von stärkerer Begrenzung über kontrollierte Steuerung bis zu Schutz und Teilhabe."
+    - type: text
+      duration: 6
+      kind: context
+      heading: "Überleitung"
+      text: "Am Ende entscheidest du selbst. Gleich folgen zwei Thesen zur Migration."
+      narration: "Bild dir deine eigene Meinung! Gleich folgen zwei Thesen zur Migration."
+theses:
+  - migration-01
+  - migration-02
+quiz:
+  - migration-q1
+next_topics:
+  - wirtschaft
+  - rente

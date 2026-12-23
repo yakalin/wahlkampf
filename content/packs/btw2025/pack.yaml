@@ -1,0 +1,19 @@
+id: "btw2025"
+title: "Bundestagswahl 2025"
+election: "Bundestagswahl 2025"
+updated: "2026-12-23"
+party_selection_criterion: "Alle Parteien, die nach der Bundestagswahl 2025 in Fraktionsstärke in den 21. Deutschen Bundestag eingezogen sind."
+parties:
+  - cdu-csu
+  - afd
+  - spd
+  - gruene
+  - linke
+topics:
+  - migration
+  - wirtschaft
+  - klima
+  - rente
+  - digitales
+disclaimer: "Keine Wahlempfehlung: Dieses Angebot dient der politischen Orientierung und unterstützt die eigene Meinungsbildung, ohne eine Partei zu empfehlen."
+review_status: draft

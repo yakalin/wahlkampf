@@ -1,0 +1,280 @@
+- thesis: "migration-01"
+  program:
+    - party: "cdu-csu"
+      position: agree
+      justification: "CDU und CSU wollen laut Wahlprogramm den Zustrom begrenzen und Zurückweisungen an den deutschen Grenzen konsequent durchsetzen. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: agree
+      justification: "Die AfD fordert laut Wahlprogramm eine strikte Grenzsicherung und die Zurückweisung von Asylsuchenden an den deutschen Grenzen."
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: disagree
+      justification: "Die SPD lehnt laut Wahlprogramm nationale Alleingänge bei Zurückweisungen ab und setzt auf europäisch abgestimmte Grenzverfahren. [PRÜFEN]"
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: disagree
+      justification: "Die Grünen lehnen laut Wahlprogramm nationale Grenzschließungen und pauschale Zurückweisungen ab. [PRÜFEN]"
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: disagree
+      justification: "Die Linke kritisiert Zurückweisungen an den Grenzen laut Wahlprogramm als Verstoß gegen das Asylrecht und lehnt sie ab."
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []
+- thesis: "migration-02"
+  program:
+    - party: "cdu-csu"
+      position: neutral
+      justification: "CDU und CSU wollen laut Wahlprogramm Asylverfahren beschleunigen und Integration in Arbeit fördern, ohne den Arbeitsmarkt für alle Asylsuchenden zu öffnen. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: disagree
+      justification: "Die AfD lehnt laut Wahlprogramm eine Erwerbstätigkeit von Asylsuchenden als Integrationsweg ab und stellt die Rückführung in den Vordergrund. [PRÜFEN]"
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: agree
+      justification: "Die SPD will laut Wahlprogramm Asylsuchende schneller in Arbeit vermitteln und bestehende Arbeitsverbote abbauen."
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: agree
+      justification: "Die Grünen fordern laut Wahlprogramm, Arbeitsverbote für Asylsuchende abzuschaffen und den Zugang zum Arbeitsmarkt zu erleichtern."
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: agree
+      justification: "Die Linke fordert laut Wahlprogramm ein Recht auf Arbeit für Geflüchtete und den Abbau von Arbeitsverboten."
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []
+- thesis: "wirtschaft-01"
+  program:
+    - party: "cdu-csu"
+      position: disagree
+      justification: "CDU und CSU halten laut Wahlprogramm an der Schuldenbremse fest und wollen zusätzliche Spielräume über Wachstum und Prioritäten schaffen."
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: disagree
+      justification: "Die AfD bekennt sich laut Wahlprogramm zur Schuldenbremse und lehnt ihre Lockerung ab."
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: agree
+      justification: "Die SPD will laut Wahlprogramm die Schuldenbremse reformieren, um mehr Investitionen in Infrastruktur und Bildung zu ermöglichen."
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: agree
+      justification: "Die Grünen plädieren laut Wahlprogramm für eine Reform der Schuldenbremse zugunsten von Zukunftsinvestitionen."
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: agree
+      justification: "Die Linke will laut Wahlprogramm die Schuldenbremse abschaffen oder dauerhaft aussetzen, um Investitionen zu finanzieren."
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []
+- thesis: "wirtschaft-02"
+  program:
+    - party: "cdu-csu"
+      position: disagree
+      justification: "CDU und CSU wollen laut Wahlprogramm die Mindestlohnfestlegung der unabhängigen Kommission überlassen und lehnen eine politische Vorgabe von 15 Euro ab."
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: disagree
+      justification: "Die AfD lehnt laut Wahlprogramm eine politische Anhebung des Mindestlohns ab. [PRÜFEN]"
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: agree
+      justification: "Die SPD fordert laut Wahlprogramm einen gesetzlichen Mindestlohn von mindestens 15 Euro pro Stunde."
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: agree
+      justification: "Die Grünen setzen sich laut Wahlprogramm für eine Anhebung des Mindestlohns auf 15 Euro ein."
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: agree
+      justification: "Die Linke fordert laut Wahlprogramm einen Mindestlohn von mindestens 15 Euro, perspektivisch mehr."
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []
+- thesis: "klima-01"
+  program:
+    - party: "cdu-csu"
+      position: disagree
+      justification: "CDU und CSU wollen laut Wahlprogramm das EU-Verbrenner-Aus zurücknehmen und technologieneutrale Antriebe einschließlich E-Fuels ermöglichen."
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: disagree
+      justification: "Die AfD lehnt laut Wahlprogramm das Verbrenner-Aus ab und fordert seine Rücknahme."
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: agree
+      justification: "Die SPD bekennt sich laut Wahlprogramm zum EU-Ziel 2035 und setzt auf den Ausbau der Elektromobilität."
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: agree
+      justification: "Die Grünen unterstützen laut Wahlprogramm das Auslaufen neuer Verbrenner ab 2035."
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: agree
+      justification: "Die Linke trägt laut Wahlprogramm das EU-Ziel 2035 mit und fordert eine soziale Flankierung der Mobilitätswende. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []
+- thesis: "klima-02"
+  program:
+    - party: "cdu-csu"
+      position: agree
+      justification: "CDU und CSU wollen laut Wahlprogramm die Option Kernenergie wiederöffnen und die Rückholung stillgelegter Anlagen prüfen. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: agree
+      justification: "Die AfD fordert laut Wahlprogramm den Wiedereinstieg in die Kernenergie und die Wiederinbetriebnahme abgeschalteter Kraftwerke."
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: disagree
+      justification: "Die SPD hält laut Wahlprogramm am Atomausstieg fest und setzt auf erneuerbare Energien."
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: disagree
+      justification: "Die Grünen verteidigen laut Wahlprogramm den Atomausstieg und lehnen eine Rückkehr zur Kernkraft ab."
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: disagree
+      justification: "Die Linke lehnt laut Wahlprogramm die Nutzung der Kernenergie ab."
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []
+- thesis: "rente-01"
+  program:
+    - party: "cdu-csu"
+      position: disagree
+      justification: "CDU und CSU halten laut Wahlprogramm am Dreisäulenmodell aus gesetzlicher, betrieblicher und privater Vorsorge fest und lehnen eine Einbeziehung aller Erwerbstätigen ab. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: disagree
+      justification: "Die AfD lehnt laut Wahlprogramm eine Ausweitung der gesetzlichen Rentenversicherung auf alle Erwerbstätigen ab. [PRÜFEN]"
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: agree
+      justification: "Die SPD will laut Wahlprogramm eine Erwerbstätigenversicherung einführen und auch Selbstständige einbeziehen. [PRÜFEN]"
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: agree
+      justification: "Die Grünen unterstützen laut Wahlprogramm eine Erwerbstätigenversicherung für alle Erwerbsarten. [PRÜFEN]"
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: agree
+      justification: "Die Linke fordert laut Wahlprogramm eine solidarische Erwerbstätigenversicherung für alle."
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []
+- thesis: "rente-02"
+  program:
+    - party: "cdu-csu"
+      position: agree
+      justification: "CDU und CSU wollen laut Wahlprogramm das Generationenkapital ausbauen und die kapitalgedeckte Vorsorge stärken."
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: disagree
+      justification: "Die AfD lehnt laut Wahlprogramm eine Aktienrente ab und will die gesetzliche Rente solidarisch finanzieren. [PRÜFEN]"
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: neutral
+      justification: "Die SPD will laut Wahlprogramm das Generationenkapital fortsetzen, stellt aber die Umlagefinanzierung als Kern der Rente in den Vordergrund."
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: neutral
+      justification: "Die Grünen wollen laut Wahlprogramm die gesetzliche Rente stärken und das Generationenkapital nur ergänzend nutzen. [PRÜFEN]"
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: disagree
+      justification: "Die Linke lehnt laut Wahlprogramm die Aktienrente ab und setzt auf eine höhere umlagefinanzierte Rente."
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []
+- thesis: "digitales-01"
+  program:
+    - party: "cdu-csu"
+      position: disagree
+      justification: "CDU und CSU setzen laut Wahlprogramm auf privatwirtschaftlichen Ausbau und lehnen einen gesetzlichen Rechtsanspruch auf schnelles Internet ab. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: disagree
+      justification: "Die AfD lehnt laut Wahlprogramm staatliche Vorgaben für einen Rechtsanspruch ab und will den Breitbandausbau privat finanzieren. [PRÜFEN]"
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: agree
+      justification: "Die SPD fordert laut Wahlprogramm einen Rechtsanspruch auf schnelle Internetversorgung. [PRÜFEN]"
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: agree
+      justification: "Die Grünen wollen laut Wahlprogramm schnelles Internet als Daseinsvorsorge mit Rechtsanspruch absichern. [PRÜFEN]"
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: agree
+      justification: "Die Linke fordert laut Wahlprogramm einen Rechtsanspruch auf schnelles Internet als öffentliche Infrastruktur. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []
+- thesis: "digitales-02"
+  program:
+    - party: "cdu-csu"
+      position: disagree
+      justification: "CDU und CSU betonen laut Wahlprogramm die Bildungszuständigkeit der Länder und lehnen mehr Bundeskompetenzen ab."
+      source: cdu-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "afd"
+      position: disagree
+      justification: "Die AfD will laut Wahlprogramm die Bildungshoheit der Länder stärken und lehnt mehr Bundeskompetenzen ab. [PRÜFEN]"
+      source: afd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "spd"
+      position: agree
+      justification: "Die SPD fordert laut Wahlprogramm mehr Zusammenarbeit von Bund und Ländern und zusätzliche Bundesmittel für Schulen. [PRÜFEN]"
+      source: spd-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "gruene"
+      position: agree
+      justification: "Die Grünen wollen laut Wahlprogramm den Bund stärker in die Schuldigitalisierung einbinden und Kooperationen ausweiten. [PRÜFEN]"
+      source: gruene-wahlprogramm-2025
+      last_updated: "2026-12-23"
+    - party: "linke"
+      position: agree
+      justification: "Die Linke tritt laut Wahlprogramm für mehr Bundesmittel und einheitliche Standards in der Bildung ein. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: "2026-12-23"
+  votes: []

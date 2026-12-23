@@ -1,0 +1,45 @@
+- id: "merz"
+  party: "cdu-csu"
+  display_name: "Friedrich Merz"
+  mode: person
+  catchphrases:
+    - text: "Antrag auf Schlagabtausch!"
+    - text: "Zur Geschäftsordnung!"
+    - text: "Das Plenum hat das Wort!"
+    - text: "Runde eins: Debatte!"
+- id: "weidel"
+  party: "afd"
+  display_name: "Alice Weidel"
+  mode: person
+  catchphrases:
+    - text: "Antrag auf Schlagabtausch!"
+    - text: "Zur Geschäftsordnung!"
+    - text: "Zwischenruf genehmigt!"
+    - text: "Die Uhr für die Rede läuft!"
+- id: "scholz"
+  party: "spd"
+  display_name: "Olaf Scholz"
+  mode: person
+  catchphrases:
+    - text: "Antrag auf Schlagabtausch!"
+    - text: "Zur Geschäftsordnung!"
+    - text: "Das Plenum hat das Wort!"
+    - text: "Punktlandung im Plenarsaal!"
+- id: "habeck"
+  party: "gruene"
+  display_name: "Robert Habeck"
+  mode: person
+  catchphrases:
+    - text: "Antrag auf Schlagabtausch!"
+    - text: "Zur Geschäftsordnung!"
+    - text: "Zwischenruf genehmigt!"
+    - text: "Runde eins: Debatte!"
+- id: "reichinnek"
+  party: "linke"
+  display_name: "Heidi Reichinnek"
+  mode: person
+  catchphrases:
+    - text: "Antrag auf Schlagabtausch!"
+    - text: "Zur Geschäftsordnung!"
+    - text: "Das Plenum hat das Wort!"
+    - text: "Die Uhr für die Rede läuft!"

@@ -1,0 +1,141 @@
+- id: "migration-01"
+  topic: "migration"
+  statement: "Deutschland soll Asylsuchende an den Grenzen auch ohne Zustimmung der Nachbarstaaten zurückweisen."
+  explainer: "Nach dem Asylrecht und dem Schengen-System sind Grenzkontrollen und Zurückweisungen an Bedingungen geknüpft. Politisch wird diskutiert, ob nationale Alleingänge an den Grenzen rechtlich und praktisch möglich sind."
+  pro:
+    - "Stärkere Grenzkontrollen sollen unkontrollierte Einreisen begrenzen."
+    - "Befürworter sehen darin ein Zeichen, dass der Staat seine Grenzen schützt."
+    - "Eine schnelle Entscheidung an der Grenze könne lange Verfahren vermeiden."
+  contra:
+    - "Zurückweisungen ohne Abstimmung mit Nachbarstaaten sind rechtlich und europäisch umstritten."
+    - "Kritiker warnen vor einer Belastung der Beziehungen zu Nachbarländern."
+    - "Humanitäre Organisationen halten Grenzschließungen für unvereinbar mit dem Schutz von Geflüchteten."
+  sources:
+    - bamf-asyl-2025
+- id: "migration-02"
+  topic: "migration"
+  statement: "Asylsuchende sollen bereits während eines laufenden Asylverfahrens stärker in den Arbeitsmarkt integriert werden."
+  explainer: "Ob Asylsuchende arbeiten dürfen, hängt von Aufenthaltsstatus und Wartezeiten ab. Betriebe und Kommunen sehen darin eine Chance gegen Arbeitskräftemangel, während andere die Zuwanderung nicht als Fachkräfteweg öffnen wollen."
+  pro:
+    - "Frühe Arbeit erleichtert Integration und verringert staatliche Unterstützung."
+    - "Betriebe können dringend gesuchte Arbeitskräfte gewinnen."
+    - "Wer arbeitet, lernt schneller Sprache und Abläufe."
+  contra:
+    - "Arbeitsmigration könnte falsche Anreize für Asylbewerber setzen."
+    - "Integration in Arbeit setzt zuerst Klärung des Aufenthaltsstatus voraus."
+    - "Eine Ausweitung kann Kommunen und Verwaltung zusätzlich belasten."
+  sources:
+    - bamf-asyl-2025
+- id: "wirtschaft-01"
+  topic: "wirtschaft"
+  statement: "Die Schuldenbremse des Grundgesetzes soll gelockert werden, um zusätzliche öffentliche Investitionen zu ermöglichen."
+  explainer: "Die Schuldenbremse begrenzt die Nettokreditaufnahme von Bund und Ländern. Befürworter einer Lockerung wollen mehr Spielraum für Infrastruktur, Bildung und Klimaschutz; Gegner betonen Haushaltsdisziplin und Generationengerechtigkeit."
+  pro:
+    - "Mehr Investitionen in Infrastruktur und Bildung können Wachstum stärken."
+    - "Zinsgünstige Kredite seien langfristig günstiger als spätere Reparaturen."
+    - "Der Staat müsse in der Krise handlungsfähig bleiben."
+  contra:
+    - "Höhere Schulden belasten künftige Generationen und den Haushalt."
+    - "Wachsende Zinsausgaben verdrängen andere Ausgaben."
+    - "Spielräume könnten durch Umschichtungen statt neue Schulden entstehen."
+  sources:
+    - destatis-bip-2025
+- id: "wirtschaft-02"
+  topic: "wirtschaft"
+  statement: "Der gesetzliche Mindestlohn soll auf mindestens 15 Euro pro Stunde angehoben werden."
+  explainer: "Über die Höhe des Mindestlohns entscheidet die Mindestlohnkommission. Die politische Debatte dreht sich darum, ob 15 Euro als Armutsgrenze nötig sind oder Arbeitsplätze gefährden."
+  pro:
+    - "Höhere Löhne verbessern die Kaufkraft und reduzieren Armut trotz Vollzeitarbeit."
+    - "Ein höherer Mindestlohn verringert den Druck auf Sozialleistungen."
+    - "Viele Beschäftigte arbeiten in prekären Niedriglohnjobs."
+  contra:
+    - "Betriebe könnten Arbeitsplätze verringern oder Preise erhöhen."
+    - "Die Tarifautonomie und die Mindestlohnkommission sollten entscheiden."
+    - "Kleine Betriebe und ländliche Regionen könnten stärker belastet werden."
+  sources:
+    - bmas-mindestlohn
+- id: "klima-01"
+  topic: "klima"
+  statement: "Ab 2035 sollen in der EU keine neuen Benzin- und Dieselautos mehr zugelassen werden."
+  explainer: "Die EU hat für neue Pkw ab 2035 eine vollständige Senkung der CO2-Emissionen beschlossen, was faktisch das Aus für reine Verbrenner bedeutet. Es gibt Diskussionen über E-Fuels und eine mögliche Revision."
+  pro:
+    - "Klarheit für die Autoindustrie erleichtert Investitionen in Elektromobilität."
+    - "Der Verkehr muss einen Beitrag zu den Klimazielen leisten."
+    - "Die EU-Vorgabe soll Planungssicherheit für Hersteller schaffen."
+  contra:
+    - "Ohne robuste Ladeinfrastruktur könne der Umstieg scheitern."
+    - "Verbrenner mit E-Fuels oder andere Antriebe würden unnötig ausgeschlossen."
+    - "Die Vorgabe belaste Verbraucher und Industrie in der Transformation."
+  sources:
+    - eu-vo-2023-851
+- id: "klima-02"
+  topic: "klima"
+  statement: "Deutschland soll die Kernenergie wieder nutzen, etwa durch die Rückholung stillgelegter Atomkraftwerke."
+  explainer: "Deutschland hat 2023 die letzten Atomkraftwerke abgeschaltet. Befürworter sehen Kernenergie als CO2-arme Grundlast, Gegner verweisen auf Kosten, Endlagerung und Risiken."
+  pro:
+    - "Kernenergie liefert CO2-arme Grundlast unabhängig vom Wetter."
+    - "Stillgelegte Anlagen könnten möglicherweise schneller wieder ans Netz als Neubauten."
+    - "Weniger Kohle- und Gasverstromung stärkt die Versorgungssicherheit."
+  contra:
+    - "Atomkraft ist teuer und hinterlässt lange strahlenden Müll."
+    - "Die Sicherheitsrisiken und die Endlagerfrage sind ungelöst."
+    - "Erneuerbare Energien und Speicher sind zukunftsfähiger."
+  sources:
+    - uba-thg-2025
+- id: "rente-01"
+  topic: "rente"
+  statement: "Die gesetzliche Rentenversicherung soll zu einer Erwerbstätigenversicherung ausgebaut werden, in die alle Erwerbstätigen einzahlen."
+  explainer: "Heute zahlen vor allem sozialversicherungspflichtig Beschäftigte in die gesetzliche Rente ein. Eine Erwerbstätigenversicherung würde auch Beamte, Selbstständige und andere Gruppen einbeziehen."
+  pro:
+    - "Mehr Beitragszahler stabilisieren die Einnahmen der Rentenversicherung."
+    - "Das System würde dadurch gerechter, weil alle Erwerbsarten einbezogen werden."
+    - "Die Finanzierung der Renten würde breiter aufgestellt."
+  contra:
+    - "Die Einbeziehung berücksichtigt bestehende Alterssicherungssysteme nicht ausreichend."
+    - "Beamte und Selbstständige könnten doppelt oder stärker belastet werden."
+    - "Der Übergang zwischen den Systemen ist bürokratisch und langwierig."
+  sources:
+    - drv-rentenversicherung
+- id: "rente-02"
+  topic: "rente"
+  statement: "Die gesetzliche Rente soll durch eine kapitalgedeckte Säule (Generationenkapital/Aktienrente) ergänzt und ausgebaut werden."
+  explainer: "Mit dem Generationenkapital investiert der Bund erstmals Kredite am Kapitalmarkt, um die Rentenversicherung zu stützen. Ob der Ausbau der kapitalgedeckten Säule sinnvoll ist, ist umstritten."
+  pro:
+    - "Kapitalerlöse können die Rentenfinanzierung angesichts der Alterung entlasten."
+    - "Die Umlagefinanzierung allein wird durch weniger Erwerbstätige belastet."
+    - "Langjährige Anlagen sollen Schwankungen ausgleichen."
+  contra:
+    - "Kapitalmärkte schwanken, das Risiko trägt der Steuerzahler."
+    - "Mittel für Aktien kämen aus Schulden oder fehlten für die Umlage."
+    - "Die gesetzliche Rente müsse im Kern solidarisch bleiben."
+  sources:
+    - drv-rentenversicherung
+- id: "digitales-01"
+  topic: "digitales"
+  statement: "Der Staat soll einen Rechtsanspruch auf einen schnellen Internetzugang gesetzlich verankern."
+  explainer: "In Deutschland wird der Breitbandausbau vor allem privat und mit Förderprogrammen vorangetrieben. Ein Rechtsanspruch würde die Versorgung als staatliche Aufgabe festschreiben."
+  pro:
+    - "Ein Rechtsanspruch gibt Haushalten und Betrieben Planungssicherheit."
+    - "Er würde Lücken im ländlichen Raum verbindlicher schließen."
+    - "Schnelles Internet wird als Grundlage für Arbeit, Bildung und Gesundheit gesehen."
+  contra:
+    - "Ein Rechtsanspruch verspricht mehr, als der Ausbau kurzfristig leisten kann."
+    - "Förderprogramme und private Investitionen seien treffsicherer."
+    - "Der Staat müsste bei Klagen und Nachbesserungen haften."
+  sources:
+    - bmbf-digitalpakt
+- id: "digitales-02"
+  topic: "digitales"
+  statement: "Der Bund soll bei der Schulbildung und ihrer Digitalisierung mehr Zuständigkeiten erhalten."
+  explainer: "Nach dem Grundgesetz liegt die Schulaufsicht bei den Ländern. Der Bund darf nur mit Zustimmung der Länder in Schulen investieren, etwa beim DigitalPakt. Ob die Zuständigkeiten geändert werden sollten, ist politisch umstritten."
+  pro:
+    - "Einheitliche Standards und mehr Bundesmittel können die Digitalisierung beschleunigen."
+    - "Der Bund kann große Investitionsprogramme schneller auflegen."
+    - "Ungleichheiten zwischen den Ländern ließen sich verringern."
+  contra:
+    - "Bildungspolitik gehört zu den Ländern und sollte bürgernah bleiben."
+    - "Zentrale Steuerung kann regionale Unterschiede übergehen."
+    - "Kooperation statt Kompetenzverlagerung sei der bessere Weg."
+  sources:
+    - bmbf-digitalpakt
+    - oecd-pisa-2022

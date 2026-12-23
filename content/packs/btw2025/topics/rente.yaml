@@ -1,0 +1,81 @@
+id: "rente"
+title: "Rente & Soziales"
+subtitle: "Alter, Beiträge, Zusammenhalt"
+color: "#3b82f6"
+icon: "👥"
+intro:
+  scenes:
+    - type: title
+      duration: 5
+      title: "Rente & Soziales"
+      subtitle: "Alter, Beiträge, Zusammenhalt"
+      narration: "Willkommen im Themenraum Rente und Soziales. Wie soll die Gesellschaft im Alter abgesichert werden?"
+    - type: text
+      duration: 8
+      kind: context
+      heading: "Worum es geht"
+      text: "Die Gesellschaft altert. Die gesetzliche Rentenversicherung steht vor der Frage, wie sie Renten finanzieren und Beiträge stabil halten will."
+      narration: "Immer mehr Menschen beziehen länger Rente, während weniger Erwerbstätige Beiträge zahlen. Das stellt die Finanzierung vor Herausforderungen."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "18,6 %"
+      label: "Allgemeiner Beitragssatz zur gesetzlichen Rentenversicherung (2025/2026)"
+      source: drv-rentenversicherung
+      narration: "Der Beitragssatz zur gesetzlichen Rentenversicherung liegt bei 18,6 Prozent."
+    - type: chart
+      duration: 8
+      chart: line
+      title: "Beitragssatz zur gesetzlichen Rentenversicherung"
+      unit: "%"
+      source: drv-rentenversicherung
+      data:
+        - label: "2000"
+          value: 19.1
+        - label: "2010"
+          value: 19.9
+        - label: "2015"
+          value: 18.7
+        - label: "2020"
+          value: 18.6
+        - label: "2024"
+          value: 18.6
+      narration: "Der Beitragssatz schwankte in den letzten Jahrzehnten zwischen etwa 18,6 und knapp 20 Prozent."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "48 %"
+      label: "Gesetzliche Untergrenze (Haltelinie) beim Rentenniveau bis 2025"
+      source: bmas-rentenniveau
+      narration: "Bis 2025 garantierte die Haltelinie ein Rentenniveau von mindestens 48 Prozent."
+    - type: text
+      duration: 8
+      kind: interpretation
+      heading: "Einordnung"
+      text: "Ob höhere Beiträge, längeres Arbeiten, Steuermittel oder Kapitalanlagen die Lücke schließen sollen, wird unterschiedlich bewertet."
+      narration: "Für die Finanzierung der Rente gibt es verschiedene Stellschrauben. Der Streit dreht sich um die Verteilung der Lasten."
+    - type: positions
+      duration: 10
+      heading: "Positionen im Spektrum"
+      items:
+        - label: "Umlage stärken"
+          text: "Gesetzliche Rente sichern und Beiträge stabil halten."
+        - label: "Kapital nutzen"
+          text: "Umlagefinanzierung mit kapitalgedeckten Elementen ergänzen."
+        - label: "Solidarisch erweitern"
+          text: "Alle Erwerbstätigen einbeziehen und Rentenleistungen anheben."
+      narration: "Die Positionen reichen von Stärkung der Umlage über Kapitaldeckung bis zu einer breiteren solidarischen Finanzierung."
+    - type: text
+      duration: 6
+      kind: context
+      heading: "Überleitung"
+      text: "Gleich folgen zwei Thesen zu Rente und Sozialem."
+      narration: "Jetzt bist du gefragt: Gleich kommen zwei Thesen zu Rente und Sozialem."
+theses:
+  - rente-01
+  - rente-02
+quiz:
+  - rente-q1
+next_topics:
+  - wirtschaft
+  - migration

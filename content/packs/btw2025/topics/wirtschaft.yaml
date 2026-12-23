@@ -1,0 +1,79 @@
+id: "wirtschaft"
+title: "Wirtschaft & Steuern"
+subtitle: "Wohlstand, Arbeit, Staat"
+color: "#f59e0b"
+icon: "💶"
+intro:
+  scenes:
+    - type: title
+      duration: 5
+      title: "Wirtschaft & Steuern"
+      subtitle: "Wohlstand, Arbeit, Staat"
+      narration: "Willkommen im Themenraum Wirtschaft und Steuern. Wie sichern wir Wohlstand und finanziert der Staat seine Aufgaben?"
+    - type: text
+      duration: 8
+      kind: context
+      heading: "Worum es geht"
+      text: "Die deutsche Wirtschaft steht vor schwachem Wachstum, hohen Energiepreisen und der Frage, wie viel Spielraum der Staat über Schulden und Steuern hat."
+      narration: "Wirtschaftspolitik betrifft Arbeitsplätze, Preise und öffentliche Finanzen. Sie entscheidet mit, wie viel der Staat investieren kann."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "≈ −0,2 %"
+      label: "Veränderung des Bruttoinlandsprodukts 2024 (preisbereinigt) [PRÜFEN]"
+      source: destatis-bip-2025
+      narration: "2024 schrumpfte die deutsche Wirtschaft leicht, um rund 0,2 Prozent."
+    - type: chart
+      duration: 8
+      chart: line
+      title: "Inflationsrate in Deutschland"
+      unit: "%"
+      source: destatis-inflation-2025
+      data:
+        - label: "2021"
+          value: 3.1
+        - label: "2022"
+          value: 6.9
+        - label: "2023"
+          value: 5.9
+        - label: "2024"
+          value: 2.2
+      narration: "Die Inflation stieg 2022 auf fast sieben Prozent und sank 2024 wieder auf gut zwei Prozent."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "12,82 €"
+      label: "Gesetzlicher Mindestlohn in Deutschland im Jahr 2025"
+      source: bmas-mindestlohn
+      narration: "Der gesetzliche Mindestlohn lag 2025 bei 12,82 Euro pro Stunde."
+    - type: text
+      duration: 8
+      kind: interpretation
+      heading: "Einordnung"
+      text: "Mehr Investitionen, niedrigere Steuern oder ein stärkerer Staat: Die Wege zu Wachstum sind politisch umstritten und hängen von Prioritäten ab."
+      narration: "Über den richtigen wirtschaftspolitischen Kurs wird intensiv gestritten."
+    - type: positions
+      duration: 10
+      heading: "Positionen im Spektrum"
+      items:
+        - label: "Markt und Haushalt"
+          text: "Schuldenbremse halten, Steuern senken, private Investitionen stärken."
+        - label: "Investieren und entlasten"
+          text: "Steuerliche Anreize mit gezielten staatlichen Investitionen verbinden."
+        - label: "Staat stärker lenken"
+          text: "Öffentliche Investitionen ausbauen und Umverteilung über Steuern."
+      narration: "Die Positionen reichen von marktorientierter Haushaltsdisziplin bis zu stärkerer staatlicher Lenkung."
+    - type: text
+      duration: 6
+      kind: context
+      heading: "Überleitung"
+      text: "Zwei Thesen zu Wirtschaft und Steuern stehen bereit."
+      narration: "Jetzt bist du dran: Gleich folgen zwei Thesen zu Wirtschaft und Steuern."
+theses:
+  - wirtschaft-01
+  - wirtschaft-02
+quiz:
+  - wirtschaft-q1
+next_topics:
+  - klima
+  - rente

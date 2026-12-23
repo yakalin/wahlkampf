@@ -1,0 +1,81 @@
+id: "klima"
+title: "Klima & Energie"
+subtitle: "Strom, Wärme, Verkehr"
+color: "#2f8f6b"
+icon: "🌍"
+intro:
+  scenes:
+    - type: title
+      duration: 5
+      title: "Klima & Energie"
+      subtitle: "Strom, Wärme, Verkehr"
+      narration: "Willkommen im Themenraum Klima und Energie. Wie kann Deutschland klimaneutral werden, ohne Wohlstand und Versorgungssicherheit zu gefährden?"
+    - type: text
+      duration: 8
+      kind: context
+      heading: "Worum es geht"
+      text: "Deutschland will bis 2045 klimaneutral werden. Der Umbau von Strom, Wärme und Verkehr berührt Alltag und Industrie."
+      narration: "Klimaschutz verändert, wie wir heizen, fahren und Strom erzeugen. Das betrifft jeden Haushalt und viele Betriebe."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "≈ 54 %"
+      label: "Anteil erneuerbarer Energien am Bruttostromverbrauch 2024 [PRÜFEN]"
+      source: uba-ee-2025
+      narration: "2024 deckten erneuerbare Energien etwa 54 Prozent des Bruttostromverbrauchs."
+    - type: chart
+      duration: 8
+      chart: line
+      title: "Treibhausgasemissionen in Deutschland"
+      unit: "Mio. t CO2-Äquivalente"
+      source: uba-thg-2025
+      data:
+        - label: "1990"
+          value: 1251
+        - label: "2000"
+          value: 1052
+        - label: "2010"
+          value: 923
+        - label: "2020"
+          value: 737
+        - label: "2024"
+          value: 649
+      narration: "Die Treibhausgasemissionen sind seit 1990 stark gesunken, von über einer Milliarde auf rund 650 Millionen Tonnen."
+    - type: stat
+      duration: 6
+      kind: fact
+      value: "2045"
+      label: "Zieljahr für Treibhausgasneutralität in Deutschland laut Klimaschutzgesetz"
+      source: ksg-2021
+      narration: "Das Klimaschutzgesetz legt fest, dass Deutschland bis 2045 treibhausgasneutral sein soll."
+    - type: text
+      duration: 8
+      kind: interpretation
+      heading: "Einordnung"
+      text: "Klimaschutz ist auch Wirtschafts- und Sozialpolitik: Tempo, Kostenverteilung und Technologieoffenheit werden unterschiedlich bewertet."
+      narration: "Wie schnell der Umbau gehen soll und wer die Kosten trägt, ist politisch umstritten."
+    - type: positions
+      duration: 10
+      heading: "Positionen im Spektrum"
+      items:
+        - label: "Technologieoffen und marktnah"
+          text: "Klimaziele erreichen, aber auf Innovation, Markt und alle Energieträger setzen."
+        - label: "Geplanter Umbau"
+          text: "Ausbau erneuerbarer Energien mit klaren Zielen und staatlicher Förderung beschleunigen."
+        - label: "Sozial-ökologischer Umbau"
+          text: "Klimaschutz mit starkem Staat und sozialem Ausgleich verbinden."
+      narration: "Die Positionen unterscheiden sich darin, wie stark der Staat den Umbau steuert und welche Rolle einzelne Energieträger spielen."
+    - type: text
+      duration: 6
+      kind: context
+      heading: "Überleitung"
+      text: "Gleich folgen zwei Thesen zu Klima und Energie."
+      narration: "Bild dir deine Meinung: Jetzt kommen zwei Thesen zu Klima und Energie."
+theses:
+  - klima-01
+  - klima-02
+quiz:
+  - klima-q1
+next_topics:
+  - wirtschaft
+  - digitales

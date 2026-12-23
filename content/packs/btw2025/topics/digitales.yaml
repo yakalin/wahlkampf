@@ -1,0 +1,72 @@
+id: "digitales"
+title: "Digitalisierung & Bildung"
+subtitle: "Netz, Schule, Zukunft"
+color: "#06b6d4"
+icon: "💻"
+intro:
+  scenes:
+    - type: title
+      duration: 5
+      title: "Digitalisierung & Bildung"
+      subtitle: "Netz, Schule, Zukunft"
+      narration: "Willkommen im Themenraum Digitalisierung und Bildung. Wie gut ist Deutschland für die digitale Zukunft aufgestellt?"
+    - type: text
+      duration: 8
+      kind: context
+      heading: "Worum es geht"
+      text: "Schnelles Internet und digitale Kompetenzen gelten als Standortfaktor. Bund und Länder streiten über Zuständigkeiten und Finanzierung."
+      narration: "Ob Breitband, Schuldigitalisierung oder Fachkräfte: Bund und Länder teilen sich die Verantwortung."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "≈ 5 Mrd. €"
+      label: "Volumen des DigitalPakt Schule des Bundes (2019–2024) [PRÜFEN]"
+      source: bmbf-digitalpakt
+      narration: "Mit rund fünf Milliarden Euro unterstützte der Bund die Schulen im ersten DigitalPakt."
+    - type: chart
+      duration: 8
+      chart: line
+      title: "PISA-Ergebnisse in Mathematik für Deutschland"
+      unit: "Punkte"
+      source: oecd-pisa-2022
+      data:
+        - label: "2000"
+          value: 490
+        - label: "2012"
+          value: 514
+        - label: "2018"
+          value: 500
+        - label: "2022"
+          value: 475
+      narration: "Die Mathematikleistungen deutscher Schülerinnen und Schüler sind laut PISA zuletzt auf 475 Punkte gesunken."
+    - type: text
+      duration: 8
+      kind: interpretation
+      heading: "Einordnung"
+      text: "Digitale Infrastruktur und Bildung sind föderal organisiert. Wie viel Steuerung der Bund übernehmen soll, wird kontrovers beurteilt."
+      narration: "Zwischen Bund und Ländern ist umstritten, wer beim Ausbau von Netz und Schule stärker steuern soll."
+    - type: positions
+      duration: 10
+      heading: "Positionen im Spektrum"
+      items:
+        - label: "Privat und föderal"
+          text: "Private Investitionen nutzen und die Zuständigkeit der Länder respektieren."
+        - label: "Gezielt fördern"
+          text: "Bundesprogramme mit klaren Zielen für Breitband und Schuldigitalisierung."
+        - label: "Öffentlich garantieren"
+          text: "Schnelles Internet als öffentliche Infrastruktur und mehr Bundeskompetenzen in der Bildung."
+      narration: "Die Positionen unterscheiden sich darin, ob der Staat nur fördert, gezielt lenkt oder stärker Verantwortung übernimmt."
+    - type: text
+      duration: 6
+      kind: context
+      heading: "Überleitung"
+      text: "Gleich folgen zwei Thesen zu Digitalisierung und Bildung."
+      narration: "Bild dir deine Meinung: Gleich kommen zwei Thesen zu Digitalisierung und Bildung."
+theses:
+  - digitales-01
+  - digitales-02
+quiz:
+  - digitales-q1
+next_topics:
+  - wirtschaft
+  - klima

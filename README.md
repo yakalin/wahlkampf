@@ -1,0 +1,50 @@
+# Plenum – Politik erleben
+
+Interaktive, gamifizierte Web-App zur politischen Bildung: ein virtueller Rundgang durch einen
+stilisierten Bundestag mit filmischen Themen-Intros, Thesen, transparenter Übereinstimmungs-Auswertung,
+einem Gruppenmodus für Beamer + Smartphones und einem humorvollen Arcade-Showdown.
+
+> Ein Orientierungsangebot – **keine Wahlempfehlung**.
+
+## Schnellstart
+
+```bash
+pnpm install
+pnpm dev            # baut Inhalte, startet Web (http://localhost:5173) + Server (:3001)
+```
+
+| Befehl | Zweck |
+|---|---|
+| `pnpm content:build` | Content-Packs validieren und nach `apps/web/public/content/` bauen |
+| `pnpm content:validate` | Nur validieren (CI) |
+| `pnpm test` | Unit- und Integrationstests (Vitest) |
+| `pnpm typecheck` | TypeScript-Prüfung aller Pakete |
+| `pnpm build && pnpm start` | Produktions-Build, Server liefert SPA + Socket.IO auf :3001 |
+| `docker build -t plenum . && docker run -p 3001:3001 plenum` | Container |
+
+## Struktur
+
+```
+apps/web            React-SPA (Solo, Gruppen-Host, Teilnehmer, Showdown)
+apps/server         Fastify + Socket.IO (Sessions nur im RAM)
+packages/content-schema   Zod-Schema für alle Inhalte
+packages/matching         Übereinstimmungs-Berechnung (Methodik)
+packages/protocol         Echtzeit-Protokoll, Ablaufplan, Quizpunkte
+packages/game-logic       Showdown-Choreografie aus Ergebnissen
+content/packs/<pack>      Redaktionelle Inhalte (YAML) – ohne Code-Änderung pflegbar
+scripts/                  Content-Build, Abstimmungs-Import (abgeordnetenwatch.de)
+docs/                     Plan, Methodik, Import-Anleitung
+```
+
+## Inhalte pflegen
+
+Alle politischen Inhalte liegen als YAML unter `content/packs/<pack>/` (Themen, Intro-Szenen, Thesen,
+Quizfragen, Parteipositionen, Abstimmungen, Quellen, Showdown-Figuren). Jede Faktenangabe und jede
+Parteiposition braucht eine Quelle; `pnpm content:validate` prüft Vollständigkeit, Querverweise und
+Gleichbehandlung. Solange `review_status: draft` gesetzt ist, zeigt die App einen Entwurfs-Hinweis.
+
+## Datenschutz
+
+- Solo-Modus: Antworten nur im `localStorage` des Geräts.
+- Gruppenmodus: Antworten nur im Arbeitsspeicher des Servers, nie mit Nicknames verknüpft ausgeliefert,
+  Verteilungen erst ab einer Mindestanzahl Antworten, automatische Löschung.

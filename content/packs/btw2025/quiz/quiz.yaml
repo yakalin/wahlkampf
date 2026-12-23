@@ -1,0 +1,65 @@
+- id: "migration-q1"
+  topic: "migration"
+  type: choice
+  question: "Welche Behörde bearbeitet in Deutschland die Asylanträge?"
+  options:
+    - "Das Bundesamt für Migration und Flüchtlinge (BAMF)"
+    - "Das Auswärtige Amt"
+    - "Das Bundesinnenministerium"
+    - "Die Bundespolizei"
+  correct: 0
+  explanation: "Das Bundesamt für Migration und Flüchtlinge (BAMF) ist für die Prüfung von Asylanträgen in Deutschland zuständig."
+  source: bamf-asyl-2025
+  time_limit: 20
+- id: "wirtschaft-q1"
+  topic: "wirtschaft"
+  type: estimate
+  question: "Wie hoch ist der gesetzliche Mindestlohn in Deutschland seit dem 1. Januar 2026?"
+  answer: 13.9
+  min: 10
+  max: 20
+  step: 0.1
+  unit: "€ pro Stunde"
+  tolerance: 0.5
+  explanation: "Der gesetzliche Mindestlohn stieg zum 1. Januar 2026 auf 13,90 Euro pro Stunde."
+  source: bmas-mindestlohn
+  time_limit: 25
+- id: "klima-q1"
+  topic: "klima"
+  type: choice
+  question: "Welche erneuerbare Energiequelle trug 2024 in Deutschland am meisten zur Stromerzeugung bei?"
+  options:
+    - "Windenergie"
+    - "Photovoltaik"
+    - "Wasserkraft"
+    - "Biomasse"
+  correct: 0
+  explanation: "Windenergie an Land und auf See lieferte 2024 den größten Beitrag unter den erneuerbaren Energien zur Stromerzeugung."
+  source: uba-ee-2025
+  time_limit: 20
+- id: "rente-q1"
+  topic: "rente"
+  type: estimate
+  question: "Wie hoch ist der allgemeine Beitragssatz zur gesetzlichen Rentenversicherung?"
+  answer: 18.6
+  min: 10
+  max: 30
+  step: 0.1
+  unit: "%"
+  tolerance: 0.5
+  explanation: "Der allgemeine Beitragssatz zur gesetzlichen Rentenversicherung liegt bei 18,6 Prozent des Bruttoeinkommens und wird je zur Hälfte von Arbeitgebern und Beschäftigten getragen."
+  source: drv-rentenversicherung
+  time_limit: 25
+- id: "digitales-q1"
+  topic: "digitales"
+  type: choice
+  question: "Wofür steht die Abkürzung „5G“ im Mobilfunk?"
+  options:
+    - "5. Mobilfunkgeneration"
+    - "5 Gigabit pro Sekunde"
+    - "5. Gesetz zur Digitalisierung"
+    - "5 Gigahertz Frequenzband"
+  correct: 0
+  explanation: "5G bezeichnet die fünfte Generation des Mobilfunkstandards."
+  source: bnetza-5g
+  time_limit: 20
