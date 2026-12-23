@@ -1,0 +1,319 @@
+/**
+ * Inhaltsschema für Content-Packs.
+ *
+ * Alle politischen Inhalte (Themen, Thesen, Positionen, Quellen, Figuren) werden als YAML
+ * unter `content/packs/<pack>/` gepflegt, mit diesen Schemas validiert und von
+ * `scripts/build-content.ts` zu einem `ContentBundle` (JSON) zusammengefügt.
+ * Frontend und Server konsumieren ausschließlich das Bundle.
+ */
+import { z } from 'zod';
+
+const id = z
+  .string()
+  .regex(/^[a-z0-9][a-z0-9-]*$/, 'IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen');
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Datum im Format JJJJ-MM-TT');
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Farbe als #RRGGBB');
+
+/* ------------------------------------------------------------------ */
+/* Quellen                                                             */
+/* ------------------------------------------------------------------ */
+
+export const SourceSchema = z.object({
+  id,
+  title: z.string().min(1),
+  publisher: z.string().min(1),
+  url: z.url().optional(),
+  /** Veröffentlichungsdatum der Quelle */
+  published: isoDate.optional(),
+  /** Datum des letzten Abrufs/Prüfung */
+  accessed: isoDate,
+});
+export type Source = z.infer<typeof SourceSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Pack-Metadaten                                                      */
+/* ------------------------------------------------------------------ */
+
+export const PackSchema = z.object({
+  id,
+  title: z.string(),
+  /** z. B. "Bundestagswahl 2025" */
+  election: z.string(),
+  /** Stand der Inhalte (für Nutzer sichtbar) */
+  updated: isoDate,
+  /** Veröffentlichtes Kriterium, nach dem Parteien aufgenommen wurden (Pflicht!) */
+  party_selection_criterion: z.string().min(20),
+  /** Reihenfolge der Parteien im Pack (Anzeige kann trotzdem zufällig/alphabetisch sein) */
+  parties: z.array(id).min(2),
+  /** Standard-Reihenfolge der Themenräume */
+  topics: z.array(id).min(1),
+  /** Hinweise/Disclaimer, die auf Start- und Ergebnisseite angezeigt werden */
+  disclaimer: z.string(),
+  /** Status der redaktionellen Prüfung. "draft" wird in der UI deutlich gekennzeichnet. */
+  review_status: z.enum(['draft', 'reviewed']),
+});
+export type Pack = z.infer<typeof PackSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Parteien & Kämpfer                                                  */
+/* ------------------------------------------------------------------ */
+
+export const PartySchema = z.object({
+  id,
+  name: z.string(),
+  short: z.string(),
+  color,
+  /** Kontrastfarbe für Text auf `color` */
+  text_color: color.default('#ffffff'),
+  logo: z.string().optional(),
+  website: z.url().optional(),
+});
+export type Party = z.infer<typeof PartySchema>;
+
+export const CatchphraseSchema = z.object({
+  text: z.string(),
+  /** Wenn gesetzt: belegte Forderung. Ohne Quelle nur generische Kampfsprüche, KEINE erfundenen Zitate. */
+  source: id.optional(),
+});
+
+export const FighterSchema = z.object({
+  id,
+  party: id,
+  display_name: z.string(),
+  /** person = stilisierte Karikatur der Person, logo = neutraler Partei-Skin */
+  mode: z.enum(['person', 'logo']),
+  /** Pfad relativ zu /assets/fighters/ – Platzhalter erlaubt */
+  sprite: z.string().optional(),
+  /** Grundfarbe der Figur (fallback: Parteifarbe) */
+  color: color.optional(),
+  catchphrases: z.array(CatchphraseSchema).min(1),
+});
+export type Fighter = z.infer<typeof FighterSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Intro-Szenen (filmische Einführung)                                 */
+/* ------------------------------------------------------------------ */
+
+/** Trennung von Fakten, Forderungen und Interpretationen – wird in der UI sichtbar markiert. */
+export const ContentKind = z.enum(['fact', 'demand', 'interpretation', 'context']);
+export type ContentKind = z.infer<typeof ContentKind>;
+
+const sceneBase = {
+  /** Anzeigedauer in Sekunden (Autoplay) */
+  duration: z.number().positive().max(30).default(6),
+  /** Sprechertext/Untertitel. Dient auch als Transkript für Barrierefreiheit. */
+  narration: z.string().optional(),
+};
+
+export const TitleSceneSchema = z.object({
+  type: z.literal('title'),
+  ...sceneBase,
+  title: z.string(),
+  subtitle: z.string().optional(),
+});
+
+export const TextSceneSchema = z.object({
+  type: z.literal('text'),
+  ...sceneBase,
+  kind: ContentKind,
+  heading: z.string().optional(),
+  text: z.string(),
+  source: id.optional(),
+});
+
+export const StatSceneSchema = z.object({
+  type: z.literal('stat'),
+  ...sceneBase,
+  kind: ContentKind.default('fact'),
+  value: z.string(),
+  label: z.string(),
+  source: id,
+});
+
+export const ChartSceneSchema = z.object({
+  type: z.literal('chart'),
+  ...sceneBase,
+  chart: z.enum(['bar', 'line']),
+  title: z.string(),
+  unit: z.string().optional(),
+  data: z.array(z.object({ label: z.string(), value: z.number() })).min(2),
+  source: id,
+});
+
+export const PositionsSceneSchema = z.object({
+  type: z.literal('positions'),
+  ...sceneBase,
+  heading: z.string(),
+  /** Neutral beschriebene Positionsspektren – ohne Parteizuordnung im Intro */
+  items: z.array(z.object({ label: z.string(), text: z.string() })).min(2),
+});
+
+export const SceneSchema = z.discriminatedUnion('type', [
+  TitleSceneSchema,
+  TextSceneSchema,
+  StatSceneSchema,
+  ChartSceneSchema,
+  PositionsSceneSchema,
+]);
+export type Scene = z.infer<typeof SceneSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Themen, Thesen, Quiz                                                */
+/* ------------------------------------------------------------------ */
+
+export const TopicSchema = z.object({
+  id,
+  title: z.string(),
+  subtitle: z.string(),
+  color,
+  /** Emoji oder Icon-Name für die Tür in der Eingangshalle */
+  icon: z.string(),
+  intro: z.object({ scenes: z.array(SceneSchema).min(1) }),
+  theses: z.array(id).min(1),
+  quiz: z.array(id).default([]),
+  /** Optionale Folgeräume für verzweigte Touren (nur Empfehlung der Reihenfolge) */
+  next_topics: z.array(id).default([]),
+});
+export type Topic = z.infer<typeof TopicSchema>;
+
+export const ThesisSchema = z.object({
+  id,
+  topic: id,
+  statement: z.string().min(10),
+  /** Kurze, neutrale Hintergrunderklärung */
+  explainer: z.string(),
+  pro: z.array(z.string()).min(1),
+  contra: z.array(z.string()).min(1),
+  sources: z.array(id).default([]),
+});
+export type Thesis = z.infer<typeof ThesisSchema>;
+
+const quizBase = {
+  id,
+  topic: id,
+  question: z.string(),
+  explanation: z.string(),
+  source: id,
+  /** Zeitlimit im Gruppenmodus (Sekunden) */
+  time_limit: z.number().int().min(5).max(120).default(20),
+};
+
+export const ChoiceQuizSchema = z.object({
+  type: z.literal('choice'),
+  ...quizBase,
+  options: z.array(z.string()).min(2).max(4),
+  correct: z.number().int().min(0),
+});
+
+export const EstimateQuizSchema = z.object({
+  type: z.literal('estimate'),
+  ...quizBase,
+  answer: z.number(),
+  min: z.number(),
+  max: z.number(),
+  step: z.number().positive().default(1),
+  unit: z.string().default(''),
+  /** Abweichung, bis zu der volle Punkte vergeben werden */
+  tolerance: z.number().nonnegative(),
+});
+
+export const QuizSchema = z.discriminatedUnion('type', [ChoiceQuizSchema, EstimateQuizSchema]);
+export type Quiz = z.infer<typeof QuizSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Positionen & Abstimmungen                                           */
+/* ------------------------------------------------------------------ */
+
+export const ProgramPositionValue = z.enum(['agree', 'neutral', 'disagree', 'no_statement']);
+export type ProgramPositionValue = z.infer<typeof ProgramPositionValue>;
+
+export const ProgramPositionSchema = z.object({
+  party: id,
+  position: ProgramPositionValue,
+  justification: z.string(),
+  source: id,
+  last_updated: isoDate,
+});
+export type ProgramPosition = z.infer<typeof ProgramPositionSchema>;
+
+export const VoteLinkSchema = z.object({
+  vote: id,
+  /** same: Ja-Stimme = Zustimmung zur These; inverse: Ja-Stimme = Ablehnung der These */
+  polarity: z.enum(['same', 'inverse']),
+});
+
+export const PositionsSchema = z.object({
+  thesis: id,
+  program: z.array(ProgramPositionSchema),
+  votes: z.array(VoteLinkSchema).default([]),
+});
+export type Positions = z.infer<typeof PositionsSchema>;
+
+export const VoteResultSchema = z.object({
+  yes: z.number().int().nonnegative(),
+  no: z.number().int().nonnegative(),
+  abstain: z.number().int().nonnegative(),
+  absent: z.number().int().nonnegative().default(0),
+});
+export type VoteResult = z.infer<typeof VoteResultSchema>;
+
+/** Namentliche Abstimmung im Bundestag (z. B. via abgeordnetenwatch.de importiert) */
+export const VoteSchema = z.object({
+  id,
+  title: z.string(),
+  date: isoDate,
+  url: z.url().optional(),
+  source: id,
+  /** Ergebnis je Partei/Fraktion (Schlüssel = Party-ID). Fehlende Partei = nicht im Parlament. */
+  results: z.record(z.string(), VoteResultSchema),
+});
+export type Vote = z.infer<typeof VoteSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Bundle                                                              */
+/* ------------------------------------------------------------------ */
+
+export const ContentBundleSchema = z.object({
+  pack: PackSchema,
+  parties: z.array(PartySchema),
+  fighters: z.array(FighterSchema),
+  topics: z.array(TopicSchema),
+  theses: z.array(ThesisSchema),
+  quiz: z.array(QuizSchema),
+  positions: z.array(PositionsSchema),
+  votes: z.array(VoteSchema),
+  sources: z.array(SourceSchema),
+  /** Build-Zeitpunkt (ISO) */
+  built_at: z.string(),
+});
+export type ContentBundle = z.infer<typeof ContentBundleSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Antworten (geteilt von Frontend, Matching & Server)                 */
+/* ------------------------------------------------------------------ */
+
+/** +2 stimme voll zu … −2 stimme überhaupt nicht zu; null = übersprungen */
+export const AnswerValue = z.union([
+  z.literal(2),
+  z.literal(1),
+  z.literal(0),
+  z.literal(-1),
+  z.literal(-2),
+]);
+export type AnswerValue = z.infer<typeof AnswerValue>;
+
+export const ANSWER_OPTIONS: ReadonlyArray<{ value: AnswerValue; label: string; short: string }> = [
+  { value: 2, label: 'Stimme voll zu', short: 'Voll' },
+  { value: 1, label: 'Stimme eher zu', short: 'Eher ja' },
+  { value: 0, label: 'Neutral / Unentschieden', short: 'Neutral' },
+  { value: -1, label: 'Stimme eher nicht zu', short: 'Eher nein' },
+  { value: -2, label: 'Stimme überhaupt nicht zu', short: 'Gar nicht' },
+];
+
+/** Antworten eines Nutzers: thesisId → Wert oder null (übersprungen) */
+export type Answers = Record<string, AnswerValue | null>;
+
+/** Themen, die der Nutzer als besonders wichtig markiert hat (doppelte Gewichtung) */
+export type TopicWeights = Record<string, boolean>;
+
+export * from './validate.ts';

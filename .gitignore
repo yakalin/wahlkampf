@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.log
+coverage
+.env
+apps/web/public/content/
+playwright-report
+test-results
