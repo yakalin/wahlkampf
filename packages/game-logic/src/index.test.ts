@@ -6,6 +6,10 @@ import {
   formatRank,
   fromGroupMatches,
   fromPartyMatches,
+  reactionForDamage,
+  SHOWDOWN_KO_STYLES,
+  SHOWDOWN_MOVES,
+  SHOWDOWN_REACTIONS,
   SHOWDOWN_TEXTS,
   type ShowdownFighterInput,
   type ShowdownTopicInput,
@@ -276,6 +280,105 @@ describe('buildShowdownScript', () => {
     expect(script.rounds.length).toBeGreaterThan(0);
     for (const r of script.rounds) expect(r.topicId).toBe('gesamt');
     expect(script.ranking).toEqual(['a', 'b']);
+  });
+
+  it('jedes Angriffs-Event hat deterministisch einen gültigen Move und eine schadensabhängige Reaktion', () => {
+    for (let seed = 0; seed < 8; seed++) {
+      const script = buildShowdownScript(five, topics, { seed });
+      const attacks = script.events.filter((e) => e.type === 'attack');
+      expect(attacks.length).toBeGreaterThan(0);
+      for (const attack of attacks) {
+        if (attack.type !== 'attack') continue;
+        expect(SHOWDOWN_MOVES).toContain(attack.move);
+        expect(SHOWDOWN_REACTIONS).toContain(attack.reaction);
+        expect(attack.reaction).toBe(reactionForDamage(attack.damage));
+      }
+      // gleicher Seed → identische Moves/Reaktionen (script-Vergleich deckt das ab)
+      expect(buildShowdownScript(five, topics, { seed })).toEqual(script);
+    }
+    expect(reactionForDamage(2)).toBe('stagger');
+    expect(reactionForDamage(7)).toBe('stagger');
+    expect(reactionForDamage(8)).toBe('knockback');
+    expect(reactionForDamage(13)).toBe('knockback');
+    expect(reactionForDamage(14)).toBe('knockdown');
+    expect(reactionForDamage(30)).toBe('knockdown');
+  });
+
+  it('verteilt Moves gleichmäßig pro Figur (Gleichbehandlung)', () => {
+    // Eine Figur trifft in allen Runden → viele Angriffe, Deck wird reihum abgespielt.
+    const topicsLong: ShowdownTopicInput[] = Array.from({ length: 12 }, (_, i) => ({
+      id: `t${i}`,
+      title: `Thema ${i}`,
+    }));
+    const dominant: ShowdownFighterInput[] = [
+      {
+        partyId: 'champ',
+        percent: 80,
+        byTopic: Object.fromEntries(topicsLong.map((t) => [t.id, 90])),
+      },
+      {
+        partyId: 'challenger',
+        percent: 40,
+        byTopic: Object.fromEntries(topicsLong.map((t) => [t.id, 30])),
+      },
+    ];
+    const script = buildShowdownScript(dominant, topicsLong, { seed: 'fair-1' });
+    const moves = script.events
+      .filter((e) => e.type === 'attack' && e.attackerId === 'champ')
+      .map((e) => (e.type === 'attack' ? e.move : ''));
+    expect(moves.length).toBe(12);
+    const counts = new Map<string, number>();
+    for (const m of moves) counts.set(m, (counts.get(m) ?? 0) + 1);
+    for (const m of SHOWDOWN_MOVES) {
+      expect(counts.get(m) ?? 0).toBeGreaterThanOrEqual(2);
+      expect(counts.get(m) ?? 0).toBeLessThanOrEqual(2);
+    }
+    // Jede Figur spielt über mehrere Seeds hinweg alle Moves.
+    const seen = new Map<string, Set<string>>();
+    for (let seed = 0; seed < 40; seed++) {
+      const s = buildShowdownScript(five, topics, { seed });
+      for (const ev of s.events) {
+        if (ev.type !== 'attack') continue;
+        const set = seen.get(ev.attackerId) ?? new Set<string>();
+        set.add(ev.move);
+        seen.set(ev.attackerId, set);
+      }
+    }
+    for (const id of ['p1', 'p2', 'p3', 'p4', 'p5']) {
+      expect(seen.get(id)?.size).toBe(SHOWDOWN_MOVES.length);
+    }
+    // Pro Figur unterscheiden sich die Häufigkeiten der Moves um höchstens 1.
+    for (let seed = 0; seed < 10; seed++) {
+      const s = buildShowdownScript(five, topics, { seed });
+      const perFighter = new Map<string, Map<string, number>>();
+      for (const ev of s.events) {
+        if (ev.type !== 'attack') continue;
+        const counts = perFighter.get(ev.attackerId) ?? new Map<string, number>();
+        counts.set(ev.move, (counts.get(ev.move) ?? 0) + 1);
+        perFighter.set(ev.attackerId, counts);
+      }
+      for (const counts of perFighter.values()) {
+        const values = SHOWDOWN_MOVES.map((m) => counts.get(m) ?? 0);
+        expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('K.O.-Events haben deterministische Ragdoll-Stile (launch/crumple)', () => {
+    const styles = new Set<string>();
+    for (let seed = 0; seed < 12; seed++) {
+      const script = buildShowdownScript(five, topics, { seed });
+      const kos = script.events.filter((e) => e.type === 'ko');
+      expect(kos.length).toBe(4);
+      for (const ko of kos) {
+        if (ko.type !== 'ko') continue;
+        expect(SHOWDOWN_KO_STYLES).toContain(ko.koStyle);
+        styles.add(ko.koStyle);
+      }
+      expect(buildShowdownScript(five, topics, { seed }).events).toEqual(script.events);
+    }
+    expect(styles.has('ko_launch')).toBe(true);
+    expect(styles.has('ko_crumple')).toBe(true);
   });
 });
 

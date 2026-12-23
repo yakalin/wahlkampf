@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useReducedMotion } from 'motion/react';
 import { computeMatches, type GroupPartyMatch } from '@wk/matching';
@@ -12,10 +12,9 @@ import { useContent } from '../lib/content';
 import { useSolo } from '../lib/soloStore';
 import { Button, ButtonLink, Card, Page, cx } from '../ui';
 import type { ResolvedFighter } from '../features/showdown/Arena';
-import { ShowdownPlayer } from '../features/showdown/ShowdownPlayer';
 import { ResultBoard } from '../features/showdown/ResultBoard';
 import { ReducedSequence } from '../features/showdown/ReducedSequence';
-import { ShowdownSfx } from '../features/showdown/sfx';
+import { ShowdownStage } from '../features/showdown3d';
 
 type FighterStyle = 'person' | 'logo';
 
@@ -68,10 +67,6 @@ export default function Showdown() {
   const [replayKey, setReplayKey] = useState(0);
   const [wasReduced, setWasReduced] = useState(false);
 
-  const sfxRef = useRef<ShowdownSfx | null>(null);
-  if (!sfxRef.current) sfxRef.current = new ShowdownSfx(true);
-  const sfx = sfxRef.current;
-
   // Gruppenmodus: Daten aus der sessionStorage laden (vom Host abgelegt)
   useEffect(() => {
     setPhase('preview');
@@ -90,15 +85,6 @@ export default function Showdown() {
       setGroupState({ status: 'error' });
     }
   }, [mode]);
-
-  // Audio-Instanz aufräumen + Ton-Schalter synchron halten
-  useEffect(() => {
-    const instance = sfxRef.current;
-    return () => instance?.dispose();
-  }, []);
-  useEffect(() => {
-    sfx.setEnabled(soundOn);
-  }, [soundOn, sfx]);
 
   const matches = useMemo(
     () => computeMatches(bundle, answers, weights),
@@ -130,6 +116,8 @@ export default function Showdown() {
     });
   }, [inputs, topicInputs, mode]);
 
+  const stageSeed = mode === 'group' ? 'plenum-group-showdown' : 'plenum-solo-showdown';
+
   const resolvedFighters = useMemo<ResolvedFighter[]>(
     () =>
       inputs.map((input) => {
@@ -149,25 +137,8 @@ export default function Showdown() {
     [inputs, bundle.fighters, party, fighterStyle],
   );
 
-  const arenaFighters = useMemo<ResolvedFighter[]>(() => {
-    if (!script) return [];
-    const byId = new Map(resolvedFighters.map((f) => [f.partyId, f]));
-    return script.introOrder
-      .map((id) => byId.get(id))
-      .filter((f): f is ResolvedFighter => Boolean(f));
-  }, [resolvedFighters, script]);
-
-  const toggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    if (next) sfx.unlock();
-    sfx.setEnabled(next);
-  };
-
   const start = () => {
     if (!script) return;
-    sfx.unlock();
-    sfx.setEnabled(soundOn);
     setWasReduced(reducedMotion);
     setReplayKey((k) => k + 1);
     setPhase(reducedMotion ? 'done' : 'playing');
@@ -175,8 +146,6 @@ export default function Showdown() {
 
   const replay = () => {
     if (!script) return;
-    sfx.unlock();
-    sfx.setEnabled(soundOn);
     setWasReduced(reducedMotion);
     setReplayKey((k) => k + 1);
     setPhase(reducedMotion ? 'done' : 'playing');
@@ -249,12 +218,13 @@ export default function Showdown() {
                         Wettkampf, keine Wahlempfehlung.
                       </p>
                       <p className="mt-2 text-sm leading-relaxed text-muted">
-                        In der Arcade-Arena treten die Parteien in einem Battle-Royale an: Jede
-                        Runde gehört zu einem Thema, die Figur mit höherer Themenübereinstimmung
-                        trifft, und der Schaden wächst mit dem Unterschied. Im Finale entscheidet
-                        das Gesamtranking – Gleichstände teilen sich den Rang. Es werden keine
-                        Fotos und keine nachgebauten Figuren verwendet; alle Figuren sind
-                        prozedural gezeichnete, stilisierte 2D-Charaktere.
+                        In der Arcade-Arena treten die Parteien in einem Battle-Royale im
+                        Plenarsaal-Ring an: Jede Runde gehört zu einem Thema, die Figur mit höherer
+                        Themenübereinstimmung trifft, und der Schaden wächst mit dem Unterschied. Im
+                        Finale entscheidet das Gesamtranking – Gleichstände teilen sich den Rang.
+                        Es werden keine Fotos und keine nachgebauten Figuren verwendet; alle
+                        Kämpfer:innen sind prozedural aus den Inhaltsdaten erzeugte, stilisierte
+                        3D-Karikaturen bzw. neutrale Partei-Dummies. Die Physik ist reine Optik.
                       </p>
                     </div>
 
@@ -274,7 +244,7 @@ export default function Showdown() {
                       </Button>
                       <Button
                         variant="secondary"
-                        onClick={toggleSound}
+                        onClick={() => setSoundOn((v) => !v)}
                         aria-pressed={soundOn}
                         aria-label={soundOn ? 'Ton ausschalten' : 'Ton einschalten'}
                       >
@@ -330,15 +300,15 @@ export default function Showdown() {
               </div>
             )}
 
-            {phase !== 'preview' && !wasReduced && (
-              <ShowdownPlayer
+            {phase === 'playing' && !wasReduced && (
+              <ShowdownStage
                 key={replayKey}
-                script={script}
-                fighters={arenaFighters}
-                sfx={sfx}
-                soundOn={soundOn}
-                onToggleSound={toggleSound}
-                onFinish={finish}
+                inputs={inputs}
+                seed={stageSeed}
+                fighterMode={fighterStyle}
+                sound={soundOn}
+                controls
+                onFinished={finish}
               />
             )}
 

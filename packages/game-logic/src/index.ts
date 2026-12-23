@@ -73,6 +73,28 @@ export interface ShowdownPlacement {
   tie: boolean;
 }
 
+/** Verfügbare Schlag-/Trittarten im Arcade-Showdown. */
+export const SHOWDOWN_MOVES = ['jab', 'hook', 'uppercut', 'kick', 'spin_kick', 'body_slam'] as const;
+export type ShowdownMove = (typeof SHOWDOWN_MOVES)[number];
+
+/** Reaktion des Getroffenen, abgestuft nach Schaden. */
+export const SHOWDOWN_REACTIONS = ['stagger', 'knockback', 'knockdown'] as const;
+export type ShowdownReaction = (typeof SHOWDOWN_REACTIONS)[number];
+
+/** Ragdoll-Variante eines K.O.-Events. */
+export const SHOWDOWN_KO_STYLES = ['ko_launch', 'ko_crumple'] as const;
+export type ShowdownKoStyle = (typeof SHOWDOWN_KO_STYLES)[number];
+
+/**
+ * Reaktion deterministisch aus dem Schaden: leichter Treffer → Stagger,
+ * mittlerer Treffer → Knockback, schwerer Treffer → Knockdown (Ragdoll).
+ */
+export function reactionForDamage(damage: number): ShowdownReaction {
+  if (damage >= 14) return 'knockdown';
+  if (damage >= 8) return 'knockback';
+  return 'stagger';
+}
+
 export type ShowdownEvent =
   | { type: 'intro'; text: string; order: string[] }
   | {
@@ -92,6 +114,10 @@ export type ShowdownEvent =
       attackerId: string;
       defenderId: string;
       damage: number;
+      /** Schlag-/Trittart (deterministisch, für alle Figuren gleich verteilt) */
+      move: ShowdownMove;
+      /** Treffer-Reaktion (abhängig vom Schaden) */
+      reaction: ShowdownReaction;
       topicValues: Record<string, number | null>;
       overall: Record<string, number | null>;
       hpAfter: Record<string, number>;
@@ -115,6 +141,8 @@ export type ShowdownEvent =
       fighterId: string;
       rank: number | null;
       percent: number | null;
+      /** Ragdoll-Stil: durch die Seile geschleudert oder in sich zusammengesackt */
+      koStyle: ShowdownKoStyle;
       hpAfter: Record<string, number>;
       text: string;
     }
@@ -256,6 +284,23 @@ export function buildShowdownScript(
   );
   const introIndex = new Map(introOrder.map((id, i) => [id, i]));
   const byId = new Map(uniqueFighters.map((f) => [f.partyId, f]));
+
+  // Eigenständiger Zufallsstrom für Moves/KO-Stile, damit die bisherige
+  // Intro-/KO-Text-Sequenz unverändert deterministisch bleibt.
+  const styleRng = mulberry32(hashSeed(`${seed}:style`));
+  // Jede Figur erhält ihr eigenes, gemischtes Deck aus allen sechs Moves und
+  // spielt es reihum ab → über alle Figuren gleichmäßige Verteilung (Gleichbehandlung).
+  const moveDecks = new Map<string, ShowdownMove[]>();
+  const moveCounts = new Map<string, number>();
+  for (const id of introOrder) moveDecks.set(id, shuffle(SHOWDOWN_MOVES, styleRng));
+  const nextMove = (fighterId: string): ShowdownMove => {
+    const deck = moveDecks.get(fighterId) ?? SHOWDOWN_MOVES;
+    const used = moveCounts.get(fighterId) ?? 0;
+    moveCounts.set(fighterId, used + 1);
+    return deck[used % deck.length]!;
+  };
+  const nextKoStyle = (): ShowdownKoStyle =>
+    styleRng() < 0.5 ? 'ko_launch' : 'ko_crumple';
 
   const overall: Record<string, number | null> = {};
   for (const f of uniqueFighters) overall[f.partyId] = f.percent;
@@ -422,6 +467,8 @@ export function buildShowdownScript(
         attackerId: r.attackerId,
         defenderId: r.defenderId,
         damage,
+        move: nextMove(r.attackerId),
+        reaction: reactionForDamage(damage),
         topicValues: { ...r.topicValues },
         overall: { ...overall },
         hpAfter: { ...liveHp },
@@ -478,6 +525,7 @@ export function buildShowdownScript(
       fighterId: id,
       rank: null,
       percent: null,
+      koStyle: nextKoStyle(),
       hpAfter: { ...finaleHp },
       text: SHOWDOWN_TEXTS.unrankedKo,
     });
@@ -510,6 +558,7 @@ export function buildShowdownScript(
         fighterId: id,
         rank,
         percent,
+        koStyle: nextKoStyle(),
         hpAfter: { ...finaleHp },
         text: koText,
       });
