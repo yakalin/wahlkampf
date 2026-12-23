@@ -67,13 +67,16 @@ intro:
       duration: 6
       kind: context
       heading: "Überleitung"
-      text: "Zwei Thesen zu Wirtschaft und Steuern stehen bereit."
-      narration: "Jetzt bist du dran: Gleich folgen zwei Thesen zu Wirtschaft und Steuern."
+      text: "Fünf Thesen zu Wirtschaft und Steuern stehen bereit."
+      narration: "Jetzt bist du dran: Gleich folgen fünf Thesen zu Wirtschaft und Steuern."
 theses:
   - wirtschaft-01
   - wirtschaft-02
+  - wirtschaft-03
+  - wirtschaft-04
+  - wirtschaft-05
 quiz:
   - wirtschaft-q1
 next_topics:
   - klima
-  - rente
+  - sicherheit

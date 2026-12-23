@@ -63,3 +63,16 @@
   explanation: "5G bezeichnet die fünfte Generation des Mobilfunkstandards."
   source: bnetza-5g
   time_limit: 20
+- id: "sicherheit-q1"
+  topic: "sicherheit"
+  type: estimate
+  question: "Wie viele Mitgliedstaaten hat die NATO?"
+  answer: 32
+  min: 20
+  max: 40
+  step: 1
+  unit: "Mitgliedstaaten"
+  tolerance: 1
+  explanation: "Seit dem Beitritt Schwedens im Jahr 2024 gehören der NATO 32 Staaten an."
+  source: nato-members
+  time_limit: 20

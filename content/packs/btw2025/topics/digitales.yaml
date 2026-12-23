@@ -60,13 +60,16 @@ intro:
       duration: 6
       kind: context
       heading: "Überleitung"
-      text: "Gleich folgen zwei Thesen zu Digitalisierung und Bildung."
-      narration: "Bild dir deine Meinung: Gleich kommen zwei Thesen zu Digitalisierung und Bildung."
+      text: "Gleich folgen fünf Thesen zu Digitalisierung und Bildung."
+      narration: "Bild dir deine Meinung: Gleich kommen fünf Thesen zu Digitalisierung und Bildung."
 theses:
   - digitales-01
   - digitales-02
+  - digitales-03
+  - digitales-04
+  - digitales-05
 quiz:
   - digitales-q1
 next_topics:
-  - wirtschaft
   - klima
+  - sicherheit

@@ -69,11 +69,14 @@ intro:
       duration: 6
       kind: context
       heading: "Überleitung"
-      text: "Gleich folgen zwei Thesen zu Klima und Energie."
-      narration: "Bild dir deine Meinung: Jetzt kommen zwei Thesen zu Klima und Energie."
+      text: "Gleich folgen fünf Thesen zu Klima und Energie."
+      narration: "Bild dir deine Meinung: Jetzt kommen fünf Thesen zu Klima und Energie."
 theses:
   - klima-01
   - klima-02
+  - klima-03
+  - klima-04
+  - klima-05
 quiz:
   - klima-q1
 next_topics:

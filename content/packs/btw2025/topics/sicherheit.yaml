@@ -1,0 +1,84 @@
+id: "sicherheit"
+title: "Sicherheit & Verteidigung"
+subtitle: "Bündnis, Wehrdienst, Überwachung"
+color: "#64748b"
+icon: "🛡️"
+intro:
+  scenes:
+    - type: title
+      duration: 5
+      title: "Sicherheit & Verteidigung"
+      subtitle: "Bündnis, Wehrdienst, Überwachung"
+      narration: "Willkommen im Themenraum Sicherheit und Verteidigung. Wie soll Deutschland auf Bedrohungen reagieren – militärisch, diplomatisch und im Inneren?"
+    - type: text
+      duration: 8
+      kind: context
+      heading: "Worum es geht"
+      text: "Der russische Angriff auf die Ukraine hat Sicherheitspolitik wieder ins Zentrum gerückt. Es geht um Bundeswehr und Wehrdienst, Bündnisse, Waffenlieferungen sowie polizeiliche Überwachung."
+      narration: "Verteidigung, Bündnisse und innere Sicherheit betreffen Grundrechte, Haushalt und Deutschlands Rolle in Europa."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "32"
+      label: "Mitgliedstaaten der NATO seit dem Beitritt Schwedens im Jahr 2024"
+      source: nato-members
+      narration: "Seit Schwedens Beitritt 2024 gehören der NATO 32 Staaten an."
+    - type: chart
+      duration: 8
+      chart: line
+      title: "Mitgliedstaaten der NATO"
+      unit: "Staaten"
+      source: nato-members
+      data:
+        - label: "2019"
+          value: 29
+        - label: "2020"
+          value: 30
+        - label: "2022"
+          value: 30
+        - label: "2023"
+          value: 31
+        - label: "2024"
+          value: 32
+      narration: "Die Zahl der NATO-Mitglieder stieg von 29 im Jahr 2019 auf 32 im Jahr 2024."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "seit 2011"
+      label: "Die allgemeine Wehrpflicht ist in Deutschland ausgesetzt; Artikel 12a des Grundgesetzes ermöglicht sie weiterhin."
+      source: gg-12a
+      narration: "Die allgemeine Wehrpflicht ist seit 2011 ausgesetzt, bleibt im Grundgesetz aber verankert."
+    - type: text
+      duration: 8
+      kind: interpretation
+      heading: "Einordnung"
+      text: "Wie viel Militär, welche Bündnisse und welche Eingriffsbefugnisse der Sicherheitsbehörden nötig sind, wird unterschiedlich bewertet. Sicherheit und Freiheit müssen dabei gegeneinander abgewogen werden."
+      narration: "Über das richtige Maß an Verteidigung und Überwachung gibt es unterschiedliche Auffassungen."
+    - type: positions
+      duration: 10
+      heading: "Positionen im Spektrum"
+      items:
+        - label: "Abschreckung und Bündnis"
+          text: "Bundeswehr und NATO stärken, Waffenlieferungen fortsetzen und Sicherheitsbehörden ausbauen."
+        - label: "Europäisch und kontrolliert"
+          text: "Verteidigung europäisch abstimmen, Wehrdienst freiwillig halten und Überwachung rechtlich begrenzen."
+        - label: "Diplomatie und Freiheit"
+          text: "Waffenlieferungen beenden, Rüstung reduzieren und Grundrechte gegenüber Überwachung schützen."
+      narration: "Die Positionen reichen von Abschreckung und Bündnistreue über europäische Abstimmung bis zu Abrüstung und zivilem Schutz."
+    - type: text
+      duration: 6
+      kind: context
+      heading: "Überleitung"
+      text: "Gleich folgen fünf Thesen zu Sicherheit und Verteidigung."
+      narration: "Bild dir deine Meinung: Gleich folgen fünf Thesen zu Sicherheit und Verteidigung."
+theses:
+  - sicherheit-01
+  - sicherheit-02
+  - sicherheit-03
+  - sicherheit-04
+  - sicherheit-05
+quiz:
+  - sicherheit-q1
+next_topics:
+  - wirtschaft
+  - digitales

@@ -60,11 +60,14 @@ intro:
       duration: 6
       kind: context
       heading: "Überleitung"
-      text: "Am Ende entscheidest du selbst. Gleich folgen zwei Thesen zur Migration."
-      narration: "Bild dir deine eigene Meinung! Gleich folgen zwei Thesen zur Migration."
+      text: "Am Ende entscheidest du selbst. Gleich folgen fünf Thesen zur Migration."
+      narration: "Bild dir deine eigene Meinung! Gleich folgen fünf Thesen zur Migration."
 theses:
   - migration-01
   - migration-02
+  - migration-03
+  - migration-04
+  - migration-05
 quiz:
   - migration-q1
 next_topics:

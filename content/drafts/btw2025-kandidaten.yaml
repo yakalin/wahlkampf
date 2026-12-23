@@ -1,0 +1,2602 @@
+- id: migration-k01
+  topic: migration
+  statement: Deutschland soll Asylsuchende an den Grenzen auch ohne Zustimmung der Nachbarstaaten zurückweisen.
+  core: true
+  explainer: Nach dem Asylrecht und dem Schengen-System sind Grenzkontrollen und Zurückweisungen an Bedingungen geknüpft. Politisch ist umstritten, ob nationale Alleingänge an den Grenzen rechtlich und praktisch möglich sind.
+  pro:
+    - Stärkere Grenzkontrollen sollen unkontrollierte Einreisen begrenzen.
+    - Befürworter sehen darin ein Zeichen, dass der Staat seine Grenzen schützt.
+    - Eine schnelle Entscheidung an der Grenze könne lange Verfahren vermeiden.
+  contra:
+    - Zurückweisungen ohne Abstimmung mit Nachbarstaaten sind rechtlich und europäisch umstritten.
+    - Kritiker warnen vor einer Belastung der Beziehungen zu Nachbarländern.
+    - Humanitäre Organisationen halten Grenzschließungen für unvereinbar mit dem Schutz von Geflüchteten.
+  sources:
+    - bamf-asyl-2025
+    - gg-asyl-16a
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm den Zustrom begrenzen und Zurückweisungen an den deutschen Grenzen konsequent durchsetzen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm eine strikte Grenzsicherung und die Zurückweisung von Asylsuchenden an den deutschen Grenzen.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD lehnt laut Wahlprogramm nationale Alleingänge bei Zurückweisungen ab und setzt auf europäisch abgestimmte Grenzverfahren. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen lehnen laut Wahlprogramm nationale Grenzschließungen und pauschale Zurückweisungen ab. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke kritisiert Zurückweisungen an den Grenzen laut Wahlprogramm als Verstoß gegen das Asylrecht und lehnt sie ab.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: migration-01
+- id: migration-k02
+  topic: migration
+  statement: Abschiebungen sollen auch ohne vorherige Ankündigung an die Betroffenen vollzogen werden dürfen.
+  core: false
+  explainer: Abschiebungen werden in der Regel angekündigt, damit Betroffene rechtliche Schritte prüfen können. Ob eine Abschiebung ohne Ankündigung zulässig sein soll, wird kontrovers diskutiert.
+  pro:
+    - Vorangekündigte Abschiebungen könnten dazu führen, dass Betroffene untertauchen.
+    - Ein konsequenter Vollzug stärke die Akzeptanz des Aufenthaltsrechts.
+    - Behörden könnten so rechtskräftige Ausreisepflichten wirksamer durchsetzen.
+  contra:
+    - Ohne Ankündigung bliebe kaum Zeit für Rechtsmittel und Härtefallprüfungen.
+    - Familien mit Kindern und Kranke könnten unvorbereitet betroffen sein.
+    - Rechtsstaatliche Verfahren setzen transparente Abläufe voraus.
+  sources:
+    - bamf-asyl-2025
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm Abschiebungen konsequenter und schneller vollziehen, auch ohne lange Vorankündigung. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm einen konsequenten Vollzug von Abschiebungen und lehnt lange Vorlaufzeiten ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Das SPD-Wahlprogramm legt eine Abschiebung ohne Ankündigung nicht eindeutig fest; die Partei betont zugleich rechtsstaatliche Verfahren und Härtefallprüfungen.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen verlangen laut Wahlprogramm rechtsstaatliche und angekündigte Abschiebeverfahren sowie Schutz für Härtefälle. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm Abschiebungen als grundsätzlich problematisch ab und fordert Bleibeperspektiven.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: migration-02
+- id: migration-k03
+  topic: migration
+  statement: Der Sprachnachweis für den Ehegattennachzug soll abgeschafft werden.
+  core: false
+  explainer: Für den Nachzug von Ehepartnern aus dem Ausland ist grundsätzlich ein Nachweis einfacher Deutschkenntnisse nötig. Ob diese Hürde Integration fördert oder unnötig Familien trennt, ist umstritten.
+  pro:
+    - Sprachkurse im Herkunftsland seien oft teuer und schwer erreichbar.
+    - Der Nachweis treffe besonders Familien mit geringem Einkommen.
+    - Integration lasse sich nach der Einreise wirksamer fördern.
+  contra:
+    - Sprachkenntnisse erleichtern die Integration und den Arbeitsmarktzugang von Anfang an.
+    - Der Nachweis wirke gegen Missbrauch bei Eheschließungen.
+    - Die Anforderungen seien mit Integrationskursen erfüllbar.
+  sources:
+    - bamf-asyl-2025
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU halten laut Wahlprogramm an Integrationsanforderungen und Sprachkenntnissen beim Familiennachzug fest.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD will laut Wahlprogramm den Familiennachzug stärker begrenzen und lehnt Erleichterungen ab.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD setzt laut Wahlprogramm auf Integrationskurse und hält an bestehenden Sprachvoraussetzungen fest. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm Hürden beim Familiennachzug abbauen, darunter den Sprachnachweis vor der Einreise. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm, den Familiennachzug zu erleichtern und Sprachnachweise im Ausland abzuschaffen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: migration-03
+- id: migration-k04
+  topic: migration
+  statement: Ausländer aus Drittstaaten sollen bei Kommunalwahlen in Deutschland wählen dürfen.
+  core: true
+  explainer: Bei Kommunalwahlen dürfen EU-Bürgerinnen und EU-Bürger hier wählen. Menschen aus Drittstaaten ist das bislang nicht möglich. Die Debatte dreht sich um Teilhabe durch Wahlrecht und dessen Voraussetzungen.
+  pro:
+    - Wer hier lebt und Steuern zahlt, sollte bei lokalen Entscheidungen mitbestimmen.
+    - Kommunale Themen betreffen alle Einwohner unmittelbar.
+    - Das Wahlrecht könne Integration und demokratische Bindung stärken.
+  contra:
+    - Das Wahlrecht sei mit der Staatsbürgerschaft verbunden.
+    - Ein kommunales Wahlrecht für Drittstaatsangehörige könne Anreize zur Einbürgerung verringern.
+    - Verfassungsrechtliche Maßstäbe müssten beachtet werden.
+  sources:
+    - bamf-asyl-2025
+    - gg-asyl-16a
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm ein Kommunalwahlrecht für Ausländer aus Drittstaaten ab. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm ein Wahlrecht für Ausländer ohne deutsche Staatsbürgerschaft entschieden ab.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Das SPD-Wahlprogramm nennt kein kommunales Wahlrecht für Drittstaatsangehörige; die Partei betont Integrations- und Einbürgerungspolitik. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen fordern laut Wahlprogramm ein kommunales Wahlrecht für alle hier lebenden Menschen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm ein kommunales Wahlrecht für Ausländer ohne EU-Staatsangehörigkeit.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: migration-04
+- id: migration-k05
+  topic: migration
+  statement: Asylsuchende sollen bereits während eines laufenden Asylverfahrens stärker in den Arbeitsmarkt integriert werden.
+  core: false
+  explainer: Ob Asylsuchende arbeiten dürfen, hängt von Aufenthaltsstatus und Wartezeiten ab. Betriebe und Kommunen sehen darin eine Chance gegen Arbeitskräftemangel, während andere Zuwanderung nicht über diesen Weg öffnen wollen.
+  pro:
+    - Frühe Arbeit erleichtert Integration und verringert staatliche Unterstützung.
+    - Betriebe können dringend gesuchte Arbeitskräfte gewinnen.
+    - Wer arbeitet, lernt schneller Sprache und Abläufe.
+  contra:
+    - Arbeitsmigration könnte falsche Anreize für Asylbewerber setzen.
+    - Integration in Arbeit setzt zuerst Klärung des Aufenthaltsstatus voraus.
+    - Eine Ausweitung kann Kommunen und Verwaltung zusätzlich belasten.
+  sources:
+    - bamf-asyl-2025
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU wollen laut Wahlprogramm Asylverfahren beschleunigen und Integration in Arbeit fördern, ohne den Arbeitsmarkt für alle Asylsuchenden zu öffnen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine Erwerbstätigkeit von Asylsuchenden als Integrationsweg ab und stellt die Rückführung in den Vordergrund. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm Asylsuchende schneller in Arbeit vermitteln und bestehende Arbeitsverbote abbauen.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen fordern laut Wahlprogramm, Arbeitsverbote für Asylsuchende abzuschaffen und den Zugang zum Arbeitsmarkt zu erleichtern.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm ein Recht auf Arbeit für Geflüchtete und den Abbau von Arbeitsverboten.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: migration-05
+- id: migration-k06
+  topic: migration
+  statement: Deutschland soll die Genfer Flüchtlingskonvention nicht mehr anwenden.
+  core: false
+  explainer: Die Genfer Flüchtlingskonvention von 1951 verpflichtet Deutschland zum Schutz von Flüchtlingen. Ob das Abkommen reformiert oder nicht mehr angewendet werden soll, ist eine Grundsatzfrage der Migrationspolitik.
+  pro:
+    - Befürworter wollen die Flüchtlingspolitik national neu ausrichten.
+    - Das Abkommen sei auf die Welt von 1951 zugeschnitten.
+    - So ließen sich Schutzverfahren stärker begrenzen.
+  contra:
+    - Die Konvention sichert den Kern des internationalen Flüchtlingsschutzes.
+    - Ein Rückzug beschädige Deutschlands internationale Glaubwürdigkeit.
+    - Nationale Alleingänge lösten globale Fluchtursachen nicht.
+  sources:
+    - bamf-asyl-2025
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU bekennen sich laut Wahlprogramm zum Flüchtlingsschutz auf Grundlage internationaler Verpflichtungen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD will laut Wahlprogramm die Genfer Flüchtlingskonvention nicht mehr unverändert anwenden und fordert eine grundlegende Neuausrichtung. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD hält laut Wahlprogramm an der Genfer Flüchtlingskonvention fest.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen verteidigen laut Wahlprogramm die Genfer Flüchtlingskonvention.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke hält laut Wahlprogramm am Schutz der Genfer Flüchtlingskonvention fest.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: migration-k07
+  topic: migration
+  statement: Der Familiennachzug zu subsidiär Schutzberechtigten soll dauerhaft ausgesetzt bleiben.
+  core: false
+  explainer: Subsidiär Schutzberechtigte sind nicht als Flüchtlinge anerkannt, genießen aber Schutz vor Gefahr im Herkunftsland. Für ihre Familienangehörigen gelten besondere Hürden; ob der Nachzug dauerhaft ausgesetzt bleiben soll, ist strittig.
+  pro:
+    - Begrenzung des Familiennachzugs soll Kommunen entlasten.
+    - Die Regelung schaffe Klarheit statt befristeter Sonderregeln.
+    - Integration konzentriere sich so auf bereits anerkannte Flüchtlinge.
+  contra:
+    - Familienzusammenführung ist ein wichtiger Teil gelungener Integration.
+    - Dauerhafte Trennung belaste Kinder und Betroffene.
+    - Menschenrechtlich sei der Nachzug schwer zu begründen.
+  sources:
+    - bamf-asyl-2025
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm den Familiennachzug zu subsidiär Schutzberechtigten weiter begrenzen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD lehnt laut Wahlprogramm einen Familiennachzug für subsidiär Schutzberechtigte ab.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD will laut Wahlprogramm Familienangehörige von subsidiär Schutzberechtigten stärker berücksichtigen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen fordern laut Wahlprogramm einen verlässlichen Familiennachzug auch für subsidiär Schutzberechtigte.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke fordert laut Wahlprogramm unbeschränkten Familiennachzug.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: migration-k08
+  topic: migration
+  statement: Ausländische Fachkräfte sollen über ein Punktesystem gezielt angeworben werden.
+  core: false
+  explainer: Mit einem Punktesystem nach kanadischem Vorbild sollen Kriterien wie Ausbildung, Berufserfahrung und Sprache die Zuwanderung von Fachkräften steuern.
+  pro:
+    - Ein transparenteres System kann Auswahl und Verfahren beschleunigen.
+    - Deutschland konkurriert international um qualifizierte Arbeitskräfte.
+    - Klare Kriterien erleichtern Behörden und Betrieben die Orientierung.
+  contra:
+    - Das System könne bürokratischer werden als die bestehende Fachkräftezuwanderung.
+    - Punkte erfassen nicht, wo Arbeitskräfte tatsächlich gebraucht werden.
+    - Andere Herkunftsländer können auf dieselben Fachkräfte angewiesen sein.
+  sources:
+    - bamf-asyl-2025
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm die Fachkräftezuwanderung steuern und an klaren Kriterien ausrichten. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: neutral
+      justification: Die AfD betont laut Wahlprogramm Begrenzung und Rückkehr statt arbeitsmarktorientierter Zuwanderung; ein Punktesystem wird nicht eindeutig gefordert. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD befürwortet laut Wahlprogramm ein an Kriterien orientiertes Fachkräfteeinwanderungsrecht. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm den Zugang von Fachkräften erleichtern und bürokratische Hürden abbauen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: neutral
+      justification: Das Wahlprogramm der Linken legt kein Punktesystem für Fachkräftezuwanderung als eigene Forderung fest. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: migration-k09
+  topic: migration
+  statement: Geflüchtete sollen einen Rechtsanspruch auf einen Integrationskurs erhalten.
+  core: false
+  explainer: Integrationskurse vermitteln Deutsch und Grundwissen über das Leben in Deutschland. Ein Rechtsanspruch würde Teilnahmemöglichkeiten verbindlicher sichern.
+  pro:
+    - Ein Anspruch erhöht Verbindlichkeit und Planbarkeit für Teilnehmende.
+    - Sprachkurse sind die Grundlage für Arbeit und Teilhabe.
+    - Träger könnten Kurse langfristiger planen.
+  contra:
+    - Es fehlen bereits Lehrkräfte und Kursplätze.
+    - Ein Anspruch ohne ausreichendes Angebot bleibe wenig wirksam.
+    - Priorität verdienten die Beschleunigung von Verfahren.
+  sources:
+    - bamf-asyl-2025
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU wollen laut Wahlprogramm Integrationskurse ausbauen, ohne einen individuellen Rechtsanspruch zu fordern. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine dahingehende Ausweitung staatlicher Integrationsangebote ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm den Zugang zu Integrationskursen verbindlich sichern. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen fordern laut Wahlprogramm einen Rechtsanspruch auf Integrationskurse. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke will laut Wahlprogramm Integrationskurse als Rechtsanspruch absichern. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: migration-k10
+  topic: migration
+  statement: Asylverfahren sollen künftig in Drittstaaten außerhalb der EU durchgeführt werden.
+  core: false
+  explainer: Mehrere EU-Staaten prüfen, Asylverfahren in Partnerstaaten außerhalb der EU auszulagern. Das wirft Fragen zu Rechtsschutz, Standards und Verantwortung auf.
+  pro:
+    - Verfahren außerhalb der EU könnten Schlepper-Routen unterbrechen.
+    - Entlastung der Kommunen und Asylbehörden im Inland wird erhofft.
+    - Kooperationen mit Partnerstaaten könnten Schutz vor Ort stärken.
+  contra:
+    - Rechtsschutz und menschenrechtliche Standards wären schwer zu gewährleisten.
+    - Die Vereinbarkeit mit EU-Recht und der Flüchtlingskonvention ist umstritten.
+    - Kritiker halten die Pläne für teuer und abschreckend statt lösungsorientiert.
+  sources:
+    - bamf-asyl-2025
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU fordern laut Wahlprogramm verstärkt Asylverfahren in sicheren Drittstaaten.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD will laut Wahlprogramm Asylverfahren vollständig in Drittstaaten auslagern. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD lehnt laut Wahlprogramm eine Auslagerung der Asylverfahren in Drittstaaten ab. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen lehnen laut Wahlprogramm Asylverfahren in Drittstaaten ab. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm die Auslagerung von Asylverfahren ab.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: wirtschaft-k01
+  topic: wirtschaft
+  statement: Die Schuldenbremse des Grundgesetzes soll gelockert werden, um zusätzliche öffentliche Investitionen zu ermöglichen.
+  core: true
+  explainer: Die Schuldenbremse begrenzt die Nettokreditaufnahme von Bund und Ländern. Befürworter einer Lockerung wollen mehr Spielraum für Infrastruktur, Bildung und Klimaschutz; Gegner betonen Haushaltsdisziplin und Generationengerechtigkeit.
+  pro:
+    - Mehr Investitionen in Infrastruktur und Bildung können Wachstum stärken.
+    - Zinsgünstige Kredite seien langfristig günstiger als spätere Reparaturen.
+    - Der Staat müsse in der Krise handlungsfähig bleiben.
+  contra:
+    - Höhere Schulden belasten künftige Generationen und den Haushalt.
+    - Wachsende Zinsausgaben verdrängen andere Ausgaben.
+    - Spielräume könnten durch Umschichtungen statt neue Schulden entstehen.
+  sources:
+    - destatis-bip-2025
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU halten laut Wahlprogramm an der Schuldenbremse fest und wollen zusätzliche Spielräume über Wachstum und Prioritäten schaffen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD bekennt sich laut Wahlprogramm zur Schuldenbremse und lehnt ihre Lockerung ab.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm die Schuldenbremse reformieren, um mehr Investitionen in Infrastruktur und Bildung zu ermöglichen.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen plädieren laut Wahlprogramm für eine Reform der Schuldenbremse zugunsten von Zukunftsinvestitionen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke will laut Wahlprogramm die Schuldenbremse abschaffen oder dauerhaft aussetzen, um Investitionen zu finanzieren.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: wirtschaft-01
+- id: wirtschaft-k02
+  topic: wirtschaft
+  statement: Bei Pflichtverletzungen sollen Bürgergeld-Leistungen vollständig gestrichen werden können.
+  core: true
+  explainer: Das Bürgergeld sichert den Lebensunterhalt und verlangt Mitwirkung bei Arbeitssuche und Vermittlung. Bei Pflichtverletzungen sind Kürzungen möglich; ob der vollständige Wegfall zulässig sein soll, ist umstritten.
+  pro:
+    - Klare Sanktionen sichern die Akzeptanz der Grundsicherung.
+    - Mitwirkungspflichten müssten spürbare Folgen haben.
+    - Wer zumutbare Arbeit oder Termine verweigert, solle Konsequenzen tragen.
+  contra:
+    - Der vollständige Wegfall trifft auch Kinder und gefährdet Gesundheit und Wohnung.
+    - Kritiker sehen Sanktionen als unwirksam und bürokratisch an.
+    - Vermittlung brauche Förderung statt Druck.
+  sources:
+    - bundesagentur-arbeit-buergergeld
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm das Bürgergeld grundlegend reformieren und Sanktionen bei Pflichtverletzungen konsequent anwenden.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm schärfere Sanktionen bis zur Leistungsstreichung. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD hält laut Wahlprogramm an Sanktionen bei Pflichtverletzungen fest. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen lehnen laut Wahlprogramm vollständige Leistungsstreichungen ab und wollen Sanktionen zurückdrängen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke fordert laut Wahlprogramm die Abschaffung von Sanktionen im Bürgergeld.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: wirtschaft-02
+- id: wirtschaft-k03
+  topic: wirtschaft
+  statement: Die Vermögensteuer soll für sehr hohe Vermögen wieder eingeführt werden.
+  core: false
+  explainer: Die Vermögensteuer ist als Steuerart im Grundgesetz vorgesehen, wird aber seit 1997 nicht mehr erhoben. Ob sehr große Vermögen wieder direkt besteuert werden sollen, ist politisch umstritten.
+  pro:
+    - Sehr hohe Vermögen könnten stärker zur Finanzierung öffentlicher Aufgaben beitragen.
+    - Die Steuer kann der wachsenden Ungleichheit entgegenwirken.
+    - Verfassungsrechtliche Fragen lassen sich gesetzlich regeln.
+  contra:
+    - Die Steuer erfordert aufwendige Bewertungen und kann Investitionen belasten.
+    - Mittelständische Betriebe könnten durch Substanzbesteuerung betroffen sein.
+    - Alternativen wie höhere Einkommen- oder Erbschaftsteuern seien einfacher.
+  sources:
+    - bmf-steuern
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm die Wiedereinführung der Vermögensteuer ab.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine Vermögensteuer ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Das SPD-Wahlprogramm setzt auf höhere Einkommen- und Erbschaftsteuern und fordert die Vermögensteuer nicht ausdrücklich. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: neutral
+      justification: Das Wahlprogramm der Grünen setzt auf andere Steuerinstrumente; eine Vermögensteuer wird nicht als eigene Forderung geführt. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm eine Vermögensteuer für sehr hohe Vermögen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: wirtschaft-03
+- id: wirtschaft-k04
+  topic: wirtschaft
+  statement: Das Ehegattensplitting in der Einkommensteuer soll abgeschafft werden.
+  core: false
+  explainer: Das Ehegattensplitting begünstigt Paare mit unterschiedlich hohen Einkommen steuerlich. Kritiker sehen darin einen Anreiz für traditionelle Rollenverteilung; Befürworter verweisen auf die Anerkennung familiärer Arbeit.
+  pro:
+    - Abschaffung kann Erwerbsanreize besonders für Zweitverdienende stärken.
+    - Das Splitting begünstige vor allem Paare mit großen Einkommensunterschieden.
+    - Steuerliche Anreize sollten Familienform neutral behandeln.
+  contra:
+    - Das Splitting berücksichtigt Versorgung und Betreuung innerhalb der Familie.
+    - Eine Reform kann Familien mit niedrigem Einkommen belasten.
+    - Übergangslösungen und Ausgleich fordern hohe Komplexität.
+  sources:
+    - bmf-steuern
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU halten laut Wahlprogramm am Ehegattensplitting fest.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD hält laut Wahlprogramm am Ehegattensplitting als familienpolitischem Instrument fest. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Das SPD-Wahlprogramm setzt auf Entlastung von Familien, ohne das Ehegattensplitting vollständig abzuschaffen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen fordern laut Wahlprogramm die Abschaffung des Ehegattensplittings zugunsten anderer Familienentlastungen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke will laut Wahlprogramm das Ehegattensplitting abschaffen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: wirtschaft-04
+- id: wirtschaft-k05
+  topic: wirtschaft
+  statement: Die 40-Stunden-Woche soll bei vollem Lohnausgleich verkürzt werden.
+  core: false
+  explainer: Die gesetzliche und tarifliche Regelmäßige Arbeitszeit liegt heute meist bei 40 Wochenstunden. Gewerkschaften und Parteien diskutieren Arbeitszeitverkürzung als Mittel für Gesundheit, Vereinbarkeit und Arbeitsmarkt.
+  pro:
+    - Kürzere Arbeitszeiten können Gesundheit und Vereinbarkeit verbessern.
+    - Der technologische Fortschritt müsse allen zugutekommen.
+    - Kürzere Wochenarbeitszeit kann Arbeit gerechter verteilen.
+  contra:
+    - Die Tarifautonomie und betriebliche Vereinbarungen sollten entscheiden.
+    - Volle Lohnausgleichskosten können kleinere Betriebe überfordern.
+    - Fachkräftemangel spricht gegen eine starre gesetzliche Kürzung.
+  sources:
+    - destatis-bip-2025
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm eine gesetzliche Arbeitszeitverkürzung ab und setzen auf flexible Vereinbarungen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm staatliche Vorgaben zur Arbeitszeitverkürzung ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Das SPD-Wahlprogramm betont flexible Arbeitszeitmodelle und Tarifautonomie, ohne eine gesetzliche Kürzung der 40-Stunden-Woche zu fordern. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: neutral
+      justification: Die Grünen unterstützen Arbeitszeitverkürzung vor allem im Rahmen von Betrieben und Tarifverträgen; eine gesetzliche Vorgabe wird nicht gefordert. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm eine Arbeitszeitverkürzung bei vollem Lohnausgleich.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: wirtschaft-05
+- id: wirtschaft-k06
+  topic: wirtschaft
+  statement: Der gesetzliche Mindestlohn soll auf mindestens 15 Euro pro Stunde angehoben werden.
+  core: false
+  explainer: Über die Höhe des Mindestlohns entscheidet die Mindestlohnkommission. Die politische Debatte dreht sich darum, ob 15 Euro als Armutsgrenze nötig sind oder Arbeitsplätze gefährden.
+  pro:
+    - Höhere Löhne verbessern die Kaufkraft und reduzieren Armut trotz Vollzeitarbeit.
+    - Ein höherer Mindestlohn verringert den Druck auf Sozialleistungen.
+    - Viele Beschäftigte arbeiten in prekären Niedriglohnjobs.
+  contra:
+    - Betriebe könnten Arbeitsplätze verringern oder Preise erhöhen.
+    - Die Tarifautonomie und die Mindestlohnkommission sollten entscheiden.
+    - Kleine Betriebe und ländliche Regionen könnten stärker belastet werden.
+  sources:
+    - bmas-mindestlohn
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU wollen laut Wahlprogramm die Mindestlohnfestlegung der unabhängigen Kommission überlassen und lehnen eine politische Vorgabe von 15 Euro ab.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine politische Anhebung des Mindestlohns ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD fordert laut Wahlprogramm einen gesetzlichen Mindestlohn von mindestens 15 Euro pro Stunde.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen setzen sich laut Wahlprogramm für eine Anhebung des Mindestlohns auf 15 Euro ein.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm einen Mindestlohn von mindestens 15 Euro, perspektivisch mehr.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: wirtschaft-k07
+  topic: wirtschaft
+  statement: Die Körperschaftsteuer für Unternehmen soll gesenkt werden.
+  core: false
+  explainer: Die Körperschaftsteuer beträgt 15 Prozent des zu versteuernden Gewinns von Kapitalgesellschaften. Steuersenkungen sollen Investitionen anregen, verringern aber öffentliche Einnahmen.
+  pro:
+    - Niedrigere Unternehmenssteuern können Investitionen und Standortattraktivität stärken.
+    - Deutschland liegt international bei der Unternehmensbesteuerung im Mittelfeld.
+    - Wachstum kann zu höheren Steuereinnahmen insgesamt führen.
+  contra:
+    - Steuersenkungen verringern Einnahmen für öffentliche Aufgaben.
+    - Entlastungen kommen nicht automatisch bei Beschäftigten an.
+    - Gezielte Investitionsprämien seien wirksamer als pauschale Senkungen.
+  sources:
+    - bmf-steuern
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm Unternehmen steuerlich entlasten und die Körperschaftsteuer senken. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm niedrigere Unternehmenssteuern. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD lehnt laut Wahlprogramm pauschale Steuersenkungen für Unternehmen ab und setzt auf Investitionsanreize. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen lehnen laut Wahlprogramm eine allgemeine Senkung der Körperschaftsteuer ab. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm Steuersenkungen für Unternehmen ab und will hohe Gewinne stärker besteuern.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: wirtschaft-k08
+  topic: wirtschaft
+  statement: Der Spitzensteuersatz in der Einkommensteuer soll für hohe Einkommen angehoben werden.
+  core: false
+  explainer: Der Spitzensteuersatz von 42 Prozent greift ab mittleren bis höheren Einkommen; ab sehr hohen Einkommen gilt die Reichensteuer von 45 Prozent. Ob diese Sätze steigen sollen, ist umstritten.
+  pro:
+    - Starke Schultern könnten stärker zur Finanzierung öffentlicher Aufgaben beitragen.
+    - Die Steuerprogression kann Einkommensungleichheit abmildern.
+    - Steigende Einkommen der Spitzengruppe hätten von Politik profitiert.
+  contra:
+    - Hohe Grenzsteuersätze können Leistungsanreize und Investitionen verringern.
+    - Fachkräfte und Selbstständige könnten stärker belastet werden.
+    - Der Staat habe ein Ausgabenproblem, kein Einnahmenproblem.
+  sources:
+    - bmf-steuern
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm eine Anhebung des Spitzensteuersatzes ab.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm höhere Steuersätze für hohe Einkommen ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm Spitzenverdiener stärker besteuern.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen fordern laut Wahlprogramm höhere Steuersätze für sehr hohe Einkommen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke will laut Wahlprogramm den Spitzensteuersatz anheben und die Reichensteuer ausweiten.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: wirtschaft-k09
+  topic: wirtschaft
+  statement: Überstunden sollen steuer- und abgabenfrei gestellt werden.
+  core: false
+  explainer: Überstunden werden derzeit regulär besteuert und mit Sozialabgaben belegt. Eine Befreiung soll zusätzliche Arbeit attraktiver machen, begünstigt aber vor allem Beschäftigte mit höheren Einkommen.
+  pro:
+    - Steuerfreie Überstunden können Anreize für mehr Arbeit setzen.
+    - Betriebe mit Engpässen könnten so leichter zusätzliche Kapazität gewinnen.
+    - Beschäftigte hätten netto mehr von zusätzlicher Arbeit.
+  contra:
+    - Die Entlastung kommt vor allem Besserverdienenden zugute.
+    - Es entstehen Einnahmeausfälle bei Bund und Sozialversicherungen.
+    - Arbeitsschutz und Vereinbarkeit könnten leiden.
+  sources:
+    - bmf-steuern
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm Überstunden steuerlich begünstigen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm steuerfreie Überstunden. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD lehnt laut Wahlprogramm eine pauschale Steuerbefreiung von Überstunden ab. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen lehnen laut Wahlprogramm eine pauschale Steuerbefreiung von Überstunden ab. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm eine Steuerbefreiung von Überstunden als unsozial ab. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: wirtschaft-k10
+  topic: wirtschaft
+  statement: Deutschland soll aus dem Euro austreten und die D-Mark wieder einführen.
+  core: false
+  explainer: Deutschland nutzt den Euro als gemeinsame Währung. Ein Austritt würde Rückkehr zur nationalen Währung und eine grundlegende Neuordnung der Währungs- und Handelspolitik bedeuten.
+  pro:
+    - Befürworter erhoffen sich eine eigenständige Geldpolitik und Wechselkursflexibilität.
+    - Die D-Mark steht symbolisch für Preisstabilität.
+    - Rettungspolitik für andere Staaten ließe sich leichter ablehnen.
+  contra:
+    - Ein Austritt würde erhebliche Rechts- und Vertragsprobleme aufwerfen.
+    - Exporte und Ersparnisse sind eng an den Euro gebunden.
+    - Der europäische Binnenmarkt würde stark belastet.
+  sources:
+    - destatis-inflation-2025
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU bekennen sich laut Wahlprogramm zur europäischen Einigung und zum Euro.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm langfristig eine Abkehr vom Euro und die Rückkehr zu nationalen Währungen. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD bekennt sich laut Wahlprogramm zum Euro.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen bekennen sich laut Wahlprogramm zum Euro und zur europäischen Integration.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke tritt laut Wahlprogramm für europäische Kooperation und den Euro ein. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: klima-k01
+  topic: klima
+  statement: Das EU-Aus für neue Verbrenner ab 2035 soll bestehen bleiben und nicht aufgeweicht werden.
+  core: true
+  explainer: Die EU hat für neue Pkw ab 2035 eine vollständige Senkung der CO2-Emissionen beschlossen, was faktisch das Aus für reine Verbrenner bedeutet. Über E-Fuels und eine mögliche Revision wird diskutiert.
+  pro:
+    - Klarheit für die Autoindustrie erleichtert Investitionen in Elektromobilität.
+    - Der Verkehr muss einen Beitrag zu den Klimazielen leisten.
+    - Die EU-Vorgabe soll Planungssicherheit für Hersteller schaffen.
+  contra:
+    - Ohne robuste Ladeinfrastruktur könne der Umstieg scheitern.
+    - Verbrenner mit E-Fuels oder andere Antriebe würden unnötig ausgeschlossen.
+    - Die Vorgabe belaste Verbraucher und Industrie in der Transformation.
+  sources:
+    - eu-vo-2023-851
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU wollen laut Wahlprogramm das EU-Verbrenner-Aus zurücknehmen und technologieneutrale Antriebe einschließlich E-Fuels ermöglichen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm das Verbrenner-Aus ab und fordert seine Rücknahme.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD bekennt sich laut Wahlprogramm zum EU-Ziel 2035 und setzt auf den Ausbau der Elektromobilität.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen unterstützen laut Wahlprogramm das Auslaufen neuer Verbrenner ab 2035.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke trägt laut Wahlprogramm das EU-Ziel 2035 mit und fordert eine soziale Flankierung der Mobilitätswende. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: klima-01
+- id: klima-k02
+  topic: klima
+  statement: Deutschland soll die Kernenergie wieder nutzen, etwa durch die Rückholung stillgelegter Atomkraftwerke.
+  core: false
+  explainer: Deutschland hat 2023 die letzten Atomkraftwerke abgeschaltet. Befürworter sehen Kernenergie als CO2-arme Grundlast, Gegner verweisen auf Kosten, Endlagerung und Risiken.
+  pro:
+    - Kernenergie liefert CO2-arme Grundlast unabhängig vom Wetter.
+    - Stillgelegte Anlagen könnten schneller wieder ans Netz, als Neubauten entstehen.
+    - Weniger Kohle- und Gasverstromung stärkt die Versorgungssicherheit.
+  contra:
+    - Atomkraft ist teuer und hinterlässt lange strahlenden Müll.
+    - Die Sicherheitsrisiken und die Endlagerfrage sind ungelöst.
+    - Erneuerbare Energien und Speicher sind zukunftsfähiger.
+  sources:
+    - uba-thg-2025
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm die Option Kernenergie wiederöffnen und die Rückholung stillgelegter Anlagen prüfen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm den Wiedereinstieg in die Kernenergie und die Wiederinbetriebnahme abgeschalteter Kraftwerke.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD hält laut Wahlprogramm am Atomausstieg fest und setzt auf erneuerbare Energien.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen verteidigen laut Wahlprogramm den Atomausstieg und lehnen eine Rückkehr zur Kernkraft ab.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm die Nutzung der Kernenergie ab.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: klima-02
+- id: klima-k03
+  topic: klima
+  statement: Deutschland soll das Ziel der Treibhausgasneutralität bis 2045 aufgeben.
+  core: false
+  explainer: Das Klimaschutzgesetz verpflichtet Deutschland auf Treibhausgasneutralität bis 2045. Ob dieses Ziel beibehalten oder verworfen werden soll, berührt Klimaschutz, Wirtschaft und internationale Verpflichtungen.
+  pro:
+    - Befürworter wollen wirtschaftliche Prioritäten neu setzen und Klimaschutz später nachholen.
+    - Ein starres Zieljahr halte unrealistische Vorgaben für Industrie und Verkehr fest.
+    - Technische Entwicklungen ließen sich nicht vorhersagen.
+  contra:
+    - Das Ziel gibt Planungs- und Investitionssicherheit für Wirtschaft und Kommunen.
+    - Deutschland hat völkerrechtliche Klimaverpflichtungen übernommen.
+    - Aufschieben mache die späteren Kosten höher.
+  sources:
+    - ksg-2021
+    - uba-thg-2025
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU bekennen sich laut Wahlprogramm zum Ziel der Klimaneutralität bis 2045.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD lehnt laut Wahlprogramm das deutsche Klimaschutzziel und das Klimaschutzgesetz ab und will die Zielvorgaben aufheben.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD hält laut Wahlprogramm am Ziel der Klimaneutralität bis 2045 fest.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen halten laut Wahlprogramm am Ziel der Klimaneutralität bis 2045 fest.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke hält laut Wahlprogramm am Ziel der Klimaneutralität bis 2045 fest.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: klima-03
+- id: klima-k04
+  topic: klima
+  statement: Auf Autobahnen soll ein Tempolimit von 130 km/h gelten.
+  core: true
+  explainer: Auf deutschen Autobahnen gibt es weite Abschnitte ohne Tempolimit. Ein allgemeines Limit soll Sicherheit und Klimaschutz verbessern, während Kritiker auf individuelle Verantwortung und Verkehrsfluss verweisen.
+  pro:
+    - Ein Tempolimit kann Unfälle und Verletzungsschwere verringern.
+    - Es senkt Verbrauch und CO2-Ausstoß im Straßenverkehr.
+    - Regeln wären einfach umzusetzen und gut kontrollierbar.
+  contra:
+    - Die Wirkung auf Unfallzahlen wird unterschiedlich eingeschätzt.
+    - Moderne Verkehrsleitsysteme seien flexibler als ein starres Limit.
+    - Der Fahrspaß und Zeitgewinn auf langen Strecken würden eingeschränkt.
+  sources:
+    - uba-tempolimit
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm ein allgemeines Tempolimit auf Autobahnen ab.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm ein generelles Tempolimit ab.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD hat laut Wahlprogramm kein allgemeines Tempolimit auf Autobahnen zum Ziel; die Partei setzt auf andere Verkehrsmaßnahmen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen unterstützen laut Wahlprogramm ein Tempolimit von 130 km/h auf Autobahnen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm ein Tempolimit von 130 km/h auf Autobahnen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: klima-04
+- id: klima-k05
+  topic: klima
+  statement: Die CO2-Bepreisung fossiler Brennstoffe soll deutlich angehoben werden.
+  core: false
+  explainer: Über den EU-Emissionshandel und nationale Preise wird Kohlendioxid bei Brennstoffen und Kraftstoffen bepreist. Höhere Preise sollen Emissionen senken, können aber Haushalte und Betriebe belasten.
+  pro:
+    - Ein höherer CO2-Preis macht klimafreundliche Alternativen früher wettbewerbsfähig.
+    - Preise treffen den Verbrauch direkt und sind technologieoffen.
+    - Einnahmen können für Entlastungen oder Klimageld genutzt werden.
+  contra:
+    - Höhere Preise belasten Pendler und Haushalte mit geringem Einkommen.
+    - Die Industrie könnte wegen Energiekosten abwandern.
+    - In ländlichen Regionen fehlen oft Alternativen zum Auto.
+  sources:
+    - ksg-2021
+    - uba-thg-2025
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU setzen laut Wahlprogramm auf den Emissionshandel und lehnen nationale Alleingänge bei der CO2-Bepreisung ab. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm die CO2-Bepreisung ab und will sie abschaffen.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm den CO2-Preis als Steuerungsinstrument nutzen und die Einnahmen sozial ausgleichen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm die CO2-Bepreisung stärker nutzen und sozial ausgleichen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke unterstützt laut Wahlprogramm eine höhere CO2-Bepreisung mit sozialem Ausgleich. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: klima-05
+- id: klima-k06
+  topic: klima
+  statement: Das Heizungsgesetz soll abgeschafft werden.
+  core: false
+  explainer: Das Gebäudeenergiegesetz verlangt schrittweise mehr erneuerbare Wärme in neuen und bestehenden Heizungen. Befürworter sehen Planungssicherheit, Gegner halten die Vorgaben für zu bürokratisch und teuer.
+  pro:
+    - Abschaffung schaffe Wahlfreiheit bei Heiztechnik und Investitionen.
+    - Eigentümer würden vor hohen Umbaukosten geschützt.
+    - Sanierungen ließen sich über Anreize statt Verbote steuern.
+  contra:
+    - Ohne Vorgaben verzögere sich der Ausstieg aus fossilen Heizungen.
+    - Klarheit sei für Handwerk und Industrie wichtig.
+    - Förderung allein reiche für die Wärmewende nicht aus.
+  sources:
+    - ksg-2021
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm das Heizungsgesetz abschaffen und durch ein neues Gebäudeenergiegesetz ersetzen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm die Abschaffung des Heizungsgesetzes.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD hält laut Wahlprogramm am Gebäudeenergiegesetz fest und will es sozial flankieren. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen verteidigen laut Wahlprogramm das Heizungsgesetz und wollen die Wärmewende beschleunigen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm die Abschaffung des Heizungsgesetzes ab und fordert sozialen Ausgleich. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: klima-k07
+  topic: klima
+  statement: Der Kohleausstieg soll bis zum Jahr 2030 abgeschlossen sein.
+  core: false
+  explainer: Deutschland will aus der Kohleverstromung aussteigen; gesetzlich ist ein Ende idealerweise bis 2030 vorgesehen, spätestens 2038. Ob der schnellere Zeitplan gehalten werden soll, ist umstritten.
+  pro:
+    - Ein früher Ausstieg senkt CO2-Emissionen deutlich.
+    - Erneuerbare Energien können die Stromerzeugung schneller ersetzen.
+    - Ein klares Datum gibt Planungssicherheit für Regionen und Betreiber.
+  contra:
+    - Versorgungssicherheit könne ohne ausreichende Speicher und Netze leiden.
+    - Strompreise könnten steigen.
+    - Beschäftigte und Kohleregionen bräuchten mehr Zeit für den Strukturwandel.
+  sources:
+    - uba-thg-2025
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU halten laut Wahlprogramm am Kohleausstieg 2038 fest bzw. wollen mehr Zeit für die Energiewende. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD will laut Wahlprogramm den Kohleausstieg stoppen. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD hält laut Wahlprogramm am möglichst vorgezogenen Kohleausstieg bis 2030 fest. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm den Kohleausstieg bis 2030 verwirklichen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm einen Kohleausstieg bis spätestens 2030.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: klima-k08
+  topic: klima
+  statement: Deutschland soll aus dem Pariser Klimaabkommen austreten.
+  core: false
+  explainer: Das Pariser Abkommen von 2015 verpflichtet Staaten zur Begrenzung der Erderwärmung. Ein Austritt würde Deutschlands internationalen Beitrag und Verhandlungsrolle grundlegend verändern.
+  pro:
+    - Befürworter sehen darin einen Ausstieg aus unrealistischen internationalen Verpflichtungen.
+    - Nationale Klimapolitik sollte ohne internationale Bindung gestaltet werden.
+    - Das Abkommen habe kaum verbindliche Wirkung gezeigt.
+  contra:
+    - Austritt schadet Deutschlands Rolle in der Klimadiplomatie.
+    - Wirtschaft braucht internationale Verlässlichkeit.
+    - Globale Erwärmung lässt sich nur international begrenzen.
+  sources:
+    - ksg-2021
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU bekennen sich laut Wahlprogramm zum Pariser Klimaabkommen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm den Austritt aus dem Pariser Klimaabkommen. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD hält laut Wahlprogramm am Pariser Klimaabkommen fest.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen halten laut Wahlprogramm am Pariser Klimaabkommen fest.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke hält laut Wahlprogramm am Pariser Klimaabkommen fest.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: klima-k09
+  topic: klima
+  statement: Die Einnahmen aus der CO2-Bepreisung sollen als Klimageld an die Bevölkerung zurückfließen.
+  core: false
+  explainer: Die Einnahmen aus der nationalen CO2-Bepreisung füllen den Klima- und Transformationsfonds. Ein Klimageld würde diese Einnahmen pro Kopf auszahlen und untere Einkommen netto entlasten.
+  pro:
+    - Ein Klimageld macht die Preisbelastung für Haushalte sichtbar und verteilt sie zurück.
+    - Geringe Einkommen würden netto entlastet.
+    - Akzeptanz für CO2-Preise könnte steigen.
+  contra:
+    - Die Auszahlung kostet Verwaltung und kann zu Überförderung führen.
+    - Mittel fehlen dann für Investitionen in Klimaschutz.
+    - Ob das Geld tatsächlich bei Bedürftigen ankommt, ist zu prüfen.
+  sources:
+    - ksg-2021
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU halten laut Wahlprogramm an der CO2-Bepreisung fest, ohne ein Klimageld als zentrales Instrument zu fordern. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm die CO2-Bepreisung ab, daher auch ein darauf basierendes Klimageld.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm ein Klimageld einführen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm die CO2-Einnahmen als Klimageld zurückgeben. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm ein Klimageld als Ausgleich für CO2-Preise. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: klima-k10
+  topic: klima
+  statement: Die Nutzung von Erdgas zum Heizen soll ab 2045 vollständig beendet werden.
+  core: false
+  explainer: Deutschland will bis 2045 klimaneutral werden. Fossile Heizungen müssten dann schrittweise durch erneuerbare Wärme ersetzt werden.
+  pro:
+    - Ein Enddatum gibt Haushalten und Handwerk klare Orientierung.
+    - Gasheizungen verursachen über Jahrzehnte CO2-Emissionen.
+    - Planungssicherheit beschleunigt Investitionen in Wärmenetze und Wärmepumpen.
+  contra:
+    - Ein starres Datum überfordert Eigentümer mit alten Anlagen.
+    - Wärmenetze und Fachkräfte sind dafür noch nicht überall ausreichend vorhanden.
+    - Technologieoffene Anreize könnten wirksamer sein als ein Verbot.
+  sources:
+    - ksg-2021
+    - uba-thg-2025
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm ein festes Ausstiegsdatum für Gasheizungen ab und setzen auf Technologieoffenheit. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm Vorgaben zum Ausstieg aus fossilen Heizungen ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm fossile Heizungen schrittweise bis 2045 durch erneuerbare Wärme ersetzen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm fossile Heizungen bis 2045 vollständig durch erneuerbare Wärme ersetzen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke unterstützt laut Wahlprogramm den Ausstieg aus fossilen Heizungen bis 2045. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: rente-k01
+  topic: rente
+  statement: Die gesetzliche Rente soll durch eine kapitalgedeckte Säule (Generationenkapital) ergänzt und ausgebaut werden.
+  core: true
+  explainer: Mit dem Generationenkapital investiert der Bund erstmals Kredite am Kapitalmarkt, um die Rentenversicherung zu stützen. Ob der Ausbau der kapitalgedeckten Säule sinnvoll ist, ist umstritten.
+  pro:
+    - Kapitalerlöse können die Rentenfinanzierung angesichts der Alterung entlasten.
+    - Die Umlagefinanzierung allein wird durch weniger Erwerbstätige belastet.
+    - Langjährige Anlagen sollen Schwankungen ausgleichen.
+  contra:
+    - Kapitalmärkte schwanken, das Risiko trägt der Steuerzahler.
+    - Mittel für Aktien kämen aus Schulden oder fehlten für die Umlage.
+    - Die gesetzliche Rente müsse im Kern solidarisch bleiben.
+  sources:
+    - drv-rentenversicherung
+    - bmas-rentenniveau
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm das Generationenkapital ausbauen und die kapitalgedeckte Vorsorge stärken.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine Aktienrente ab und will die gesetzliche Rente solidarisch finanzieren. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Die SPD will laut Wahlprogramm das Generationenkapital fortsetzen, stellt aber die Umlagefinanzierung als Kern der Rente in den Vordergrund.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: neutral
+      justification: Die Grünen wollen laut Wahlprogramm die gesetzliche Rente stärken und das Generationenkapital nur ergänzend nutzen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm die Aktienrente ab und setzt auf eine höhere umlagefinanzierte Rente.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: rente-01
+- id: rente-k02
+  topic: rente
+  statement: Wer im Rentenalter freiwillig weiterarbeitet, soll bis zu 2.000 Euro im Monat steuerfrei hinzuverdienen dürfen.
+  core: true
+  explainer: Mit der sogenannten Aktivrente sollen Menschen, die die Regelaltersgrenze erreicht haben und freiwillig weiterarbeiten, bis zu 2.000 Euro im Monat steuerfrei hinzuverdienen können. Befürworter sehen darin einen Anreiz für längeres Arbeiten, Kritiker eine Steuersubvention mit begrenzter Wirkung.
+  pro:
+    - Steuerliche Anreize können freiwilliges Weiterarbeiten im Rentenalter attraktiver machen.
+    - Erfahrene Arbeitskräfte bleiben länger für Betriebe verfügbar.
+    - Beschäftigte sollen einen Teil ihres Hinzuverdienstes ohne Steuerabzug behalten.
+  contra:
+    - Steuerausfälle kommen vor allem besser verdienenden Rentnern zugute.
+    - Der Anreiz löst den Fachkräftemangel nur begrenzt.
+    - Kritiker sehen darin eine Subvention statt einer nachhaltigen Rentenreform.
+  sources:
+    - drv-rentenversicherung
+    - bmas-rentenniveau
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: "CDU und CSU wollen laut Wahlprogramm eine Aktivrente einführen: Wer über das gesetzliche Rentenalter hinaus freiwillig weiterarbeitet, soll bis zu 2.000 Euro im Monat steuerfrei hinzuverdienen können."
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm einen zusätzlichen Steuerfreibetrag für arbeitende Rentner und damit eine steuerliche Entlastung beim Hinzuverdienst im Rentenalter. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Die SPD setzt laut Wahlprogramm auf einen Aufschlag aus den Arbeitgeberbeiträgen für arbeitende Rentner statt auf einen Steuerfreibetrag; zum steuerfreien Hinzuverdienst legt sie sich nicht fest. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: neutral
+      justification: Die Grünen wollen laut Wahlprogramm Anreize für längeres Arbeiten über die Regelaltersgrenze hinaus setzen, fordern aber keinen bestimmten Steuerfreibetrag. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke setzt laut Wahlprogramm auf früheren Renteneintritt und lehnt steuerliche Sondervergünstigungen für Weiterarbeit im Rentenalter ab. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: rente-02
+- id: rente-k03
+  topic: rente
+  statement: Die gesetzliche Rente soll zu einer Erwerbstätigenversicherung ausgebaut werden, in die alle Erwerbstätigen einzahlen.
+  core: false
+  explainer: Heute zahlen vor allem sozialversicherungspflichtig Beschäftigte in die gesetzliche Rente ein. Eine Erwerbstätigenversicherung würde auch Beamte, Selbstständige und andere Gruppen einbeziehen.
+  pro:
+    - Mehr Beitragszahler stabilisieren die Einnahmen der Rentenversicherung.
+    - Das System würde dadurch gerechter, weil alle Erwerbsarten einbezogen werden.
+    - Die Finanzierung der Renten würde breiter aufgestellt.
+  contra:
+    - Die Einbeziehung berücksichtigt bestehende Alterssicherungssysteme nicht ausreichend.
+    - Beamte und Selbstständige könnten doppelt oder stärker belastet werden.
+    - Der Übergang zwischen den Systemen ist bürokratisch und langwierig.
+  sources:
+    - drv-rentenversicherung
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU halten laut Wahlprogramm am Dreisäulenmodell aus gesetzlicher, betrieblicher und privater Vorsorge fest und lehnen eine Einbeziehung aller Erwerbstätigen ab. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine Ausweitung der gesetzlichen Rentenversicherung auf alle Erwerbstätigen ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm eine Erwerbstätigenversicherung einführen und auch Selbstständige einbeziehen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen unterstützen laut Wahlprogramm eine Erwerbstätigenversicherung für alle Erwerbsarten. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm eine solidarische Erwerbstätigenversicherung für alle.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: rente-03
+- id: rente-k04
+  topic: rente
+  statement: Die gesetzliche Rente soll stärker aus Steuermitteln finanziert werden.
+  core: false
+  explainer: Der Bund schießt bereits Steuermittel zur Rentenversicherung zu, etwa für versicherungsfremde Leistungen. Ob dieser Anteil steigen soll, ist eine Verteilungsfrage zwischen Beitragszahlern und Steuerzahlern.
+  pro:
+    - Steuerfinanzierung entlastet Beitragszahler und Arbeitgeber.
+    - Versicherungsfremde Leistungen sollten aus dem allgemeinen Haushalt kommen.
+    - Der Bund kann so gezielt Rentenleistungen sichern.
+  contra:
+    - Höhere Zuschüsse konkurrieren mit Bildung, Gesundheit und Infrastruktur.
+    - Das verschiebt Lasten auf Menschen mit geringem Einkommen.
+    - Beitragsfinanzierung stärkt den Charakter der Sozialversicherung.
+  sources:
+    - bmas-rentenniveau
+    - drv-rentenversicherung
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU wollen die Rentenfinanzierung langfristig sichern, legen sich aber nicht auf einen dauerhaft höheren Steueranteil fest. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine stärkere Steuerfinanzierung der Rente ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm die gesetzliche Rente stärker aus Steuermitteln absichern. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen befürworten laut Wahlprogramm höhere Steuerzuschüsse für die Rentenversicherung. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm eine stärkere Steuerfinanzierung der gesetzlichen Rente.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: rente-04
+- id: rente-k05
+  topic: rente
+  statement: Große Wohnungskonzerne sollen vergesellschaftet werden.
+  core: false
+  explainer: Vergesellschaftung würde große private Wohnungsbestände in gemeinwirtschaftliches Eigentum überführen. Befürworter erhoffen sich dauerhaft bezahlbare Mieten, Gegner warnen vor Entschädigungskosten und Investitionsrückgang.
+  pro:
+    - Gemeinwirtschaftlicher Wohnraum könne Mieten dauerhaft bezahlbar halten.
+    - Große Konzerne hätten mit Mietsteigerungen Gewinne erzielt.
+    - Der Staat könne soziale Wohnungsversorgung langfristig sichern.
+  contra:
+    - Entschädigungen würden öffentliche Haushalte stark belasten.
+    - Private Investitionen in Neubau und Sanierung könnten zurückgehen.
+    - Verwaltung und Instandhaltung wären eine neue öffentliche Aufgabe.
+  sources:
+    - bmwsb-wohnen
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm Vergesellschaftungen von Wohnungskonzernen ab und setzen auf Eigentums- und Neubauförderung.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm Vergesellschaftungen ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD setzt laut Wahlprogramm auf Mietregulierung und öffentlichen Wohnungsbau, nicht auf Vergesellschaftung großer Konzerne. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen setzen laut Wahlprogramm auf Mieterschutz und gemeinnützigen Wohnungsbau und fordern keine Vergesellschaftung großer Konzerne. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm die Vergesellschaftung großer Wohnungskonzerne.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: rente-05
+- id: rente-k06
+  topic: rente
+  statement: Die kapitalgedeckte Altersvorsorge soll steuerlich stärker gefördert werden.
+  core: false
+  explainer: Private und betriebliche Altersvorsorge wird steuerlich gefördert. Ob Ausbau und Förderung zunehmen sollen, hängt davon ab, wie viel Verantwortung der Einzelne für die Alterssicherung tragen soll.
+  pro:
+    - Steuerliche Anreize können private Vorsorge und Aktienanlagen fördern.
+    - Die gesetzliche Rente allein steht unter demografischem Druck.
+    - Frühzeitige Vorsorge verringert Altersarmut.
+  contra:
+    - Förderung nutzt vor allem Menschen mit höherem Einkommen.
+    - Das Risiko von Kapitalanlagen trägt privat.
+    - Die gesetzliche Rente sollte gestärkt werden.
+  sources:
+    - drv-rentenversicherung
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm privat und betrieblich finanzierte Vorsorge steuerlich stärken. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: neutral
+      justification: Die AfD betont laut Wahlprogramm die gesetzliche Rente und legt sich bei höherer Förderung privater Vorsorge nicht fest. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Die SPD will private Vorsorge reformieren, ohne eine generell höhere steuerliche Förderung zu fordern. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: neutral
+      justification: Die Grünen wollen die gesetzliche Rente stärken und die Förderung privater Vorsorge gezielter ausrichten. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm eine Ausweitung der steuerlichen Förderung privater Vorsorge ab.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: rente-k07
+  topic: rente
+  statement: Die Beitragsbemessungsgrenze in der Rentenversicherung soll angehoben werden.
+  core: false
+  explainer: Die Beitragsbemessungsgrenze begrenzt, bis zu welchem Einkommen Beiträge zur Rentenversicherung gezahlt werden. Eine Anhebung würde hohe Einkommen stärker einbeziehen und die Einnahmen erhöhen.
+  pro:
+    - Höhere Einkommen würden stärker zur Rentenfinanzierung beitragen.
+    - Die Spreizung der Beitragslasten würde verringert.
+    - So ließen sich Rentenleistungen langfristig sichern.
+  contra:
+    - Leistungen oberhalb der Grenze steigen entsprechend, Entlastung ist begrenzt.
+    - Fachkräfte und Selbstständige könnten stärker belastet werden.
+    - Reform der Erwerbstätigenversicherung sei wichtiger.
+  sources:
+    - drv-rentenversicherung
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm eine Anhebung der Beitragsbemessungsgrenze ab. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine Anhebung der Beitragsbemessungsgrenze ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm hohe Einkommen stärker in die Rentenversicherung einbeziehen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm die Beitragsbemessungsgrenze anheben. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm die Abschaffung der Beitragsbemessungsgrenze in der Rentenversicherung.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: rente-k08
+  topic: rente
+  statement: Die gesetzliche Krankenversicherung soll als Bürgerversicherung für alle organisiert werden.
+  core: false
+  explainer: Heute sind gesetzlich und privat Krankenversicherte getrennt. Eine Bürgerversicherung würde auch Beamte und Privatversicherte einbeziehen und das System vereinheitlichen.
+  pro:
+    - Alle Einkommensarten würden zur Finanzierung beitragen.
+    - Der Wechsel zwischen Systemen könnte erleichtert werden.
+    - Kritiker sehen im Zwei-Klassen-System Ungerechtigkeit.
+  contra:
+    - Die private Krankenversicherung biete Wahlfreiheit und eigene Tarife.
+    - Der Umbau könnte Bürokratie und Übergangsprobleme schaffen.
+    - Leistungsansprüche müssen gesichert werden.
+  sources:
+    - bmas-rentenniveau
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU halten laut Wahlprogramm am dualen Krankenversicherungssystem fest.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine Bürgerversicherung ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm die Bürgerversicherung einführen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen unterstützen laut Wahlprogramm eine Bürgerversicherung. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm die solidarische Bürgerversicherung.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: rente-k09
+  topic: rente
+  statement: Die Rente soll für Geringverdiener auf mindestens 1.500 Euro angehoben werden.
+  core: false
+  explainer: Menschen mit langjähriger Erwerbsbiografie und niedrigem Einkommen erhalten teils nur kleine gesetzliche Renten. Eine Mindestrente würde diese Ansprüche auf ein höheres Niveau heben.
+  pro:
+    - Lebenslange Arbeit soll vor Altersarmut schützen.
+    - Eine Mindestrente stärkt die Würde und Sicherheit im Alter.
+    - Die Kosten ließen sich sozial ausgleichen.
+  contra:
+    - Pauschale Mindestrenten können unabhängig von Beitragsleistung wirken.
+    - Die Finanzierung schafft neue Belastungen.
+    - Zielgenaue Grundrente sei wirksamer.
+  sources:
+    - bmas-rentenniveau
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm eine pauschale steuerfinanzierte Mindestrente ab. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine Mindestrente in dieser Höhe ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Die SPD will Altersarmut bekämpfen, fordert aber nicht ausdrücklich eine Mindestrente von 1.500 Euro. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen sprechen sich laut Wahlprogramm für eine Mindestrente zur Vermeidung von Altersarmut aus. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm eine Mindestrente von mindestens 1.500 Euro. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: rente-k10
+  topic: rente
+  statement: Die Rente mit 63 soll abgeschafft werden.
+  core: false
+  explainer: Langjährig Versicherte können seit 2014 mit 63 Jahren abschlagsfrei in Rente gehen. Wegen der Demografie wird diskutiert, diese Möglichkeit zu streichen.
+  pro:
+    - Das Frührentenmodell belastet die Rentenkasse stark.
+    - Anreize zum längeren Arbeiten könnten die Finanzierung verbessern.
+    - Angesichts des Fachkräftemangels sei ein früher Ausstieg schwer tragbar.
+  contra:
+    - Menschen mit langen Erwerbsbiografien verdienen den früheren Ausstieg.
+    - Wer früh arbeitet, sollte auch früher aufhören können.
+    - Die Abschaffung trifft vor allem körperlich arbeitende Menschen.
+  sources:
+    - drv-rentenversicherung
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm die abschlagsfreie Rente mit 63 für Neurentner abschaffen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: neutral
+      justification: Die AfD legt im Wahlprogramm keine einheitliche Linie zur Abschaffung der Rente mit 63 fest. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD hält laut Wahlprogramm an der Rente mit 63 fest.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen halten laut Wahlprogramm an der Rente mit 63 fest. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke will die Rente mit 63 erhalten und ausbauen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: digitales-k01
+  topic: digitales
+  statement: Der Breitbandausbau soll vorrangig durch private Investoren erfolgen.
+  core: true
+  explainer: Beim Ausbau schneller Netze wirken private Telekommunikationsunternehmen und öffentliche Förderprogramme zusammen. Umstritten ist, ob der Markt oder der Staat die Führung übernehmen soll.
+  pro:
+    - Private Investoren können Netzausbau wirtschaftlich effizient umsetzen.
+    - Wettbewerb sorgt fürtechnologische Innovation und günstige Angebote.
+    - Der Staat sollte sich auf Lücken im ländlichen Raum konzentrieren.
+  contra:
+    - Der Markt deckt ländliche und benachteiligte Gebiete nicht ausreichend ab.
+    - Private Monopole können Preise hoch halten.
+    - Schnelles Internet ist Infrastruktur und braucht staatliche Steuerung.
+  sources:
+    - bnetza-breitband
+    - bmbf-digitalpakt
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU setzen laut Wahlprogramm auf privatwirtschaftlichen Ausbau und nur ergänzende staatliche Förderung. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD will laut Wahlprogramm den Breitbandausbau vorrangig privatwirtschaftlich organisieren. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD fordert laut Wahlprogramm eine öffentliche Flächendeckung mit Glasfaser und mehr staatliche Verantwortung.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen wollen laut Wahlprogramm den Ausbau mit öffentlicher Förderung und Daseinsvorsorge vorantreiben.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke will laut Wahlprogramm schnelles Internet als öffentliche Infrastruktur ausbauen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: digitales-01
+- id: digitales-k02
+  topic: digitales
+  statement: Bund und Länder sollen ein Sondervermögen für die Digitalisierung der Schulen einrichten.
+  core: true
+  explainer: Der DigitalPakt Schule unterstützt Länder und Kommunen bei Geräten, WLAN und Fortbildung. Ob ein dauerhaftes Sondervermögen nötig ist, wird unterschiedlich bewertet.
+  pro:
+    - Ein Sondervermögen kann Investitionen langfristig und planbar finanzieren.
+    - Digitalisierung der Schulen erfordert verlässliche Mittel über Jahre.
+    - Bund und Länder könnten gemeinsame Standards setzen.
+  contra:
+    - Schulbildung liegt in der Zuständigkeit der Länder.
+    - Dauerhafte Finanzierung sollte im Haushalt statt in Sondervermögen stehen.
+    - Geld allein fehlt ohne Fortbildung und Konzepte.
+  sources:
+    - bmbf-digitalpakt
+    - oecd-pisa-2022
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU wollen die Schuldigitalisierung unterstützen, legen sich aber nicht auf ein Sondervermögen fest und betonen die Länderzuständigkeit. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm zusätzliche Bundesmittel und Sondervermögen für die Schuldigitalisierung ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD fordert laut Wahlprogramm zusätzliche Bundesmittel für die Digitalisierung der Schulen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm den DigitalPakt ausbauen und langfristig finanzieren. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm mehr Bundesmittel für Schulen und digitale Ausstattung. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: digitales-02
+- id: digitales-k03
+  topic: digitales
+  statement: Der Bund soll bei der Schulbildung und ihrer Digitalisierung mehr Zuständigkeiten erhalten.
+  core: false
+  explainer: Nach dem Grundgesetz liegt die Schulaufsicht bei den Ländern. Der Bund darf nur mit Zustimmung der Länder in Schulen investieren, etwa beim DigitalPakt. Ob die Zuständigkeiten geändert werden sollten, ist politisch umstritten.
+  pro:
+    - Einheitliche Standards und mehr Bundesmittel können die Digitalisierung beschleunigen.
+    - Der Bund kann große Investitionsprogramme schneller auflegen.
+    - Ungleichheiten zwischen den Ländern ließen sich verringern.
+  contra:
+    - Bildungspolitik gehört zu den Ländern und sollte bürgernah bleiben.
+    - Zentrale Steuerung kann regionale Unterschiede übergehen.
+    - Kooperation statt Kompetenzverlagerung sei der bessere Weg.
+  sources:
+    - bmbf-digitalpakt
+    - oecd-pisa-2022
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU betonen laut Wahlprogramm die Bildungszuständigkeit der Länder und lehnen mehr Bundeskompetenzen ab.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD will laut Wahlprogramm die Bildungshoheit der Länder stärken und lehnt mehr Bundeskompetenzen ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD fordert laut Wahlprogramm mehr Zusammenarbeit von Bund und Ländern und zusätzliche Bundesmittel für Schulen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm den Bund stärker in die Schuldigitalisierung einbinden und Kooperationen ausweiten. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke tritt laut Wahlprogramm für mehr Bundesmittel und einheitliche Standards in der Bildung ein. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: digitales-03
+- id: digitales-k04
+  topic: digitales
+  statement: Der Staat soll öffentliche Leistungen auch ohne Internet und Smartphone zugänglich halten.
+  core: false
+  explainer: Viele Behördengänge und öffentliche Angebote werden digital. Ob öffentliche Stellen analoge Zugänge wie Papieranträge, Telefon oder persönliche Termine dauerhaft garantieren müssen, wird kontrovers diskutiert.
+  pro:
+    - Menschen ohne Internet oder Smartphone behalten Zugang zu Behörden und öffentlichen Angeboten.
+    - Ältere und finanzschwache Haushalte würden nicht abgehängt.
+    - Analoge Wege sichern Teilhabe auch bei Technikausfällen.
+  contra:
+    - Doppelte analoge und digitale Angebote verursachen höhere Kosten.
+    - Der Staat braucht klare Priorität für die Digitalisierung der Verwaltung.
+    - Analoge Zugänge sollten gezielter statt flächendeckend angeboten werden.
+  sources:
+    - destatis-ikt
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU wollen die Digitalisierung aller Lebensbereiche vorantreiben; dauerhafte analoge Zugänge werden im Wahlprogramm nicht als Garantie genannt. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: neutral
+      justification: Das Wahlprogramm der AfD enthält keine eindeutige Forderung zu analogen Zugängen zu öffentlichen Leistungen. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Die SPD betont digitale Verwaltungsleistungen und nennt analoge Zugänge nicht ausdrücklich als Garantie. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen digitale Angebote ausbauen und zugleich analoge Zugänge offenhalten. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke lehnt laut Wahlprogramm einen Digitalzwang ab und will die Teilhabe ohne Internet oder Smartphone sichern.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: digitales-04
+- id: digitales-k05
+  topic: digitales
+  statement: Der Staat soll KI-Systeme in Behörden nur nach Freigabe durch ein unabhängiges Kontrollgremium einsetzen.
+  core: false
+  explainer: Behörden nutzen zunehmend automatisierte Entscheidungshilfen. Ob vorher ein unabhängiges Kontrollgremium Risiken und Grundrechtsfolgen freigeben muss, wird kontrovers diskutiert.
+  pro:
+    - Unabhängige Kontrollen können Diskriminierung und Fehlentscheidungen verhindern.
+    - Bürger haben Anspruch auf nachvollziehbare automatisierte Verwaltungsakte.
+    - Transparenz stärkt Vertrauen in digitale Verwaltung.
+  contra:
+    - Zusätzliche Prüfungen können Innovation und Verwaltungsdigitalisierung bremsen.
+    - Bestehende Datenschutz- und Vergaberegeln könnten ausreichen.
+    - Behörden fehlt Personal für aufwendige Prüfverfahren.
+  sources:
+    - eu-ai-act
+    - bnetza-breitband
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm KI ethisch verantwortungsvoll und rechtsstaatlich einsetzen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm zusätzliche Prüfpflichten und Regulierung für KI ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm KI-Anwendungen im Staat an Grundrechte binden und kontrollieren. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen fordern laut Wahlprogramm unabhängige Kontrolle und Folgenabschätzung für KI in Behörden. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke will laut Wahlprogramm automatisierte Entscheidungen unter Transparenz- und Grundrechtsvorbehalt stellen. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: digitales-05
+- id: digitales-k06
+  topic: digitales
+  statement: Große Tech-Konzerne sollen in Deutschland eine Digitalsteuer zahlen.
+  core: false
+  explainer: Internationale Konzerne mit digitalen Geschäftsmodellen zahlen oft wenig Steuern dort, wo ihre Nutzer leben. Eine Digitalsteuer soll dies ändern, ist international aber umstritten.
+  pro:
+    - Digitalkonzerne sollen wie andere Unternehmen fair besteuert werden.
+    - Eine Steuer kann gleiche Wettbewerbsbedingungen schaffen.
+    - Einnahmen können in Infrastruktur und Bildung fließen.
+  contra:
+    - Nationale Alleingänge können Handelskonflikte auslösen.
+    - Internationale Lösungen über die OECD sind wirksamer.
+    - Die Steuer könnte überhöht auf Verbraucher abgewälzt werden.
+  sources:
+    - bmf-steuern
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm eine nationale Digitalsteuer ab und setzen auf internationale Lösungen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm neue Belastungen für Digitalkonzerne ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD fordert laut Wahlprogramm eine effektive Besteuerung großer Digitalkonzerne. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen unterstützen laut Wahlprogramm eine Digitalsteuer für große Plattformen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm eine Digitalsteuer für große Konzerne.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: digitales-k07
+  topic: digitales
+  statement: Der Staat soll flächendeckend Glasfaser bis 2030 öffentlich fördern, wo der Markt keinen Ausbau vornimmt.
+  core: false
+  explainer: In vielen ländlichen Regionen lohnt sich der Glasfaserausbau für private Anbieter nicht. Förderprogramme sollen diese Lücken schließen.
+  pro:
+    - Glasfaser ist Grundlage für Homeoffice, Bildung und Wirtschaft.
+    - Ohne Förderung bleiben ländliche Regionen zurück.
+    - Öffentliche Netze können als offene Infrastruktur betrieben werden.
+  contra:
+    - Förderprogramme können ineffizient und bürokratisch sein.
+    - Private Anbieter könnten durch öffentliche Konkurrenz verdrängt werden.
+    - Ziel sollte Technologieoffenheit statt fixer Technologieförderung sein.
+  sources:
+    - bnetza-breitband
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU setzen laut Wahlprogramm auf privaten Ausbau und staatliche Förderung nur in weißen Flecken; ein festes öffentliches Ziel 2030 wird nicht genannt. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm eine großflächige öffentliche Finanzierung des Glasfaserausbaus ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm den Glasfaserausbau bis 2030 flächendeckend staatlich unterstützen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm den Glasfaserausbau mit öffentlichen Mitteln flächendeckend vorantreiben.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm ein öffentlich finanziertes Glasfasernetz. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: digitales-k08
+  topic: digitales
+  statement: Sozial benachteiligte Familien sollen vom Staat digitale Endgeräte für Schulkinder finanziert bekommen.
+  core: false
+  explainer: Digitaler Unterricht setzt Endgeräte und Internetzugang voraus. Ob der Staat die Ausstattung einkommensschwacher Familien übernehmen soll, ist eine bildungs- und sozialpolitische Frage.
+  pro:
+    - Chancengleichheit setzt Zugang zu digitalen Geräten voraus.
+    - Ohne Geräte drohen Kinder bildungsferner Familien abgehängt zu werden.
+    - Einmalige Anschaffungen sind für Familien oft schwer zu stemmen.
+  contra:
+    - Zuständigkeit und Finanzierung sollten bei Ländern und Kommunen bleiben.
+    - Geräte allein lösen pädagogische Probleme nicht.
+    - Leihgeräte und Kooperationen mit Schulen seien gezielter.
+  sources:
+    - bmbf-digitalpakt
+    - oecd-pisa-2022
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU wollen die digitale Ausstattung von Schulen fördern, legen aber keine bundesweite Gerätefinanzierung für Familien fest. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm zusätzliche staatliche Leistungen für digitale Endgeräte ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD fordert laut Wahlprogramm, dass Kinder aus einkommensschwachen Familien digitale Endgeräte erhalten. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm digitale Teilhabe durch staatlich finanzierte Geräte und Internetzugang sichern. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm eine kostenlose digitale Grundausstattung für Schüler. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: digitales-k09
+  topic: digitales
+  statement: Open-Source-Software soll in der öffentlichen Verwaltung verbindlich vorrangig eingesetzt werden.
+  core: false
+  explainer: Öffentliche Verwaltungen nutzen überwiegend proprietäre Software. Open-Source-Lösungen gelten als sicherer und unabhängiger, können aber Einführungskosten verursachen.
+  pro:
+    - Offene Standards stärken digitale Souveränität und Datenschutz.
+    - Lizenzkosten lassen sich langfristig senken.
+    - Code kann von Fachleuten unabhängig geprüft werden.
+  contra:
+    - Umstellung und Schulung kosten Zeit und Geld.
+    - Support und Kompatibilität mit Fachverfahren sind herausfordernd.
+    - Eine verbindliche Vorgabe könnte Alternativen unnötig einschränken.
+  sources:
+    - bnetza-breitband
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU wollen digitale Souveränität stärken, legen aber keine verbindliche Vorrangregel für Open Source fest. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: neutral
+      justification: Das Wahlprogramm der AfD legt keine verbindliche Vorrangregel für Open Source in Behörden fest. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm Open Source in der öffentlichen Verwaltung stärker nutzen und fördern. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen fordern laut Wahlprogramm den Vorrang freier und offener Software in der Verwaltung. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke unterstützt laut Wahlprogramm den Ausbau von Open Source in öffentlichen Einrichtungen. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: digitales-k10
+  topic: digitales
+  statement: Informatik soll an allen weiterführenden Schulen Pflichtfach werden.
+  core: false
+  explainer: Digitale Kompetenzen gehören heute zu Allgemeinbildung. Ob Informatik als Pflichtfach ab Klasse 5 oder als fächerübergreifender Baustein unterrichtet werden soll, ist umstritten.
+  pro:
+    - Programmieren und Datenverständnis sind Grundlagen der digitalen Welt.
+    - Ein Pflichtfach schafft gleiche Bildungschancen.
+    - Lehrkräfte und Ausstattung müssten dafür ausgebaut werden.
+  contra:
+    - Es fehlen Lehrkräfte und Stunden in anderen Fächern.
+    - Digitale Kompetenzen können auch fächerübergreifend vermittelt werden.
+    - Die Länder entscheiden über Lehrpläne.
+  sources:
+    - oecd-pisa-2022
+    - bmbf-digitalpakt
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm digitale Bildung stärken und Informatik an Schulen ausbauen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm mehr Informatikunterricht an Schulen. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm digitale Kompetenzen und Informatik zum Pflichtbestandteil der Bildung machen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen fordern laut Wahlprogramm Informatik als Pflichtfach an weiterführenden Schulen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke will laut Wahlprogramm Informatik und Medienbildung im Unterricht verbindlich verankern. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: sicherheit-k01
+  topic: sicherheit
+  statement: Deutschland soll die Ukraine weiterhin militärisch unterstützen.
+  core: true
+  explainer: Deutschland liefert der Ukraine Waffen und Ausrüstung zur Abwehr des russischen Angriffs. Umstritten ist, ob und in welchem Umfang die Militärhilfe fortgesetzt werden soll.
+  pro:
+    - Die Ukraine verteidigt sich gegen einen völkerrechtswidrigen Angriff.
+    - Unterstützung stärkt die europäische Sicherheitsordnung.
+    - Ohne Militärhilfe könne die Ukraine nicht verhandeln.
+  contra:
+    - Militärhilfe verlängert den Krieg und erschwert Diplomatie.
+    - Deutschland könnte stärker in eine Konfrontation mit Russland geraten.
+    - Gelder fehlten für zivile Aufgaben im Inland.
+  sources:
+    - bmvg-bundeswehr
+    - nato-members
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm die militärische Unterstützung der Ukraine fortsetzen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm weitere Waffenlieferungen an die Ukraine ab und setzt auf Verhandlungen.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm die Ukraine weiter militärisch unterstützen, europäisch abgestimmt. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm die militärische Unterstützung der Ukraine fortsetzen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm weitere Waffenlieferungen an die Ukraine ab und fordert Diplomatie.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: sicherheit-01
+- id: sicherheit-k02
+  topic: sicherheit
+  statement: Deutschland soll die Sanktionen gegen Russland beenden.
+  core: true
+  explainer: Nach dem Angriff auf die Ukraine verhängten EU und westliche Staaten umfangreiche Sanktionen gegen Russland. Ob sie aufrechterhalten oder aufgehoben werden sollen, ist umstritten.
+  pro:
+    - Sanktionen treffen auch die deutsche Wirtschaft und Verbraucher.
+    - Ohne Sanktionen könnten Verhandlungen erleichtert werden.
+    - Humanitäre Folgen in betroffenen Ländern würden gemindert.
+  contra:
+    - Sanktionen setzen Russland wirtschaftlich unter Druck.
+    - Ein Ende ohne Gegenleistung würde den Angriff nachträglich belohnen.
+    - Bündnispartner würden Deutschlands Zuverlässigkeit infrage stellen.
+  sources:
+    - nato-members
+    - bmvg-bundeswehr
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU halten laut Wahlprogramm an den Sanktionen gegen Russland fest. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm die Aufhebung der Sanktionen gegen Russland.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD hält laut Wahlprogramm an den Sanktionen gegen Russland fest. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen halten laut Wahlprogramm an den Sanktionen gegen Russland fest. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm ein Ende der Sanktionen gegen Russland und setzt auf Diplomatie. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: sicherheit-02
+- id: sicherheit-k03
+  topic: sicherheit
+  statement: Deutschland soll weiterhin Mitglied der NATO bleiben.
+  core: false
+  explainer: Deutschland ist seit 1955 Mitglied der NATO. Die Bündniszugehörigkeit bestimmt Verteidigungspolitik und internationale Verpflichtungen.
+  pro:
+    - Die NATO garantiert kollektive Verteidigung und Sicherheit.
+    - Mitgliedschaft gibt Deutschland Einfluss in der westlichen Sicherheitsordnung.
+    - Gemeinsame Standards und Übungen stärken die Bundeswehr.
+  contra:
+    - Bündnisverpflichtungen können Deutschland in Konflikte hineinziehen.
+    - Kritiker fordern eine eigenständige europäische Sicherheitspolitik.
+    - Militärische Bündnisse lösten keine Konflikte.
+  sources:
+    - nato-members
+    - gg-12a
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU bekennen sich laut Wahlprogramm klar zur NATO-Mitgliedschaft.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD bekennt sich laut Wahlprogramm zur NATO-Mitgliedschaft, kritisiert aber eine einseitige Ausrichtung. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD bekennt sich laut Wahlprogramm zur NATO.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen bekennen sich laut Wahlprogramm zur NATO.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke will laut Wahlprogramm die NATO überwinden und durch ein kollektives Sicherheitssystem ersetzen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: sicherheit-03
+- id: sicherheit-k04
+  topic: sicherheit
+  statement: Die allgemeine Wehrpflicht soll wieder eingeführt werden.
+  core: false
+  explainer: Die allgemeine Wehrpflicht ist im Grundgesetz vorgesehen, seit 2011 aber ausgesetzt. Angesichts des Personalbedarfs der Bundeswehr wird über eine Rückkehr diskutiert.
+  pro:
+    - Die Bundeswehr braucht mehr Personal für ihre Aufgaben.
+    - Wehrpflicht könnte gesellschaftliche Verbindung zur Armee stärken.
+    - Ein Dienstjahr kann Kompetenzen und Zusammenhalt fördern.
+  contra:
+    - Zwangsdienst greift in Freiheitsrechte ein.
+    - Die Bundeswehr braucht vor allem freiwillige Fachkräfte.
+    - Ausbildung und Betreuung großer Jahrgänge wären teuer.
+  sources:
+    - gg-12a
+    - bmvg-bundeswehr
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU setzen laut Wahlprogramm auf eine Wehrdienstbereitschaft mit verpflichtender Erfassung, aber freiwilligem Dienst statt einer klassischen allgemeinen Wehrpflicht. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD fordert laut Wahlprogramm die Rückkehr zur allgemeinen Wehrpflicht. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD lehnt laut Wahlprogramm eine allgemeine Wehrpflicht ab und setzt auf Freiwilligkeit. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen lehnen laut Wahlprogramm die Wiedereinführung der Wehrpflicht ab.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm die Wehrpflicht ab.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: sicherheit-04
+- id: sicherheit-k05
+  topic: sicherheit
+  statement: Die Vorratsdatenspeicherung von Kommunikationsdaten soll wieder eingeführt werden.
+  core: false
+  explainer: Bei der Vorratsdatenspeicherung speichern Anbieter Verbindungsdaten ohne konkreten Anlass. Der Europäische Gerichtshof und das Bundesverfassungsgericht haben strenge Grenzen gesetzt.
+  pro:
+    - Gespeicherte Daten können bei schweren Straftaten Ermittlungen ermöglichen.
+    - Die Polizei braucht wirksame Werkzeuge gegen organisierte Kriminalität.
+    - Enge richterliche Kontrollen können Missbrauch begrenzen.
+  contra:
+    - Die Massenspeicherung greift tief in die Privatsphäre ein.
+    - Gerichte haben die anlasslose Speicherung mehrfach eingeschränkt.
+    - Der Nutzen für Aufklärungsquoten ist umstritten.
+  sources:
+    - bverfg-vorratsdaten
+    - gg-12a
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm die Vorratsdatenspeicherung wieder einführen bzw. ermöglichen. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD unterstützt laut Wahlprogramm eine konsequente Speicherung von Kommunikationsdaten. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD setzt laut Wahlprogramm auf effektive Ermittlungsbefugnisse einschließlich Datenhaltung mit richterlicher Kontrolle. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen lehnen laut Wahlprogramm die anlasslose Vorratsdatenspeicherung ab.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm die Vorratsdatenspeicherung ab.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+  ausgewaehlt: true
+  final_id: sicherheit-05
+- id: sicherheit-k06
+  topic: sicherheit
+  statement: Rüstungsexporte in Staaten außerhalb von EU und NATO sollen grundsätzlich verboten werden.
+  core: false
+  explainer: Rüstungsexporte werden im Einzelfall geprüft und unterliegen Listen und EU-Regeln. Ob Lieferungen in Drittstaaten grundsätzlich untersagt werden sollten, ist politisch umstritten.
+  pro:
+    - Ein Verbot würde deutschen Waffenexport in Spannungsgebiete verhindern.
+    - Deutschland trägt Verantwortung für Folgen von Waffenlieferungen.
+    - Klarere Regeln könnten Exporte transparenter machen.
+  contra:
+    - Deutsche Sicherheits- und Wirtschaftsinteressen würden beschädigt.
+    - Verbot könnte Exporte in Länder treffen, die verbündet sind.
+    - Europäische Regeln sollten gemeinsam gestaltet werden.
+  sources:
+    - bmvg-bundeswehr
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm ein grundsätzliches Verbot von Rüstungsexporten in Drittstaaten ab. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm ein grundsätzliches Exportverbot ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Die SPD will Rüstungsexporte enger kontrollieren und europäisch abstimmen, lehnt ein vollständiges Verbot aber nicht ausdrücklich ab. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen laut Wahlprogramm Rüstungsexporte in Drittstaaten grundsätzlich ausschließen. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm ein Verbot von Rüstungsexporten in Drittstaaten. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: sicherheit-k07
+  topic: sicherheit
+  statement: Deutschland soll seine Verteidigungsausgaben deutlich reduzieren.
+  core: false
+  explainer: Deutschlands Verteidigungsausgaben sind zuletzt deutlich gestiegen, unter anderem wegen des Sondervermögens für die Bundeswehr. Ob eine Reduktion sinnvoll ist, wird kontrovers bewertet.
+  pro:
+    - Wer Rüstung reduziert, setzt auf Deeskalation und Diplomatie.
+    - Gelder könnten in Bildung, Klimaschutz und Soziales fließen.
+    - Deutschland müsse nicht militärisch führend in Europa sein.
+  contra:
+    - Russlands Angriff erfordert verteidigungsfähige Streitkräfte.
+    - Deutschland hat Bündnisverpflichtungen in der NATO.
+    - Deutsche Sicherheit hängt von Abschreckung und Bündnis ab.
+  sources:
+    - nato-members
+    - nato-summit-2023
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU wollen die Verteidigungsausgaben weiter erhöhen und die Bundeswehr stärken.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm Kürzungen der Verteidigungsausgaben ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: disagree
+      justification: Die SPD will die Bundeswehr ausreichend finanzieren und die Ausgaben nicht deutlich senken. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen lehnen laut Wahlprogramm eine deutliche Kürzung der Verteidigungsausgaben ab. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm deutlich sinkende Verteidigungsausgaben.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: sicherheit-k08
+  topic: sicherheit
+  statement: Alle jungen Menschen sollen nach der Schule ein verpflichtendes Gesellschaftsjahr absolvieren.
+  core: false
+  explainer: Ein Gesellschaftsjahr könnte in sozialen, ökologischen oder wehrbezogenen Bereichen abgeleistet werden. Befürworter erhoffen sich Zusammenhalt, Kritiker lehnen Zwangsdienste ab.
+  pro:
+    - Ein gemeinsames Jahr kann gesellschaftlichen Zusammenhalt stärken.
+    - Bundeswehr und Pflege würden zusätzliche Unterstützung erhalten.
+    - Junge Menschen lernten Bereiche jenseits der eigenen Blase kennen.
+  contra:
+    - Ein Pflichtdienst ist ein Eingriff in die persönliche Freiheit.
+    - Ausnahmen und Ausnahmen führen zu Gerechtigkeitsproblemen.
+    - Betreuung und Organisation großer Jahrgänge wären aufwendig.
+  sources:
+    - gg-12a
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU diskutieren ein verpflichtendes Gesellschaftsjahr, legen sich im Wahlprogramm aber auf einen freiwilligen Dienst fest. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm ein verpflichtendes Gesellschaftsjahr ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: agree
+      justification: Die SPD unterstützt laut Wahlprogramm ein freiwilliges, nicht verpflichtendes Gesellschaftsjahr. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: agree
+      justification: Die Grünen prüfen laut Wahlprogramm ein verpflichtendes Gesellschaftsjahr positiv. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: agree
+      justification: Die Linke befürwortet laut Wahlprogramm ein verpflichtendes Gesellschaftsjahr. [PRÜFEN]
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: sicherheit-k09
+  topic: sicherheit
+  statement: Die Polizei soll automatisierte Gesichtserkennung im öffentlichen Raum einsetzen dürfen.
+  core: false
+  explainer: Automatisierte Gesichtserkennung kann Videodaten mit Fahndungsdatenbanken abgleichen. Befürworter sehen Chancen bei der Kriminalitätsbekämpfung, Kritiker warnen vor Fehlern und einem Überwachungsdruck.
+  pro:
+    - Gesuchte Straftäter könnten schneller identifiziert werden.
+    - Die Technik wird bereits an Flughäfen und von anderen Behörden genutzt.
+    - Enge gesetzliche Grenzen können den Einsatz kontrollieren.
+  contra:
+    - Biometrische Überwachung greift in Grundrechte ein.
+    - Fehlerquoten können Unbeteiligte verdächtigen.
+    - Ein flächendeckender Ausbau könnte abschreckend wirken.
+  sources:
+    - bverfg-vorratsdaten
+    - gg-12a
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm die Videoüberwachung und biometrische Fahndung ausweiten. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD unterstützt laut Wahlprogramm den Ausbau polizeilicher Video- und Gesichtserkennung. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Die SPD will den Polizeieinsatz mit Videoüberwachung ausweiten, legt sich bei automatisierter Gesichtserkennung im öffentlichen Raum aber nicht eindeutig fest. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: disagree
+      justification: Die Grünen lehnen laut Wahlprogramm automatisierte Gesichtserkennung im öffentlichen Raum ab. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm biometrische Überwachung im öffentlichen Raum ab.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []
+- id: sicherheit-k10
+  topic: sicherheit
+  statement: Der Bund soll dauerhaft mindestens 2 Prozent des BIP für Verteidigung ausgeben.
+  core: false
+  explainer: Die NATO-Staaten haben sich 2023 verpflichtet, mindestens 2 Prozent ihres BIP für Verteidigung auszugeben. Deutschland erreicht dieses Ziel inzwischen; umstritten ist, ob es dauerhaft gilt.
+  pro:
+    - Verlässliche Mittel geben der Bundeswehr Planungssicherheit.
+    - Deutschland muss seinen Bündnisanteil dauerhaft erfüllen.
+    - Abschreckung erfordert langfristige Investitionen.
+  contra:
+    - Ein fixes Prozentziel verdrängt andere Haushaltsaufgaben.
+    - Effizienz und Struktur sind wichtiger als eine starre Quote.
+    - Höhere Ausgaben allein machen die Bundeswehr nicht schlagkräftiger.
+  sources:
+    - nato-summit-2023
+    - nato-members
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen die NATO-Zusage von 2 Prozent dauerhaft erfüllen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: afd
+      position: agree
+      justification: Die AfD will laut Wahlprogramm die Verteidigungsausgaben deutlich erhöhen und die NATO-Ziele erfüllen. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: spd
+      position: neutral
+      justification: Die SPD will die Bundeswehr finanziell ausstatten, legt sich aber nicht auf ein dauerhaftes Prozentziel fest. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: gruene
+      position: neutral
+      justification: Die Grünen unterstützen mehr Verteidigungsausgaben, ohne ein starres 2-Prozent-Ziel als Dauerpflicht zu fordern. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-23
+    - party: linke
+      position: disagree
+      justification: Die Linke lehnt laut Wahlprogramm das 2-Prozent-Ziel ab.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-23
+  votes: []

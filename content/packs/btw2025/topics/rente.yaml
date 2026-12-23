@@ -69,11 +69,14 @@ intro:
       duration: 6
       kind: context
       heading: "Überleitung"
-      text: "Gleich folgen zwei Thesen zu Rente und Sozialem."
-      narration: "Jetzt bist du gefragt: Gleich kommen zwei Thesen zu Rente und Sozialem."
+      text: "Gleich folgen fünf Thesen zu Rente und Sozialem."
+      narration: "Jetzt bist du gefragt: Gleich kommen fünf Thesen zu Rente und Sozialem."
 theses:
   - rente-01
   - rente-02
+  - rente-03
+  - rente-04
+  - rente-05
 quiz:
   - rente-q1
 next_topics:

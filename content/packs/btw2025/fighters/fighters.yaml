@@ -2,6 +2,20 @@
   party: "cdu-csu"
   display_name: "Friedrich Merz"
   mode: person
+  appearance:
+    height: 1.12
+    build: slim
+    skin: "#f1c7a5"
+    hair_style: receding
+    hair_color: "#d6d3ce"
+    glasses: rimless
+    facial_hair: none
+    outfit: suit
+    outfit_color: "#1f2937"
+    shirt_color: "#ffffff"
+    tie: true
+    accessory: pocket_square
+    notes: "Sehr groß und schlank, kurzes bis zurückweichendes grau-weißes Haar, randlose Brille, dunkler Anzug mit Krawatte und dezentem Einstecktuch; neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"
@@ -11,6 +25,20 @@
   party: "afd"
   display_name: "Alice Weidel"
   mode: person
+  appearance:
+    height: 1.0
+    build: slim
+    skin: "#f1c7a5"
+    hair_style: ponytail
+    hair_color: "#3b2a20"
+    glasses: none
+    facial_hair: none
+    outfit: blazer
+    outfit_color: "#231f20"
+    shirt_color: "#f2f2f2"
+    tie: false
+    accessory: necklace
+    notes: "Dunkelbraunes Haar, zurückgebunden als Pferdeschwanz, dunkler Blazer über hellem Oberteil, keine Krawatte, dezente Kette; neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"
@@ -20,6 +48,20 @@
   party: "spd"
   display_name: "Olaf Scholz"
   mode: person
+  appearance:
+    height: 1.0
+    build: average
+    skin: "#f1c7a5"
+    hair_style: bald
+    hair_color: "#b9b6b0"
+    glasses: none
+    facial_hair: none
+    outfit: suit
+    outfit_color: "#1f2937"
+    shirt_color: "#ffffff"
+    tie: true
+    accessory: none
+    notes: "Kurze bis kahle graue Haare, durchschnittliche Statur, dunkler Anzug mit Krawatte; ruhige Haltung, neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"
@@ -29,6 +71,20 @@
   party: "gruene"
   display_name: "Robert Habeck"
   mode: person
+  appearance:
+    height: 0.98
+    build: average
+    skin: "#f1c7a5"
+    hair_style: swept_back
+    hair_color: "#8a7a63"
+    glasses: none
+    facial_hair: stubble
+    outfit: sweater
+    outfit_color: "#3f5f4a"
+    shirt_color: "#eef0ea"
+    tie: false
+    accessory: none
+    notes: "Eher kurz, leicht zerzaust nach hinten gekämmtes dunkelblond-graues Haar, Dreitagebart, offenes Hemd unter Pullover, keine Krawatte; neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"
@@ -38,6 +94,20 @@
   party: "linke"
   display_name: "Heidi Reichinnek"
   mode: person
+  appearance:
+    height: 0.98
+    build: average
+    skin: "#f1c7a5"
+    hair_style: long
+    hair_color: "#2b1d16"
+    glasses: none
+    facial_hair: none
+    outfit: blazer
+    outfit_color: "#2b3445"
+    shirt_color: "#f2f2f2"
+    tie: false
+    accessory: none
+    notes: "Lange dunkle Haare, dunkler Blazer über hellem Shirt, keine Krawatte; Tattoos werden bewusst nicht dargestellt; neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"

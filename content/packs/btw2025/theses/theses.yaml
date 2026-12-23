@@ -1,146 +1,466 @@
-- id: "migration-01"
+- id: migration-01
   core: true
-  topic: "migration"
-  statement: "Deutschland soll Asylsuchende an den Grenzen auch ohne Zustimmung der Nachbarstaaten zurückweisen."
-  explainer: "Nach dem Asylrecht und dem Schengen-System sind Grenzkontrollen und Zurückweisungen an Bedingungen geknüpft. Politisch wird diskutiert, ob nationale Alleingänge an den Grenzen rechtlich und praktisch möglich sind."
+  topic: migration
+  statement: Deutschland soll Asylsuchende an den Grenzen auch ohne Zustimmung der Nachbarstaaten zurückweisen.
+  explainer: Nach dem Asylrecht und dem Schengen-System sind Grenzkontrollen und Zurückweisungen an Bedingungen geknüpft. Politisch ist umstritten, ob nationale Alleingänge an den Grenzen rechtlich und praktisch möglich sind.
   pro:
-    - "Stärkere Grenzkontrollen sollen unkontrollierte Einreisen begrenzen."
-    - "Befürworter sehen darin ein Zeichen, dass der Staat seine Grenzen schützt."
-    - "Eine schnelle Entscheidung an der Grenze könne lange Verfahren vermeiden."
+    - Stärkere Grenzkontrollen sollen unkontrollierte Einreisen begrenzen.
+    - Befürworter sehen darin ein Zeichen, dass der Staat seine Grenzen schützt.
+    - Eine schnelle Entscheidung an der Grenze könne lange Verfahren vermeiden.
   contra:
-    - "Zurückweisungen ohne Abstimmung mit Nachbarstaaten sind rechtlich und europäisch umstritten."
-    - "Kritiker warnen vor einer Belastung der Beziehungen zu Nachbarländern."
-    - "Humanitäre Organisationen halten Grenzschließungen für unvereinbar mit dem Schutz von Geflüchteten."
+    - Zurückweisungen ohne Abstimmung mit Nachbarstaaten sind rechtlich und europäisch umstritten.
+    - Kritiker warnen vor einer Belastung der Beziehungen zu Nachbarländern.
+    - Humanitäre Organisationen halten Grenzschließungen für unvereinbar mit dem Schutz von Geflüchteten.
   sources:
     - bamf-asyl-2025
-- id: "migration-02"
-  topic: "migration"
-  statement: "Asylsuchende sollen bereits während eines laufenden Asylverfahrens stärker in den Arbeitsmarkt integriert werden."
-  explainer: "Ob Asylsuchende arbeiten dürfen, hängt von Aufenthaltsstatus und Wartezeiten ab. Betriebe und Kommunen sehen darin eine Chance gegen Arbeitskräftemangel, während andere die Zuwanderung nicht als Fachkräfteweg öffnen wollen."
+    - gg-asyl-16a
+- id: migration-02
+  core: false
+  topic: migration
+  statement: Abschiebungen sollen auch ohne vorherige Ankündigung an die Betroffenen vollzogen werden dürfen.
+  explainer: Abschiebungen werden in der Regel angekündigt, damit Betroffene rechtliche Schritte prüfen können. Ob eine Abschiebung ohne Ankündigung zulässig sein soll, wird kontrovers diskutiert.
   pro:
-    - "Frühe Arbeit erleichtert Integration und verringert staatliche Unterstützung."
-    - "Betriebe können dringend gesuchte Arbeitskräfte gewinnen."
-    - "Wer arbeitet, lernt schneller Sprache und Abläufe."
+    - Vorangekündigte Abschiebungen könnten dazu führen, dass Betroffene untertauchen.
+    - Ein konsequenter Vollzug stärke die Akzeptanz des Aufenthaltsrechts.
+    - Behörden könnten so rechtskräftige Ausreisepflichten wirksamer durchsetzen.
   contra:
-    - "Arbeitsmigration könnte falsche Anreize für Asylbewerber setzen."
-    - "Integration in Arbeit setzt zuerst Klärung des Aufenthaltsstatus voraus."
-    - "Eine Ausweitung kann Kommunen und Verwaltung zusätzlich belasten."
+    - Ohne Ankündigung bliebe kaum Zeit für Rechtsmittel und Härtefallprüfungen.
+    - Familien mit Kindern und Kranke könnten unvorbereitet betroffen sein.
+    - Rechtsstaatliche Verfahren setzen transparente Abläufe voraus.
   sources:
     - bamf-asyl-2025
-- id: "wirtschaft-01"
-  core: true
-  topic: "wirtschaft"
-  statement: "Die Schuldenbremse des Grundgesetzes soll gelockert werden, um zusätzliche öffentliche Investitionen zu ermöglichen."
-  explainer: "Die Schuldenbremse begrenzt die Nettokreditaufnahme von Bund und Ländern. Befürworter einer Lockerung wollen mehr Spielraum für Infrastruktur, Bildung und Klimaschutz; Gegner betonen Haushaltsdisziplin und Generationengerechtigkeit."
+- id: migration-03
+  core: false
+  topic: migration
+  statement: Der Sprachnachweis für den Ehegattennachzug soll abgeschafft werden.
+  explainer: Für den Nachzug von Ehepartnern aus dem Ausland ist grundsätzlich ein Nachweis einfacher Deutschkenntnisse nötig. Ob diese Hürde Integration fördert oder unnötig Familien trennt, ist umstritten.
   pro:
-    - "Mehr Investitionen in Infrastruktur und Bildung können Wachstum stärken."
-    - "Zinsgünstige Kredite seien langfristig günstiger als spätere Reparaturen."
-    - "Der Staat müsse in der Krise handlungsfähig bleiben."
+    - Sprachkurse im Herkunftsland seien oft teuer und schwer erreichbar.
+    - Der Nachweis treffe besonders Familien mit geringem Einkommen.
+    - Integration lasse sich nach der Einreise wirksamer fördern.
   contra:
-    - "Höhere Schulden belasten künftige Generationen und den Haushalt."
-    - "Wachsende Zinsausgaben verdrängen andere Ausgaben."
-    - "Spielräume könnten durch Umschichtungen statt neue Schulden entstehen."
+    - Sprachkenntnisse erleichtern die Integration und den Arbeitsmarktzugang von Anfang an.
+    - Der Nachweis wirke gegen Missbrauch bei Eheschließungen.
+    - Die Anforderungen seien mit Integrationskursen erfüllbar.
+  sources:
+    - bamf-asyl-2025
+- id: migration-04
+  core: true
+  topic: migration
+  statement: Ausländer aus Drittstaaten sollen bei Kommunalwahlen in Deutschland wählen dürfen.
+  explainer: Bei Kommunalwahlen dürfen EU-Bürgerinnen und EU-Bürger hier wählen. Menschen aus Drittstaaten ist das bislang nicht möglich. Die Debatte dreht sich um Teilhabe durch Wahlrecht und dessen Voraussetzungen.
+  pro:
+    - Wer hier lebt und Steuern zahlt, sollte bei lokalen Entscheidungen mitbestimmen.
+    - Kommunale Themen betreffen alle Einwohner unmittelbar.
+    - Das Wahlrecht könne Integration und demokratische Bindung stärken.
+  contra:
+    - Das Wahlrecht sei mit der Staatsbürgerschaft verbunden.
+    - Ein kommunales Wahlrecht für Drittstaatsangehörige könne Anreize zur Einbürgerung verringern.
+    - Verfassungsrechtliche Maßstäbe müssten beachtet werden.
+  sources:
+    - bamf-asyl-2025
+    - gg-asyl-16a
+- id: migration-05
+  core: false
+  topic: migration
+  statement: Asylsuchende sollen bereits während eines laufenden Asylverfahrens stärker in den Arbeitsmarkt integriert werden.
+  explainer: Ob Asylsuchende arbeiten dürfen, hängt von Aufenthaltsstatus und Wartezeiten ab. Betriebe und Kommunen sehen darin eine Chance gegen Arbeitskräftemangel, während andere Zuwanderung nicht über diesen Weg öffnen wollen.
+  pro:
+    - Frühe Arbeit erleichtert Integration und verringert staatliche Unterstützung.
+    - Betriebe können dringend gesuchte Arbeitskräfte gewinnen.
+    - Wer arbeitet, lernt schneller Sprache und Abläufe.
+  contra:
+    - Arbeitsmigration könnte falsche Anreize für Asylbewerber setzen.
+    - Integration in Arbeit setzt zuerst Klärung des Aufenthaltsstatus voraus.
+    - Eine Ausweitung kann Kommunen und Verwaltung zusätzlich belasten.
+  sources:
+    - bamf-asyl-2025
+- id: wirtschaft-01
+  core: true
+  topic: wirtschaft
+  statement: Die Schuldenbremse des Grundgesetzes soll gelockert werden, um zusätzliche öffentliche Investitionen zu ermöglichen.
+  explainer: Die Schuldenbremse begrenzt die Nettokreditaufnahme von Bund und Ländern. Befürworter einer Lockerung wollen mehr Spielraum für Infrastruktur, Bildung und Klimaschutz; Gegner betonen Haushaltsdisziplin und Generationengerechtigkeit.
+  pro:
+    - Mehr Investitionen in Infrastruktur und Bildung können Wachstum stärken.
+    - Zinsgünstige Kredite seien langfristig günstiger als spätere Reparaturen.
+    - Der Staat müsse in der Krise handlungsfähig bleiben.
+  contra:
+    - Höhere Schulden belasten künftige Generationen und den Haushalt.
+    - Wachsende Zinsausgaben verdrängen andere Ausgaben.
+    - Spielräume könnten durch Umschichtungen statt neue Schulden entstehen.
   sources:
     - destatis-bip-2025
-- id: "wirtschaft-02"
-  topic: "wirtschaft"
-  statement: "Der gesetzliche Mindestlohn soll auf mindestens 15 Euro pro Stunde angehoben werden."
-  explainer: "Über die Höhe des Mindestlohns entscheidet die Mindestlohnkommission. Die politische Debatte dreht sich darum, ob 15 Euro als Armutsgrenze nötig sind oder Arbeitsplätze gefährden."
-  pro:
-    - "Höhere Löhne verbessern die Kaufkraft und reduzieren Armut trotz Vollzeitarbeit."
-    - "Ein höherer Mindestlohn verringert den Druck auf Sozialleistungen."
-    - "Viele Beschäftigte arbeiten in prekären Niedriglohnjobs."
-  contra:
-    - "Betriebe könnten Arbeitsplätze verringern oder Preise erhöhen."
-    - "Die Tarifautonomie und die Mindestlohnkommission sollten entscheiden."
-    - "Kleine Betriebe und ländliche Regionen könnten stärker belastet werden."
-  sources:
-    - bmas-mindestlohn
-- id: "klima-01"
+- id: wirtschaft-02
   core: true
-  topic: "klima"
-  statement: "Ab 2035 sollen in der EU keine neuen Benzin- und Dieselautos mehr zugelassen werden."
-  explainer: "Die EU hat für neue Pkw ab 2035 eine vollständige Senkung der CO2-Emissionen beschlossen, was faktisch das Aus für reine Verbrenner bedeutet. Es gibt Diskussionen über E-Fuels und eine mögliche Revision."
+  topic: wirtschaft
+  statement: Bei Pflichtverletzungen sollen Bürgergeld-Leistungen vollständig gestrichen werden können.
+  explainer: Das Bürgergeld sichert den Lebensunterhalt und verlangt Mitwirkung bei Arbeitssuche und Vermittlung. Bei Pflichtverletzungen sind Kürzungen möglich; ob der vollständige Wegfall zulässig sein soll, ist umstritten.
   pro:
-    - "Klarheit für die Autoindustrie erleichtert Investitionen in Elektromobilität."
-    - "Der Verkehr muss einen Beitrag zu den Klimazielen leisten."
-    - "Die EU-Vorgabe soll Planungssicherheit für Hersteller schaffen."
+    - Klare Sanktionen sichern die Akzeptanz der Grundsicherung.
+    - Mitwirkungspflichten müssten spürbare Folgen haben.
+    - Wer zumutbare Arbeit oder Termine verweigert, solle Konsequenzen tragen.
   contra:
-    - "Ohne robuste Ladeinfrastruktur könne der Umstieg scheitern."
-    - "Verbrenner mit E-Fuels oder andere Antriebe würden unnötig ausgeschlossen."
-    - "Die Vorgabe belaste Verbraucher und Industrie in der Transformation."
+    - Der vollständige Wegfall trifft auch Kinder und gefährdet Gesundheit und Wohnung.
+    - Kritiker sehen Sanktionen als unwirksam und bürokratisch an.
+    - Vermittlung brauche Förderung statt Druck.
+  sources:
+    - bundesagentur-arbeit-buergergeld
+- id: wirtschaft-03
+  core: false
+  topic: wirtschaft
+  statement: Die Vermögensteuer soll für sehr hohe Vermögen wieder eingeführt werden.
+  explainer: Die Vermögensteuer ist als Steuerart im Grundgesetz vorgesehen, wird aber seit 1997 nicht mehr erhoben. Ob sehr große Vermögen wieder direkt besteuert werden sollen, ist politisch umstritten.
+  pro:
+    - Sehr hohe Vermögen könnten stärker zur Finanzierung öffentlicher Aufgaben beitragen.
+    - Die Steuer kann der wachsenden Ungleichheit entgegenwirken.
+    - Verfassungsrechtliche Fragen lassen sich gesetzlich regeln.
+  contra:
+    - Die Steuer erfordert aufwendige Bewertungen und kann Investitionen belasten.
+    - Mittelständische Betriebe könnten durch Substanzbesteuerung betroffen sein.
+    - Alternativen wie höhere Einkommen- oder Erbschaftsteuern seien einfacher.
+  sources:
+    - bmf-steuern
+- id: wirtschaft-04
+  core: false
+  topic: wirtschaft
+  statement: Das Ehegattensplitting in der Einkommensteuer soll abgeschafft werden.
+  explainer: Das Ehegattensplitting begünstigt Paare mit unterschiedlich hohen Einkommen steuerlich. Kritiker sehen darin einen Anreiz für traditionelle Rollenverteilung; Befürworter verweisen auf die Anerkennung familiärer Arbeit.
+  pro:
+    - Abschaffung kann Erwerbsanreize besonders für Zweitverdienende stärken.
+    - Das Splitting begünstige vor allem Paare mit großen Einkommensunterschieden.
+    - Steuerliche Anreize sollten Familienform neutral behandeln.
+  contra:
+    - Das Splitting berücksichtigt Versorgung und Betreuung innerhalb der Familie.
+    - Eine Reform kann Familien mit niedrigem Einkommen belasten.
+    - Übergangslösungen und Ausgleich fordern hohe Komplexität.
+  sources:
+    - bmf-steuern
+- id: wirtschaft-05
+  core: false
+  topic: wirtschaft
+  statement: Die 40-Stunden-Woche soll bei vollem Lohnausgleich verkürzt werden.
+  explainer: Die gesetzliche und tarifliche Regelmäßige Arbeitszeit liegt heute meist bei 40 Wochenstunden. Gewerkschaften und Parteien diskutieren Arbeitszeitverkürzung als Mittel für Gesundheit, Vereinbarkeit und Arbeitsmarkt.
+  pro:
+    - Kürzere Arbeitszeiten können Gesundheit und Vereinbarkeit verbessern.
+    - Der technologische Fortschritt müsse allen zugutekommen.
+    - Kürzere Wochenarbeitszeit kann Arbeit gerechter verteilen.
+  contra:
+    - Die Tarifautonomie und betriebliche Vereinbarungen sollten entscheiden.
+    - Volle Lohnausgleichskosten können kleinere Betriebe überfordern.
+    - Fachkräftemangel spricht gegen eine starre gesetzliche Kürzung.
+  sources:
+    - destatis-bip-2025
+- id: klima-01
+  core: true
+  topic: klima
+  statement: Das EU-Aus für neue Verbrenner ab 2035 soll bestehen bleiben und nicht aufgeweicht werden.
+  explainer: Die EU hat für neue Pkw ab 2035 eine vollständige Senkung der CO2-Emissionen beschlossen, was faktisch das Aus für reine Verbrenner bedeutet. Über E-Fuels und eine mögliche Revision wird diskutiert.
+  pro:
+    - Klarheit für die Autoindustrie erleichtert Investitionen in Elektromobilität.
+    - Der Verkehr muss einen Beitrag zu den Klimazielen leisten.
+    - Die EU-Vorgabe soll Planungssicherheit für Hersteller schaffen.
+  contra:
+    - Ohne robuste Ladeinfrastruktur könne der Umstieg scheitern.
+    - Verbrenner mit E-Fuels oder andere Antriebe würden unnötig ausgeschlossen.
+    - Die Vorgabe belaste Verbraucher und Industrie in der Transformation.
   sources:
     - eu-vo-2023-851
-- id: "klima-02"
-  topic: "klima"
-  statement: "Deutschland soll die Kernenergie wieder nutzen, etwa durch die Rückholung stillgelegter Atomkraftwerke."
-  explainer: "Deutschland hat 2023 die letzten Atomkraftwerke abgeschaltet. Befürworter sehen Kernenergie als CO2-arme Grundlast, Gegner verweisen auf Kosten, Endlagerung und Risiken."
+- id: klima-02
+  core: false
+  topic: klima
+  statement: Deutschland soll die Kernenergie wieder nutzen, etwa durch die Rückholung stillgelegter Atomkraftwerke.
+  explainer: Deutschland hat 2023 die letzten Atomkraftwerke abgeschaltet. Befürworter sehen Kernenergie als CO2-arme Grundlast, Gegner verweisen auf Kosten, Endlagerung und Risiken.
   pro:
-    - "Kernenergie liefert CO2-arme Grundlast unabhängig vom Wetter."
-    - "Stillgelegte Anlagen könnten möglicherweise schneller wieder ans Netz als Neubauten."
-    - "Weniger Kohle- und Gasverstromung stärkt die Versorgungssicherheit."
+    - Kernenergie liefert CO2-arme Grundlast unabhängig vom Wetter.
+    - Stillgelegte Anlagen könnten schneller wieder ans Netz, als Neubauten entstehen.
+    - Weniger Kohle- und Gasverstromung stärkt die Versorgungssicherheit.
   contra:
-    - "Atomkraft ist teuer und hinterlässt lange strahlenden Müll."
-    - "Die Sicherheitsrisiken und die Endlagerfrage sind ungelöst."
-    - "Erneuerbare Energien und Speicher sind zukunftsfähiger."
+    - Atomkraft ist teuer und hinterlässt lange strahlenden Müll.
+    - Die Sicherheitsrisiken und die Endlagerfrage sind ungelöst.
+    - Erneuerbare Energien und Speicher sind zukunftsfähiger.
   sources:
     - uba-thg-2025
-- id: "rente-01"
-  core: true
-  topic: "rente"
-  statement: "Die gesetzliche Rentenversicherung soll zu einer Erwerbstätigenversicherung ausgebaut werden, in die alle Erwerbstätigen einzahlen."
-  explainer: "Heute zahlen vor allem sozialversicherungspflichtig Beschäftigte in die gesetzliche Rente ein. Eine Erwerbstätigenversicherung würde auch Beamte, Selbstständige und andere Gruppen einbeziehen."
+- id: klima-03
+  core: false
+  topic: klima
+  statement: Deutschland soll das Ziel der Treibhausgasneutralität bis 2045 aufgeben.
+  explainer: Das Klimaschutzgesetz verpflichtet Deutschland auf Treibhausgasneutralität bis 2045. Ob dieses Ziel beibehalten oder verworfen werden soll, berührt Klimaschutz, Wirtschaft und internationale Verpflichtungen.
   pro:
-    - "Mehr Beitragszahler stabilisieren die Einnahmen der Rentenversicherung."
-    - "Das System würde dadurch gerechter, weil alle Erwerbsarten einbezogen werden."
-    - "Die Finanzierung der Renten würde breiter aufgestellt."
+    - Befürworter wollen wirtschaftliche Prioritäten neu setzen und Klimaschutz später nachholen.
+    - Ein starres Zieljahr halte unrealistische Vorgaben für Industrie und Verkehr fest.
+    - Technische Entwicklungen ließen sich nicht vorhersagen.
   contra:
-    - "Die Einbeziehung berücksichtigt bestehende Alterssicherungssysteme nicht ausreichend."
-    - "Beamte und Selbstständige könnten doppelt oder stärker belastet werden."
-    - "Der Übergang zwischen den Systemen ist bürokratisch und langwierig."
+    - Das Ziel gibt Planungs- und Investitionssicherheit für Wirtschaft und Kommunen.
+    - Deutschland hat völkerrechtliche Klimaverpflichtungen übernommen.
+    - Aufschieben mache die späteren Kosten höher.
+  sources:
+    - ksg-2021
+    - uba-thg-2025
+- id: klima-04
+  core: true
+  topic: klima
+  statement: Auf Autobahnen soll ein Tempolimit von 130 km/h gelten.
+  explainer: Auf deutschen Autobahnen gibt es weite Abschnitte ohne Tempolimit. Ein allgemeines Limit soll Sicherheit und Klimaschutz verbessern, während Kritiker auf individuelle Verantwortung und Verkehrsfluss verweisen.
+  pro:
+    - Ein Tempolimit kann Unfälle und Verletzungsschwere verringern.
+    - Es senkt Verbrauch und CO2-Ausstoß im Straßenverkehr.
+    - Regeln wären einfach umzusetzen und gut kontrollierbar.
+  contra:
+    - Die Wirkung auf Unfallzahlen wird unterschiedlich eingeschätzt.
+    - Moderne Verkehrsleitsysteme seien flexibler als ein starres Limit.
+    - Der Fahrspaß und Zeitgewinn auf langen Strecken würden eingeschränkt.
+  sources:
+    - uba-tempolimit
+- id: klima-05
+  core: false
+  topic: klima
+  statement: Die CO2-Bepreisung fossiler Brennstoffe soll deutlich angehoben werden.
+  explainer: Über den EU-Emissionshandel und nationale Preise wird Kohlendioxid bei Brennstoffen und Kraftstoffen bepreist. Höhere Preise sollen Emissionen senken, können aber Haushalte und Betriebe belasten.
+  pro:
+    - Ein höherer CO2-Preis macht klimafreundliche Alternativen früher wettbewerbsfähig.
+    - Preise treffen den Verbrauch direkt und sind technologieoffen.
+    - Einnahmen können für Entlastungen oder Klimageld genutzt werden.
+  contra:
+    - Höhere Preise belasten Pendler und Haushalte mit geringem Einkommen.
+    - Die Industrie könnte wegen Energiekosten abwandern.
+    - In ländlichen Regionen fehlen oft Alternativen zum Auto.
+  sources:
+    - ksg-2021
+    - uba-thg-2025
+- id: rente-01
+  core: true
+  topic: rente
+  statement: Die gesetzliche Rente soll durch eine kapitalgedeckte Säule (Generationenkapital) ergänzt und ausgebaut werden.
+  explainer: Mit dem Generationenkapital investiert der Bund erstmals Kredite am Kapitalmarkt, um die Rentenversicherung zu stützen. Ob der Ausbau der kapitalgedeckten Säule sinnvoll ist, ist umstritten.
+  pro:
+    - Kapitalerlöse können die Rentenfinanzierung angesichts der Alterung entlasten.
+    - Die Umlagefinanzierung allein wird durch weniger Erwerbstätige belastet.
+    - Langjährige Anlagen sollen Schwankungen ausgleichen.
+  contra:
+    - Kapitalmärkte schwanken, das Risiko trägt der Steuerzahler.
+    - Mittel für Aktien kämen aus Schulden oder fehlten für die Umlage.
+    - Die gesetzliche Rente müsse im Kern solidarisch bleiben.
   sources:
     - drv-rentenversicherung
-- id: "rente-02"
-  topic: "rente"
-  statement: "Die gesetzliche Rente soll durch eine kapitalgedeckte Säule (Generationenkapital/Aktienrente) ergänzt und ausgebaut werden."
-  explainer: "Mit dem Generationenkapital investiert der Bund erstmals Kredite am Kapitalmarkt, um die Rentenversicherung zu stützen. Ob der Ausbau der kapitalgedeckten Säule sinnvoll ist, ist umstritten."
+    - bmas-rentenniveau
+- id: rente-02
+  core: true
+  topic: rente
+  statement: Wer im Rentenalter freiwillig weiterarbeitet, soll bis zu 2.000 Euro im Monat steuerfrei hinzuverdienen dürfen.
+  explainer: Mit der sogenannten Aktivrente sollen Menschen, die die Regelaltersgrenze erreicht haben und freiwillig weiterarbeiten, bis zu 2.000 Euro im Monat steuerfrei hinzuverdienen können. Befürworter sehen darin einen Anreiz für längeres Arbeiten, Kritiker eine Steuersubvention mit begrenzter Wirkung.
   pro:
-    - "Kapitalerlöse können die Rentenfinanzierung angesichts der Alterung entlasten."
-    - "Die Umlagefinanzierung allein wird durch weniger Erwerbstätige belastet."
-    - "Langjährige Anlagen sollen Schwankungen ausgleichen."
+    - Steuerliche Anreize können freiwilliges Weiterarbeiten im Rentenalter attraktiver machen.
+    - Erfahrene Arbeitskräfte bleiben länger für Betriebe verfügbar.
+    - Beschäftigte sollen einen Teil ihres Hinzuverdienstes ohne Steuerabzug behalten.
   contra:
-    - "Kapitalmärkte schwanken, das Risiko trägt der Steuerzahler."
-    - "Mittel für Aktien kämen aus Schulden oder fehlten für die Umlage."
-    - "Die gesetzliche Rente müsse im Kern solidarisch bleiben."
+    - Steuerausfälle kommen vor allem besser verdienenden Rentnern zugute.
+    - Der Anreiz löst den Fachkräftemangel nur begrenzt.
+    - Kritiker sehen darin eine Subvention statt einer nachhaltigen Rentenreform.
   sources:
     - drv-rentenversicherung
-- id: "digitales-01"
-  core: true
-  topic: "digitales"
-  statement: "Der Staat soll einen Rechtsanspruch auf einen schnellen Internetzugang gesetzlich verankern."
-  explainer: "In Deutschland wird der Breitbandausbau vor allem privat und mit Förderprogrammen vorangetrieben. Ein Rechtsanspruch würde die Versorgung als staatliche Aufgabe festschreiben."
+    - bmas-rentenniveau
+- id: rente-03
+  core: false
+  topic: rente
+  statement: Die gesetzliche Rente soll zu einer Erwerbstätigenversicherung ausgebaut werden, in die alle Erwerbstätigen einzahlen.
+  explainer: Heute zahlen vor allem sozialversicherungspflichtig Beschäftigte in die gesetzliche Rente ein. Eine Erwerbstätigenversicherung würde auch Beamte, Selbstständige und andere Gruppen einbeziehen.
   pro:
-    - "Ein Rechtsanspruch gibt Haushalten und Betrieben Planungssicherheit."
-    - "Er würde Lücken im ländlichen Raum verbindlicher schließen."
-    - "Schnelles Internet wird als Grundlage für Arbeit, Bildung und Gesundheit gesehen."
+    - Mehr Beitragszahler stabilisieren die Einnahmen der Rentenversicherung.
+    - Das System würde dadurch gerechter, weil alle Erwerbsarten einbezogen werden.
+    - Die Finanzierung der Renten würde breiter aufgestellt.
   contra:
-    - "Ein Rechtsanspruch verspricht mehr, als der Ausbau kurzfristig leisten kann."
-    - "Förderprogramme und private Investitionen seien treffsicherer."
-    - "Der Staat müsste bei Klagen und Nachbesserungen haften."
+    - Die Einbeziehung berücksichtigt bestehende Alterssicherungssysteme nicht ausreichend.
+    - Beamte und Selbstständige könnten doppelt oder stärker belastet werden.
+    - Der Übergang zwischen den Systemen ist bürokratisch und langwierig.
   sources:
+    - drv-rentenversicherung
+- id: rente-04
+  core: false
+  topic: rente
+  statement: Die gesetzliche Rente soll stärker aus Steuermitteln finanziert werden.
+  explainer: Der Bund schießt bereits Steuermittel zur Rentenversicherung zu, etwa für versicherungsfremde Leistungen. Ob dieser Anteil steigen soll, ist eine Verteilungsfrage zwischen Beitragszahlern und Steuerzahlern.
+  pro:
+    - Steuerfinanzierung entlastet Beitragszahler und Arbeitgeber.
+    - Versicherungsfremde Leistungen sollten aus dem allgemeinen Haushalt kommen.
+    - Der Bund kann so gezielt Rentenleistungen sichern.
+  contra:
+    - Höhere Zuschüsse konkurrieren mit Bildung, Gesundheit und Infrastruktur.
+    - Das verschiebt Lasten auf Menschen mit geringem Einkommen.
+    - Beitragsfinanzierung stärkt den Charakter der Sozialversicherung.
+  sources:
+    - bmas-rentenniveau
+    - drv-rentenversicherung
+- id: rente-05
+  core: false
+  topic: rente
+  statement: Große Wohnungskonzerne sollen vergesellschaftet werden.
+  explainer: Vergesellschaftung würde große private Wohnungsbestände in gemeinwirtschaftliches Eigentum überführen. Befürworter erhoffen sich dauerhaft bezahlbare Mieten, Gegner warnen vor Entschädigungskosten und Investitionsrückgang.
+  pro:
+    - Gemeinwirtschaftlicher Wohnraum könne Mieten dauerhaft bezahlbar halten.
+    - Große Konzerne hätten mit Mietsteigerungen Gewinne erzielt.
+    - Der Staat könne soziale Wohnungsversorgung langfristig sichern.
+  contra:
+    - Entschädigungen würden öffentliche Haushalte stark belasten.
+    - Private Investitionen in Neubau und Sanierung könnten zurückgehen.
+    - Verwaltung und Instandhaltung wären eine neue öffentliche Aufgabe.
+  sources:
+    - bmwsb-wohnen
+- id: digitales-01
+  core: true
+  topic: digitales
+  statement: Der Breitbandausbau soll vorrangig durch private Investoren erfolgen.
+  explainer: Beim Ausbau schneller Netze wirken private Telekommunikationsunternehmen und öffentliche Förderprogramme zusammen. Umstritten ist, ob der Markt oder der Staat die Führung übernehmen soll.
+  pro:
+    - Private Investoren können Netzausbau wirtschaftlich effizient umsetzen.
+    - Wettbewerb sorgt fürtechnologische Innovation und günstige Angebote.
+    - Der Staat sollte sich auf Lücken im ländlichen Raum konzentrieren.
+  contra:
+    - Der Markt deckt ländliche und benachteiligte Gebiete nicht ausreichend ab.
+    - Private Monopole können Preise hoch halten.
+    - Schnelles Internet ist Infrastruktur und braucht staatliche Steuerung.
+  sources:
+    - bnetza-breitband
     - bmbf-digitalpakt
-- id: "digitales-02"
-  topic: "digitales"
-  statement: "Der Bund soll bei der Schulbildung und ihrer Digitalisierung mehr Zuständigkeiten erhalten."
-  explainer: "Nach dem Grundgesetz liegt die Schulaufsicht bei den Ländern. Der Bund darf nur mit Zustimmung der Länder in Schulen investieren, etwa beim DigitalPakt. Ob die Zuständigkeiten geändert werden sollten, ist politisch umstritten."
+- id: digitales-02
+  core: true
+  topic: digitales
+  statement: Bund und Länder sollen ein Sondervermögen für die Digitalisierung der Schulen einrichten.
+  explainer: Der DigitalPakt Schule unterstützt Länder und Kommunen bei Geräten, WLAN und Fortbildung. Ob ein dauerhaftes Sondervermögen nötig ist, wird unterschiedlich bewertet.
   pro:
-    - "Einheitliche Standards und mehr Bundesmittel können die Digitalisierung beschleunigen."
-    - "Der Bund kann große Investitionsprogramme schneller auflegen."
-    - "Ungleichheiten zwischen den Ländern ließen sich verringern."
+    - Ein Sondervermögen kann Investitionen langfristig und planbar finanzieren.
+    - Digitalisierung der Schulen erfordert verlässliche Mittel über Jahre.
+    - Bund und Länder könnten gemeinsame Standards setzen.
   contra:
-    - "Bildungspolitik gehört zu den Ländern und sollte bürgernah bleiben."
-    - "Zentrale Steuerung kann regionale Unterschiede übergehen."
-    - "Kooperation statt Kompetenzverlagerung sei der bessere Weg."
+    - Schulbildung liegt in der Zuständigkeit der Länder.
+    - Dauerhafte Finanzierung sollte im Haushalt statt in Sondervermögen stehen.
+    - Geld allein fehlt ohne Fortbildung und Konzepte.
   sources:
     - bmbf-digitalpakt
     - oecd-pisa-2022
+- id: digitales-03
+  core: false
+  topic: digitales
+  statement: Der Bund soll bei der Schulbildung und ihrer Digitalisierung mehr Zuständigkeiten erhalten.
+  explainer: Nach dem Grundgesetz liegt die Schulaufsicht bei den Ländern. Der Bund darf nur mit Zustimmung der Länder in Schulen investieren, etwa beim DigitalPakt. Ob die Zuständigkeiten geändert werden sollten, ist politisch umstritten.
+  pro:
+    - Einheitliche Standards und mehr Bundesmittel können die Digitalisierung beschleunigen.
+    - Der Bund kann große Investitionsprogramme schneller auflegen.
+    - Ungleichheiten zwischen den Ländern ließen sich verringern.
+  contra:
+    - Bildungspolitik gehört zu den Ländern und sollte bürgernah bleiben.
+    - Zentrale Steuerung kann regionale Unterschiede übergehen.
+    - Kooperation statt Kompetenzverlagerung sei der bessere Weg.
+  sources:
+    - bmbf-digitalpakt
+    - oecd-pisa-2022
+- id: digitales-04
+  core: false
+  topic: digitales
+  statement: Der Staat soll öffentliche Leistungen auch ohne Internet und Smartphone zugänglich halten.
+  explainer: Viele Behördengänge und öffentliche Angebote werden digital. Ob öffentliche Stellen analoge Zugänge wie Papieranträge, Telefon oder persönliche Termine dauerhaft garantieren müssen, wird kontrovers diskutiert.
+  pro:
+    - Menschen ohne Internet oder Smartphone behalten Zugang zu Behörden und öffentlichen Angeboten.
+    - Ältere und finanzschwache Haushalte würden nicht abgehängt.
+    - Analoge Wege sichern Teilhabe auch bei Technikausfällen.
+  contra:
+    - Doppelte analoge und digitale Angebote verursachen höhere Kosten.
+    - Der Staat braucht klare Priorität für die Digitalisierung der Verwaltung.
+    - Analoge Zugänge sollten gezielter statt flächendeckend angeboten werden.
+  sources:
+    - destatis-ikt
+- id: digitales-05
+  core: false
+  topic: digitales
+  statement: Der Staat soll KI-Systeme in Behörden nur nach Freigabe durch ein unabhängiges Kontrollgremium einsetzen.
+  explainer: Behörden nutzen zunehmend automatisierte Entscheidungshilfen. Ob vorher ein unabhängiges Kontrollgremium Risiken und Grundrechtsfolgen freigeben muss, wird kontrovers diskutiert.
+  pro:
+    - Unabhängige Kontrollen können Diskriminierung und Fehlentscheidungen verhindern.
+    - Bürger haben Anspruch auf nachvollziehbare automatisierte Verwaltungsakte.
+    - Transparenz stärkt Vertrauen in digitale Verwaltung.
+  contra:
+    - Zusätzliche Prüfungen können Innovation und Verwaltungsdigitalisierung bremsen.
+    - Bestehende Datenschutz- und Vergaberegeln könnten ausreichen.
+    - Behörden fehlt Personal für aufwendige Prüfverfahren.
+  sources:
+    - eu-ai-act
+    - bnetza-breitband
+- id: sicherheit-01
+  core: true
+  topic: sicherheit
+  statement: Deutschland soll die Ukraine weiterhin militärisch unterstützen.
+  explainer: Deutschland liefert der Ukraine Waffen und Ausrüstung zur Abwehr des russischen Angriffs. Umstritten ist, ob und in welchem Umfang die Militärhilfe fortgesetzt werden soll.
+  pro:
+    - Die Ukraine verteidigt sich gegen einen völkerrechtswidrigen Angriff.
+    - Unterstützung stärkt die europäische Sicherheitsordnung.
+    - Ohne Militärhilfe könne die Ukraine nicht verhandeln.
+  contra:
+    - Militärhilfe verlängert den Krieg und erschwert Diplomatie.
+    - Deutschland könnte stärker in eine Konfrontation mit Russland geraten.
+    - Gelder fehlten für zivile Aufgaben im Inland.
+  sources:
+    - bmvg-bundeswehr
+    - nato-members
+- id: sicherheit-02
+  core: true
+  topic: sicherheit
+  statement: Deutschland soll die Sanktionen gegen Russland beenden.
+  explainer: Nach dem Angriff auf die Ukraine verhängten EU und westliche Staaten umfangreiche Sanktionen gegen Russland. Ob sie aufrechterhalten oder aufgehoben werden sollen, ist umstritten.
+  pro:
+    - Sanktionen treffen auch die deutsche Wirtschaft und Verbraucher.
+    - Ohne Sanktionen könnten Verhandlungen erleichtert werden.
+    - Humanitäre Folgen in betroffenen Ländern würden gemindert.
+  contra:
+    - Sanktionen setzen Russland wirtschaftlich unter Druck.
+    - Ein Ende ohne Gegenleistung würde den Angriff nachträglich belohnen.
+    - Bündnispartner würden Deutschlands Zuverlässigkeit infrage stellen.
+  sources:
+    - nato-members
+    - bmvg-bundeswehr
+- id: sicherheit-03
+  core: false
+  topic: sicherheit
+  statement: Deutschland soll weiterhin Mitglied der NATO bleiben.
+  explainer: Deutschland ist seit 1955 Mitglied der NATO. Die Bündniszugehörigkeit bestimmt Verteidigungspolitik und internationale Verpflichtungen.
+  pro:
+    - Die NATO garantiert kollektive Verteidigung und Sicherheit.
+    - Mitgliedschaft gibt Deutschland Einfluss in der westlichen Sicherheitsordnung.
+    - Gemeinsame Standards und Übungen stärken die Bundeswehr.
+  contra:
+    - Bündnisverpflichtungen können Deutschland in Konflikte hineinziehen.
+    - Kritiker fordern eine eigenständige europäische Sicherheitspolitik.
+    - Militärische Bündnisse lösten keine Konflikte.
+  sources:
+    - nato-members
+    - gg-12a
+- id: sicherheit-04
+  core: false
+  topic: sicherheit
+  statement: Die allgemeine Wehrpflicht soll wieder eingeführt werden.
+  explainer: Die allgemeine Wehrpflicht ist im Grundgesetz vorgesehen, seit 2011 aber ausgesetzt. Angesichts des Personalbedarfs der Bundeswehr wird über eine Rückkehr diskutiert.
+  pro:
+    - Die Bundeswehr braucht mehr Personal für ihre Aufgaben.
+    - Wehrpflicht könnte gesellschaftliche Verbindung zur Armee stärken.
+    - Ein Dienstjahr kann Kompetenzen und Zusammenhalt fördern.
+  contra:
+    - Zwangsdienst greift in Freiheitsrechte ein.
+    - Die Bundeswehr braucht vor allem freiwillige Fachkräfte.
+    - Ausbildung und Betreuung großer Jahrgänge wären teuer.
+  sources:
+    - gg-12a
+    - bmvg-bundeswehr
+- id: sicherheit-05
+  core: false
+  topic: sicherheit
+  statement: Die Vorratsdatenspeicherung von Kommunikationsdaten soll wieder eingeführt werden.
+  explainer: Bei der Vorratsdatenspeicherung speichern Anbieter Verbindungsdaten ohne konkreten Anlass. Der Europäische Gerichtshof und das Bundesverfassungsgericht haben strenge Grenzen gesetzt.
+  pro:
+    - Gespeicherte Daten können bei schweren Straftaten Ermittlungen ermöglichen.
+    - Die Polizei braucht wirksame Werkzeuge gegen organisierte Kriminalität.
+    - Enge richterliche Kontrollen können Missbrauch begrenzen.
+  contra:
+    - Die Massenspeicherung greift tief in die Privatsphäre ein.
+    - Gerichte haben die anlasslose Speicherung mehrfach eingeschränkt.
+    - Der Nutzen für Aufklärungsquoten ist umstritten.
+  sources:
+    - bverfg-vorratsdaten
+    - gg-12a
