@@ -42,3 +42,31 @@ Wenn du an einer festen Schnittstelle etwas brauchst: **nicht ändern**, sondern
 6. Datenschutz: Meinungsantworten im Gruppenmodus nie mit Nicknames verknüpft anzeigen/senden.
 7. Kein Nachbau bestehender Spiele/Marken (Figuren, Logos, Sounds). Bundesadler/Bundeswappen nicht verwenden.
 8. Abschlussbericht (kurz): geänderte Dateien, was funktioniert, was offen ist, Änderungswünsche.
+
+---
+
+## Runde 2 (Stand: neu)
+
+Entscheidungen des Auftraggebers:
+- **Gruppensession max. 15–30 min** → Gruppenmodus nutzt standardmäßig nur **Kernthesen** (`thesis.core`, 2 pro Raum),
+  Revote aus, Diskussion 60 s. Solo: „Komplett“ (alle Thesen) oder „Express“ (nur Kernthesen) via `useSolo().thesisSet`.
+  Thesen-Auswahl: `selectTheses(bundle, topic, set)` aus `@wk/protocol`. Dauer: `estimateDurationSeconds(bundle, options)`.
+- **Trennschärfe** wie beim Wahl-O-Mat: `pnpm content:report` zeigt Spiegel-Matrix und Warnungen.
+- **Ablauf:** Tour durch Themenräume → Einzug in den **Plenarsaal** → **Showdown als Grand Reveal** → Auswertung
+  (Anzeigetafel im Plenarsaal). Protokoll: `... → showdown → summary → ended`.
+- **3D (Option C):** stilisierter, vom Reichstag *inspirierter* (kein exakter Nachbau) Low-Poly-Bundestag mit
+  **geführter Kamerafahrt auf Schienen**, React Three Fiber (`@react-three/fiber` v9, `@react-three/drei` v10,
+  `@react-three/rapier` v2, `@react-three/postprocessing` v3, `three` 0.187). HTML-Inhalte als Overlay. 2D-Fallback bei
+  `prefers-reduced-motion`, fehlendem WebGL oder schwachen Geräten. Assets: **Code-Geometrie + CC0** (Poly Haven,
+  Kenney, Quaternius); jede CC0-Datei im Repo unter `apps/web/public/assets/3d/` mit Eintrag in `CREDITS.md`.
+  Keine Laufzeit-Requests an fremde Server.
+- **Showdown:** **Karikaturen** der Kandidat:innen (prozedural, Merkmale aus `fighter.appearance` im Content),
+  Schläge/Tritte mit Animationen + **Ragdoll-Physik** (Rapier). Slapstick: kein Blut, keine Verletzungen, gleich
+  viele/gleich gute Moves für alle. Ausgang kommt **ausschließlich** aus dem deterministischen `ShowdownScript`
+  (Physik ist nur Optik).
+
+Neue feste Schnittstellen:
+- `apps/web/src/features/world3d/store.ts` – `useWorld`, `Station`, `useStation(station)`.
+- `apps/web/src/features/showdown3d/types.ts` – `ShowdownStageProps`; `features/showdown3d/index.ts` exportiert `ShowdownStage`.
+- `apps/web/src/lib/soloStore.ts` – neu: `thesisSet`, `setThesisSet`, `showdownSeen`, `setShowdownSeen`.
+- Route `/plenarsaal` → `routes/Plenary.tsx`.
