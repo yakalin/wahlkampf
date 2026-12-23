@@ -1,0 +1,260 @@
+import { useMemo, useState } from 'react';
+import type { SessionOptions } from '@wk/protocol';
+import { useContent } from '../../lib/content';
+import { Button, Card, cx } from '../../ui';
+import { useHostStore } from './hostStore';
+
+function ToggleRow({
+  label,
+  hint,
+  checked,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <label
+      className={cx(
+        'flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-surface p-4 ring-1 ring-line transition',
+        !disabled && 'hover:bg-surface-2',
+        disabled && 'cursor-not-allowed opacity-50',
+      )}
+    >
+      <span>
+        <span className="block font-semibold">{label}</span>
+        {hint && <span className="mt-0.5 block text-sm text-muted">{hint}</span>}
+      </span>
+      <span className="relative inline-flex shrink-0">
+        <input
+          type="checkbox"
+          className="peer sr-only"
+          checked={checked}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span
+          aria-hidden="true"
+          className="h-7 w-12 rounded-full bg-surface-2 ring-1 ring-line transition peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full bg-ink transition peer-checked:translate-x-5 peer-checked:bg-accent-ink"
+        />
+      </span>
+    </label>
+  );
+}
+
+export function HostSetup() {
+  const { bundle } = useContent();
+  const create = useHostStore((s) => s.create);
+  const creating = useHostStore((s) => s.creating);
+  const error = useHostStore((s) => s.error);
+
+  const allTopicIds = useMemo(() => bundle.topics.map((t) => t.id), [bundle.topics]);
+  const [selectedTopics, setSelectedTopics] = useState<Set<string>>(() => new Set(allTopicIds));
+  const [quiz, setQuiz] = useState(true);
+  const [revote, setRevote] = useState(true);
+  const [discussionSeconds, setDiscussionSeconds] = useState(120);
+  const [minGroupSize, setMinGroupSize] = useState(5);
+  const [fighterMode, setFighterMode] = useState<'person' | 'logo'>('person');
+
+  const toggleTopic = (id: string) => {
+    setSelectedTopics((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const createSession = async () => {
+    const options: SessionOptions = {
+      minGroupSize,
+      revote,
+      quiz,
+      fighterMode,
+      discussionSeconds,
+      topics: allTopicIds.filter((id) => selectedTopics.has(id)),
+    };
+    await create(bundle.pack.id, options);
+  };
+
+  return (
+    <div className="mx-auto max-w-5xl py-8">
+      <header className="mb-8 text-center">
+        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-accent">Gruppenmodus · Host</p>
+        <h1 className="text-4xl font-semibold md:text-5xl">Plenum-Session einrichten</h1>
+        <p className="mt-3 text-lg text-muted">
+          Du steuerst die Session auf diesem Bildschirm. Teilnehmende treten per Code oder QR-Code auf ihrem
+          Smartphone bei.
+        </p>
+      </header>
+
+      {error && (
+        <div role="alert" className="mb-6 rounded-2xl bg-kind-demand/15 p-4 text-kind-demand ring-1 ring-kind-demand/40">
+          {error}
+        </div>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <Card>
+          <fieldset>
+            <legend className="mb-1 text-xl font-semibold">Themen</legend>
+            <p className="mb-4 text-sm text-muted">Wähle aus, welche Themenräume in der Session vorkommen.</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {bundle.topics.map((t) => {
+                const checked = selectedTopics.has(t.id);
+                return (
+                  <label
+                    key={t.id}
+                    className={cx(
+                      'flex cursor-pointer items-start gap-3 rounded-2xl p-4 ring-1 transition',
+                      checked ? 'bg-surface-2 ring-accent/60' : 'bg-surface ring-line hover:bg-surface-2',
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleTopic(t.id)}
+                      className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-accent)]"
+                    />
+                    <span>
+                      <span className="flex items-center gap-2 font-semibold">
+                        <span
+                          aria-hidden="true"
+                          className="inline-block h-3 w-3 rounded-full"
+                          style={{ background: t.color }}
+                        />
+                        {t.title}
+                      </span>
+                      <span className="mt-1 block text-sm text-muted">{t.subtitle}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+          {selectedTopics.size === 0 && (
+            <p role="alert" className="mt-3 text-sm text-kind-demand">
+              Bitte mindestens ein Thema auswählen.
+            </p>
+          )}
+        </Card>
+
+        <div className="space-y-6">
+          <Card className="space-y-3">
+            <h2 className="text-xl font-semibold">Ablauf</h2>
+            <ToggleRow
+              label="Quizfragen"
+              hint="Fakten- und Schätzfragen mit Punkten und Rangliste"
+              checked={quiz}
+              onChange={setQuiz}
+            />
+            <ToggleRow
+              label="Zweitabstimmung (Revote)"
+              hint="Nach der Diskussion noch einmal abstimmen – zeigt Meinungsänderungen"
+              checked={revote}
+              onChange={setRevote}
+            />
+            <div>
+              <label htmlFor="discussion-seconds" className="mb-1 block font-semibold">
+                Diskussionszeit
+              </label>
+              <select
+                id="discussion-seconds"
+                value={discussionSeconds}
+                onChange={(e) => setDiscussionSeconds(Number(e.target.value))}
+                className="w-full rounded-xl bg-surface px-4 py-3 text-ink ring-1 ring-line focus:outline-accent"
+              >
+                <option value={0}>Ohne Timer</option>
+                <option value={60}>1 Minute</option>
+                <option value={120}>2 Minuten</option>
+                <option value={180}>3 Minuten</option>
+                <option value={300}>5 Minuten</option>
+              </select>
+            </div>
+          </Card>
+
+          <Card className="space-y-5">
+            <div>
+              <div className="mb-1 flex items-baseline justify-between">
+                <label htmlFor="min-group-size" className="font-semibold">
+                  Mindestgruppengröße
+                </label>
+                <output htmlFor="min-group-size" className="font-display text-2xl font-semibold text-accent">
+                  {minGroupSize}
+                </output>
+              </div>
+              <p className="mb-3 text-sm text-muted">
+                Verteilungen erscheinen erst ab dieser Anzahl an Antworten (k-Anonymität, 3–20).
+              </p>
+              <input
+                id="min-group-size"
+                type="range"
+                min={3}
+                max={20}
+                step={1}
+                value={minGroupSize}
+                onChange={(e) => setMinGroupSize(Number(e.target.value))}
+                className="w-full accent-[var(--color-accent)]"
+              />
+            </div>
+
+            <fieldset>
+              <legend className="mb-2 font-semibold">Showdown-Figuren</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { value: 'person', label: 'Personen', hint: 'stilisierte Figuren' },
+                    { value: 'logo', label: 'Nur Logos', hint: 'neutrale Partei-Skins' },
+                  ] as const
+                ).map((o) => (
+                  <label
+                    key={o.value}
+                    className={cx(
+                      'cursor-pointer rounded-2xl p-3 text-center ring-1 transition',
+                      fighterMode === o.value
+                        ? 'bg-accent text-accent-ink ring-transparent'
+                        : 'bg-surface ring-line hover:bg-surface-2',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="fighter-mode"
+                      value={o.value}
+                      checked={fighterMode === o.value}
+                      onChange={() => setFighterMode(o.value)}
+                      className="sr-only"
+                    />
+                    <span className="block font-semibold">{o.label}</span>
+                    <span className="block text-xs opacity-80">{o.hint}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </Card>
+        </div>
+      </div>
+
+      <div className="mt-8 flex flex-col items-center gap-3">
+        <Button
+          size="lg"
+          onClick={() => void createSession()}
+          disabled={creating || selectedTopics.size === 0}
+          className="min-w-64 text-xl"
+        >
+          {creating ? 'Session wird erstellt …' : 'Session erstellen'}
+        </Button>
+        <p className="text-sm text-muted">
+          Inhalte: {bundle.pack.title} · Stand {bundle.pack.updated}
+        </p>
+      </div>
+    </div>
+  );
+}
