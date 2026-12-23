@@ -42,7 +42,7 @@ export function TopicComplete({
   return (
     <section
       style={style}
-      className="relative overflow-hidden rounded-[2rem] bg-surface p-6 text-center ring-1 ring-line backdrop-blur-md sm:p-10"
+      className="relative overflow-hidden rounded-[2rem] bg-bg-2/80 p-6 text-center ring-1 ring-line backdrop-blur-md sm:p-10"
     >
       {/* Dezentes Konfetti aus kleinen Wahlzetteln */}
       {!reduced && (
@@ -134,11 +134,11 @@ export function TopicComplete({
               Dein Rundgang ist vollständig.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
-              <ButtonLink to="/ergebnis" size="lg">
-                Zur Auswertung <span aria-hidden="true">→</span>
+              <ButtonLink to="/plenarsaal" size="lg">
+                Auf in den Plenarsaal <span aria-hidden="true">→</span>
               </ButtonLink>
-              <ButtonLink to="/showdown" variant="secondary" size="lg">
-                Zum Showdown
+              <ButtonLink to="/ergebnis" variant="secondary" size="lg">
+                Zur Auswertung
               </ButtonLink>
             </div>
           </div>

@@ -1,0 +1,154 @@
+/*
+ * Globale Regeln für die persistente 3D-Welt (nur aktiv, solange html.wk-3d gesetzt ist).
+ * Wird von features/world3d/WorldCanvas.tsx importiert.
+ */
+
+.wk-world-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #050914;
+  pointer-events: auto;
+}
+
+.wk-world-layer > div,
+.wk-r3f-host {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.wk-world-layer canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* Dezente Vignette über dem Canvas für Lesbarkeit + Kino-Look */
+.wk-world-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 85% 80% at 50% 45%, transparent 42%, rgba(4, 7, 15, 0.55) 100%);
+}
+
+/* Inhalte liegen über der 3D-Welt (Page-Komponente gehört uns nicht → hier global) */
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) {
+  z-index: 10;
+}
+
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle):not(.wk-overlay-root) {
+  position: relative;
+}
+
+/*
+ * Durchklickbare 3D-Szene: Seitenrahmen fangen keine Klicks ab, interaktive Elemente
+ * und als [data-world-block] markierte Overlay-Bereiche schon.
+ */
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) {
+  pointer-events: none;
+}
+
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) a,
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) button,
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) input,
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) select,
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) textarea,
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) summary,
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) [role='dialog'],
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) [role='alertdialog'],
+html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) [data-world-block] {
+  pointer-events: auto;
+}
+
+/* Kopf-/Fußzeile über der Szene lesbar halten */
+html.wk-3d header {
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.72) 0%, rgba(6, 10, 22, 0.25) 70%, transparent 100%);
+}
+
+html.wk-3d footer {
+  background: rgba(6, 10, 22, 0.66);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Glasflächen über der 3D-Welt */
+html.wk-3d .wk-glass {
+  background: rgba(9, 14, 28, 0.68);
+  backdrop-filter: blur(18px) saturate(1.12);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  box-shadow: 0 24px 70px -30px rgba(0, 0, 0, 0.85);
+}
+
+/* Auswertungsseite: Karten liegen über der Anzeigetafel → dunkle Glasfläche hinter #main */
+html.wk-3d #main:has(.print-card) {
+  margin-top: 1.25rem;
+  margin-bottom: 2rem;
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+  border-radius: 2rem;
+  background: rgba(7, 11, 22, 0.84);
+  backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  box-shadow: 0 30px 90px -30px rgba(0, 0, 0, 0.92);
+  pointer-events: auto;
+}
+
+html.wk-3d .wk-glass-strong {
+  background: rgba(8, 12, 25, 0.82);
+  backdrop-filter: blur(20px) saturate(1.12);
+  -webkit-backdrop-filter: blur(20px) saturate(1.12);
+  box-shadow: 0 26px 80px -28px rgba(0, 0, 0, 0.9);
+}
+
+/* Umschalter „3D an/aus“ unten links */
+.wk-3d-toggle {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 12, 24, 0.66);
+  color: #f3f5fa;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px -12px rgba(0, 0, 0, 0.8);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+  pointer-events: auto;
+}
+
+.wk-3d-toggle:hover {
+  background: rgba(16, 24, 44, 0.86);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.wk-3d-toggle:active {
+  transform: scale(0.97);
+}
+
+.wk-3d-toggle-dot {
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 999px;
+  background: #5cc8ff;
+  box-shadow: 0 0 12px #5cc8ff;
+}
+
+.wk-3d-toggle[aria-pressed='false'] .wk-3d-toggle-dot {
+  background: #6c7690;
+  box-shadow: none;
+}

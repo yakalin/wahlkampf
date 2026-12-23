@@ -27,7 +27,10 @@ export function ThesisCard({
   const detailsId = useId();
 
   return (
-    <section aria-labelledby={`thesis-statement-${thesis.id}`} className="rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-line backdrop-blur-md sm:p-7">
+    <section
+      aria-labelledby={`thesis-statement-${thesis.id}`}
+      className="rounded-[var(--radius-card)] bg-bg-2/75 p-5 ring-1 ring-line backdrop-blur-md sm:p-7"
+    >
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--topic,var(--color-accent))]">
           These {index + 1} von {total}

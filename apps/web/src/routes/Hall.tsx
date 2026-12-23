@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { useContent } from '../lib/content';
 import { useSolo } from '../lib/soloStore';
-import { Button, ButtonLink, Page, ProgressBar } from '../ui';
+import { Button, ButtonLink, Page, ProgressBar, cx } from '../ui';
 import { PlenaryDome } from '../features/hall/PlenaryDome';
 import { TopicDoor } from '../features/hall/TopicDoor';
 import {
@@ -13,13 +13,17 @@ import {
   getTourTopics,
 } from '../features/hall/tour';
 import { topicGlyph } from '../features/hall/topicIcon';
+import { useStation, useWorld } from '../features/world3d/store';
 
 export default function Hall() {
+  useStation({ kind: 'hall' });
+
   const { bundle } = useContent();
   const completedTopics = useSolo((s) => s.completedTopics);
   const tourOrder = useSolo((s) => s.tourOrder);
   const reset = useSolo((s) => s.reset);
   const reduced = useReducedMotion() ?? false;
+  const worldOn = useWorld((s) => s.enabled);
 
   const [confirming, setConfirming] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -35,7 +39,7 @@ export default function Hall() {
     [bundle, ordered, completedTopics],
   );
 
-  // Dezente Parallax-Ebene für die Kuppel im Hintergrund
+  // Dezente Parallax-Ebene für die Kuppel im 2D-Hintergrund
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const springX = useSpring(mx, { stiffness: 60, damping: 20, mass: 0.6 });
@@ -79,6 +83,199 @@ export default function Hall() {
     }
   }, [confirming]);
 
+  const dialog = confirming && (
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+      onClick={() => setConfirming(false)}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="reset-title"
+        aria-describedby="reset-desc"
+        className="w-full max-w-md rounded-[var(--radius-card)] bg-bg-2 p-6 shadow-2xl ring-1 ring-line"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 id="reset-title" className="font-display text-2xl font-semibold text-ink">
+          Alle Daten löschen?
+        </h2>
+        <p id="reset-desc" className="mt-2 text-sm leading-relaxed text-muted">
+          Dabei werden deine Antworten, Quizpunkte, Gewichtungen und abgeschlossenen Räume von
+          diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <Button type="button" variant="secondary" autoFocus onClick={() => setConfirming(false)}>
+            Abbrechen
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              reset();
+              setConfirming(false);
+            }}
+            style={{ background: 'var(--color-ans-m2)', color: '#1a0505' }}
+          >
+            Ja, alles löschen
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ---------------------------------------------------------------- */
+  /* 3D-Modus: Overlay über der Halle (Türen in 3D klickbar + Liste)   */
+  /* ---------------------------------------------------------------- */
+  if (worldOn) {
+    return (
+      <div className="wk-overlay-root fixed inset-0 overflow-hidden">
+        <div
+          data-world-block
+          className="pointer-events-auto absolute inset-x-4 top-[3.25rem] flex flex-wrap items-start justify-between gap-3 sm:inset-x-6 sm:top-[3.5rem]"
+        >
+          <div className="wk-glass rounded-2xl px-4 py-3 ring-1 ring-white/10">
+            <div className="flex items-center gap-3">
+              <Link to="/" className="font-display text-lg font-semibold tracking-tight text-ink">
+                Plenum<span className="text-accent">.</span>
+              </Link>
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+                Eingangshalle
+              </span>
+            </div>
+            <h1 className="mt-1 font-display text-xl font-semibold leading-tight text-ink sm:text-3xl">
+              Wähle deinen Themenraum.
+            </h1>
+            <p className="mt-1 hidden max-w-md text-xs leading-relaxed text-ink/75 sm:block sm:text-sm">
+              Klicke eine leuchtende Tür im Saal an – oder nutze die Liste unten (Tastatur &
+              Screenreader).
+            </p>
+          </div>
+
+          <div className="wk-glass min-w-[230px] rounded-2xl px-4 py-3 ring-1 ring-white/10">
+            <ProgressBar value={doneCount} max={total} label="Abgeschlossene Themenräume" />
+            {suggestion && !allDone ? (
+              <p className="mt-2 flex items-center gap-2 text-xs text-ink/80">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ background: suggestion.color, boxShadow: `0 0 10px ${suggestion.color}` }}
+                />
+                <span>
+                  Vorschlag:{' '}
+                  <span className="font-semibold text-ink">
+                    {topicGlyph(suggestion.icon)} {suggestion.title}
+                  </span>
+                </span>
+              </p>
+            ) : allDone ? (
+              <p className="mt-2 text-xs font-semibold text-accent">Alle Räume abgeschlossen ✓</p>
+            ) : (
+              <p className="mt-2 text-xs text-muted">Noch kein Raum abgeschlossen.</p>
+            )}
+            <div className="mt-2 flex items-center gap-2">
+              <button
+                ref={triggerRef}
+                type="button"
+                onClick={() => setConfirming(true)}
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.7rem] font-semibold text-muted ring-1 ring-line transition hover:bg-white/5 hover:text-ink"
+              >
+                Daten löschen
+              </button>
+              <Link
+                to="/methodik"
+                className="text-[0.7rem] text-muted underline-offset-2 hover:text-ink hover:underline"
+              >
+                Methodik
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {allDone && (
+          <div
+            data-world-block
+            className="pointer-events-auto absolute left-1/2 top-36 z-20 w-[min(92vw,760px)] -translate-x-1/2 sm:top-40"
+          >
+            <div className="wk-glass-strong flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4 ring-1 ring-accent/40">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
+                  Rundgang vollständig
+                </p>
+                <p className="mt-1 text-sm text-ink/85">
+                  Alle Themenräume besucht – weiter in den Plenarsaal zum Showdown.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <ButtonLink to="/plenarsaal" size="lg">
+                  Weiter in den Plenarsaal <span aria-hidden="true">→</span>
+                </ButtonLink>
+                <ButtonLink to="/ergebnis" variant="secondary">
+                  Zur Auswertung
+                </ButtonLink>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Zugängliche kompakte Liste (Tastatur/Screenreader) */}
+        <div className="pointer-events-none absolute inset-x-4 bottom-14 z-10 sm:inset-x-6 sm:bottom-4">
+          <nav
+            data-world-block
+            aria-label="Themenräume"
+            className="pointer-events-auto wk-glass-strong mx-auto max-w-6xl rounded-2xl px-3 py-2.5 ring-1 ring-white/10"
+          >
+            <ul className="flex flex-wrap items-center justify-center gap-1.5">
+              {ordered.map((t, i) => {
+                const done = completedSet.has(t.id);
+                const isSuggested = suggestion?.id === t.id && !done;
+                const statusLabel = done ? 'abgeschlossen' : isSuggested ? 'als Nächstes vorgeschlagen' : 'offen';
+                return (
+                  <li key={t.id}>
+                    <Link
+                      to={`/raum/${t.id}`}
+                      aria-label={`${t.title} – ${statusLabel}`}
+                      className={cx(
+                        'group inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[0.8rem] font-semibold transition',
+                        done ? 'text-ink' : 'text-ink/85 hover:text-ink',
+                        isSuggested ? 'ring-2 ring-accent/70' : 'ring-1 ring-white/12 hover:bg-white/10',
+                      )}
+                      style={
+                        done
+                          ? {
+                              background: `color-mix(in srgb, ${t.color} 26%, rgba(10,14,28,0.7))`,
+                              boxShadow: `0 0 22px -8px ${t.color}`,
+                            }
+                          : undefined
+                      }
+                    >
+                      <span aria-hidden="true" className="text-sm leading-none">
+                        {topicGlyph(t.icon)}
+                      </span>
+                      <span>{t.title}</span>
+                      {done ? (
+                        <span className="text-[0.7rem] text-accent" aria-hidden="true">
+                          ✓
+                        </span>
+                      ) : (
+                        <span className="text-[0.6rem] font-bold uppercase tracking-wider text-muted" aria-hidden="true">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </div>
+
+        {dialog}
+      </div>
+    );
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 2D-Fallback (klassische Seite)                                    */
+  /* ---------------------------------------------------------------- */
   return (
     <Page wide className="pb-16">
       <div
@@ -145,16 +342,16 @@ export default function Hall() {
                 Rundgang vollständig
               </p>
               <p className="mt-1.5 text-ink">
-                Du hast alle Themenräume besucht. Jetzt kannst du deine Übereinstimmung mit den
-                Parteien ansehen – getrennt nach Programm und Abstimmungsverhalten.
+                Du hast alle Themenräume besucht. Im Plenarsaal wartet der Showdown – danach geht es
+                zur Auswertung.
               </p>
             </div>
             <div className="mt-4 flex shrink-0 flex-wrap gap-3 sm:mt-0">
-              <ButtonLink to="/ergebnis" size="lg">
-                Zur Auswertung <span aria-hidden="true">→</span>
+              <ButtonLink to="/plenarsaal" size="lg">
+                Weiter in den Plenarsaal <span aria-hidden="true">→</span>
               </ButtonLink>
-              <ButtonLink to="/showdown" variant="secondary" size="lg">
-                Zum Showdown
+              <ButtonLink to="/ergebnis" variant="secondary" size="lg">
+                Zur Auswertung
               </ButtonLink>
             </div>
           </div>
@@ -200,45 +397,7 @@ export default function Hall() {
         </p>
       </div>
 
-      {/* Bestätigungsdialog */}
-      {confirming && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setConfirming(false)}
-        >
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="reset-title"
-            aria-describedby="reset-desc"
-            className="w-full max-w-md rounded-[var(--radius-card)] bg-bg-2 p-6 shadow-2xl ring-1 ring-line"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="reset-title" className="font-display text-2xl font-semibold text-ink">
-              Alle Daten löschen?
-            </h2>
-            <p id="reset-desc" className="mt-2 text-sm leading-relaxed text-muted">
-              Dabei werden deine Antworten, Quizpunkte, Gewichtungen und abgeschlossenen Räume von
-              diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.
-            </p>
-            <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <Button type="button" variant="secondary" autoFocus onClick={() => setConfirming(false)}>
-                Abbrechen
-              </Button>
-              <Button
-                type="button"
-                onClick={() => {
-                  reset();
-                  setConfirming(false);
-                }}
-                style={{ background: 'var(--color-ans-m2)', color: '#1a0505' }}
-              >
-                Ja, alles löschen
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      {dialog}
     </Page>
   );
 }

@@ -66,7 +66,7 @@ export function QuizCard({
     <section
       aria-labelledby={`quiz-title-${quiz.id}`}
       style={style}
-      className="rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-line backdrop-blur-md sm:p-7"
+      className="rounded-[var(--radius-card)] bg-bg-2/75 p-5 ring-1 ring-line backdrop-blur-md sm:p-7"
     >
       <p
         role="note"

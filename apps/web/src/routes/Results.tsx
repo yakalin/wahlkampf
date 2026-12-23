@@ -6,6 +6,7 @@ import { useContent } from '../lib/content';
 import { useSolo } from '../lib/soloStore';
 import { Button, ButtonLink, Card, Page, cx } from '../ui';
 import { PartyMatchBars, QuizSummary, SoloResetButton, ThesisBreakdown, TopicHeatmap } from '../features/results';
+import { useStation } from '../features/world3d/store';
 
 type SortMode = 'match' | 'alpha' | 'random';
 
@@ -86,6 +87,7 @@ const PRINT_CSS = `
 `;
 
 export default function Results() {
+  useStation({ kind: 'plenary', view: 'board' });
   const { bundle, parties } = useContent();
   const answers = useSolo((s) => s.answers);
   const weights = useSolo((s) => s.weights);
@@ -440,9 +442,15 @@ export default function Results() {
       <QuizSummary quizPoints={quizPoints} className="print-card mt-6" />
 
       <div className="no-print mt-8 flex flex-wrap items-center gap-3">
-        <ButtonLink to="/showdown" size="lg">
+        <ButtonLink to="/plenarsaal" size="lg">
           Zum Showdown
         </ButtonLink>
+        <Link
+          to="/plenarsaal?replay=1"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-2 px-5 py-2.5 font-semibold text-ink ring-1 ring-line transition hover:bg-white/15"
+        >
+          Showdown nochmal ansehen
+        </Link>
         <ButtonLink to="/tour" variant="secondary">
           Zurück in die Halle
         </ButtonLink>

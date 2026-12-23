@@ -1,0 +1,496 @@
+import { memo, useEffect, useMemo, useState } from 'react';
+import { Text } from '@react-three/drei';
+import type { ThreeEvent } from '@react-three/fiber';
+import type { Topic } from '@wk/content-schema';
+import {
+  HALL_CENTER,
+  HALL_DOOR_RADIUS,
+  HALL_WALL_HEIGHT,
+  HALL_WALL_RADIUS,
+  PLENARY_PORTAL_ANGLE_DEG,
+  PLENARY_PORTAL_HEIGHT,
+  PLENARY_PORTAL_WIDTH,
+  getDoorSlot,
+  hallDoorAnglesDeg,
+  plenaryPortalPosition,
+} from './layout';
+import { FONT_FRAUNCES, FONT_INTER } from './Sky';
+
+const DOOR_WIDTH = 3.2;
+const DOOR_HEIGHT = 4.9;
+const RAIL_RADIUS = 16.4;
+
+interface Opening {
+  center: number;
+  half: number;
+  height: number;
+  kind: 'door' | 'portal';
+}
+
+function buildOpenings(count: number): Opening[] {
+  const doorHalf = (Math.atan(DOOR_WIDTH / 2 / HALL_DOOR_RADIUS) * 180) / Math.PI + 0.2;
+  const portalHalf = (Math.atan(PLENARY_PORTAL_WIDTH / 2 / HALL_DOOR_RADIUS) * 180) / Math.PI + 0.3;
+  const doors: Opening[] = hallDoorAnglesDeg(count).map((center) => ({
+    center,
+    half: doorHalf,
+    height: DOOR_HEIGHT + 0.1,
+    kind: 'door' as const,
+  }));
+  const portal: Opening = {
+    center: PLENARY_PORTAL_ANGLE_DEG,
+    half: portalHalf,
+    height: PLENARY_PORTAL_HEIGHT + 0.2,
+    kind: 'portal',
+  };
+  return [...doors, portal].sort((a, b) => a.center - b.center);
+}
+
+interface Segment {
+  from: number;
+  to: number;
+  y0: number;
+  y1: number;
+  key: string;
+}
+
+function buildWallSegments(openings: Opening[]): Segment[] {
+  const segs: Segment[] = [];
+  let cursor = -90;
+  for (const op of openings) {
+    const start = op.center - op.half;
+    const end = op.center + op.half;
+    if (start - cursor > 0.4) {
+      segs.push({ from: cursor, to: start, y0: 0, y1: HALL_WALL_HEIGHT, key: `wall-${cursor.toFixed(1)}` });
+    }
+    segs.push({
+      from: start,
+      to: end,
+      y0: op.height,
+      y1: HALL_WALL_HEIGHT,
+      key: `lintel-${op.center.toFixed(1)}`,
+    });
+    cursor = Math.max(cursor, end);
+  }
+  if (90 - cursor > 0.4) {
+    segs.push({ from: cursor, to: 90, y0: 0, y1: HALL_WALL_HEIGHT, key: `wall-${cursor.toFixed(1)}-end` });
+  }
+  return segs;
+}
+
+function WallSegment({ seg, alt }: { seg: Segment; alt: boolean }) {
+  const midDeg = (seg.from + seg.to) / 2;
+  const mid = (midDeg * Math.PI) / 180;
+  const span = ((seg.to - seg.from) * Math.PI) / 180;
+  const width = RAIL_RADIUS * span * 1.03;
+  const height = seg.y1 - seg.y0;
+  return (
+    <mesh
+      position={[
+        HALL_CENTER[0] + Math.sin(mid) * RAIL_RADIUS,
+        seg.y0 + height / 2,
+        HALL_CENTER[2] - Math.cos(mid) * RAIL_RADIUS,
+      ]}
+      rotation={[0, -mid, 0]}
+      receiveShadow
+    >
+      <boxGeometry args={[width, height, 0.55]} />
+      <meshStandardMaterial color={alt ? '#b3aa97' : '#beb5a2'} roughness={0.88} metalness={0.02} />
+    </mesh>
+  );
+}
+
+function HallDoor({
+  topic,
+  index,
+  total,
+  completed,
+  suggested,
+  hovered,
+  onHover,
+  onSelect,
+}: {
+  topic: Topic;
+  index: number;
+  total: number;
+  completed: boolean;
+  suggested: boolean;
+  hovered: boolean;
+  onHover: (index: number | null) => void;
+  onSelect: (topicId: string) => void;
+}) {
+  const slot = useMemo(() => getDoorSlot(index, total), [index, total]);
+  const color = topic.color;
+
+  useEffect(
+    () => () => {
+      document.body.style.cursor = '';
+    },
+    [],
+  );
+
+  const setCursor = (value: string) => {
+    document.body.style.cursor = value;
+  };
+
+  const onOver = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    onHover(index);
+    setCursor('pointer');
+  };
+  const onOut = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    onHover(null);
+    setCursor('');
+  };
+  const onClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    setCursor('');
+    onSelect(topic.id);
+  };
+
+  // Die Gruppe sitzt auf dem Boden an der Tür; die Tür selbst beginnt bei y=0.
+  return (
+    <group position={slot.doorPosition} rotation={[0, slot.rotationY, 0]}>
+      {/* Rahmen in Themenfarbe */}
+      {[-1.72, 1.72].map((x) => (
+        <mesh key={x} position={[x, (DOOR_HEIGHT + 0.35) / 2, 0.06]}>
+          <boxGeometry args={[0.34, DOOR_HEIGHT + 0.35, 0.55]} />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={hovered ? 0.75 : 0.3} roughness={0.45} metalness={0.15} />
+        </mesh>
+      ))}
+      <mesh position={[0, DOOR_HEIGHT + 0.2, 0.06]}>
+        <boxGeometry args={[3.78, 0.4, 0.55]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={hovered ? 0.75 : 0.3} roughness={0.45} metalness={0.15} />
+      </mesh>
+      {/* Sockel */}
+      <mesh position={[0, 0.09, 0.2]}>
+        <boxGeometry args={[3.9, 0.18, 0.9]} />
+        <meshStandardMaterial color="#3a3f4e" roughness={0.7} metalness={0.2} />
+      </mesh>
+
+      {/* Leuchtendes Portal / offener Durchgang */}
+      <mesh position={[0, DOOR_HEIGHT / 2, 0.01]}>
+        <planeGeometry args={[DOOR_WIDTH, DOOR_HEIGHT]} />
+        <meshBasicMaterial color="#070c18" transparent opacity={0.82} depthWrite={false} side={2} />
+      </mesh>
+      <mesh position={[0, DOOR_HEIGHT / 2, 0.02]}>
+        <planeGeometry args={[DOOR_WIDTH, DOOR_HEIGHT]} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={completed ? (hovered ? 0.85 : 0.62) : hovered ? 0.55 : 0.36}
+          depthWrite={false}
+          side={2}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh position={[0, DOOR_HEIGHT / 2, 0.03]}>
+        <planeGeometry args={[DOOR_WIDTH * 0.92, DOOR_HEIGHT * 0.94]} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={hovered ? 0.55 : completed ? 0.38 : 0.18}
+          blending={2 /* THREE.AdditiveBlending */}
+          depthWrite={false}
+          side={2}
+          toneMapped={false}
+        />
+      </mesh>
+      {/* Helle Lichtkante im Portal */}
+      <mesh position={[0, DOOR_HEIGHT / 2, 0.045]}>
+        <planeGeometry args={[DOOR_WIDTH * 0.26, DOOR_HEIGHT * 0.72]} />
+        <meshBasicMaterial
+          color="#ffffff"
+          transparent
+          opacity={hovered ? 0.22 : completed ? 0.14 : 0.06}
+          blending={2}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Schild mit Titel */}
+      <mesh position={[0, 5.78, 0.28]}>
+        <boxGeometry args={[3.85, 1.2, 0.18]} />
+        <meshStandardMaterial color="#0c1322" roughness={0.55} metalness={0.25} />
+      </mesh>
+      <mesh position={[-1.78, 5.78, 0.38]}>
+        <boxGeometry args={[0.08, 0.92, 0.05]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+      <Text
+        position={[0.04, 5.78, 0.39]}
+        font={FONT_INTER}
+        fontSize={0.31}
+        maxWidth={3.2}
+        lineHeight={1.16}
+        textAlign="center"
+        anchorX="center"
+        anchorY="middle"
+        color={hovered ? '#ffffff' : '#eef3ff'}
+        outlineWidth={0.006}
+        outlineColor="#05080f"
+      >
+        {topic.title}
+      </Text>
+
+      {/* Status: abgeschlossen (goldener Diamant) / vorgeschlagen (Pfeil) */}
+      {completed && (
+        <mesh position={[0, 6.62, 0.34]} rotation={[0, 0, Math.PI / 4]}>
+          <boxGeometry args={[0.24, 0.24, 0.12]} />
+          <meshStandardMaterial color="#f5c542" emissive="#f5c542" emissiveIntensity={1.1} metalness={0.4} roughness={0.3} />
+        </mesh>
+      )}
+      {!completed && suggested && (
+        <mesh position={[0, 6.68, 0.34]} rotation={[0, 0, Math.PI]}>
+          <coneGeometry args={[0.22, 0.4, 4]} />
+          <meshStandardMaterial color="#f5c542" emissive="#f5c542" emissiveIntensity={1.3} />
+        </mesh>
+      )}
+
+      {/* Klickfläche (unsichtbar) */}
+      <mesh
+        position={[0, 3.4, 0.55]}
+        onPointerOver={onOver}
+        onPointerOut={onOut}
+        onClick={onClick}
+      >
+        <planeGeometry args={[4.3, 7.1]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} side={2} />
+      </mesh>
+    </group>
+  );
+}
+
+function PlenaryPortal({ onNavigate }: { onNavigate: (to: string) => void }) {
+  const pos = useMemo(() => plenaryPortalPosition(), []);
+  const rotation = (-PLENARY_PORTAL_ANGLE_DEG * Math.PI) / 180;
+  return (
+    <group position={pos} rotation={[0, rotation, 0]}>
+      {[-2.0, 2.0].map((x) => (
+        <mesh key={x} position={[x, (PLENARY_PORTAL_HEIGHT + 0.4) / 2, 0.06]}>
+          <boxGeometry args={[0.4, PLENARY_PORTAL_HEIGHT + 0.4, 0.6]} />
+          <meshStandardMaterial color="#e8c16a" emissive="#f5c542" emissiveIntensity={0.45} metalness={0.55} roughness={0.35} />
+        </mesh>
+      ))}
+      <mesh position={[0, PLENARY_PORTAL_HEIGHT + 0.22, 0.06]}>
+        <boxGeometry args={[4.4, 0.46, 0.6]} />
+        <meshStandardMaterial color="#e8c16a" emissive="#f5c542" emissiveIntensity={0.45} metalness={0.55} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, PLENARY_PORTAL_HEIGHT / 2, 0.02]}>
+        <planeGeometry args={[PLENARY_PORTAL_WIDTH, PLENARY_PORTAL_HEIGHT]} />
+        <meshBasicMaterial color="#ffd88a" transparent opacity={0.6} depthWrite={false} side={2} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, PLENARY_PORTAL_HEIGHT / 2, 0.035]}>
+        <planeGeometry args={[PLENARY_PORTAL_WIDTH * 0.8, PLENARY_PORTAL_HEIGHT * 0.9]} />
+        <meshBasicMaterial color="#fff0c8" transparent opacity={0.22} blending={2} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 6.25, 0.3]}>
+        <boxGeometry args={[4.4, 1.0, 0.18]} />
+        <meshStandardMaterial color="#0c1322" roughness={0.5} metalness={0.3} />
+      </mesh>
+      <Text
+        position={[0, 6.27, 0.41]}
+        font={FONT_FRAUNCES}
+        fontSize={0.46}
+        anchorX="center"
+        anchorY="middle"
+        color="#ffe4a8"
+      >
+        Plenarsaal
+      </Text>
+      <mesh
+        position={[0, 3.9, 0.5]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onNavigate('/plenarsaal');
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = '';
+        }}
+      >
+        <planeGeometry args={[4.6, 7.2]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} side={2} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Eingangshalle: heller Stein, Säulen, Lichtschacht und halbrunde Türwand. */
+export const Hall = memo(function Hall({
+  topics,
+  completed,
+  suggestedId,
+  shadows,
+  onNavigate,
+}: {
+  topics: Topic[];
+  completed: Set<string>;
+  suggestedId?: string;
+  shadows: boolean;
+  onNavigate: (to: string) => void;
+}) {
+  const [hovered, setHovered] = useState<number | null>(null);
+
+  const openings = useMemo(() => buildOpenings(topics.length), [topics.length]);
+  const segments = useMemo(() => buildWallSegments(openings), [openings]);
+
+  const columnAngles = useMemo(() => {
+    const centers = [
+      ...hallDoorAnglesDeg(topics.length),
+      PLENARY_PORTAL_ANGLE_DEG,
+    ].sort((a, b) => a - b);
+    const mids: number[] = [];
+    for (let i = 1; i < centers.length; i++) {
+      const a = centers[i - 1];
+      const b = centers[i];
+      if (a !== undefined && b !== undefined && b - a > 8) mids.push((a + b) / 2);
+    }
+    return mids;
+  }, [topics.length]);
+
+  const oculusFloor = useMemo(() => [0, 0.02, -7.5] as const, []);
+
+  return (
+    <group>
+      {/* Boden */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[HALL_CENTER[0], 0, HALL_CENTER[2]]} receiveShadow>
+        <circleGeometry args={[16.3, 56]} />
+        <meshStandardMaterial color="#252a37" roughness={0.72} metalness={0.14} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -7.4]}>
+        <circleGeometry args={[7.6, 48]} />
+        <meshStandardMaterial color="#2f3547" roughness={0.6} metalness={0.18} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -7.4]}>
+        <ringGeometry args={[7.55, 7.72, 56]} />
+        <meshBasicMaterial color="#f5c542" transparent opacity={0.38} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -7.4]}>
+        <ringGeometry args={[3.6, 3.68, 48]} />
+        <meshBasicMaterial color="#cbd5e8" transparent opacity={0.2} />
+      </mesh>
+
+      {/* Halbrunde Wand */}
+      {segments.map((seg, i) => (
+        <WallSegment key={seg.key} seg={seg} alt={i % 2 === 1} />
+      ))}
+
+      {/* Rückwand mit Durchgang zum Vorplatz */}
+      <mesh position={[-10.0, 4.9, 1.6]}>
+        <boxGeometry args={[13.3, 9.8, 0.45]} />
+        <meshStandardMaterial color="#232938" roughness={0.85} />
+      </mesh>
+      <mesh position={[10.0, 4.9, 1.6]}>
+        <boxGeometry args={[13.3, 9.8, 0.45]} />
+        <meshStandardMaterial color="#232938" roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 8.2, 1.6]}>
+        <boxGeometry args={[6.7, 3.2, 0.45]} />
+        <meshStandardMaterial color="#232938" roughness={0.85} />
+      </mesh>
+      {[-16.45, 16.45].map((x) => (
+        <mesh key={x} position={[x, 4.9, -0.95]}>
+          <boxGeometry args={[0.45, 9.8, 5.2]} />
+          <meshStandardMaterial color="#242a39" roughness={0.86} />
+        </mesh>
+      ))}
+
+      {/* Decke */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[HALL_CENTER[0], 9.8, HALL_CENTER[2]]}>
+        <circleGeometry args={[16.35, 56]} />
+        <meshStandardMaterial color="#151a28" roughness={0.9} />
+      </mesh>
+
+      {/* Lichtschacht / Oculus */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 9.74, -7.4]}>
+        <circleGeometry args={[3.1, 36]} />
+        <meshBasicMaterial color="#fff0cf" />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 9.72, -7.4]}>
+        <ringGeometry args={[3.12, 3.45, 40]} />
+        <meshBasicMaterial color="#f5c542" transparent opacity={0.6} />
+      </mesh>
+      <mesh position={[0, 4.85, -7.4]}>
+        <cylinderGeometry args={[2.6, 6.0, 9.6, 28, 1, true]} />
+        <meshBasicMaterial
+          color="#ffe5b0"
+          transparent
+          opacity={0.075}
+          depthWrite={false}
+          side={2}
+          blending={2}
+        />
+      </mesh>
+      <mesh position={[0, 4.85, -7.4]}>
+        <cylinderGeometry args={[1.3, 3.2, 9.6, 24, 1, true]} />
+        <meshBasicMaterial
+          color="#fff2d2"
+          transparent
+          opacity={0.06}
+          depthWrite={false}
+          side={2}
+          blending={2}
+        />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[oculusFloor[0], oculusFloor[1], oculusFloor[2]]}>
+        <circleGeometry args={[5.2, 36]} />
+        <meshBasicMaterial color="#ffe0a8" transparent opacity={0.1} blending={2} depthWrite={false} />
+      </mesh>
+
+      {/* Säulen zwischen den Türen */}
+      {columnAngles.map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const r = 13.1;
+        const x = HALL_CENTER[0] + Math.sin(rad) * r;
+        const z = HALL_CENTER[2] - Math.cos(rad) * r;
+        return (
+          <group key={deg} position={[x, 0, z]}>
+            <mesh position={[0, 4.15, 0]} castShadow={shadows}>
+              <cylinderGeometry args={[0.36, 0.42, 8.3, 16]} />
+              <meshStandardMaterial color="#cfc6b4" roughness={0.78} />
+            </mesh>
+            <mesh position={[0, 8.42, 0]}>
+              <boxGeometry args={[1.1, 0.4, 1.1]} />
+              <meshStandardMaterial color="#c4bba9" roughness={0.8} />
+            </mesh>
+            <mesh position={[0, 0.22, 0]}>
+              <boxGeometry args={[1.05, 0.44, 1.05]} />
+              <meshStandardMaterial color="#aea594" roughness={0.82} />
+            </mesh>
+            <mesh position={[0, 0.9, 0]}>
+              <cylinderGeometry args={[0.54, 0.48, 0.5, 16]} />
+              <meshStandardMaterial color="#c1b8a6" roughness={0.82} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Türen */}
+      {topics.map((topic, i) => (
+        <HallDoor
+          key={topic.id}
+          topic={topic}
+          index={i}
+          total={topics.length}
+          completed={completed.has(topic.id)}
+          suggested={suggestedId === topic.id}
+          hovered={hovered === i}
+          onHover={setHovered}
+          onSelect={(id) => onNavigate(`/raum/${id}`)}
+        />
+      ))}
+
+      {/* Seitenportal zum Plenarsaal */}
+      <PlenaryPortal onNavigate={onNavigate} />
+
+      {/* Licht */}
+      <pointLight position={[0, 7.3, -8]} color="#ffe3bd" intensity={26} distance={36} decay={2} />
+      <pointLight position={[0, 4.2, -15]} color="#ffd7a2" intensity={10} distance={22} decay={2} />
+    </group>
+  );
+});

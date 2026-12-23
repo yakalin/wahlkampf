@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { selectTheses } from '@wk/protocol';
 import type { Topic } from '@wk/content-schema';
 import { useContent } from '../lib/content';
 import { useSolo } from '../lib/soloStore';
@@ -11,6 +12,7 @@ import { ThesisCard } from '../features/questions/ThesisCard';
 import { TopicComplete } from '../features/room/TopicComplete';
 import { getNextOpenFrom, getTourTopics } from '../features/hall/tour';
 import { topicGlyph } from '../features/hall/topicIcon';
+import { useStation, useWorld } from '../features/world3d/store';
 
 type Phase = 'intro' | 'quiz' | 'theses' | 'weight' | 'done';
 
@@ -18,7 +20,7 @@ export default function Room() {
   const { topicId } = useParams();
   const { topic } = useContent();
   const current = topicId ? topic(topicId) : undefined;
-
+  useStation(current ? { kind: 'room', topicId: current.id } : { kind: 'none' });
   if (!current) return <RoomNotFound />;
   return <RoomContent key={current.id} topic={current} />;
 }
@@ -45,11 +47,13 @@ function RoomNotFound() {
 function RoomContent({ topic }: { topic: Topic }) {
   const { bundle, thesis: getThesis, quiz: getQuiz } = useContent();
   const reduced = useReducedMotion() ?? false;
+  const worldOn = useWorld((s) => s.enabled);
 
   const answers = useSolo((s) => s.answers);
   const completedTopics = useSolo((s) => s.completedTopics);
   const weights = useSolo((s) => s.weights);
   const tourOrder = useSolo((s) => s.tourOrder);
+  const thesisSet = useSolo((s) => s.thesisSet);
   const setAnswer = useSolo((s) => s.setAnswer);
   const toggleWeight = useSolo((s) => s.toggleWeight);
   const completeTopic = useSolo((s) => s.completeTopic);
@@ -60,10 +64,10 @@ function RoomContent({ topic }: { topic: Topic }) {
 
   const theses = useMemo(
     () =>
-      topic.theses
+      selectTheses(bundle, topic, thesisSet)
         .map((id) => getThesis(id))
         .filter((t): t is NonNullable<ReturnType<typeof getThesis>> => !!t),
-    [topic.theses, getThesis],
+    [bundle, topic, thesisSet, getThesis],
   );
   const quizzes = useMemo(
     () =>
@@ -150,9 +154,22 @@ function RoomContent({ topic }: { topic: Topic }) {
 
   return (
     <Page wide className="pb-16">
-      <div style={style} className="mx-auto max-w-4xl">
+      <div
+        style={style}
+        data-world-block={worldOn ? '' : undefined}
+        className={cx(
+          'mx-auto max-w-4xl',
+          worldOn && 'pointer-events-auto pt-3',
+        )}
+      >
         {/* Kopfzeile */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div
+          className={cx(
+            'mb-4 flex flex-wrap items-center justify-between gap-3',
+            worldOn &&
+              'rounded-2xl bg-bg-2/65 px-4 py-2.5 ring-1 ring-white/10 backdrop-blur-md',
+          )}
+        >
           <Link
             to="/tour"
             className="inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-ink"
@@ -164,7 +181,13 @@ function RoomContent({ topic }: { topic: Topic }) {
           </span>
         </div>
 
-        <div className="mb-5 flex items-center gap-3.5">
+        <div
+          className={cx(
+            'mb-5 flex items-center gap-3.5',
+            worldOn &&
+              'rounded-2xl bg-bg-2/60 px-4 py-3 ring-1 ring-white/10 backdrop-blur-md',
+          )}
+        >
           <span
             aria-hidden="true"
             className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-2xl ring-1 ring-line"
@@ -176,12 +199,21 @@ function RoomContent({ topic }: { topic: Topic }) {
             <h1 className="font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
               {topic.title}
             </h1>
-            <p className="text-sm text-muted">{topic.subtitle}</p>
+            <p className="text-sm text-muted">
+              {topic.subtitle}
+              {thesisSet === 'core' ? ' · Express (Kernthesen)' : ''}
+            </p>
           </div>
         </div>
 
         {/* Phasen-Schritte */}
-        <ol className="mb-6 flex flex-wrap items-center gap-1.5 text-xs sm:gap-2" aria-label="Fortschritt im Raum">
+        <ol
+          className={cx(
+            'mb-6 flex flex-wrap items-center gap-1.5 text-xs sm:gap-2',
+            worldOn && 'w-fit rounded-full bg-bg-2/55 px-3 py-2 ring-1 ring-white/10 backdrop-blur-md',
+          )}
+          aria-label="Fortschritt im Raum"
+        >
           {steps.map((step, i) => {
             const active = phaseRank === step.rank;
             const passed = phaseRank > step.rank || phase === 'done';
@@ -248,7 +280,7 @@ function RoomContent({ topic }: { topic: Topic }) {
 
           {phase === 'weight' && (
             <motion.div key="weight" {...phaseMotion}>
-              <section className="rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-line backdrop-blur-md sm:p-7">
+              <section className="rounded-[var(--radius-card)] bg-bg-2/75 p-5 ring-1 ring-line backdrop-blur-md sm:p-7">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--topic)]">
                   Fast geschafft
                 </p>

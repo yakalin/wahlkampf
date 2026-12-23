@@ -398,7 +398,7 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
       role="region"
       aria-label="Filmische Einführung"
       style={style}
-      className="relative flex min-h-[560px] flex-col overflow-hidden rounded-[2rem] bg-bg-2 ring-1 ring-white/10 sm:min-h-[660px]"
+      className="relative flex min-h-[560px] flex-col overflow-hidden rounded-[2rem] bg-bg-2/85 ring-1 ring-white/10 backdrop-blur-xl sm:min-h-[660px]"
     >
       {/* Hintergrund mit Themenfarbe + Ken-Burns-Kamerafahrt */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -406,7 +406,7 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 85% 62% at 50% 12%, color-mix(in srgb, var(--topic) 44%, transparent), transparent 70%), radial-gradient(ellipse 70% 55% at 85% 90%, color-mix(in srgb, var(--topic) 20%, transparent), transparent 75%), linear-gradient(180deg, #111a33 0%, #0b1020 100%)',
+              'radial-gradient(ellipse 85% 62% at 50% 12%, color-mix(in srgb, var(--topic) 44%, transparent), transparent 70%), radial-gradient(ellipse 70% 55% at 85% 90%, color-mix(in srgb, var(--topic) 20%, transparent), transparent 75%), linear-gradient(180deg, rgb(17 26 51 / 0.76) 0%, rgb(11 16 32 / 0.82) 100%)',
           }}
         />
         <motion.div
