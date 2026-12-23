@@ -40,6 +40,8 @@ export function validateBundle(b: ContentBundle): string[] {
       const thesis = b.theses.find((x) => x.id === th);
       if (thesis && thesis.topic !== t.id) err(`These ${th} gehört zu "${thesis.topic}", ist aber in Thema ${t.id} gelistet`);
     }
+    const coreCount = t.theses.filter((th) => b.theses.find((x) => x.id === th)?.core).length;
+    if (coreCount === 0) err(`Thema ${t.id}: mindestens eine Kernthese (core: true) nötig`);
     for (const q of t.quiz) if (!quizIds.has(q)) err(`Thema ${t.id}: unbekannte Quizfrage "${q}"`);
     for (const n of t.next_topics) if (!topicIds.has(n)) err(`Thema ${t.id}: unbekanntes Folgethema "${n}"`);
     t.intro.scenes.forEach((s, i) => {

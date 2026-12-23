@@ -40,6 +40,7 @@ const thesis = (id: string, topicId: string): Thesis => ({
   id,
   topic: topicId,
   statement: 'Das ist eine ausreichend lange Test-These.',
+  core: true,
   explainer: 'Kurze Erklärung.',
   pro: ['Pro'],
   contra: ['Contra'],

@@ -58,6 +58,7 @@ export function buildTestBundle(): ContentBundle {
         id: 'these-a',
         topic: 'thema',
         statement: 'Die erste Testthese ist hinreichend lang formuliert.',
+        core: true,
         explainer: 'Erklärung zur ersten These.',
         pro: ['Dafür spricht etwas.'],
         contra: ['Dagegen spricht etwas.'],

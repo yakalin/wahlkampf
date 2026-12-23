@@ -21,6 +21,8 @@ import {
   ThesisSchema,
   TopicSchema,
   VoteSchema,
+  discriminationReport,
+  formatDiscriminationReport,
   validateBundle,
   type ContentBundle,
 } from '@wk/content-schema';
@@ -28,7 +30,8 @@ import {
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PACKS_DIR = join(ROOT, 'content', 'packs');
 const OUT_DIR = join(ROOT, 'apps', 'web', 'public', 'content');
-const checkOnly = process.argv.includes('--check');
+const checkOnly = process.argv.includes('--check') || process.argv.includes('--report');
+const fullReport = process.argv.includes('--report');
 
 class ContentError extends Error {}
 
@@ -105,10 +108,21 @@ function main() {
         mkdirSync(OUT_DIR, { recursive: true });
         writeFileSync(join(OUT_DIR, `${bundle.pack.id}.json`), JSON.stringify(bundle));
       }
+      const core = bundle.theses.filter((t) => t.core).length;
       console.log(
-        `✔ ${bundle.pack.id}: ${bundle.topics.length} Themen, ${bundle.theses.length} Thesen, ` +
+        `✔ ${bundle.pack.id}: ${bundle.topics.length} Themen, ${bundle.theses.length} Thesen (${core} Kern), ` +
           `${bundle.quiz.length} Quizfragen, ${bundle.parties.length} Parteien`,
       );
+      // Trennschärfe: Warnungen (nicht blockierend), vollständiger Bericht mit --report
+      const all = discriminationReport(bundle);
+      const coreOnly = discriminationReport(bundle, { coreOnly: true });
+      if (fullReport) {
+        console.log(formatDiscriminationReport(all, `${bundle.pack.id} – alle Thesen`));
+        console.log(formatDiscriminationReport(coreOnly, `${bundle.pack.id} – Kernthesen (Express/Gruppe)`));
+      } else {
+        const n = all.warnings.length + coreOnly.warnings.length;
+        if (n) console.warn(`  ⚠ ${n} Trennschärfe-Warnungen – Details: pnpm content:report`);
+      }
     } catch (e) {
       failed = true;
       console.error(`✘ ${e instanceof ContentError ? e.message : (e as Error).stack}`);

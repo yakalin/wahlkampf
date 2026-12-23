@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  estimateDurationSeconds,
+  selectTheses,
   Nickname,
   SessionCode,
   SessionOptionsSchema,
@@ -105,8 +107,8 @@ describe('buildPlan', () => {
       'thesis:sozial-1:1',
       'reveal:sozial-1:1',
       'discussion:sozial-1',
-      'summary',
       'showdown',
+      'summary',
       'ended',
     ]);
     expect(plan.every((p) => p.type !== 'quiz' && p.type !== 'quiz-reveal')).toBe(true);
@@ -130,8 +132,8 @@ describe('buildPlan', () => {
       'discussion:a',
       'thesis:a:2',
       'reveal:a:2',
-      'summary',
       'showdown',
+      'summary',
       'ended',
     ]);
     const quiz = plan.find((p) => p.type === 'quiz');
@@ -148,8 +150,8 @@ describe('buildPlan', () => {
       'thesis:a:1',
       'reveal:a:1',
       'discussion:a',
-      'summary',
       'showdown',
+      'summary',
       'ended',
     ]);
     expect(buildPlan(base, options({ quiz: false, revote: true })).map(label)).toEqual([
@@ -160,8 +162,8 @@ describe('buildPlan', () => {
       'discussion:a',
       'thesis:a:2',
       'reveal:a:2',
-      'summary',
       'showdown',
+      'summary',
       'ended',
     ]);
   });
@@ -177,8 +179,8 @@ describe('buildPlan', () => {
       'thesis:sozial-1:1',
       'reveal:sozial-1:1',
       'discussion:sozial-1',
-      'summary',
       'showdown',
+      'summary',
       'ended',
     ]);
 
@@ -256,5 +258,41 @@ describe('estimateCorrectness', () => {
   it('behandelt Toleranz 0 bei Antwort 0', () => {
     expect(estimateCorrectness(0, 0, 0)).toBe(1);
     expect(estimateCorrectness(1, 0, 0)).toBe(0);
+  });
+});
+
+describe('Kernthesen & Zeitschätzung', () => {
+  const bundle: PlanInput = {
+    topics: [
+      { id: 'klima', theses: ['klima-1', 'klima-2', 'klima-3'], quiz: ['klima-q1'] },
+      { id: 'sozial', theses: ['sozial-1', 'sozial-2'], quiz: [] },
+    ],
+    theses: [
+      { id: 'klima-1', core: false },
+      { id: 'klima-2', core: true },
+      { id: 'klima-3', core: true },
+      { id: 'sozial-1', core: false },
+      { id: 'sozial-2', core: false },
+    ],
+  };
+
+  it('wählt nur Kernthesen, mindestens eine pro Thema', () => {
+    expect(selectTheses(bundle, bundle.topics[0]!, 'core')).toEqual(['klima-2', 'klima-3']);
+    expect(selectTheses(bundle, bundle.topics[1]!, 'core')).toEqual(['sozial-1']);
+    expect(selectTheses(bundle, bundle.topics[0]!, 'all')).toHaveLength(3);
+  });
+
+  it('Standardoptionen nutzen Kernthesen und Showdown vor Auswertung', () => {
+    const plan = buildPlan(bundle, options({ quiz: false }));
+    const theses = plan.filter((p) => p.type === 'thesis');
+    expect(theses).toHaveLength(3);
+    expect(plan.slice(-3).map((p) => p.type)).toEqual(['showdown', 'summary', 'ended']);
+  });
+
+  it('schätzt die Dauer plausibel und mehr Thesen dauern länger', () => {
+    const core = estimateDurationSeconds(bundle, options());
+    const all = estimateDurationSeconds(bundle, options({ thesisSet: 'all', revote: true }));
+    expect(core).toBeGreaterThan(300);
+    expect(all).toBeGreaterThan(core);
   });
 });

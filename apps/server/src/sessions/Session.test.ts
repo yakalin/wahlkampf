@@ -63,13 +63,13 @@ describe('Session – Ablauf und Timer', () => {
       endsAt: now + 60_000,
     });
 
-    // Alles bis summary/ended durchlaufen
-    advanceUntil(session, (p) => p.type === 'summary');
-    expect(session.phase).toEqual({ type: 'summary' });
+    // Alles bis showdown → summary → ended durchlaufen (Grand Reveal vor der Auswertung)
+    advanceUntil(session, (p) => p.type === 'showdown');
+    expect(session.phase).toEqual({ type: 'showdown' });
     expect(ended).toEqual([]);
 
     session.advance();
-    expect(session.phase).toEqual({ type: 'showdown' });
+    expect(session.phase).toEqual({ type: 'summary' });
     session.advance();
     expect(session.phase).toEqual({ type: 'ended' });
     expect(session.endedAt).toBe(now);

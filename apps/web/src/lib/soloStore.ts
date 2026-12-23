@@ -16,12 +16,18 @@ export interface SoloState {
   quizPoints: Record<string, number>;
   /** Vom Nutzer gewählte Tour-Reihenfolge (optional) */
   tourOrder: string[] | null;
+  /** express = nur Kernthesen, full = alle Thesen */
+  thesisSet: 'core' | 'all';
+  /** Showdown im Plenarsaal bereits gesehen (danach direkt zur Auswertung) */
+  showdownSeen: boolean;
 
   setAnswer(thesisId: string, value: AnswerValue | null): void;
   toggleWeight(topicId: string): void;
   completeTopic(topicId: string): void;
   setQuizPoints(quizId: string, points: number): void;
   setTourOrder(order: string[] | null): void;
+  setThesisSet(set: 'core' | 'all'): void;
+  setShowdownSeen(v: boolean): void;
   /** Löscht alle lokal gespeicherten Daten */
   reset(): void;
 }
@@ -33,6 +39,8 @@ const initial = {
   completedTopics: [],
   quizPoints: {},
   tourOrder: null,
+  thesisSet: 'all' as 'core' | 'all',
+  showdownSeen: false,
 };
 
 export const useSolo = create<SoloState>()(
@@ -47,8 +55,10 @@ export const useSolo = create<SoloState>()(
         ),
       setQuizPoints: (quizId, points) => set((s) => ({ quizPoints: { ...s.quizPoints, [quizId]: points } })),
       setTourOrder: (order) => set({ tourOrder: order }),
+      setThesisSet: (thesisSet) => set({ thesisSet }),
+      setShowdownSeen: (showdownSeen) => set({ showdownSeen }),
       reset: () => set({ ...initial }),
     }),
-    { name: 'plenum-solo-v1', version: 1 },
+    { name: 'plenum-solo-v1', version: 2, migrate: (s) => ({ ...initial, ...(s as object) }) as unknown as SoloState },
   ),
 );

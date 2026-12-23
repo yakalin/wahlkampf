@@ -11,9 +11,11 @@
     "content:validate": "tsx scripts/build-content.ts --check",
     "test": "vitest run",
     "typecheck": "pnpm -r typecheck",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "content:report": "tsx scripts/build-content.ts --report"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.0.0",
     "@wk/content-schema": "workspace:*",
     "prettier": "^3.6.0",

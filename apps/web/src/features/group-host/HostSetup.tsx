@@ -77,6 +77,7 @@ export function HostSetup() {
     const options: SessionOptions = {
       minGroupSize,
       revote,
+      thesisSet: 'core',
       quiz,
       fighterMode,
       discussionSeconds,

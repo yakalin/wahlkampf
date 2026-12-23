@@ -1,4 +1,5 @@
 - id: "migration-01"
+  core: true
   topic: "migration"
   statement: "Deutschland soll Asylsuchende an den Grenzen auch ohne Zustimmung der Nachbarstaaten zurückweisen."
   explainer: "Nach dem Asylrecht und dem Schengen-System sind Grenzkontrollen und Zurückweisungen an Bedingungen geknüpft. Politisch wird diskutiert, ob nationale Alleingänge an den Grenzen rechtlich und praktisch möglich sind."
@@ -27,6 +28,7 @@
   sources:
     - bamf-asyl-2025
 - id: "wirtschaft-01"
+  core: true
   topic: "wirtschaft"
   statement: "Die Schuldenbremse des Grundgesetzes soll gelockert werden, um zusätzliche öffentliche Investitionen zu ermöglichen."
   explainer: "Die Schuldenbremse begrenzt die Nettokreditaufnahme von Bund und Ländern. Befürworter einer Lockerung wollen mehr Spielraum für Infrastruktur, Bildung und Klimaschutz; Gegner betonen Haushaltsdisziplin und Generationengerechtigkeit."
@@ -55,6 +57,7 @@
   sources:
     - bmas-mindestlohn
 - id: "klima-01"
+  core: true
   topic: "klima"
   statement: "Ab 2035 sollen in der EU keine neuen Benzin- und Dieselautos mehr zugelassen werden."
   explainer: "Die EU hat für neue Pkw ab 2035 eine vollständige Senkung der CO2-Emissionen beschlossen, was faktisch das Aus für reine Verbrenner bedeutet. Es gibt Diskussionen über E-Fuels und eine mögliche Revision."
@@ -83,6 +86,7 @@
   sources:
     - uba-thg-2025
 - id: "rente-01"
+  core: true
   topic: "rente"
   statement: "Die gesetzliche Rentenversicherung soll zu einer Erwerbstätigenversicherung ausgebaut werden, in die alle Erwerbstätigen einzahlen."
   explainer: "Heute zahlen vor allem sozialversicherungspflichtig Beschäftigte in die gesetzliche Rente ein. Eine Erwerbstätigenversicherung würde auch Beamte, Selbstständige und andere Gruppen einbeziehen."
@@ -111,6 +115,7 @@
   sources:
     - drv-rentenversicherung
 - id: "digitales-01"
+  core: true
   topic: "digitales"
   statement: "Der Staat soll einen Rechtsanspruch auf einen schnellen Internetzugang gesetzlich verankern."
   explainer: "In Deutschland wird der Breitbandausbau vor allem privat und mit Förderprogrammen vorangetrieben. Ein Rechtsanspruch würde die Versorgung als staatliche Aufgabe festschreiben."

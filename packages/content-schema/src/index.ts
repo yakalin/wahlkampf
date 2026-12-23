@@ -76,10 +76,36 @@ export const CatchphraseSchema = z.object({
   source: id.optional(),
 });
 
+/**
+ * Aussehen einer stilisierten Karikatur (prozedural gerendert, keine Fotos).
+ * Redaktion kann Merkmale ohne Code-Änderung anpassen. Neutral beschreiben, nicht abwertend.
+ */
+export const AppearanceSchema = z.object({
+  /** relative Körpergröße */
+  height: z.number().min(0.85).max(1.15).default(1),
+  build: z.enum(['slim', 'average', 'broad']).default('average'),
+  skin: color.default('#f1c7a5'),
+  hair_style: z
+    .enum(['bald', 'receding', 'buzz', 'short', 'side_part', 'swept_back', 'curly', 'bob', 'long', 'ponytail', 'bun'])
+    .default('short'),
+  hair_color: color.default('#4a3b2c'),
+  glasses: z.enum(['none', 'round', 'rectangular', 'rimless']).default('none'),
+  facial_hair: z.enum(['none', 'stubble', 'beard', 'mustache']).default('none'),
+  outfit: z.enum(['suit', 'blazer', 'sweater', 'shirt']).default('suit'),
+  outfit_color: color.default('#2b3445'),
+  shirt_color: color.default('#f2f2f2'),
+  tie: z.boolean().default(false),
+  accessory: z.enum(['none', 'scarf', 'earrings', 'pocket_square', 'necklace']).default('none'),
+  /** Freitext-Hinweis für Gestaltung/Redaktion (nicht angezeigt) */
+  notes: z.string().optional(),
+});
+export type Appearance = z.infer<typeof AppearanceSchema>;
+
 export const FighterSchema = z.object({
   id,
   party: id,
   display_name: z.string(),
+  appearance: AppearanceSchema.default(AppearanceSchema.parse({})),
   /** person = stilisierte Karikatur der Person, logo = neutraler Partei-Skin */
   mode: z.enum(['person', 'logo']),
   /** Pfad relativ zu /assets/fighters/ – Platzhalter erlaubt */
@@ -180,6 +206,11 @@ export const ThesisSchema = z.object({
   id,
   topic: id,
   statement: z.string().min(10),
+  /**
+   * Kernthese: wird im Express-Modus und im Gruppenmodus (Standard) verwendet.
+   * Pro Thema mindestens eine; ausgewählt nach Trennschärfe.
+   */
+  core: z.boolean().default(false),
   /** Kurze, neutrale Hintergrunderklärung */
   explainer: z.string(),
   pro: z.array(z.string()).min(1),
@@ -317,3 +348,4 @@ export type Answers = Record<string, AnswerValue | null>;
 export type TopicWeights = Record<string, boolean>;
 
 export * from './validate.ts';
+export * from './discrimination.ts';

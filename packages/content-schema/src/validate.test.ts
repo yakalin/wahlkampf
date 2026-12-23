@@ -55,6 +55,7 @@ function makeBundle(): ContentBundle {
         id: 'klima-01',
         topic: 'klima',
         statement: 'Das Verbrenner-Aus für Neuwagen ab 2035 soll bestehen bleiben.',
+        core: true,
         explainer: 'Die EU hat beschlossen …',
         pro: ['Klimaschutz'],
         contra: ['Technologieoffenheit'],

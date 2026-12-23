@@ -29,14 +29,16 @@ export const Nickname = z
 export const SessionOptionsSchema = z.object({
   /** Mindestanzahl Antworten, ab der Verteilungen angezeigt werden (k-Anonymität) */
   minGroupSize: z.number().int().min(3).max(50).default(5),
-  /** Nach der Diskussion erneut abstimmen lassen */
-  revote: z.boolean().default(true),
+  /** Nach der Diskussion erneut abstimmen lassen (verlängert die Session deutlich) */
+  revote: z.boolean().default(false),
+  /** Nur Kernthesen (Standard, ~20–25 min) oder alle Thesen */
+  thesisSet: z.enum(['core', 'all']).default('core'),
   /** Fakten-/Schätzfragen einbinden */
   quiz: z.boolean().default(true),
   /** Showdown-Figuren als Personen oder nur Parteilogos */
   fighterMode: z.enum(['person', 'logo']).default('person'),
   /** Dauer der Diskussionsphase in Sekunden (0 = ohne Timer) */
-  discussionSeconds: z.number().int().min(0).max(1800).default(120),
+  discussionSeconds: z.number().int().min(0).max(1800).default(60),
   /** Optional nur eine Auswahl an Themen (Default: alle in Pack-Reihenfolge) */
   topics: z.array(z.string()).optional(),
 });
@@ -189,6 +191,15 @@ export interface ServerToClientEvents {
 
 export interface PlanInput {
   topics: Array<{ id: string; theses: string[]; quiz: string[] }>;
+  /** Für thesisSet "core": Kennzeichnung der Kernthesen. Fehlt sie, gelten alle als Kern. */
+  theses?: Array<{ id: string; core: boolean }>;
+}
+
+/** Thesen eines Themas gemäß Auswahl; pro Thema immer mindestens eine. */
+export function selectTheses(bundle: PlanInput, topic: PlanInput['topics'][number], set: 'core' | 'all'): string[] {
+  if (set === 'all' || !bundle.theses) return topic.theses;
+  const core = topic.theses.filter((id) => bundle.theses!.find((t) => t.id === id)?.core);
+  return core.length ? core : topic.theses.slice(0, 1);
 }
 
 /**
@@ -210,7 +221,7 @@ export function buildPlan(bundle: PlanInput, options: SessionOptions): Phase[] {
         steps.push({ type: 'quiz-reveal', topicId: t.id, quizId: q });
       }
     }
-    for (const th of t.theses) {
+    for (const th of selectTheses(bundle, t, options.thesisSet)) {
       steps.push({ type: 'thesis', topicId: t.id, thesisId: th, round: 1 });
       steps.push({ type: 'reveal', topicId: t.id, thesisId: th, round: 1 });
       steps.push({ type: 'discussion', topicId: t.id, thesisId: th, endsAt: null });
@@ -220,8 +231,70 @@ export function buildPlan(bundle: PlanInput, options: SessionOptions): Phase[] {
       }
     }
   }
-  steps.push({ type: 'summary' }, { type: 'showdown' }, { type: 'ended' });
+  // Grand Reveal: erst der Showdown im Plenarsaal, danach die transparente Auswertung
+  steps.push({ type: 'showdown' }, { type: 'summary' }, { type: 'ended' });
   return steps;
+}
+
+/* ------------------------------------------------------------------ */
+/* Zeitschätzung (für Host-Setup und Solo "Express/Komplett")          */
+/* ------------------------------------------------------------------ */
+
+export interface DurationInput extends PlanInput {
+  topics: Array<PlanInput['topics'][number] & { intro?: { scenes: Array<{ duration: number }> } }>;
+  quiz?: Array<{ id: string; time_limit: number }>;
+}
+
+/** Richtwerte in Sekunden je Phase (Gruppenmodus, inkl. Moderationspuffer) */
+export const PHASE_SECONDS = {
+  lobby: 90,
+  quizReveal: 25,
+  thesis: 35,
+  reveal: 25,
+  discussionNoTimer: 45,
+  showdown: 120,
+  summary: 120,
+} as const;
+
+/** Geschätzte Dauer einer Session in Sekunden. */
+export function estimateDurationSeconds(bundle: DurationInput, options: SessionOptions): number {
+  let total = 0;
+  for (const step of buildPlan(bundle, options)) {
+    switch (step.type) {
+      case 'lobby':
+        total += PHASE_SECONDS.lobby;
+        break;
+      case 'intro': {
+        const t = bundle.topics.find((x) => x.id === step.topicId);
+        total += t?.intro?.scenes.reduce((a, s) => a + s.duration, 0) ?? 60;
+        break;
+      }
+      case 'quiz':
+        total += bundle.quiz?.find((q) => q.id === step.quizId)?.time_limit ?? 20;
+        break;
+      case 'quiz-reveal':
+        total += PHASE_SECONDS.quizReveal;
+        break;
+      case 'thesis':
+        total += PHASE_SECONDS.thesis;
+        break;
+      case 'reveal':
+        total += PHASE_SECONDS.reveal;
+        break;
+      case 'discussion':
+        total += options.discussionSeconds || PHASE_SECONDS.discussionNoTimer;
+        break;
+      case 'showdown':
+        total += PHASE_SECONDS.showdown;
+        break;
+      case 'summary':
+        total += PHASE_SECONDS.summary;
+        break;
+      case 'ended':
+        break;
+    }
+  }
+  return total;
 }
 
 /* ------------------------------------------------------------------ */
