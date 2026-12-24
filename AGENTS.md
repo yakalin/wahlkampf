@@ -208,10 +208,16 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ## 8. Stand (Runde 5) & offene Punkte
 
-Runde 5 (in Arbeit): Comic-/Pop-Art-Redesign (Tokens in `apps/web/src/styles.css`, dunkle Scopes für 3D-Overlays
-und Showdown-Arena, `world.css`, 3D-Vorplatz-Plakate in `Entrance.tsx`); sichtbare Texte „Showdown“ → „Wahlkampf“
-(Routen/Dateinamen/Typen unverändert). Weitere Runde-5-Punkte (Sieger-Animationen, Plenarsaal-Reveal, Vollbild-
-Wahlkampf) liegen bei Parallel-Agents.
+Runde 5 (erledigt): Comic-/Pop-Art-Redesign inkl. 3D (Tageshimmel `Sky.tsx`, helle Comic-Panels über der Welt;
+dunkle Token-Palette nur in Elementen mit `data-dark-scope` – Wahlkampf-Arena, Intro-Kinopanel); sichtbare Texte
+„Showdown“ → „Wahlkampf“ (Code/Routen unverändert); Wahlkampf im Vollbild (Portal an `document.body`, Fullscreen-API),
+Sprungangriffe, Seil-Abpraller, Comic-Einblendungen, am Ende liegen alle Verlierer (Timeline-Test); neue Köpfe/Haare
+(`showdown3d/caricatureHead.tsx`, auch im Ragdoll); Plenarsaal: linke Hälfte voll, Kamera-View `seats` über dem
+Rednerpult, Abgeordnete setzen sich beim Umschalten um (`planSeatChange`); Sieger: `pirate_patch` (Piraten-Scholz),
+Flieger/Mietendeckel neu. Vorschauen zusätzlich: `/fighter-preview.html?id=…`, `/victory-preview.html?template=…&t=…`.
+Offen: Hardware-Test (Performance, Ton, echte Fullscreen-API), Eingangshalle wirkt etwas überbelichtet, Abgeordnete
+reagieren im Kampf nicht, Bloom/Vignette bei Tageslicht auf High-Tier prüfen, sehr schmale Hochformat-Handys schneiden
+im Saal außen an.
 
 Erledigt: Solo-Tour (2D + 3D), 6 Themenräume, Intro-Player, Quiz, Thesen, Express/Komplett, Auswertung
 (Programm/Abstimmung, Heatmap, Thesen-Aufschlüsselung), Methodik/Quellen/Datenschutz, Gruppenmodus komplett
