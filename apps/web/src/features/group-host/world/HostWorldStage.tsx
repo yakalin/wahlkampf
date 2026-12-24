@@ -17,6 +17,7 @@ import type { Topic } from '@wk/content-schema';
 import { useContent } from '../../../lib/content';
 import { cx } from '../../../ui';
 import { IntroPlayer } from '../../intro-player/IntroPlayer';
+import { hostIntroController } from '../introControl';
 import { useIntroSceneIndex } from '../../room/immersion/useIntroScene';
 import { roomHotspotAnchor, roomHotspotSide } from '../../world3d/rooms/viewpoints';
 import { useArrived } from '../../world3d/transition';
@@ -204,6 +205,7 @@ export function HostWorldStage({
       compact={focus}
       hotspots={topic.hotspots}
       onDone={() => {}}
+      controllerRef={hostIntroController}
     />
   ) : phase.type === 'quiz' || phase.type === 'quiz-reveal' ? (
     <div className="wk-host-embed">

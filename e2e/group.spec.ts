@@ -80,8 +80,13 @@ test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Wahlkampf und Summa
     /* -------------------------------- Session ------------------------------- */
     await host.getByRole('button', { name: 'Session starten' }).click();
 
-    // Intro
+    // Intro: „Weiter“ blättert erst durch alle Szenen, nach der letzten geht es zur nächsten Phase
     await expect(host.getByText('Themenraum', { exact: true }).first()).toBeVisible();
+    const sceneCount = topic.intro.scenes.length;
+    for (let i = 1; i < sceneCount; i++) {
+      await clickAdvance(host);
+      await expect(host.getByText(new RegExp(`Szene ${i + 1} von ${sceneCount}`, 'i')).first()).toBeVisible();
+    }
     await clickAdvance(host);
 
     // Quiz + Auflösung (ohne Teilnehmerantworten, Host schaltet weiter)

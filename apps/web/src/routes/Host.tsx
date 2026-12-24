@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Page } from '../ui';
 import { ConnectionBanner } from '../features/group-host/ConnectionBanner';
 import { HostEnded } from '../features/group-host/HostEnded';
@@ -7,6 +7,8 @@ import { HostSetup } from '../features/group-host/HostSetup';
 import { HostStage } from '../features/group-host/HostStage';
 import { useHostStore } from '../features/group-host/hostStore';
 import { useHostWorld } from '../features/group-host/useHostWorld';
+import { hostIntroController } from '../features/group-host/introControl';
+import { useWorld } from '../features/world3d/store';
 
 export default function Host() {
   const init = useHostStore((s) => s.init);
@@ -40,11 +42,33 @@ export default function Host() {
   const canAdvance =
     !!session && !!phase && phase.type !== 'lobby' && phase.type !== 'ended' && !ended;
 
+  // Eine Taste für alles: Im Intro erst durch alle Szenen blättern, danach die Session weiterschalten.
+  const isIntro = phase?.type === 'intro';
+  const stepForward = useCallback(() => {
+    if (isIntro) {
+      if (hostIntroController.current?.next()) return;
+      // Kamera fährt noch in den Raum (Intro noch nicht eingeblendet): Tastendruck nicht
+      // als „Intro überspringen“ werten
+      if (!hostIntroController.current && useWorld.getState().travelling) return;
+    }
+    void advance();
+  }, [isIntro, advance]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const isSpace = e.code === 'Space' || e.key === ' ';
       const isRight = e.key === 'ArrowRight';
+      const isLeft = e.key === 'ArrowLeft';
+      // ← blättert im Intro eine Szene zurück (sonst ohne Funktion)
+      if (isLeft && isIntro && hostIntroController.current) {
+        const target = e.target as HTMLElement | null;
+        if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        hostIntroController.current.prev();
+        return;
+      }
       if (!isSpace && !isRight) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
@@ -56,14 +80,14 @@ export default function Host() {
         return;
       if (!canAdvance || acting) return;
       e.preventDefault();
-      // IntroPlayer (nur in der Intro-Phase) hat eigene globale Tasten-Handler –
-      // auf dem Host gilt Leertaste/→ für das Weiterschalten der Session.
+      // IntroPlayer hat eigene globale Tasten-Handler – auf dem Host steuert diese Seite
+      // (über hostIntroController) Szenen und Session gemeinsam.
       e.stopImmediatePropagation();
-      void advance();
+      stepForward();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [advance, acting, canAdvance]);
+  }, [stepForward, acting, canAdvance, isIntro]);
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) {
@@ -201,7 +225,7 @@ export default function Host() {
                 Beenden
               </Button>
               <Button
-                onClick={() => void advance()}
+                onClick={stepForward}
                 disabled={acting || !canAdvance}
                 className="min-w-32 text-lg"
                 title="Weiter (Leertaste oder →)"

@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { HostAggregate, Phase, PublicSessionState } from '@wk/protocol';
 import { useContent } from '../../lib/content';
 import { IntroPlayer } from '../intro-player/IntroPlayer';
+import { hostIntroController } from './introControl';
 import { HostDiscussion } from './HostDiscussion';
 import { HostQuiz } from './HostQuiz';
 import { HostReveal } from './HostReveal';
@@ -50,7 +51,13 @@ function HostIntro({ phase }: { phase: Extract<Phase, { type: 'intro' }> }) {
         <h2 className="mt-1 text-3xl font-semibold md:text-4xl">{topic.title}</h2>
         <p className="mt-1 text-lg text-muted">{topic.subtitle}</p>
       </div>
-      <IntroPlayer scenes={topic.intro.scenes} color={topic.color} autoplay onDone={() => {}} />
+      <IntroPlayer
+        scenes={topic.intro.scenes}
+        color={topic.color}
+        autoplay
+        onDone={() => {}}
+        controllerRef={hostIntroController}
+      />
     </div>
   );
 }

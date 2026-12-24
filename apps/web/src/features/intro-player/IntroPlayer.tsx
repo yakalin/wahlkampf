@@ -15,6 +15,18 @@ export interface IntroPlayerProps {
   /** Requisiten-Zuordnung der Szenen (nur Anzeige der Kapitelnamen) */
   hotspots?: ReadonlyArray<{ prop: string; label: string; scene: number }>;
   onDone: () => void;
+  /**
+   * Externe Steuerung (Host-Bildschirm): Die Seite fängt Pfeiltasten selbst ab und blättert
+   * über diesen Controller erst durch die Szenen, bevor sie die Session weiterschaltet.
+   */
+  controllerRef?: { current: IntroPlayerController | null };
+}
+
+export interface IntroPlayerController {
+  /** Nächste Szene; false, wenn bereits die letzte Szene aktiv ist (nichts passiert) */
+  next(): boolean;
+  /** Vorherige Szene; false, wenn bereits die erste aktiv ist */
+  prev(): boolean;
 }
 
 /* ------------------------------------------------------------------ */
@@ -436,6 +448,7 @@ export function IntroPlayer({
   compact = false,
   hotspots,
   onDone,
+  controllerRef,
 }: IntroPlayerProps) {
   const reduced = useReducedMotion() ?? false;
   const count = scenes.length;
@@ -561,6 +574,29 @@ export function IntroPlayer({
   }, [index, count, finish]);
 
   const togglePlay = useCallback(() => setPlaying((p) => !p), []);
+
+  // Externe Steuerung: aktuelle Position über Refs, damit der Controller stabil bleibt
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  useEffect(() => {
+    if (!controllerRef) return;
+    const controller: IntroPlayerController = {
+      next: () => {
+        if (indexRef.current >= count - 1) return false;
+        setIndex(indexRef.current + 1);
+        return true;
+      },
+      prev: () => {
+        if (indexRef.current <= 0) return false;
+        setIndex(indexRef.current - 1);
+        return true;
+      },
+    };
+    controllerRef.current = controller;
+    return () => {
+      if (controllerRef.current === controller) controllerRef.current = null;
+    };
+  }, [controllerRef, count]);
 
   // Tastatur: Leertaste = Pause/Abspielen, Pfeiltasten = Szene wechseln.
   useEffect(() => {
