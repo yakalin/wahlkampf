@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { motion, useReducedMotion } from 'motion/react';
 import { selectTheses } from '@wk/protocol';
@@ -38,11 +38,6 @@ export default function Landing() {
   const { bundle } = useContent();
   const reduced = useReducedMotion() ?? false;
 
-  // Lesbarkeits-Verlauf auf der 3D-Ebene nur auf der Startseite (siehe world.css)
-  useEffect(() => {
-    document.documentElement.classList.add('wk-landing');
-    return () => document.documentElement.classList.remove('wk-landing');
-  }, []);
   const worldOn = useWorld((s) => s.enabled);
 
   const answers = useSolo((s) => s.answers);
@@ -114,14 +109,6 @@ export default function Landing() {
           worldOn && 'flex min-h-[calc(100dvh-8rem)] flex-col justify-center pb-10 pt-2 sm:pt-4 lg:pt-4',
         )}
       >
-        {worldOn && (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-24 bg-gradient-to-t from-bg/85 to-transparent"
-            />
-          </>
-        )}
         {!worldOn && (
           <>
             <div
@@ -148,7 +135,7 @@ export default function Landing() {
           <div>
             <motion.p
               {...fadeUp(0)}
-              className="inline-flex items-center gap-2.5 rounded-full border-2 border-ink bg-surface/95 px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-accent shadow-[2px_2px_0_0_var(--color-ink)] backdrop-blur-sm"
+              className="inline-flex items-center gap-2.5 rounded-full border-2 border-ink bg-surface px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-accent shadow-[2px_2px_0_0_var(--color-ink)]"
             >
               <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
               Wahlkampf<span className="hidden sm:inline"> · Interaktiver Rundgang</span> ·{' '}
@@ -157,18 +144,39 @@ export default function Landing() {
 
             <motion.h1
               {...fadeUp(0.06)}
-              className="mt-4 font-display text-[2.5rem] font-normal uppercase leading-[0.94] tracking-wide text-ink sm:text-[3.7rem] lg:text-[4.05rem] xl:text-[4.35rem]"
+              className={cx(
+                'font-display font-normal uppercase tracking-wide',
+                worldOn
+                  ? 'mt-3 flex flex-col items-start gap-1.5 text-[2.2rem] leading-[0.94] sm:text-[3.3rem] lg:text-[3.4rem] xl:text-[3.9rem]'
+                  : 'mt-4 text-[2.5rem] leading-[0.94] text-ink sm:text-[3.7rem] lg:text-[4.05rem] xl:text-[4.35rem]',
+              )}
             >
-              Politik nicht nur lesen.
-              <br />
-              <span className="wk-highlight mt-1.5 inline-block -rotate-[1.2deg] px-2 pb-0.5 pt-1 text-accent-ink sm:px-3">
-                Politik erleben.
-              </span>
+              {worldOn ? (
+                <>
+                  <span className="wk-cover-title -rotate-[0.8deg]">Politik nicht nur lesen.</span>
+                  <span className="wk-cover-title wk-cover-title--accent rotate-[0.6deg]">
+                    Politik erleben.
+                  </span>
+                </>
+              ) : (
+                <>
+                  Politik nicht nur lesen.
+                  <br />
+                  <span className="wk-highlight mt-1.5 inline-block -rotate-[1.2deg] px-2 pb-0.5 pt-1 sm:px-3">
+                    Politik erleben.
+                  </span>
+                </>
+              )}
             </motion.h1>
 
             <motion.p
               {...fadeUp(0.12)}
-              className={cx('mt-4 max-w-xl text-base leading-relaxed sm:text-lg', worldOn ? 'text-ink/85' : 'text-muted')}
+              className={cx(
+                'text-base leading-relaxed',
+                worldOn
+                  ? 'wk-comic-panel mt-3 max-w-[34rem] rounded-xl px-4 py-2.5 text-[0.95rem] leading-snug text-ink sm:px-5'
+                  : 'mt-4 max-w-xl text-muted sm:text-lg',
+              )}
             >
               Ein virtueller Rundgang durch den Bundestag: In {total} Themenräumen schaust du dir
               kurze Einführungen an, beantwortest Wissensfragen und positionierst dich zu Thesen.
@@ -306,7 +314,12 @@ export default function Landing() {
 
             <motion.p
               {...fadeUp(0.28)}
-              className={cx('mt-4 text-xs leading-relaxed', worldOn ? 'pl-24 text-ink/80' : 'text-muted')}
+              className={cx(
+                'mt-4 text-xs leading-relaxed',
+                worldOn
+                  ? 'ml-20 w-fit max-w-[calc(100%_-_5rem)] rounded-lg border-[2.5px] border-ink bg-surface px-3 py-1.5 font-semibold text-ink shadow-[3px_3px_0_0_var(--color-ink)] 2xl:ml-0'
+                  : 'text-muted',
+              )}
             >
               Keine Wahlempfehlung. Die Inhalte dienen der politischen Orientierung; deine Meinung
               wird nicht bewertet.
