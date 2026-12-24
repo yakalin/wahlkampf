@@ -6,6 +6,7 @@ import { HostLobby } from '../features/group-host/HostLobby';
 import { HostSetup } from '../features/group-host/HostSetup';
 import { HostStage } from '../features/group-host/HostStage';
 import { useHostStore } from '../features/group-host/hostStore';
+import { useHostWorld } from '../features/group-host/useHostWorld';
 
 export default function Host() {
   const init = useHostStore((s) => s.init);
@@ -21,6 +22,9 @@ export default function Host() {
   const end = useHostStore((s) => s.end);
 
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Runde 10: 3D-Welt folgt der Session-Phase (Vorplatz → Räume → Plenarsaal)
+  useHostWorld(session ?? null, aggregate);
 
   useEffect(() => {
     init();

@@ -3,16 +3,16 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import type { ContentBundle } from '@wk/content-schema';
-import { useSolo } from '../../lib/soloStore';
-import { getNextSuggestion, getTourTopics } from '../hall/tour';
 import CameraRig from './CameraRig';
 import { Entrance } from './Entrance';
+import { LobbyCrowd } from './LobbyCrowd';
 import { Hall } from './Hall';
 import { Plenary } from './Plenary';
 import { Room3D } from './Room3D';
 import { SkyDome, Stars } from './Sky';
 import { useWorld, type Station, type WorldQuality } from './store';
 import { stationKey } from './layout';
+import { useWorldTour } from './useWorldTour';
 
 /** Synchronisiert den Frameloop: während Kamerafahrten durchgehend, sonst bedarfsgesteuert. */
 function FrameloopSync() {
@@ -57,8 +57,8 @@ export const World = memo(function World({
   onNavigate: (to: string) => void;
 }) {
   const { gl, scene, camera, invalidate } = useThree();
-  const completedTopics = useSolo((s) => s.completedTopics);
-  const tourOrder = useSolo((s) => s.tourOrder);
+  const { orderedTopics, completed: completedSet, suggested } = useWorldTour(bundle);
+  const interactive = useWorld((s) => s.interactive);
   const station = useWorld((s) => s.station);
   const travelling = useWorld((s) => s.travelling);
   const setReadyStationKey = useWorld((s) => s.setReadyStationKey);
@@ -88,11 +88,10 @@ export const World = memo(function World({
     (station.kind === 'room' && station.topicId === topicId) ||
     (travellingFromOther && previous.kind === 'room' && previous.topicId === topicId);
 
-  const orderedTopics = useMemo(() => getTourTopics(bundle, tourOrder), [bundle, tourOrder]);
-  const completedSet = useMemo(() => new Set(completedTopics), [completedTopics]);
-  const suggested = useMemo(
-    () => getNextSuggestion(bundle, orderedTopics, completedTopics),
-    [bundle, orderedTopics, completedTopics],
+  // Host-Präsentation: Türen/Portale nicht anklickbar
+  const handleNavigate = useMemo(
+    () => (interactive ? onNavigate : () => {}),
+    [interactive, onNavigate],
   );
 
   const shadows = quality === 'high';
@@ -167,13 +166,15 @@ export const World = memo(function World({
       <directionalLight position={[26, 18, 12]} intensity={0.38} color="#8fb4ff" />
 
       {showEntrance && <Entrance shadows={shadows} />}
+      {/* Runde 10: Teilnehmende der Gruppen-Lobby als Figuren auf dem Vorplatz */}
+      {showEntrance && <LobbyCrowd quality={quality} />}
       {showHall && (
         <Hall
           topics={orderedTopics}
           completed={completedSet}
           suggestedId={suggested?.id}
           shadows={shadows}
-          onNavigate={onNavigate}
+          onNavigate={handleNavigate}
         />
       )}
       {orderedTopics.map((topic, i) =>

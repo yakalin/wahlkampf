@@ -17,6 +17,24 @@ export type Station =
 
 export type WorldQuality = 'high' | 'low';
 
+/**
+ * Runde 10: Der Gruppen-Host steuert die Welt ohne URL-Wechsel. Statt der Solo-Tour
+ * (localStorage) gelten dann die Themen der Session in Plan-Reihenfolge.
+ */
+export interface WorldTourOverride {
+  /** Themen-IDs in Reihenfolge (bestimmt Türen/Räume) */
+  topicIds: string[];
+  /** bereits durchlaufene Themen (Fortschritt an den Türen) */
+  completed: string[];
+}
+
+/** Teilnehmende als Figuren auf dem Vorplatz (nur Lobby; Nicknames NIE mit Antworten verknüpft). */
+export interface CrowdMember {
+  id: string;
+  name: string;
+  connected: boolean;
+}
+
 export interface WorldState {
   station: Station;
   /** 3D aktiv? false bei reduzierter Bewegung, fehlendem WebGL oder manueller Abschaltung → 2D-Fallback */
@@ -38,6 +56,15 @@ export interface WorldState {
   /** Runde 4: Einfärbung der Abgeordneten im Plenarsaal (Reveal Gesamt/je Raum), null = neutral */
   plenaryColoring: SeatColoring | null;
   setPlenaryColoring(c: SeatColoring | null): void;
+  /** Runde 10: Themen/Fortschritt vom Gruppen-Host (null = Solo-Tour aus soloStore) */
+  tourOverride: WorldTourOverride | null;
+  setTourOverride(o: WorldTourOverride | null): void;
+  /** false = reine Präsentation (Host): Türen/Portale sind nicht anklickbar */
+  interactive: boolean;
+  setInteractive(v: boolean): void;
+  /** Lobby-Figuren auf dem Vorplatz (leer = keine) */
+  crowd: CrowdMember[];
+  setCrowd(c: CrowdMember[]): void;
   setStation(s: Station): void;
   setEnabled(v: boolean): void;
   setUserPreference(v: boolean | null): void;
@@ -59,6 +86,12 @@ export const useWorld = create<WorldState>()((set) => ({
   openDoors: [],
   plenaryColoring: null,
   setPlenaryColoring: (plenaryColoring) => set({ plenaryColoring }),
+  tourOverride: null,
+  setTourOverride: (tourOverride) => set({ tourOverride }),
+  interactive: true,
+  setInteractive: (interactive) => set({ interactive }),
+  crowd: [],
+  setCrowd: (crowd) => set({ crowd }),
   setStation: (station) => set({ station }),
   setEnabled: (enabled) => set({ enabled }),
   setUserPreference: (userPreference) => set({ userPreference }),

@@ -237,3 +237,29 @@ Feedback des Auftraggebers zu Runde 8:
    Gesamtübereinstimmung (kein Sprung mehr im Finale).
 
 Parallelbetrieb wie zuvor.
+
+---
+
+## Runde 10 – 3D-Welt im Gruppen-Host
+
+Wunsch des Auftraggebers: Die 3D-Features des Solo-Rundgangs sollen auch im Host-Modus (Beamer) laufen. Beim
+Hosten sollen die Teilnehmenden **auf dem Vorplatz als Figuren aufploppen** (ähnlich den Abgeordneten), mit
+**Namen über dem Kopf**.
+
+Gerüst (vom Hauptagenten gebaut, feste Schnittstellen):
+- `features/world3d/store.ts`: `tourOverride` (Themen/Fortschritt der Session statt soloStore), `interactive`
+  (false im Host → Türen nicht klickbar), `crowd: CrowdMember[]` (nur in der Lobby gefüllt).
+- `features/world3d/useWorldTour.ts`: Themenliste/Fortschritt für World/CameraRig (Solo oder Override).
+- `features/group-host/useHostWorld.ts` (in `routes/Host.tsx` aufgerufen): Phase → Station
+  (Setup/Lobby → `entrance`, Themenphasen → `room`, `showdown` → `plenary/arena`, `summary` → `plenary/board`),
+  synchronisiert den Immersions-Store (`useImmersion`) inkl. Intro-Szenenindex (aus dem DOM des `IntroPlayer`),
+  setzt die Sitzfärbung nach Gruppenergebnis in der Auswertung, füllt `crowd` nur in der Lobby.
+- `features/world3d/LobbyCrowd.tsx`: Stub, in `World.tsx` beim Vorplatz gemountet.
+
+Regeln: Datenschutz – Nicknames NUR in der Lobby (Figuren/Namensschilder); ab Session-Start keine Namen in der Welt.
+Beamer-tauglich: große Schrift, Lesbarkeit aus mehreren Metern, Session darf durch Kamerafahrten nicht spürbar
+länger werden (Fahrten laufen, während der Host weiterspricht; „Weiter“ bleibt immer bedienbar). 2D-Fallback bleibt:
+der globale „3D an/aus“-Schalter (`WorldCanvas`) und reduzierte Bewegung zeigen die bisherige 2D-Host-Ansicht.
+Teilnehmer-Handys (`/join`, `/play`) bekommen weiterhin KEIN 3D.
+
+Parallelbetrieb wie zuvor.

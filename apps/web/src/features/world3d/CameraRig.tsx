@@ -15,8 +15,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ContentBundle } from '@wk/content-schema';
-import { useSolo } from '../../lib/soloStore';
-import { getTourTopics } from '../hall/tour';
 import { plenarySeatsFov } from '../plenary3d/layout';
 import { useImmersion } from '../room/immersion/store';
 import {
@@ -34,6 +32,7 @@ import {
 } from './layout';
 import { roomViewFor } from './rooms/viewpoints';
 import { useWorld, type Station } from './store';
+import { useWorldTour } from './useWorldTour';
 import { notifyCameraArrived, notifyCameraPlayable, pulseDoorFlash } from './transition';
 
 const BASE_FOV = 56;
@@ -285,12 +284,9 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
   const setTravelling = useWorld((s) => s.setTravelling);
   const setCameraReady = useWorld((s) => s.setCameraReady);
   const setOpenDoors = useWorld((s) => s.setOpenDoors);
-  const tourOrder = useSolo((s) => s.tourOrder);
+  const { orderedTopics } = useWorldTour(bundle);
 
-  const orderedTopicIds = useMemo(
-    () => getTourTopics(bundle, tourOrder).map((t) => t.id),
-    [bundle, tourOrder],
-  );
+  const orderedTopicIds = useMemo(() => orderedTopics.map((t) => t.id), [orderedTopics]);
   const orderedTopicIdsRef = useRef(orderedTopicIds);
   orderedTopicIdsRef.current = orderedTopicIds;
 
