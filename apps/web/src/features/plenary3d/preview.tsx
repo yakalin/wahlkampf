@@ -6,18 +6,54 @@
  *   &quality=high|low  Qualitätsstufe
  *   &ring=0|1          Ringfläche hervorheben
  *   &crowd=0|1         Publikum an/aus
+ *   &coloring=aus|demo|alt  Reveal-Einfärbung der Abgeordneten (Demo-Sitzverteilung)
  *   &hud=0|1           Bedienleiste einblenden (Standard: 1)
  */
-import { StrictMode, useEffect, useState } from 'react';
+import { StrictMode, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { PlenaryHall } from './PlenaryHall';
+import { PlenaryHall, type SeatColoring } from './PlenaryHall';
 import { PLENARY_CAMERA_SPOTS } from './layout';
 
 const params = new URLSearchParams(window.location.search);
 const spotCount = PLENARY_CAMERA_SPOTS.length;
+
+type ColoringMode = 'aus' | 'demo' | 'alt';
+
+const DEMO_PARTIES = [
+  { partyId: 'cdu-csu', color: '#000000', short: 'CDU/CSU' },
+  { partyId: 'afd', color: '#009EE0', short: 'AfD' },
+  { partyId: 'spd', color: '#E3000F', short: 'SPD' },
+  { partyId: 'gruene', color: '#46962B', short: 'Grüne' },
+  { partyId: 'linke', color: '#BE3075', short: 'Linke' },
+] as const;
+
+function demoColoring(mode: ColoringMode): SeatColoring | null {
+  if (mode === 'aus') return null;
+  const parties =
+    mode === 'demo'
+      ? DEMO_PARTIES.map((p, i) => ({
+          partyId: p.partyId,
+          color: p.color,
+          share: [34, 22, 18, 16, 10][i] ?? 0,
+        }))
+      : [
+          // Andere Reihenfolge/Verteilung, um die Umfärbe-Welle zu prüfen
+          { partyId: 'gruene', color: '#46962B', share: 34 },
+          { partyId: 'spd', color: '#E3000F', share: 24 },
+          { partyId: 'linke', color: '#BE3075', share: 20 },
+          { partyId: 'cdu-csu', color: '#000000', share: 14 },
+          { partyId: 'afd', color: '#009EE0', share: 8 },
+        ];
+  return { key: mode, parties };
+}
+
+function parseColoring(raw: string | null): ColoringMode {
+  if (raw === 'demo' || raw === 'alt') return raw;
+  return 'aus';
+}
 
 function clampCam(v: number): number {
   return Math.max(0, Math.min(spotCount - 1, Number.isFinite(v) ? Math.round(v) : 0));
@@ -32,6 +68,10 @@ function App() {
   const [crowd, setCrowd] = useState<boolean | undefined>(() =>
     params.get('crowd') === null ? undefined : params.get('crowd') !== '0',
   );
+  const [coloringMode, setColoringMode] = useState<ColoringMode>(() =>
+    parseColoring(params.get('coloring')),
+  );
+  const coloring = useMemo(() => demoColoring(coloringMode), [coloringMode]);
   const hud = params.get('hud') !== '0';
 
   const baseSpot = PLENARY_CAMERA_SPOTS[cam] ?? PLENARY_CAMERA_SPOTS[0]!;
@@ -64,8 +104,10 @@ function App() {
     next.set('ring', ring ? '1' : '0');
     if (crowd !== undefined) next.set('crowd', crowd ? '1' : '0');
     else next.delete('crowd');
+    if (coloringMode === 'aus') next.delete('coloring');
+    else next.set('coloring', coloringMode);
     window.history.replaceState(null, '', `${window.location.pathname}?${next.toString()}`);
-  }, [cam, quality, ring, crowd]);
+  }, [cam, quality, ring, crowd, coloringMode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -73,6 +115,8 @@ function App() {
       else if (e.key === 'ArrowLeft') setCam((c) => (c - 1 + spotCount) % spotCount);
       else if (e.key === 'r' || e.key === 'R') setRing((v) => !v);
       else if (e.key === 'q' || e.key === 'Q') setQuality((q) => (q === 'high' ? 'low' : 'high'));
+      else if (e.key === 'c' || e.key === 'C')
+        setColoringMode((m) => (m === 'aus' ? 'demo' : m === 'demo' ? 'alt' : 'aus'));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -93,7 +137,7 @@ function App() {
         }}
       >
         <color attach="background" args={['#0c1322']} />
-        <PlenaryHall quality={quality} ring={ring} crowd={crowd} />
+        <PlenaryHall quality={quality} ring={ring} crowd={crowd} seatColoring={coloring} />
         <OrbitControls makeDefault target={spot.target} enableDamping dampingFactor={0.08} maxDistance={45} minDistance={1.5} />
       </Canvas>
 
@@ -164,8 +208,17 @@ function App() {
           >
             Publikum {crowd === false ? 'aus' : 'an'}
           </button>
+          <button
+            type="button"
+            onClick={() =>
+              setColoringMode((m) => (m === 'aus' ? 'demo' : m === 'demo' ? 'alt' : 'aus'))
+            }
+            style={btn(coloringMode !== 'aus')}
+          >
+            Einfärbung: {coloringMode}
+          </button>
           <span style={{ opacity: 0.65, marginLeft: 'auto' }}>
-            Ziehen: Orbit · Rad: Zoom · ←/→: Kamera · R: Ring · Q: Qualität
+            Ziehen: Orbit · Rad: Zoom · ←/→: Kamera · R: Ring · Q: Qualität · C: Einfärbung
           </span>
         </div>
       )}

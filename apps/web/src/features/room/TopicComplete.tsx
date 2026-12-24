@@ -2,6 +2,7 @@ import { useMemo, type CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Topic } from '@wk/content-schema';
 import { cx } from '../../ui';
+import { useSolo } from '../../lib/soloStore';
 import { topicGlyph } from '../hall/topicIcon';
 import { TravelButtonLink, TravelLink } from '../world3d/TravelLink';
 
@@ -25,6 +26,11 @@ export function TopicComplete({
 }) {
   const reduced = useReducedMotion() ?? false;
   const style = { '--topic': topic.color } as CSSProperties;
+  const answers = useSolo((s) => s.answers);
+  const answeredCount = useMemo(
+    () => Object.values(answers).filter((v) => v !== null && v !== undefined).length,
+    [answers],
+  );
 
   const ballots = useMemo<Ballot[]>(
     () =>
@@ -152,6 +158,14 @@ export function TopicComplete({
           >
             <span aria-hidden="true">←</span> Zurück in die Halle
           </TravelButtonLink>
+          {answeredCount >= 3 && (
+            <TravelLink
+              to={`/ergebnis?scope=${topic.id}`}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-bg-2/70 px-5 py-3 text-sm font-semibold text-ink ring-1 ring-line transition hover:bg-surface-2"
+            >
+              Im Plenarsaal ansehen
+            </TravelLink>
+          )}
         </div>
       </div>
     </section>

@@ -12,7 +12,11 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { Delegates } from './Delegates';
 import { MeshBuilder, makeRng } from './geometry';
+import type { SeatColoring, SeatSpec } from './seating';
+
+export type { SeatColoring } from './seating';
 import {
   PLENARY_BOARD_POSITION,
   PLENARY_BOARD_ROTATION_Y,
@@ -35,18 +39,6 @@ export interface PlenaryHallProps {
    * null/undefined = alle Abgeordneten neutral (gedeckte Kleidung). Siehe SeatColoring.
    */
   seatColoring?: SeatColoring | null;
-}
-
-/**
- * Sitzverteilung für den Reveal: Anteile je Partei (≙ Übereinstimmung in %), daraus berechnet die
- * Halle, wie viele Abgeordnete (von links nach rechts in Parteiblöcken, Sortierung wie übergeben)
- * die Parteifarbe tragen. Anteile werden normiert (Summe 100 %). Übergang animiert (~1,2 s),
- * bei prefers-reduced-motion sofort.
- */
-export interface SeatColoring {
-  /** eindeutiger Schlüssel (z. B. 'total' | topicId) – Wechsel löst die Umfärbe-Animation aus */
-  key: string;
-  parties: Array<{ partyId: string; color: string; share: number }>;
 }
 
 const DEG = Math.PI / 180;
@@ -101,15 +93,6 @@ const CROWD_BODY_COLORS = [
   '#2f3a4a', '#5c4a63', '#8a857c', '#40506b', '#54473c',
 ];
 const CROWD_HEAD_COLORS = ['#e8c1a0', '#d4a37f', '#b5815d', '#8d5e42', '#f0cfb2', '#6f4832'];
-
-interface SeatSpec {
-  x: number;
-  y: number;
-  z: number;
-  yaw: number;
-  kind: 'seat' | 'gov' | 'gallery';
-  color: string;
-}
 
 interface SeatData {
   seats: SeatSpec[];
@@ -781,7 +764,7 @@ interface CrowdSpec {
 function buildCrowd(seats: SeatSpec[], enabled: boolean, high: boolean): CrowdSpec[] {
   if (!enabled) return [];
   const rng = makeRng(0x77c0ffee);
-  const cap = high ? 300 : 110;
+  const cap = high ? 320 : 120;
   const out: CrowdSpec[] = [];
   const indices = seats.map((_, i) => i);
   // Fisher-Yates für gleichmäßige Auswahl
@@ -794,9 +777,9 @@ function buildCrowd(seats: SeatSpec[], enabled: boolean, high: boolean): CrowdSp
   for (const idx of indices) {
     if (out.length >= cap) break;
     const s = seats[idx];
-    if (!s) continue;
-    const p = s.kind === 'gallery' ? 0.48 : s.kind === 'gov' ? 0.18 : 0.34;
-    if (rng() > p) continue;
+    // Die Parlamentssitze sind mit Abgeordneten besetzt (Delegates) – Publikum nur auf der Tribüne.
+    if (!s || s.kind !== 'gallery') continue;
+    if (rng() > 0.58) continue;
     out.push({
       x: s.x,
       y: s.y,
@@ -908,6 +891,7 @@ export const PlenaryHall = memo(function PlenaryHall({
   quality,
   ring = false,
   crowd,
+  seatColoring,
 }: PlenaryHallProps) {
   const high = quality === 'high';
   const crowdOn = crowd ?? high;
@@ -1253,6 +1237,16 @@ export const PlenaryHall = memo(function PlenaryHall({
           <meshStandardMaterial color="#1c2534" roughness={0.4} metalness={0.25} />
         </instancedMesh>
       )}
+      {/* Sitzende Abgeordnete (alle Parlamentssitze, Reveal-Einfärbung) */}
+      <Delegates
+        seats={seatData.seats}
+        high={high}
+        animateIdle={high && !reducedMotion}
+        seatColoring={seatColoring}
+        reducedMotion={reducedMotion}
+        backRef={backRef}
+        seatBaseColors={seatData.colors}
+      />
       {crowdOn && crowdSpecs.length > 0 && (
         <Crowd specs={crowdSpecs} animate={!reducedMotion} />
       )}

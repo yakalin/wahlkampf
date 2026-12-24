@@ -200,12 +200,13 @@ function PlenaryEntrance({ open }: { open: boolean }) {
 export const Plenary = memo(function Plenary() {
   const quality = useWorld((s) => s.quality);
   const entranceOpen = useWorld((s) => s.openDoors.includes('plenary'));
+  const coloring = useWorld((s) => s.plenaryColoring);
   return (
     <>
       <PlenaryCorridor />
       <PlenaryEntrance open={entranceOpen} />
       <group position={PLENARY_GROUP_ORIGIN} rotation={[0, PLENARY_ROTATION_Y, 0]}>
-        <PlenaryHall quality={quality} ring={false} />
+        <PlenaryHall quality={quality} ring={false} seatColoring={coloring} />
       </group>
       <PlenaryBoard />
       <group position={PLENARY_RING_POSITION} name="plenary-ring-anchor" />

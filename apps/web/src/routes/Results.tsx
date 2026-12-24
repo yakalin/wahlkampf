@@ -1,12 +1,24 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import type { Thesis } from '@wk/content-schema';
 import { computeMatches, IMPORTANT_WEIGHT, type PositionSource } from '@wk/matching';
 import { useContent } from '../lib/content';
 import { useSolo } from '../lib/soloStore';
 import { Button, ButtonLink, Card, Page, cx } from '../ui';
-import { PartyMatchBars, QuizSummary, SoloResetButton, ThesisBreakdown, TopicHeatmap } from '../features/results';
-import { useStation } from '../features/world3d/store';
+import {
+  PartyMatchBars,
+  QuizSummary,
+  SeatLegend,
+  SoloResetButton,
+  ThesisBreakdown,
+  TopicHeatmap,
+  TopicSwitcher,
+  TOTAL_SCOPE,
+  buildScopeOptions,
+  coloringFromScope,
+  rankMatchesByScope,
+} from '../features/results';
+import { useStation, useWorld } from '../features/world3d/store';
 
 type SortMode = 'match' | 'alpha' | 'random';
 
@@ -87,19 +99,31 @@ const PRINT_CSS = `
 `;
 
 export default function Results() {
-  useStation({ kind: 'plenary', view: 'board' });
+  const [searchParams] = useSearchParams();
   const { bundle, parties } = useContent();
   const answers = useSolo((s) => s.answers);
   const weights = useSolo((s) => s.weights);
   const quizPoints = useSolo((s) => s.quizPoints);
   const setAnswer = useSolo((s) => s.setAnswer);
   const toggleWeight = useSolo((s) => s.toggleWeight);
+  const worldOn = useWorld((s) => s.enabled);
+  const setPlenaryColoring = useWorld((s) => s.setPlenaryColoring);
 
   const [source, setSource] = useState<PositionSource>('program');
   const [sortMode, setSortMode] = useState<SortMode>('match');
   const [randomSeed, setRandomSeed] = useState(0);
   const [showAnyway, setShowAnyway] = useState(false);
   const [printMode, setPrintMode] = useState(false);
+  const [scopeId, setScopeId] = useState<string>(() => searchParams.get('scope') ?? TOTAL_SCOPE);
+  const [hallMode, setHallMode] = useState(false);
+  // Ergebnisansicht: Anzeigetafel; „Saal ansehen“ klappt das Overlay ein und wechselt auf die
+  // Einzugs-Perspektive, aus der das ganze Halbrund samt Sitzblöcken gut sichtbar ist
+  // (board blickt zur Seitenwand, arena zeigt v. a. die freie Mitte).
+  const station = useMemo(
+    () => ({ kind: 'plenary' as const, view: hallMode ? ('arrival' as const) : ('board' as const) }),
+    [hallMode],
+  );
+  useStation(station);
 
   useEffect(() => {
     const before = () => setPrintMode(true);
@@ -118,7 +142,10 @@ export default function Results() {
   const matches = useMemo(() => computeMatches(bundle, answers, weights), [bundle, answers, weights]);
   const votesAvailable = useMemo(() => matches.votes.some((m) => m.counted > 0), [matches]);
   const effectiveSource: PositionSource = source === 'votes' && votesAvailable ? 'votes' : 'program';
-  const activeMatches = effectiveSource === 'program' ? matches.program : matches.votes;
+  const activeMatches = useMemo(
+    () => (effectiveSource === 'program' ? matches.program : matches.votes),
+    [effectiveSource, matches],
+  );
 
   const orderedMatches = useMemo(() => {
     const nameOf = (partyId: string) => partyById.get(partyId)?.name ?? partyId;
@@ -167,6 +194,72 @@ export default function Results() {
 
   const orderedPartyIds = orderedMatches.map((m) => m.partyId);
   const belowThreshold = matches.answered < MIN_ANSWERED;
+
+  /* ---------------- Plenarsaal-Reveal: Gesamt / je Raum ---------------- */
+  const scopeOptions = useMemo(
+    () => buildScopeOptions(bundle, answers, activeMatches),
+    [bundle, answers, activeMatches],
+  );
+  const selectedOption = scopeOptions.find((o) => o.id === scopeId);
+  const selectedValid =
+    scopeId === TOTAL_SCOPE || (selectedOption !== undefined && !selectedOption.disabled);
+  const activeScopeId = selectedValid ? scopeId : TOTAL_SCOPE;
+  const selectedTopic =
+    activeScopeId === TOTAL_SCOPE ? undefined : bundle.topics.find((t) => t.id === activeScopeId);
+
+  useEffect(() => {
+    if (!selectedValid) setScopeId(TOTAL_SCOPE);
+  }, [selectedValid]);
+
+  useEffect(() => {
+    if (!worldOn) setHallMode(false);
+  }, [worldOn]);
+
+  const scopedMatches = useMemo(
+    () =>
+      rankMatchesByScope(
+        activeMatches,
+        activeScopeId === TOTAL_SCOPE ? null : activeScopeId,
+        (id) => partyById.get(id)?.name ?? id,
+      ),
+    [activeMatches, activeScopeId, partyById],
+  );
+  const legendItems = useMemo(
+    () =>
+      scopedMatches.map(({ partyId, percent }) => {
+        const p = partyById.get(partyId);
+        return {
+          partyId,
+          short: p?.short ?? partyId,
+          name: p?.name ?? partyId,
+          color: p?.color ?? '#6b7280',
+          percent,
+        };
+      }),
+    [scopedMatches, partyById],
+  );
+  const coloring = useMemo(() => {
+    if (belowThreshold && !showAnyway) return null;
+    return coloringFromScope(
+      activeScopeId,
+      scopedMatches.map(({ partyId, percent }) => ({
+        partyId,
+        color: partyById.get(partyId)?.color ?? '#6b7280',
+        percent,
+      })),
+    );
+  }, [activeScopeId, scopedMatches, partyById, belowThreshold, showAnyway]);
+
+  useEffect(() => {
+    setPlenaryColoring(coloring);
+  }, [coloring, setPlenaryColoring]);
+
+  useEffect(
+    () => () => {
+      setPlenaryColoring(null);
+    },
+    [setPlenaryColoring],
+  );
 
   const header = (
     <div className="mt-8">
@@ -220,6 +313,53 @@ export default function Results() {
     );
   }
 
+  if (hallMode && worldOn) {
+    return (
+      <div className="wk-overlay-root fixed inset-0 z-10 overflow-hidden">
+        <div
+          data-world-block
+          className="pointer-events-auto wk-glass-strong absolute inset-x-3 top-3 z-20 mx-auto max-w-5xl rounded-2xl p-4 text-ink ring-1 ring-white/10 sm:inset-x-6 sm:top-5 sm:p-5"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
+                Plenarsaal · Sitzverteilung
+              </p>
+              <h1 className="mt-0.5 font-display text-xl font-semibold leading-tight text-ink sm:text-2xl">
+                {selectedTopic ? selectedTopic.title : 'Gesamtübereinstimmung'}
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={() => setHallMode(false)}
+              className="wk-glass inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-ink/90 ring-1 ring-white/15 transition hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span aria-hidden="true">←</span> Zurück zur Auswertung
+            </button>
+          </div>
+          <div className="mt-3">
+            <TopicSwitcher
+              options={scopeOptions}
+              value={activeScopeId}
+              onChange={setScopeId}
+              ariaLabel="Sitzverteilung gesamt oder je Themenraum anzeigen"
+            />
+          </div>
+          <div className="mt-3">
+            <SeatLegend items={legendItems} compact />
+          </div>
+          <p className="mt-2 text-[11px] leading-snug text-muted" aria-live="polite">
+            {selectedTopic
+              ? `Ausgewählt: ${selectedTopic.title} – nur beantwortete Thesen aus diesem Raum.`
+              : 'Ausgewählt: Gesamt – alle beantworteten Thesen.'}{' '}
+            Blockgröße = Übereinstimmung (normiert), Blöcke von links nach rechts absteigend
+            sortiert. Keine Wahlempfehlung, keine Sitzprognose.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Page wide className="pb-16">
       <style>{PRINT_CSS}</style>
@@ -245,6 +385,51 @@ export default function Results() {
       )}
 
       {neutralityNotice}
+
+      <Card className="print-card mt-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-2xl">Im Plenarsaal: Übereinstimmung als Sitzverteilung</h2>
+            <p className="mt-1.5 text-sm text-muted">
+              Die Abgeordneten im Plenarsaal färben sich nach deiner Übereinstimmung mit den
+              Parteien: Ein größerer Block bedeutet höhere Übereinstimmung. Wähle das
+              Gesamtergebnis oder einen einzelnen Raum.
+            </p>
+          </div>
+          {worldOn && (
+            <Button
+              type="button"
+              variant="secondary"
+              className="no-print shrink-0"
+              onClick={() => setHallMode(true)}
+            >
+              Saal ansehen
+            </Button>
+          )}
+        </div>
+        <div className="no-print mt-4">
+          <TopicSwitcher
+            options={scopeOptions}
+            value={activeScopeId}
+            onChange={setScopeId}
+            ariaLabel="Sitzverteilung gesamt oder je Themenraum anzeigen"
+          />
+        </div>
+        <p className="mt-2 text-xs text-muted" aria-live="polite">
+          {selectedTopic
+            ? `Ausgewählt: ${selectedTopic.title} – berücksichtigt nur die beantworteten Thesen aus diesem Raum.`
+            : 'Ausgewählt: Gesamt – berücksichtigt alle beantworteten Thesen.'}
+          {!worldOn &&
+            ' Die 3D-Ansicht ist derzeit aus; die Legende zeigt die Werte für den gewählten Bereich trotzdem an.'}
+        </p>
+        <div className="mt-4">
+          <SeatLegend items={legendItems} />
+        </div>
+        <p className="mt-3 text-xs text-muted">
+          Links→rechts folgt der Übereinstimmung (größter Block links). Die Blockgröße ist auf
+          100 % normiert und keine Sitzprognose oder Wahlempfehlung.
+        </p>
+      </Card>
 
       <Card className="print-card mt-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
