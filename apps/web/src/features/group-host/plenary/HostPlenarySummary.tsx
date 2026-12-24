@@ -12,13 +12,14 @@
  * (`groupMatches.suppressed`) erscheint nur ein kompakter Hinweis; die Abgeordneten
  * bleiben neutral.
  */
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { HostAggregate, PublicSessionState } from '@wk/protocol';
 import { useContent } from '../../../lib/content';
 import { cx } from '../../../ui';
 import { PartyMatchBars, SeatLegend, TopicHeatmap, type SeatLegendItem } from '../../results';
 import { sessionTopics } from '../useHostWorld';
 import { HostPlenaryPortal } from './HostPlenaryPortal';
+import { useFrameInset } from '../../world3d/useFrameInset';
 import {
   HOST_TOTAL_SCOPE,
   groupTopicComparable,
@@ -67,6 +68,9 @@ export function HostPlenarySummary({
   const resetSelection = useHostSummarySelection((s) => s.reset);
 
   const [showHeatmap, setShowHeatmap] = useState(false);
+  // Saalbild neben die Spalte rücken, damit keine Abgeordneten verdeckt werden
+  const columnRef = useRef<HTMLElement>(null);
+  useFrameInset(columnRef, 'right');
 
   useEffect(() => () => resetSelection(), [resetSelection]);
 
@@ -207,7 +211,11 @@ export function HostPlenarySummary({
 
   return (
     <HostPlenaryPortal phase="summary" hideDuringTravel className="wk-host-plenary wk-host-summary">
-      <aside className="wk-host-summary-column wk-poster-panel" aria-label="Gruppenauswertung">
+      <aside
+        ref={columnRef}
+        className="wk-host-summary-column wk-poster-panel"
+        aria-label="Gruppenauswertung"
+      >
         <div className="wk-host-summary-scroll">
           <header className="wk-host-summary-head">
             <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-accent md:text-xs">

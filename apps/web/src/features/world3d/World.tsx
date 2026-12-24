@@ -5,6 +5,7 @@ import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import type { ContentBundle } from '@wk/content-schema';
 import CameraRig from './CameraRig';
 import { Entrance } from './Entrance';
+import { FrameInsetSync } from './FrameInsetSync';
 import { LobbyCrowd } from './LobbyCrowd';
 import { Hall } from './Hall';
 import { Plenary } from './Plenary';
@@ -185,6 +186,8 @@ export const World = memo(function World({
       {showPlenary && <Plenary />}
 
       <CameraRig bundle={bundle} />
+      {/* nach der CameraRig: rückt das Bild neben belegte Panel-Ränder */}
+      <FrameInsetSync />
       <FrameloopSync />
       <IdleFrames quality={quality} />
 

@@ -28,6 +28,17 @@ export interface WorldTourOverride {
   completed: string[];
 }
 
+/**
+ * Von HTML-Panels belegte Bildränder (Anteile 0–1 der Canvas-Breite/-Höhe). Die Welt rendert
+ * ihr Bild dann verkleinert in den freien Bereich, damit nichts Wichtiges verdeckt wird.
+ */
+export interface FrameInset {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 /** Teilnehmende als Figuren auf dem Vorplatz (nur Lobby; Nicknames NIE mit Antworten verknüpft). */
 export interface CrowdMember {
   id: string;
@@ -65,6 +76,9 @@ export interface WorldState {
   /** Lobby-Figuren auf dem Vorplatz (leer = keine) */
   crowd: CrowdMember[];
   setCrowd(c: CrowdMember[]): void;
+  /** belegte Bildränder (null = Vollbild) */
+  frameInset: FrameInset | null;
+  setFrameInset(i: FrameInset | null): void;
   setStation(s: Station): void;
   setEnabled(v: boolean): void;
   setUserPreference(v: boolean | null): void;
@@ -92,6 +106,8 @@ export const useWorld = create<WorldState>()((set) => ({
   setInteractive: (interactive) => set({ interactive }),
   crowd: [],
   setCrowd: (crowd) => set({ crowd }),
+  frameInset: null,
+  setFrameInset: (frameInset) => set({ frameInset }),
   setStation: (station) => set({ station }),
   setEnabled: (enabled) => set({ enabled }),
   setUserPreference: (userPreference) => set({ userPreference }),
