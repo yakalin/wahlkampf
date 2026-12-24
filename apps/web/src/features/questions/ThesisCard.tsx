@@ -23,7 +23,7 @@ export function ThesisCard({
   onNext: () => void;
   onPrev?: () => void;
   nextLabel?: string;
-  /** Kompakte Darstellung für die Seitenspalte im 3D-Themenraum */
+  /** Kompakte Fokus-Darstellung (nur wenn eine Requisite den Fokus übernimmt); false = großer Modus */
   compact?: boolean;
 }) {
   const answered = value !== undefined;
@@ -34,7 +34,7 @@ export function ThesisCard({
       aria-labelledby={`thesis-statement-${thesis.id}`}
       className={cx(
         'wk-card relative',
-        compact ? 'rounded-[1.25rem] p-4' : 'rounded-[1.4rem] p-5 sm:p-7',
+        compact ? 'rounded-[1.25rem] p-4 sm:p-5' : 'rounded-[1.4rem] p-5 sm:p-7',
       )}
     >
       <div
@@ -43,11 +43,19 @@ export function ThesisCard({
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="wk-sticker inline-flex items-center rounded-md px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em]">
+        <p
+          className={cx(
+            'wk-sticker inline-flex items-center rounded-md font-bold uppercase tracking-[0.14em]',
+            compact ? 'px-2.5 py-1 text-[0.7rem]' : 'px-3 py-1.5 text-xs sm:text-sm',
+          )}
+        >
           These {index + 1} von {total}
         </p>
         {answered && (
-          <span className="text-xs font-bold text-muted" aria-live="polite">
+          <span
+            className={cx('font-bold text-muted', compact ? 'text-sm' : 'text-sm sm:text-base')}
+            aria-live="polite"
+          >
             {value === null ? 'Übersprungen' : 'Antwort gespeichert'}
           </span>
         )}
@@ -57,7 +65,9 @@ export function ThesisCard({
         id={`thesis-statement-${thesis.id}`}
         className={cx(
           'font-display leading-snug tracking-tight text-ink',
-          compact ? 'mt-3 text-lg' : 'mt-4 text-2xl sm:text-3xl lg:text-[2.15rem]',
+          compact
+            ? 'mt-3 text-[1.55rem] sm:text-[1.75rem]'
+            : 'mt-3.5 text-[clamp(1.75rem,2.8vw,2.65rem)]',
         )}
       >
         {thesis.statement}
@@ -67,13 +77,13 @@ export function ThesisCard({
       <details
         className={cx(
           'group rounded-xl border-[2.5px] border-ink bg-[#fff8e0] shadow-[3px_3px_0_0_#1a140e]',
-          compact ? 'mt-3.5' : 'mt-5',
+          compact ? 'mt-3.5' : 'mt-4',
         )}
       >
         <summary
           className={cx(
-            'flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl font-bold text-ink transition hover:bg-surface-2 [&::-webkit-details-marker]:hidden',
-            compact ? 'px-3 py-2.5 text-xs' : 'px-4 py-3 text-sm',
+            'flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl font-bold text-ink transition hover:bg-surface-2 [&::-webkit-details-marker]:hidden',
+            compact ? 'px-3.5 py-2.5 text-sm' : 'min-h-11 px-4 py-2.5 text-base sm:px-5 sm:text-lg',
           )}
           aria-controls={detailsId}
         >
@@ -89,32 +99,32 @@ export function ThesisCard({
           id={detailsId}
           className={cx(
             'border-t-2 border-dashed border-ink/30',
-            compact ? 'space-y-3.5 px-3 py-3' : 'space-y-5 px-4 py-4',
+            compact ? 'space-y-3.5 px-3.5 py-3' : 'space-y-5 px-4 py-4 sm:px-5 sm:py-5',
           )}
         >
           <p
             className={cx(
               'font-medium leading-relaxed text-ink',
-              compact ? 'text-xs' : 'text-sm sm:text-base',
+              compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl',
             )}
           >
             {thesis.explainer}
           </p>
 
-          <div className={compact ? 'grid grid-cols-1 gap-2' : 'grid gap-3 sm:grid-cols-2'}>
+          <div className={compact ? 'grid grid-cols-1 gap-2.5' : 'grid gap-3 sm:grid-cols-2 sm:gap-4'}>
             <div
               className={cx(
                 'rounded-xl border-2 border-ink bg-ans-p2/35 shadow-[2px_2px_0_0_#1a140e]',
-                compact ? 'p-3' : 'p-4',
+                compact ? 'p-3' : 'p-4 sm:p-5',
               )}
             >
-              <h3 className="inline-block rounded-md border-2 border-ink bg-ans-p2 px-2 py-0.5 text-xs font-bold uppercase tracking-[0.14em] text-ink">
+              <h3 className="inline-block rounded-md border-2 border-ink bg-ans-p2 px-2 py-0.5 text-xs font-bold uppercase tracking-[0.14em] text-ink sm:text-sm">
                 Dafür
               </h3>
               <ul
                 className={cx(
                   'mt-2.5 space-y-2 font-medium leading-snug text-ink',
-                  compact ? 'text-xs' : 'text-sm',
+                  compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg',
                 )}
               >
                 {thesis.pro.map((arg, i) => (
@@ -130,16 +140,16 @@ export function ThesisCard({
             <div
               className={cx(
                 'rounded-xl border-2 border-ink bg-ans-m2/35 shadow-[2px_2px_0_0_#1a140e]',
-                compact ? 'p-3' : 'p-4',
+                compact ? 'p-3' : 'p-4 sm:p-5',
               )}
             >
-              <h3 className="inline-block rounded-md border-2 border-ink bg-ans-m2 px-2 py-0.5 text-xs font-bold uppercase tracking-[0.14em] text-ink">
+              <h3 className="inline-block rounded-md border-2 border-ink bg-ans-m2 px-2 py-0.5 text-xs font-bold uppercase tracking-[0.14em] text-ink sm:text-sm">
                 Dagegen
               </h3>
               <ul
                 className={cx(
                   'mt-2.5 space-y-2 font-medium leading-snug text-ink',
-                  compact ? 'text-xs' : 'text-sm',
+                  compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg',
                 )}
               >
                 {thesis.contra.map((arg, i) => (
@@ -156,7 +166,7 @@ export function ThesisCard({
 
           {thesis.sources.length > 0 && (
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Quellen</h3>
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-muted sm:text-sm">Quellen</h3>
               <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-2">
                 {thesis.sources.map((id) => (
                   <li key={id}>
@@ -170,18 +180,30 @@ export function ThesisCard({
       </details>
 
       {/* 5er-Skala */}
-      <div className={compact ? 'mt-4' : 'mt-6'}>
-        <p className="mb-3 text-sm font-bold text-ink">Wie stehst du zu dieser These?</p>
+      <div className={compact ? 'mt-4' : 'mt-5'}>
+        <p className={cx('mb-3 font-bold text-ink', compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl')}>
+          Wie stehst du zu dieser These?
+        </p>
         <AnswerScale value={value} onChange={onChange} />
-        <p className="mt-3 text-xs font-medium leading-relaxed text-muted">
+        <p
+          className={cx(
+            'mt-3 font-medium leading-relaxed text-muted',
+            compact ? 'text-sm' : 'text-sm sm:text-base',
+          )}
+        >
           Deine Antwort wird nur lokal gespeichert und nicht bewertet – sie dient dem Vergleich mit den
           Parteipositionen. Du kannst sie jederzeit ändern.
         </p>
       </div>
 
-      <div className={cx('flex flex-wrap items-center justify-between gap-3', compact ? 'mt-4' : 'mt-6')}>
+      <div className={cx('flex flex-wrap items-center justify-between gap-3', compact ? 'mt-4' : 'mt-5')}>
         {onPrev ? (
-          <Button type="button" variant="secondary" onClick={onPrev} className="rounded-xl">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onPrev}
+            className={cx('rounded-xl', compact ? 'min-h-11' : 'min-h-12')}
+          >
             <span aria-hidden="true">←</span> Zurück
           </Button>
         ) : (
@@ -192,7 +214,7 @@ export function ThesisCard({
           onClick={onNext}
           disabled={!answered}
           size={compact ? 'md' : 'lg'}
-          className="rounded-xl"
+          className={cx('rounded-xl', compact ? 'min-h-11' : 'min-h-12')}
         >
           {nextLabel ?? 'Weiter'} <span aria-hidden="true">→</span>
         </Button>

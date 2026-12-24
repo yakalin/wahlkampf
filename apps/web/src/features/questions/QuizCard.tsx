@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Quiz } from '@wk/content-schema';
 import { QUIZ_MAX_POINTS, estimateCorrectness, quizPoints } from '@wk/protocol';
@@ -22,12 +22,15 @@ export function QuizCard({
   color,
   compact = false,
   onDone,
+  onRevealChange,
 }: {
   quiz: Quiz;
   color: string;
-  /** Kompakte Darstellung für die Seitenspalte im 3D-Themenraum */
+  /** Kompakte Fokus-Darstellung (Seitenspalte/Sheet im 3D-Themenraum); false = großer Modus */
   compact?: boolean;
   onDone: () => void;
+  /** Meldet, ob die Auflösung sichtbar ist (Fokus-Modus rückt dann zur Requisite) */
+  onRevealChange?: (revealed: boolean) => void;
 }) {
   const reduced = useReducedMotion() ?? false;
   const setQuizPoints = useSolo((s) => s.setQuizPoints);
@@ -40,6 +43,12 @@ export function QuizCard({
   const [revealed, setRevealed] = useState(false);
   const [earned, setEarned] = useState(0);
   const [level, setLevel] = useState<'correct' | 'partial' | 'wrong'>('wrong');
+
+  useEffect(() => {
+    onRevealChange?.(revealed);
+  }, [revealed, onRevealChange]);
+
+  useEffect(() => () => onRevealChange?.(false), [onRevealChange]);
 
   const style = { '--topic': color } as CSSProperties;
 
@@ -71,7 +80,7 @@ export function QuizCard({
       style={style}
       className={cx(
         'wk-card relative',
-        compact ? 'rounded-[1.25rem] p-4' : 'rounded-[1.4rem] p-5 sm:p-7',
+        compact ? 'rounded-[1.25rem] p-4' : 'rounded-[1.4rem] p-5 sm:p-6',
       )}
     >
       <div
@@ -83,7 +92,7 @@ export function QuizCard({
         role="note"
         className={cx(
           'wk-sticker inline-flex items-center gap-2 rounded-md font-bold',
-          compact ? 'px-2 py-0.5 text-[0.66rem]' : 'px-3 py-1 text-xs',
+          compact ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-[0.8rem] sm:text-sm',
         )}
       >
         <span aria-hidden="true">💡</span> Wissensfrage – hat keinen Einfluss auf dein Ergebnis
@@ -93,16 +102,23 @@ export function QuizCard({
         id={`quiz-title-${quiz.id}`}
         className={cx(
           'font-display leading-snug text-ink',
-          compact ? 'mt-3 text-xl' : 'mt-4 text-2xl sm:text-3xl',
+          compact
+            ? 'mt-3 text-[1.45rem] sm:text-[1.65rem]'
+            : 'mt-3.5 text-[clamp(1.55rem,2.6vw,2.5rem)]',
         )}
       >
         {quiz.question}
       </h2>
 
-      {/* Antwortbereich */}
-      <div className={compact ? 'mt-4' : 'mt-6'}>
+      {/* Antwortbereich (im kompakten Fokus nach der Auflösung eingeklappt) */}
+      {!(compact && revealed) && (
+      <div className={compact ? 'mt-3.5' : 'mt-3.5 sm:mt-4'}>
         {quiz.type === 'choice' ? (
-          <div role="group" aria-label="Antwortmöglichkeiten" className={cx('grid', compact ? 'gap-2' : 'gap-3')}>
+          <div
+            role="group"
+            aria-label="Antwortmöglichkeiten"
+            className={cx('grid', compact ? 'gap-2.5' : 'gap-3 sm:gap-4')}
+          >
             {quiz.options.map((option, i) => {
               const selected = choice === i;
               const isCorrect = revealed && i === quiz.correct;
@@ -119,14 +135,16 @@ export function QuizCard({
                   }
                   className={cx(
                     'wk-answer-option flex w-full items-center rounded-xl text-left',
-                    compact ? 'min-h-12 gap-2.5 px-3 py-2.5 text-sm' : 'min-h-14 gap-3 px-4 py-3 text-base',
+                    compact
+                      ? 'min-h-12 gap-2.5 px-3 py-2.5 text-base'
+                      : 'min-h-14 gap-3 px-4 py-3 text-[clamp(1.1rem,1.45vw,1.4rem)] sm:px-5',
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cx(
                       'grid shrink-0 place-items-center rounded-lg border-2 border-ink font-display leading-none shadow-[2px_2px_0_0_#1a140e]',
-                      compact ? 'h-7 w-7 text-sm' : 'h-8 w-8 text-base',
+                      compact ? 'h-8 w-8 text-base' : 'h-10 w-10 text-lg',
                       isCorrect
                         ? 'bg-ans-p2'
                         : isWrongPick
@@ -152,19 +170,24 @@ export function QuizCard({
             <div
               className={cx(
                 'mx-auto w-fit -rotate-1 rounded-2xl border-[3px] border-ink bg-pop-yellow text-center shadow-[5px_5px_0_0_#1a140e]',
-                compact ? 'px-4 py-2' : 'px-6 py-3',
+                compact ? 'px-3 py-1.5' : 'px-6 py-3',
               )}
             >
               <output
                 htmlFor={sliderId}
                 className={cx(
                   'block font-display leading-none tabular-nums text-ink',
-                  compact ? 'text-3xl' : 'text-4xl sm:text-5xl',
+                  compact ? 'text-3xl' : 'text-[clamp(2.4rem,4.6vw,4.25rem)]',
                 )}
               >
                 {fmt(estimate)}
                 {quiz.unit ? (
-                  <span className={cx('ml-1.5 text-ink/70', compact ? 'text-xl' : 'text-2xl sm:text-3xl')}>
+                  <span
+                    className={cx(
+                      'ml-1.5 text-ink/70',
+                      compact ? 'text-xl' : 'text-[clamp(1.3rem,2.2vw,2.15rem)]',
+                    )}
+                  >
                     {quiz.unit}
                   </span>
                 ) : null}
@@ -181,9 +204,14 @@ export function QuizCard({
               disabled={revealed}
               onChange={(e) => setEstimate(Number(e.target.value))}
               aria-valuetext={`${fmt(estimate)}${quiz.unit ? ` ${quiz.unit}` : ''}`}
-              className="wk-range mt-5 w-full"
+              className={cx('wk-range w-full', compact ? 'mt-4' : 'mt-5')}
             />
-            <div className="mt-1 flex justify-between text-xs font-bold text-muted">
+            <div
+              className={cx(
+                'mt-1 flex justify-between font-bold text-muted',
+                compact ? 'text-sm' : 'text-sm sm:text-base',
+              )}
+            >
               <span>
                 {fmt(quiz.min)}
                 {quiz.unit ? ` ${quiz.unit}` : ''}
@@ -196,6 +224,7 @@ export function QuizCard({
           </div>
         )}
       </div>
+      )}
 
       {/* Auflösung */}
       <AnimatePresence initial={false}>
@@ -213,7 +242,7 @@ export function QuizCard({
               aria-live="polite"
               className={cx(
                 'rounded-xl border-[3px] border-ink bg-[#fff3c4] shadow-[4px_4px_0_0_#1a140e]',
-                compact ? 'mt-4 p-3.5' : 'mt-6 p-4 sm:p-5',
+                compact ? 'mt-3.5 p-3.5' : 'mt-5 p-4 sm:p-5',
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-4">
@@ -221,7 +250,9 @@ export function QuizCard({
                   <p
                     className={cx(
                       'wk-burst leading-none',
-                      compact ? 'h-20 w-24 -rotate-3 text-lg' : 'h-24 w-28 -rotate-3 text-xl sm:text-2xl',
+                      compact
+                        ? 'h-20 w-24 -rotate-3 text-xl'
+                        : 'h-28 w-36 -rotate-3 text-2xl sm:text-3xl',
                     )}
                   >
                     RICHTIG!
@@ -230,7 +261,7 @@ export function QuizCard({
                   <p
                     className={cx(
                       'wk-sticker inline-block -rotate-2 rounded-lg font-display leading-tight',
-                      compact ? 'px-2.5 py-1 text-base' : 'px-3 py-1.5 text-lg sm:text-xl',
+                      compact ? 'px-2.5 py-1 text-lg' : 'px-3.5 py-1.5 text-xl sm:text-2xl',
                     )}
                     style={{
                       background:
@@ -240,20 +271,35 @@ export function QuizCard({
                     {level === 'partial' ? 'KNAPP DANEBEN!' : 'LEIDER FALSCH!'}
                   </p>
                 )}
-                <p className="wk-sticker rounded-full px-3 py-1 text-sm font-bold tabular-nums">
+                <p
+                  className={cx(
+                    'wk-sticker rounded-full font-bold tabular-nums',
+                    compact ? 'px-3 py-1 text-sm' : 'px-3.5 py-1.5 text-base sm:text-lg',
+                  )}
+                >
                   +{earned} von {QUIZ_MAX_POINTS} Punkten
                 </p>
               </div>
 
               {quiz.type === 'choice' ? (
-                <p className="mt-3 text-sm font-bold text-muted">
+                <p
+                  className={cx(
+                    'mt-3 font-bold text-muted',
+                    compact ? 'text-sm' : 'text-base sm:text-lg',
+                  )}
+                >
                   Richtige Antwort:{' '}
                   <span className="font-bold text-ink">
                     {quiz.options[quiz.correct] ?? '–'}
                   </span>
                 </p>
               ) : (
-                <p className="mt-3 text-sm font-bold text-muted">
+                <p
+                  className={cx(
+                    'mt-3 font-bold text-muted',
+                    compact ? 'text-sm' : 'text-base sm:text-lg',
+                  )}
+                >
                   Richtige Antwort:{' '}
                   <span className="font-bold text-ink">
                     {fmt(quiz.answer)}
@@ -264,22 +310,36 @@ export function QuizCard({
                 </p>
               )}
 
-              <p className="mt-2 font-medium leading-relaxed text-ink">{quiz.explanation}</p>
-              <SourceRef id={quiz.source} className="mt-3" />
+              <p
+                className={cx(
+                  'mt-2 font-medium leading-relaxed text-ink',
+                  compact ? 'text-lg' : 'text-[clamp(1.1rem,1.4vw,1.35rem)]',
+                )}
+              >
+                {quiz.explanation}
+              </p>
+              <SourceRef id={quiz.source} className="mt-2.5" />
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className={cx('flex flex-wrap items-center justify-end gap-3', compact ? 'mt-4' : 'mt-6')}>
+      <div
+        className={cx(
+          'flex flex-wrap items-center justify-end gap-3',
+          compact ? 'mt-3.5' : 'mt-5',
+        )}
+      >
         {!revealed ? (
           <button
             type="button"
             onClick={resolve}
             disabled={!canResolve}
             className={cx(
-              'wk-btn wk-btn-primary inline-flex items-center justify-center gap-2 rounded-xl disabled:cursor-not-allowed disabled:opacity-40',
-              compact ? 'px-5 py-2.5 text-sm' : 'px-7 py-3 text-base',
+              'wk-btn wk-btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl disabled:cursor-not-allowed disabled:opacity-40',
+              compact
+                ? 'px-5 py-2.5 text-base'
+                : 'px-7 py-3 text-lg',
             )}
           >
             {quiz.type === 'choice' ? 'Antwort prüfen' : 'Schätzung prüfen'}
@@ -289,8 +349,10 @@ export function QuizCard({
             type="button"
             onClick={onDone}
             className={cx(
-              'wk-btn wk-btn-primary inline-flex items-center justify-center gap-2 rounded-xl',
-              compact ? 'px-5 py-2.5 text-sm' : 'px-7 py-3 text-base',
+              'wk-btn wk-btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl',
+              compact
+                ? 'px-5 py-2.5 text-base'
+                : 'px-7 py-3 text-lg',
             )}
           >
             Weiter <span aria-hidden="true">→</span>

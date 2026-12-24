@@ -10,7 +10,7 @@ export interface IntroPlayerProps {
   color: string;
   /** Automatisches Weiterschalten (bei prefers-reduced-motion als Schnitt ohne Animation) */
   autoplay?: boolean;
-  /** Kompakte Darstellung für das zentrale Panel im 3D-Themenraum */
+  /** Kompakte Fokus-Darstellung (Seitenspalte/Sheet im 3D-Themenraum); false = großer Modus */
   compact?: boolean;
   /** Requisiten-Zuordnung der Szenen (nur Anzeige der Kapitelnamen) */
   hotspots?: ReadonlyArray<{ prop: string; label: string; scene: number }>;
@@ -109,6 +109,47 @@ const POSITION_MARKERS = [
   'var(--color-pop-magenta)',
 ];
 
+function formatValue(v: number): string {
+  return v.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+}
+
+/** Kompakte, gut lesbare Balkenliste für Diagramm-Szenen im Fokus-Modus. */
+function CompactChart({
+  scene,
+}: {
+  scene: Extract<Scene, { type: 'chart' }>;
+}) {
+  const max = Math.max(1, ...scene.data.map((d) => Math.abs(d.value)));
+  return (
+    <ul aria-label={scene.title} className="space-y-1">
+      {scene.data.map((d) => {
+        const pct = Math.max(4, Math.round((Math.abs(d.value) / max) * 100));
+        return (
+          <li key={d.label} className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1">
+            <span className="text-sm font-bold text-muted sm:text-base">{d.label}</span>
+            <span className="text-right font-display text-lg leading-none tabular-nums text-ink">
+              {formatValue(d.value)}
+              {scene.unit ? <span className="ml-1 text-sm text-ink/70">{scene.unit}</span> : null}
+            </span>
+            <span
+              aria-hidden="true"
+              className="col-span-2 block h-3 overflow-hidden rounded-full border-2 border-ink bg-surface"
+            >
+              <span
+                className="block h-full rounded-full"
+                style={{
+                  width: `${pct}%`,
+                  background: 'color-mix(in srgb, var(--topic) 78%, #1a140e)',
+                }}
+              />
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function StatSceneView({
   scene,
   reduced,
@@ -124,11 +165,13 @@ function StatSceneView({
   return (
     <div className="text-center">
       <KindBadge kind={scene.kind} />
-      <div className="wk-starburst mx-auto mt-4 -rotate-1">
+      <div className={cx('wk-starburst mx-auto -rotate-1', compact ? 'mt-3' : 'mt-4')}>
         <p
           className={cx(
             'font-display leading-none tracking-wide tabular-nums text-[#1a140e]',
-            compact ? 'text-3xl' : 'text-4xl sm:text-6xl lg:text-7xl',
+            compact
+              ? 'text-[2.3rem] sm:text-[3rem]'
+              : 'text-[clamp(3.25rem,6.5vw,5.5rem)]',
           )}
         >
           {shown}
@@ -136,8 +179,8 @@ function StatSceneView({
       </div>
       <p
         className={cx(
-          'mx-auto mt-4 max-w-xl font-bold leading-snug text-ink',
-          compact ? 'text-sm' : 'text-base sm:text-lg',
+          'mx-auto mt-3 max-w-2xl font-bold leading-snug text-ink',
+          compact ? 'text-lg' : 'text-[clamp(1.2rem,1.6vw,1.5rem)]',
         )}
       >
         {scene.label}
@@ -164,7 +207,12 @@ function SceneBody({
     case 'title':
       return (
         <div className="text-center">
-          <p className="wk-sticker inline-flex items-center gap-2 rounded-md px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.2em]">
+          <p
+            className={cx(
+              'wk-sticker inline-flex items-center gap-2 rounded-md font-bold uppercase tracking-[0.2em]',
+              compact ? 'px-2.5 py-1 text-[0.68rem]' : 'px-3 py-1.5 text-xs sm:text-sm',
+            )}
+          >
             <span
               aria-hidden="true"
               className="h-2.5 w-2.5 rotate-45 rounded-[2px] border border-ink"
@@ -175,7 +223,9 @@ function SceneBody({
           <h2
             className={cx(
               'font-display leading-[1.02] text-ink',
-              compact ? 'mt-3 text-2xl' : 'mt-4 text-4xl sm:text-5xl lg:text-6xl',
+              compact
+                ? 'mt-2.5 text-[1.75rem] sm:text-[2rem]'
+                : 'mt-4 text-[clamp(2.25rem,4vw,3.75rem)]',
             )}
           >
             {scene.title}
@@ -183,8 +233,8 @@ function SceneBody({
           {scene.subtitle && (
             <p
               className={cx(
-                'mx-auto max-w-xl font-bold text-muted',
-                compact ? 'mt-2 text-sm' : 'mt-3 text-lg sm:text-xl',
+                'mx-auto max-w-2xl font-bold text-muted',
+                compact ? 'mt-2 text-lg' : 'mt-3 text-[clamp(1.2rem,1.8vw,1.75rem)]',
               )}
             >
               {scene.subtitle}
@@ -197,12 +247,14 @@ function SceneBody({
       return (
         <div>
           <KindBadge kind={scene.kind} />
-          <div className={compact ? 'mt-2 space-y-1.5' : 'mt-3 space-y-2.5'}>
+          <div className={compact ? 'mt-2 space-y-1.5' : 'mt-3 space-y-3'}>
             {scene.heading && (
               <h2
                 className={cx(
                   'font-display leading-tight text-ink',
-                  compact ? 'text-xl' : 'text-2xl sm:text-3xl',
+                  compact
+                    ? 'text-[1.5rem] sm:text-[1.75rem]'
+                    : 'text-[clamp(1.75rem,2.8vw,2.75rem)]',
                 )}
               >
                 {scene.heading}
@@ -211,7 +263,7 @@ function SceneBody({
             <p
               className={cx(
                 'font-medium leading-relaxed text-ink',
-                compact ? 'text-sm' : 'text-base sm:text-lg',
+                compact ? 'text-lg' : 'text-[clamp(1.25rem,1.6vw,1.5rem)]',
               )}
             >
               {scene.text}
@@ -225,57 +277,76 @@ function SceneBody({
       return <StatSceneView scene={scene} reduced={reduced} compact={compact} />;
 
     case 'chart':
+      if (compact) {
+        return (
+          <div>
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <h2 className="font-display text-[1.35rem] leading-tight text-ink sm:text-[1.5rem]">
+                {scene.title}
+              </h2>
+              {scene.unit && (
+                <p className="inline-block rounded-md border-2 border-ink/40 bg-surface px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                  {scene.unit}
+                </p>
+              )}
+            </div>
+            <div className="wk-chart-box mt-2 rounded-xl border-[2.5px] border-ink bg-[#fff7e0] p-2.5 shadow-[3px_3px_0_0_#1a140e]">
+              <CompactChart scene={scene} />
+            </div>
+            <SourceRef id={scene.source} className="mt-2" />
+          </div>
+        );
+      }
       return (
         <div>
-          <h2
-            className={cx(
-              'font-display leading-tight text-ink',
-              compact ? 'text-xl' : 'text-2xl sm:text-3xl',
-            )}
-          >
+          <h2 className="font-display text-[clamp(1.75rem,2.8vw,2.75rem)] leading-tight text-ink">
             {scene.title}
           </h2>
           {scene.unit && (
-            <p className="mt-1 inline-block rounded-md border-2 border-ink/40 bg-surface px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted">
+            <p className="mt-1.5 inline-block rounded-md border-2 border-ink/40 bg-surface px-2.5 py-1 text-sm font-bold uppercase tracking-[0.12em] text-muted">
               {scene.unit}
             </p>
           )}
-          <div
-            className={cx(
-              'mt-3 rounded-xl border-[2.5px] border-ink bg-[#fff7e0] shadow-[3px_3px_0_0_#1a140e]',
-              compact ? 'p-2.5' : 'p-3 sm:p-4',
-            )}
-          >
+          <div className="wk-chart-box wk-room-chart-box mx-auto mt-3 w-full rounded-xl border-[2.5px] border-ink bg-[#fff7e0] p-3 shadow-[3px_3px_0_0_#1a140e] sm:p-4">
             <ChartView scene={scene} reduced={reduced} />
           </div>
-          <SourceRef id={scene.source} className={compact ? 'mt-2.5' : 'mt-3'} />
+          <SourceRef id={scene.source} className="mt-3" />
         </div>
       );
 
     case 'positions': {
-      const cols = compact ? 'grid-cols-1 gap-2' : scene.items.length >= 3 ? 'sm:grid-cols-3 gap-3' : 'sm:grid-cols-2 gap-3';
+      const cols = compact
+        ? 'grid-cols-1 gap-2.5'
+        : scene.items.length >= 3
+          ? 'sm:grid-cols-3 gap-4'
+          : 'sm:grid-cols-2 gap-4';
       return (
         <div>
           <h2
             className={cx(
               'font-display leading-tight text-ink',
-              compact ? 'text-xl' : 'text-2xl sm:text-3xl',
+              compact
+                ? 'text-[1.5rem] sm:text-[1.75rem]'
+                : 'text-[clamp(1.75rem,2.8vw,2.75rem)]',
             )}
           >
             {scene.heading}
           </h2>
-          <ul className={cx('grid', compact ? 'mt-3' : 'mt-4', cols)}>
+          <ul className={cx('grid', compact ? 'mt-3' : 'mt-3 sm:mt-3.5', cols)}>
             {scene.items.map((item, i) => (
-              <li key={`${item.label}-${i}`} className={cx('wk-bubble flex h-full flex-col', compact ? 'p-3' : 'p-4')}>
+              <li
+                key={`${item.label}-${i}`}
+                className={cx('wk-bubble flex h-full flex-col', compact ? 'p-3.5' : 'p-4 sm:p-3.5 xl:p-4')}
+              >
                 <p
                   className={cx(
                     'flex items-center gap-2 font-display leading-tight text-ink',
-                    compact ? 'text-base' : 'text-xl',
+                    compact ? 'text-xl' : 'text-[clamp(1.2rem,1.75vw,1.55rem)]',
                   )}
                 >
                   <span
                     aria-hidden="true"
-                    className="inline-block h-3.5 w-3.5 shrink-0 rotate-6 rounded-[3px] border-2 border-ink"
+                    className="inline-block h-4 w-4 shrink-0 rotate-6 rounded-[3px] border-2 border-ink"
                     style={{ background: POSITION_MARKERS[i % POSITION_MARKERS.length] }}
                   />
                   {item.label}
@@ -283,7 +354,7 @@ function SceneBody({
                 <p
                   className={cx(
                     'mt-1.5 font-medium leading-snug text-ink/90',
-                    compact ? 'text-xs' : 'text-sm sm:text-base',
+                    compact ? 'text-lg' : 'text-[clamp(1.2rem,1.5vw,1.4rem)]',
                   )}
                 >
                   {item.text}
@@ -379,6 +450,7 @@ export function IntroPlayer({
   const finishedRef = useRef(false);
   const onDoneRef = useRef(onDone);
   const prevScenesRef = useRef(scenes);
+  const chipRowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     onDoneRef.current = onDone;
@@ -406,12 +478,36 @@ export function IntroPlayer({
     if (count === 0) finish();
   }, [count, finish]);
 
-  // Bei Szenenwechsel Fortschritt zurücksetzen.
+  // Bei Szenenwechsel Fortschritt zurücksetzen und Raum-Sync sofort informieren
+  // (Panel-Layout/Kamera reagieren ohne 180-ms-Verzögerung).
   useEffect(() => {
     progressRef.current = 0;
     progressMv.set(0);
     lastTsRef.current = null;
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('wk-intro-scene-change', { detail: { index } }));
+    }
   }, [index, progressMv]);
+
+  // Aktiven Kapitel-Chip in der horizontal scrollenden Leiste sichtbar halten
+  // (minimal scrollen, damit möglichst viele Nachbar-Chips im Bild bleiben).
+  useEffect(() => {
+    const row = chipRowRef.current;
+    if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+    const btn = row.querySelector<HTMLElement>(`[data-scene-index="${index}"]`);
+    if (!btn) return;
+    const pad = 8;
+    const viewLeft = row.scrollLeft;
+    const viewRight = viewLeft + row.clientWidth;
+    const btnLeft = btn.offsetLeft;
+    const btnRight = btnLeft + btn.offsetWidth;
+    let target = viewLeft;
+    if (btnLeft < viewLeft + pad) target = Math.max(0, btnLeft - pad);
+    else if (btnRight > viewRight - pad) target = btnRight - row.clientWidth + pad;
+    if (Math.abs(target - viewLeft) > 1) {
+      row.scrollTo({ left: target, behavior: reduced ? 'auto' : 'smooth' });
+    }
+  }, [index, reduced, count, compact]);
 
   // Autoplay-Schleife: läuft, solange playing (Dauer je Szene aus dem Content).
   useEffect(() => {
@@ -516,8 +612,8 @@ export function IntroPlayer({
       className={cx(
         'wk-intro relative flex flex-col overflow-hidden',
         compact
-          ? 'wk-intro-compact rounded-[1.15rem]'
-          : 'min-h-[500px] rounded-[1.75rem] sm:min-h-[560px]',
+          ? 'wk-intro-compact rounded-[1.25rem]'
+          : 'min-h-[480px] rounded-[1.75rem] sm:min-h-[520px]',
       )}
     >
       {/* Hintergrund-Deko: Punktraster + Comic-Strahlen (reine Optik) */}
@@ -526,9 +622,22 @@ export function IntroPlayer({
         <div className="wk-halftone absolute -bottom-20 -left-16 h-64 w-64 opacity-50" />
       </div>
 
-      <div className={cx('relative z-10 flex flex-1 flex-col', compact ? 'p-2' : 'p-3 sm:p-5')}>
+      <div
+        className={cx(
+          'wk-intro-inner relative z-10 flex flex-1 flex-col',
+          compact ? 'p-0' : 'p-1.5 sm:p-2.5',
+        )}
+      >
         {/* Kapitel-/Szenenfortschritt: Szene anklicken = direkt dorthin springen */}
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Szenenfortschritt">
+        <div
+          ref={chipRowRef}
+          role="group"
+          aria-label="Szenenfortschritt"
+          className={cx(
+            'wk-chips-scroll wk-chips-row relative flex items-center gap-1.5',
+            compact ? 'flex-nowrap overflow-x-auto pb-1' : 'flex-wrap gap-1',
+          )}
+        >
           {scenes.map((s, i) => {
             const current = i === index;
             const done = i < index;
@@ -541,7 +650,11 @@ export function IntroPlayer({
                 aria-current={current ? 'step' : undefined}
                 data-scene-index={i}
                 className={cx(
-                  'group relative flex min-w-0 max-w-full items-center gap-1 overflow-hidden rounded-full border-2 border-ink px-2 py-1 text-[0.66rem] font-bold leading-none transition focus-visible:outline-offset-2',
+                  'group relative flex min-h-11 min-w-0 max-w-full shrink-0 items-center gap-1.5 overflow-hidden rounded-full border-2 border-ink font-bold leading-none transition focus-visible:outline-offset-2',
+                  !compact && 'sm:min-h-9',
+                  compact
+                    ? 'px-2.5 py-1.5 text-[0.82rem]'
+                    : 'px-2 py-1.5 text-[0.78rem] sm:px-2.5 sm:text-[0.8rem]',
                   current
                     ? 'bg-ink text-[#fff6e0] shadow-[2px_2px_0_0_var(--color-accent)]'
                     : done
@@ -552,13 +665,19 @@ export function IntroPlayer({
                 <span
                   aria-hidden="true"
                   className={cx(
-                    'inline-grid h-4 w-4 shrink-0 place-items-center rounded-full border border-ink/40 font-display text-[0.62rem]',
+                    'inline-grid shrink-0 place-items-center rounded-full border border-ink/40 font-display',
+                    compact ? 'h-5 w-5 text-[0.68rem]' : 'h-5 w-5 text-[0.7rem] sm:h-6 sm:w-6 sm:text-xs',
                     current && 'border-[#fff6e05c] text-[#fff6e0]',
                   )}
                 >
                   {done ? '✓' : i + 1}
                 </span>
-                <span className="max-w-[7.25rem] truncate sm:max-w-[9.5rem]">
+                <span
+                  className={cx(
+                    'truncate',
+                    compact ? 'max-w-[8.5rem]' : 'max-w-[10rem] sm:max-w-[13rem]',
+                  )}
+                >
                   {chapterLabel(s, i, hotspots)}
                 </span>
                 {current && (
@@ -573,27 +692,43 @@ export function IntroPlayer({
           })}
         </div>
 
-        <div className={cx('flex flex-wrap items-center justify-between gap-2 text-xs', compact ? 'mt-1.5' : 'mt-1.5')}>
-          <span aria-live="polite" className="font-bold uppercase tracking-[0.14em] text-muted">
+        <div
+          className={cx(
+            'flex flex-wrap items-center justify-between gap-2',
+            compact ? 'mt-1.5' : 'mt-1.5 sm:mt-2',
+          )}
+        >
+          <span
+            aria-live="polite"
+            className={cx(
+              'font-bold uppercase tracking-[0.14em] text-muted',
+              compact ? 'text-[0.72rem]' : 'text-xs sm:text-sm',
+            )}
+          >
             Szene {index + 1} von {count}
           </span>
           <button
             type="button"
             onClick={finish}
-            className="wk-btn wk-btn-secondary rounded-lg px-3 py-1.5 text-xs"
+            className={cx(
+              'wk-btn wk-btn-secondary inline-flex min-h-11 items-center rounded-lg font-bold',
+              compact ? 'px-3.5 py-1.5 text-sm' : 'px-4 py-1.5 text-sm sm:min-h-9 sm:text-base',
+            )}
           >
             Intro überspringen
           </button>
         </div>
 
         {/* Bühne: Comic-Panel */}
-        <div className={cx('flex flex-1 items-center justify-center', compact ? 'py-2' : 'py-3')}>
+        <div className={cx('flex flex-1 items-center justify-center', compact ? 'py-1' : 'py-1.5')}>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={index} {...sceneMotion} className="w-full max-w-3xl">
+            <motion.div key={index} {...sceneMotion} className="w-full">
               <div
                 className={cx(
                   'wk-comic-panel flex flex-col justify-center rounded-xl',
-                  compact ? 'min-h-[130px] p-3' : 'min-h-[230px] p-4 sm:min-h-[270px] sm:p-6',
+                  compact
+                    ? 'min-h-[120px] p-3 sm:p-3.5'
+                    : 'min-h-[clamp(160px,24vh,280px)] p-4 sm:p-5',
                 )}
               >
                 <SceneBody scene={scene} reduced={reduced} compact={compact} />
@@ -603,15 +738,15 @@ export function IntroPlayer({
         </div>
 
         {/* Erzählbox + Transkript + Steuerung */}
-        <div className={compact ? 'space-y-1.5' : 'space-y-2.5'}>
+        <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
           <div
             aria-live="polite"
             aria-atomic="true"
             className={cx(
               'wk-caption flex items-center justify-center rounded-lg text-center font-bold leading-snug',
               compact
-                ? 'min-h-[2.8rem] px-2.5 py-1.5 text-[0.85rem]'
-                : 'min-h-[3.2rem] px-3 py-2 text-[0.95rem] sm:px-4 sm:text-base',
+                ? 'min-h-[2.5rem] px-3 py-1.5 text-lg'
+                : 'min-h-[2.75rem] px-4 py-1.5 text-[clamp(1.15rem,1.45vw,1.45rem)] sm:px-6',
             )}
           >
             {scene.narration ? <p>{scene.narration}</p> : null}
@@ -620,8 +755,8 @@ export function IntroPlayer({
           <details className="group rounded-lg border-[2.5px] border-ink bg-surface text-sm shadow-[3px_3px_0_0_#1a140e]">
             <summary
               className={cx(
-                'flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg font-bold text-ink transition hover:bg-surface-2 [&::-webkit-details-marker]:hidden',
-                compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5',
+                'flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg font-bold text-ink transition hover:bg-surface-2 [&::-webkit-details-marker]:hidden',
+                compact ? 'px-3.5 py-2 text-sm' : 'min-h-11 px-4 py-1.5 text-base sm:px-5 sm:text-lg',
               )}
             >
               <span>Transkript</span>
@@ -629,12 +764,19 @@ export function IntroPlayer({
                 ▾
               </span>
             </summary>
-            <div className="max-h-48 overflow-y-auto border-t-2 border-dashed border-ink/30 px-4 py-3">
-              <ol className="list-decimal space-y-2 pl-5 text-ink/80 marker:font-bold marker:text-ink">
+            <div className="max-h-56 overflow-y-auto border-t-2 border-dashed border-ink/30 px-4 py-3">
+              <ol
+                className={cx(
+                  'list-decimal space-y-2 pl-5 text-ink/80 marker:font-bold marker:text-ink',
+                  compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg',
+                )}
+              >
                 {scenes.map((s, i) => (
                   <li key={i} className={cx(i === index && 'font-bold text-ink')}>
                     <span className="font-bold">{transcriptText(s)}</span>
-                    {s.narration && <span className="mt-0.5 block text-xs font-normal text-muted">{s.narration}</span>}
+                    {s.narration && (
+                      <span className="mt-0.5 block text-xs font-normal text-muted">{s.narration}</span>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -647,8 +789,8 @@ export function IntroPlayer({
               onClick={goPrev}
               disabled={index === 0}
               className={cx(
-                'wk-btn wk-btn-secondary inline-flex items-center gap-1.5 rounded-xl disabled:cursor-not-allowed disabled:opacity-35',
-                compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm',
+                'wk-btn wk-btn-secondary inline-flex min-h-11 items-center gap-1.5 rounded-xl disabled:cursor-not-allowed disabled:opacity-35',
+                compact ? 'px-3.5 py-2 text-sm sm:text-base' : 'min-h-12 px-5 py-2.5 text-base sm:px-6 sm:text-lg',
               )}
             >
               <span aria-hidden="true">←</span> Zurück
@@ -658,8 +800,8 @@ export function IntroPlayer({
               type="button"
               onClick={togglePlay}
               className={cx(
-                'wk-btn wk-btn-primary inline-flex items-center gap-2 rounded-xl',
-                compact ? 'px-3.5 py-2 text-xs' : 'px-5 py-2.5 text-sm',
+                'wk-btn wk-btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl',
+                compact ? 'px-4 py-2 text-sm sm:text-base' : 'min-h-12 px-6 py-2.5 text-base sm:px-8 sm:text-lg',
               )}
             >
               <span aria-hidden="true">{playing ? '❚❚' : '▶'}</span>
@@ -670,15 +812,20 @@ export function IntroPlayer({
               type="button"
               onClick={goNext}
               className={cx(
-                'wk-btn wk-btn-secondary inline-flex items-center gap-1.5 rounded-xl',
-                compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm',
+                'wk-btn wk-btn-secondary inline-flex min-h-11 items-center gap-1.5 rounded-xl',
+                compact ? 'px-3.5 py-2 text-sm sm:text-base' : 'min-h-12 px-5 py-2.5 text-base sm:px-6 sm:text-lg',
               )}
             >
               Weiter <span aria-hidden="true">→</span>
             </button>
           </div>
 
-          <p className="hidden text-center text-[0.7rem] font-bold text-muted sm:block">
+          <p
+            className={cx(
+              'wk-intro-hint text-center font-bold text-muted',
+              compact ? 'hidden' : 'hidden text-xs sm:block sm:text-sm',
+            )}
+          >
             Leertaste: Pause/Abspielen · Pfeiltasten: Szene wechseln
           </p>
         </div>
@@ -686,4 +833,3 @@ export function IntroPlayer({
     </section>
   );
 }
-

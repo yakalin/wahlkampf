@@ -160,6 +160,20 @@ export function roomHotspotAnchor(topicId: string, prop: string): Vec3 | null {
   return ROOM_SPECS[topicId]?.hotspots[prop]?.point ?? null;
 }
 
+/** Auf welcher Bildseite liegt die Requisite? (für das Panel auf der Gegenseite) */
+export function roomHotspotSide(topicId: string, prop: string): 'left' | 'right' | null {
+  const point = ROOM_SPECS[topicId]?.hotspots[prop]?.point;
+  if (!point) return null;
+  if (point[0] < -0.15) return 'left';
+  if (point[0] > 0.15) return 'right';
+  return null;
+}
+
+/** Requisite, die die Quiz-Nahaufnahme des Raums zeigt. */
+export function roomQuizProp(topicId: string): string | null {
+  return ROOM_SPECS[topicId]?.quiz ?? null;
+}
+
 /**
  * Aktueller Blickpunkt des Raums. Priorität:
  * 1. aktiver Hotspot → Fokus auf genau diese Requisite

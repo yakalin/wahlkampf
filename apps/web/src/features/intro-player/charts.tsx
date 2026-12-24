@@ -6,10 +6,10 @@ type ChartScene = Extract<Scene, { type: 'chart' }>;
 
 const W = 640;
 const H = 300;
-const PAD_L = 46;
-const PAD_R = 18;
-const PAD_T = 26;
-const PAD_B = 58;
+const PAD_L = 54;
+const PAD_R = 20;
+const PAD_T = 30;
+const PAD_B = 64;
 const PLOT_W = W - PAD_L - PAD_R;
 const PLOT_H = H - PAD_T - PAD_B;
 
@@ -42,9 +42,9 @@ function XLabel({ x, label }: { x: number; label: string }) {
         <text
           key={i}
           x={x}
-          y={H - 34 + i * 14}
+          y={H - 38 + i * 16}
           textAnchor="middle"
-          fontSize="12"
+          fontSize="13.5"
           fontWeight="700"
           fill="#1a140e"
         >
@@ -63,7 +63,7 @@ function BarChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolean
   const yOf = (v: number) => PAD_T + ((maxV - v) / span) * PLOT_H;
   const baseline = yOf(0);
   const slot = PLOT_W / scene.data.length;
-  const barW = Math.max(8, Math.min(62, slot * 0.58));
+  const barW = Math.max(8, Math.min(72, slot * 0.58));
 
   const ticks = Array.from(new Set([maxV, (maxV + minV) / 2, minV]));
 
@@ -98,7 +98,7 @@ function BarChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolean
             x={PAD_L - 8}
             y={yOf(tick) + 4}
             textAnchor="end"
-            fontSize="11.5"
+            fontSize="13"
             fontWeight="700"
             fill="#5a4e3e"
           >
@@ -140,7 +140,7 @@ function BarChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolean
             <motion.text
               x={cx}
               textAnchor="middle"
-              fontSize="13"
+              fontSize="15"
               fontWeight="700"
               fill="#1a140e"
               initial={reduced ? false : { opacity: 0, y: d.value >= 0 ? yTop - 2 : y - 2 }}
@@ -201,7 +201,7 @@ function LineChart({ scene, reduced }: { scene: ChartScene; reduced: boolean }) 
             x={PAD_L - 8}
             y={yOf(tick) + 4}
             textAnchor="end"
-            fontSize="11.5"
+            fontSize="13"
             fontWeight="700"
             fill="#5a4e3e"
           >
@@ -262,7 +262,7 @@ function LineChart({ scene, reduced }: { scene: ChartScene; reduced: boolean }) 
             stroke="#1a140e"
             strokeWidth="3"
             initial={reduced ? false : { r: 0, opacity: 0 }}
-            animate={{ r: 5.5, opacity: 1 }}
+            animate={{ r: 6.5, opacity: 1 }}
             transition={reduced ? { duration: 0 } : { duration: 0.3, delay: 0.45 + i * 0.06 }}
           >
             <title>
@@ -275,7 +275,7 @@ function LineChart({ scene, reduced }: { scene: ChartScene; reduced: boolean }) 
               x={p.x}
               y={p.y - 14}
               textAnchor="middle"
-              fontSize="12.5"
+              fontSize="14.5"
               fontWeight="700"
               fill="#1a140e"
               initial={reduced ? false : { opacity: 0 }}

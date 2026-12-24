@@ -246,13 +246,19 @@ function detectGateUs(curve: THREE.CatmullRomCurve3, gates: Vec3[]): TravelGate[
   return found;
 }
 
-/** Rechteck des zentralen Raumpanels + Unterkante der Kopfzeile (für die Bildkomposition). */
+/**
+ * Rechteck des Raumpanels + Modus/Seite + Unterkante der Kopfzeile (für die
+ * Bildkomposition): Im Fokus-Modus zentriert die Kamera die Requisite im freien
+ * Bereich gegenüber dem Panel (Desktop: linke/rechte Seite, mobil: Streifen oben).
+ */
 function readRoomPanelRect(): {
   left: number;
   top: number;
   width: number;
   height: number;
   headerBottom: number;
+  mode: string | null;
+  side: string | null;
 } | null {
   if (typeof document === 'undefined') return null;
   const el = document.querySelector<HTMLElement>('.wk-room-panel');
@@ -261,7 +267,15 @@ function readRoomPanelRect(): {
   if (rect.width <= 0 || rect.height <= 0) return null;
   const header = document.querySelector<HTMLElement>('.wk-room-top');
   const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
-  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height, headerBottom };
+  return {
+    left: rect.left,
+    top: rect.top,
+    width: rect.width,
+    height: rect.height,
+    headerBottom,
+    mode: el.dataset.mode ?? null,
+    side: el.dataset.side ?? null,
+  };
 }
 
 export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
@@ -675,27 +689,48 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
         cam.fov = camera.fov;
       }
 
-      // Bildkomposition: Hauptinfo liegt zentriert unten bzw. mittig; die relevante
-      // Requisite/Leinwand rückt in den freien Streifen zwischen Kopfzeile und Panel.
+      // Bildkomposition: Im großen Modus bleibt die Blickrichtung der Raumpose
+      // (das Panel darf die Szene überdecken). Im Fokus-Modus rückt die Requisite
+      // in die Mitte des freien Bereichs gegenüber dem Panel.
       tmp.framedTarget.copy(pose.target);
       const W = typeof window !== 'undefined' ? window.innerWidth : 0;
       const H = typeof window !== 'undefined' ? window.innerHeight : 0;
       const rect = readRoomPanelRect();
-      if (rect && W > 0 && H > 0) {
+      if (rect && W > 0 && H > 0 && rect.mode === 'focus') {
         tmp.viewDir.copy(pose.target).sub(pose.position);
         const dist = tmp.viewDir.length();
         if (dist > 0.001) {
           tmp.viewDir.multiplyScalar(1 / dist);
           tmp.viewRight.crossVectors(tmp.viewDir, tmp.worldUp).normalize();
           tmp.viewUp.crossVectors(tmp.viewRight, tmp.viewDir).normalize();
-          const tanHalf = Math.tan((fov * Math.PI) / 360);
-          const freeTop = Math.max(0, rect.headerBottom + 6);
-          const freeBottom = rect.top - 6;
-          const yPx =
-            freeBottom - freeTop >= 34 ? (freeTop + freeBottom) / 2 : Math.max(28, rect.top * 0.45);
+          const tanHalfY = Math.tan((fov * Math.PI) / 360);
+          const tanHalfX = tanHalfY * (W / H);
+          const gap = 12;
+          let xPx = W / 2;
+          let yPx = H / 2;
+          if (W >= 1024) {
+            const freeTop = rect.headerBottom + gap;
+            const freeBottom = H;
+            let freeLeft = 0;
+            let freeRight = W;
+            if (rect.side === 'right') freeRight = Math.max(freeLeft + 1, rect.left - gap);
+            else if (rect.side === 'left') freeLeft = Math.min(freeRight - 1, rect.left + rect.width + gap);
+            xPx = (freeLeft + freeRight) / 2;
+            yPx = (Math.max(rect.headerBottom, freeTop) + freeBottom) / 2;
+          } else {
+            // Mobil: 3D-Streifen zwischen Kopfzeile und unterem Sheet.
+            const freeTop = Math.max(0, rect.headerBottom);
+            const freeBottom = Math.max(freeTop + 1, rect.top - 6);
+            xPx = W / 2;
+            yPx = (freeTop + freeBottom) / 2;
+          }
+          const ndcX = (2 * xPx) / W - 1;
           const ndcY = 1 - (2 * yPx) / H;
+          if (Math.abs(ndcX) > 0.01) {
+            tmp.framedTarget.addScaledVector(tmp.viewRight, -dist * tanHalfX * ndcX);
+          }
           if (Math.abs(ndcY) > 0.01) {
-            tmp.framedTarget.addScaledVector(tmp.viewUp, -dist * tanHalf * ndcY);
+            tmp.framedTarget.addScaledVector(tmp.viewUp, -dist * tanHalfY * ndcY);
           }
         }
       }

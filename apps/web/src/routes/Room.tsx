@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { selectTheses } from '@wk/protocol';
@@ -11,8 +11,13 @@ import { QuizCard } from '../features/questions/QuizCard';
 import { ThesisCard } from '../features/questions/ThesisCard';
 import { TopicComplete } from '../features/room/TopicComplete';
 import { RoomHotspotBubble } from '../features/room/immersion/RoomImmersion';
+import { useImmersion } from '../features/room/immersion/store';
 import { useRoomImmersionSync } from '../features/room/immersion/useRoomSync';
-import { roomHotspotAnchor } from '../features/world3d/rooms/viewpoints';
+import {
+  roomHotspotAnchor,
+  roomHotspotSide,
+  roomQuizProp,
+} from '../features/world3d/rooms/viewpoints';
 import { getNextOpenFrom, getTourTopics } from '../features/hall/tour';
 import { topicGlyph } from '../features/hall/topicIcon';
 import { useStation, useWorld } from '../features/world3d/store';
@@ -78,6 +83,9 @@ function RoomContent({ topic }: { topic: Topic }) {
   const [phase, setPhase] = useState<Phase>('intro');
   const [quizIndex, setQuizIndex] = useState(0);
   const [thesisIndex, setThesisIndex] = useState(0);
+  const [quizRevealed, setQuizRevealed] = useState(false);
+  const activeHotspot = useImmersion((s) => s.activeHotspot);
+  const headerRef = useRef<HTMLElement>(null);
 
   const theses = useMemo(
     () =>
@@ -121,14 +129,40 @@ function RoomContent({ topic }: { topic: Topic }) {
     };
   }, []);
 
-  // Szenen-Requisite für den kleinen Sprechblasen-Zipfel am Info-Panel.
+  // Adaptives Panel: Szenen ohne Requisite, Thesen und Quizfrage (vor der Antwort)
+  // laufen im großen Modus; Szenen/Quiz mit Requisite (und aktive Hotspots) im
+  // Fokus-Modus: Panel rückt kompakt auf die Gegenseite der Requisite.
   const introSceneHotspot =
     phase === 'intro' ? topic.hotspots.find((h) => h.scene === sceneIndex) : undefined;
-  // Die Kamera führt die Requisite in die Bildmitte über dem Panel → Zipfel mittig.
-  const bubbleTail = introSceneHotspot && roomHotspotAnchor(topic.id, introSceneHotspot.prop)
-    ? 'center'
-    : 'none';
-  const panelAnchor = phase === 'theses' || phase === 'done' ? 'center' : 'bottom';
+  const quizProp = phase === 'quiz' ? roomQuizProp(topic.id) : null;
+  const focusProp =
+    activeHotspot ??
+    (phase === 'intro' && introSceneHotspot ? introSceneHotspot.prop : null) ??
+    (phase === 'quiz' && quizRevealed ? quizProp : null);
+  const focus = Boolean(focusProp && roomHotspotAnchor(topic.id, focusProp));
+  const focusPropSide = focusProp ? roomHotspotSide(topic.id, focusProp) : null;
+  const panelSide: 'left' | 'right' =
+    focusPropSide === 'left' ? 'right' : focusPropSide === 'right' ? 'left' : 'right';
+  const compact = worldOn && focus;
+
+  // Kopfzeilenhöhe als CSS-Variable (Panel-Abstand, unabhängig von Fensterbreite/Schrift).
+  useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!worldOn || !el) return;
+    const root = document.documentElement;
+    const update = () => {
+      root.style.setProperty('--wk-room-top-bottom', `${Math.round(el.getBoundingClientRect().bottom)}px`);
+    };
+    update();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', update);
+      root.style.removeProperty('--wk-room-top-bottom');
+    };
+  }, [worldOn]);
 
   const orderedTopics = useMemo(() => getTourTopics(bundle, tourOrder), [bundle, tourOrder]);
 
@@ -147,6 +181,7 @@ function RoomContent({ topic }: { topic: Topic }) {
   const currentThesis = theses[thesisIndex];
 
   const handleIntroDone = () => {
+    setQuizRevealed(false);
     if (quizzes.length > 0) {
       setQuizIndex(0);
       setPhase('quiz');
@@ -157,6 +192,7 @@ function RoomContent({ topic }: { topic: Topic }) {
   };
 
   const handleQuizDone = () => {
+    setQuizRevealed(false);
     if (quizIndex + 1 < quizzes.length) {
       setQuizIndex((i) => i + 1);
     } else {
@@ -204,8 +240,6 @@ function RoomContent({ topic }: { topic: Topic }) {
         exit: { opacity: 0, y: -14 },
         transition: { duration: 0.28, ease: 'easeOut' as const },
       };
-
-  const compact = worldOn;
 
   const stepList = (small: boolean) => (
     <ol
@@ -276,7 +310,13 @@ function RoomContent({ topic }: { topic: Topic }) {
               Wissensfrage {quizIndex + 1} von {quizzes.length}
             </p>
           )}
-          <QuizCard quiz={currentQuiz} color={topic.color} compact={compact} onDone={handleQuizDone} />
+          <QuizCard
+            quiz={currentQuiz}
+            color={topic.color}
+            compact={compact}
+            onDone={handleQuizDone}
+            onRevealChange={setQuizRevealed}
+          />
         </motion.div>
       )}
 
@@ -301,7 +341,7 @@ function RoomContent({ topic }: { topic: Topic }) {
           <section
             className={cx(
               'wk-card relative',
-              compact ? 'rounded-[1.25rem] p-4' : 'rounded-[1.4rem] p-5 sm:p-7',
+              compact ? 'rounded-[1.25rem] p-4 sm:p-5' : 'rounded-[1.4rem] p-5 sm:p-8',
             )}
           >
             <div
@@ -314,12 +354,17 @@ function RoomContent({ topic }: { topic: Topic }) {
             <h2
               className={cx(
                 'mt-3 font-display text-ink',
-                compact ? 'text-xl' : 'text-2xl sm:text-3xl',
+                compact ? 'text-[1.6rem] sm:text-[1.85rem]' : 'text-[clamp(1.8rem,2.8vw,2.6rem)]',
               )}
             >
               Themengewichtung
             </h2>
-            <p className="mt-2 font-medium leading-relaxed text-muted">
+            <p
+              className={cx(
+                'mt-2 font-medium leading-relaxed text-muted',
+                compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl',
+              )}
+            >
               Du hast alle Thesen zu „{topic.title}“ beantwortet. Optional kannst du dieses Thema
               für deine Auswertung stärker gewichten.
             </p>
@@ -331,7 +376,7 @@ function RoomContent({ topic }: { topic: Topic }) {
               onClick={() => toggleWeight(topic.id)}
               className={cx(
                 'mt-6 flex w-full items-center justify-between gap-4 rounded-xl border-[2.5px] border-ink bg-surface text-left shadow-[4px_4px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#1a140e]',
-                compact ? 'px-3.5 py-3' : 'px-5 py-4',
+                compact ? 'px-4 py-3.5' : 'px-5 py-5 sm:px-6',
               )}
               style={
                 weighted
@@ -343,10 +388,20 @@ function RoomContent({ topic }: { topic: Topic }) {
               }
             >
               <span>
-                <span className="block font-bold text-ink">
+                <span
+                  className={cx(
+                    'block font-bold text-ink',
+                    compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl',
+                  )}
+                >
                   Dieses Thema ist mir besonders wichtig
                 </span>
-                <span className="mt-1 block text-xs font-bold text-muted">
+                <span
+                  className={cx(
+                    'mt-1 block font-bold text-muted',
+                    compact ? 'text-xs' : 'text-sm sm:text-base',
+                  )}
+                >
                   Zählt bei der Auswertung doppelt.
                 </span>
               </span>
@@ -372,7 +427,7 @@ function RoomContent({ topic }: { topic: Topic }) {
                   setThesisIndex(Math.max(0, theses.length - 1));
                   setPhase('theses');
                 }}
-                className="rounded-xl"
+                className={cx('rounded-xl', compact ? 'min-h-11' : 'min-h-12')}
               >
                 <span aria-hidden="true">←</span> Zurück zu den Thesen
               </Button>
@@ -380,7 +435,7 @@ function RoomContent({ topic }: { topic: Topic }) {
                 type="button"
                 size={compact ? 'md' : 'lg'}
                 onClick={finishRoom}
-                className="rounded-xl"
+                className={cx('rounded-xl', compact ? 'min-h-11' : 'min-h-12')}
               >
                 Raum abschließen <span aria-hidden="true">→</span>
               </Button>
@@ -391,7 +446,7 @@ function RoomContent({ topic }: { topic: Topic }) {
 
       {phase === 'done' && (
         <motion.div key="done" {...phaseMotion}>
-          <TopicComplete topic={topic} nextTopic={nextTopic} allDone={allDone} />
+          <TopicComplete topic={topic} nextTopic={nextTopic} allDone={allDone} dense={worldOn} />
         </motion.div>
       )}
     </AnimatePresence>
@@ -406,17 +461,20 @@ function RoomContent({ topic }: { topic: Topic }) {
       <div
         className="wk-overlay-root wk-room-shell fixed inset-0 overflow-hidden"
         data-room-phase={phase}
+        data-panel-mode={focus ? 'focus' : 'big'}
+        data-panel-side={focus ? panelSide : undefined}
         style={style}
       >
         {/* Kompakte Kopfzeile oben: Zurück, Thema, Fortschritt */}
         <header
+          ref={headerRef}
           data-world-block
           aria-label={`Themenraum ${topic.title}`}
           className="wk-room-top wk-poster-panel"
         >
           <TravelLink
             to="/tour"
-            className="wk-room-back inline-flex shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-surface px-2 py-1 text-[0.62rem] font-bold uppercase tracking-[0.05em] text-ink shadow-[2px_2px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-[3px_3px_0_0_#1a140e]"
+            className="wk-room-back inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-surface px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.05em] text-ink shadow-[2px_2px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-[3px_3px_0_0_#1a140e] sm:min-h-9 sm:text-xs"
           >
             <span aria-hidden="true">←</span>
             <span className="hidden sm:inline">Eingangshalle</span>
@@ -424,16 +482,16 @@ function RoomContent({ topic }: { topic: Topic }) {
           </TravelLink>
           <span
             aria-hidden="true"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-2 border-ink text-base shadow-[2px_2px_0_0_#1a140e]"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border-2 border-ink text-lg shadow-[2px_2px_0_0_#1a140e] sm:h-9 sm:w-9"
             style={{ background: 'color-mix(in srgb, var(--topic) 28%, var(--color-surface))' }}
           >
             {topicGlyph(topic.icon)}
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-display text-base leading-none tracking-tight text-ink sm:text-xl">
+            <h1 className="truncate font-display text-lg leading-none tracking-tight text-ink sm:text-xl">
               {topic.title}
             </h1>
-            <p className="mt-0.5 hidden truncate text-[0.64rem] font-bold leading-tight text-muted sm:block">
+            <p className="mt-0.5 hidden truncate text-[0.68rem] font-bold leading-tight text-muted sm:block">
               {topic.subtitle}
               {thesisSet === 'core' ? ' · Express (Kernthesen)' : ''}
             </p>
@@ -441,14 +499,33 @@ function RoomContent({ topic }: { topic: Topic }) {
           <div className="ml-auto shrink-0">{stepList(true)}</div>
         </header>
 
-        {/* Hauptinfo zentriert (unten-mittig bzw. mittig), opakes Comic-Panel */}
+        {/* Hauptinfo: großer Modus zentriert/überdeckend, Fokus-Modus kompakt
+            auf der Seite gegenüber der Requisite (mobil: unteres Sheet). */}
         <div
-          data-world-block
-          data-anchor={panelAnchor}
-          data-tail={bubbleTail === 'none' ? undefined : bubbleTail}
-          className="wk-room-panel wk-poster-panel"
+          className={cx(
+            'wk-room-panel-layer',
+            focus ? 'is-focus' : 'is-big',
+            focus && (panelSide === 'left' ? 'is-side-left' : 'is-side-right'),
+          )}
         >
-          <div className="wk-room-scroll">{phaseContent}</div>
+          <motion.div
+            layout={!reduced}
+            transition={
+              reduced
+                ? { duration: 0 }
+                : {
+                    layout: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+                    duration: 0.25,
+                  }
+            }
+            data-world-block
+            data-mode={focus ? 'focus' : 'big'}
+            data-side={focus ? panelSide : undefined}
+            data-tail={focus ? 'focus' : undefined}
+            className="wk-room-panel wk-poster-panel"
+          >
+            <div className="wk-room-scroll">{phaseContent}</div>
+          </motion.div>
         </div>
         <RoomHotspotBubble topic={topic} floating />
       </div>
@@ -464,7 +541,7 @@ function RoomContent({ topic }: { topic: Topic }) {
         style={style}
         data-world-block={worldOn ? '' : undefined}
         className={cx(
-          'mx-auto max-w-4xl',
+          'wk-room-2d mx-auto max-w-5xl',
           worldOn && 'pointer-events-auto pt-3',
         )}
       >
@@ -490,10 +567,10 @@ function RoomContent({ topic }: { topic: Topic }) {
             {topicGlyph(topic.icon)}
           </span>
           <div className="min-w-0">
-            <h1 className="font-display text-2xl leading-tight tracking-tight text-ink sm:text-3xl">
+            <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-tight tracking-tight text-ink">
               {topic.title}
             </h1>
-            <p className="text-sm font-bold text-muted">
+            <p className="text-base font-bold text-muted sm:text-lg">
               {topic.subtitle}
               {thesisSet === 'core' ? ' · Express (Kernthesen)' : ''}
             </p>

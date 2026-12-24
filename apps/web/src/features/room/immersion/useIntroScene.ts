@@ -97,9 +97,23 @@ export function useIntroSceneIndex(
       setIndex((prev) => (prev === next ? prev : next));
     };
 
+    // Der Intro-Player meldet Szenenwechsel sofort per Event (kein 180-ms-Nachlauf
+    // für Panel-Layout und Kamerafahrt); DOM-Beobachtung bleibt als Fallback.
+    const onSceneEvent = (event: Event) => {
+      const detail = (event as CustomEvent<{ index?: number }>).detail;
+      if (typeof detail?.index === 'number' && Number.isFinite(detail.index)) {
+        const next = clampScene(Math.round(detail.index), count);
+        setIndex((prev) => (prev === next ? prev : next));
+      }
+    };
+
+    window.addEventListener('wk-intro-scene-change', onSceneEvent);
     check();
     const id = window.setInterval(check, 180);
-    return () => window.clearInterval(id);
+    return () => {
+      window.removeEventListener('wk-intro-scene-change', onSceneEvent);
+      window.clearInterval(id);
+    };
   }, [active, count]);
 
   return index;
