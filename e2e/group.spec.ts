@@ -26,7 +26,7 @@ test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Showdown und Summar
   try {
     /* ------------------------------ Host-Setup ------------------------------ */
     await host.goto('/host');
-    await expect(host.getByRole('heading', { name: 'Plenum-Session einrichten' })).toBeVisible();
+    await expect(host.getByRole('heading', { name: 'Wahlkampf-Session einrichten' })).toBeVisible();
 
     // Live-Zeitschätzung ist sichtbar, neue Defaults sind gesetzt
     await expect(host.getByText(/^≈ \d+ min$/)).toBeVisible();

@@ -1,39 +1,51 @@
 @import 'tailwindcss';
 
 /*
- * Design-Tokens. Alle Features verwenden diese Tokens (Tailwind-Klassen wie bg-surface,
- * text-muted, text-accent …) statt eigener Hex-Werte. Themenfarben kommen aus dem Content.
+ * Design-Tokens – Leitbild „Boxkampf-Plakat trifft Wahlplakat“.
+ *
+ * Neutrale Tinte-/Anthrazit-Basis mit Papierweiß als Textfarbe, EINEM Signal-Akzent
+ * (Signalgelb) und hellen Papierbögen (`paper`) für einzelne Plakatflächen. Keine
+ * Parteifarbe dominiert; Themenfarben kommen weiterhin ausschließlich aus dem Content.
+ * Alle Features verwenden diese Tokens (Tailwind-Klassen wie bg-surface, text-muted,
+ * text-accent …) statt eigener Hex-Werte.
  */
 @theme {
-  --color-bg: #0b1020;
-  --color-bg-2: #111a33;
-  --color-surface: rgb(255 255 255 / 0.06);
-  --color-surface-2: rgb(255 255 255 / 0.1);
-  --color-line: rgb(255 255 255 / 0.14);
-  --color-ink: #f3f5fa;
-  --color-muted: #a3acc2;
-  --color-accent: #f5c542; /* warmes Kuppellicht */
-  --color-accent-ink: #1a1405;
-  --color-sky: #5cc8ff;
+  /* Tinte / Anthrazit (warm, nicht bläulich) */
+  --color-bg: #14110d;
+  --color-bg-2: #1d1813;
+  --color-surface: #1b1611;
+  --color-surface-2: #2a2219;
+  --color-line: rgb(246 239 224 / 0.16);
+  --color-line-strong: rgb(246 239 224 / 0.46);
+  --color-ink: #f6efe0; /* Papierweiß */
+  --color-muted: #c2b7a3; /* warmes Graubeige */
+  --color-accent: #ffd224; /* Signalgelb – einziger Akzent */
+  --color-accent-ink: #17130c;
+  --color-sky: #e6d8bb; /* warmes Papierweiß für sekundäre Labels */
+
+  /* Papierbogen (helles Plakat mit Tinte) */
+  --color-paper: #f4ecd9;
+  --color-paper-2: #e7dcc4;
+  --color-paper-ink: #17130c;
 
   /* Kennzeichnung Fakt / Forderung / Interpretation / Kontext */
-  --color-kind-fact: #5cc8ff;
-  --color-kind-demand: #f59e42;
-  --color-kind-interpretation: #c084fc;
-  --color-kind-context: #a3acc2;
+  --color-kind-fact: #8cc8ff;
+  --color-kind-demand: #ffb35c;
+  --color-kind-interpretation: #d9a8ff;
+  --color-kind-context: #c2b7a3;
 
   /* Antwortskala (neutral, nicht parteifarben!) */
-  --color-ans-p2: #3ddc97;
-  --color-ans-p1: #9be7c4;
-  --color-ans-0: #c9cfdb;
-  --color-ans-m1: #f7b9a8;
-  --color-ans-m2: #f2785c;
+  --color-ans-p2: #5fd3a0;
+  --color-ans-p1: #a6e6c6;
+  --color-ans-0: #d3c9b6;
+  --color-ans-m1: #f5b59f;
+  --color-ans-m2: #f07d63;
 
   --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Fraunces Variable', 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-display: 'Anton', 'Arial Narrow', 'Impact', 'Haettenschweiler', sans-serif;
   --font-arcade: 'Press Start 2P', ui-monospace, monospace;
 
-  --radius-card: 1.25rem;
+  --radius-card: 0.85rem;
 }
 
 @layer base {
@@ -44,18 +56,217 @@
   }
   body {
     @apply bg-bg text-ink font-sans antialiased;
+    /* Kein synthetisches Fett: Anton bleibt als einzige Schau-Schrift sauber, Inter hat echte Achsen. */
+    font-synthesis-weight: none;
+    background-color: var(--color-bg);
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgb(245 197 66 / 0.12), transparent 70%),
-      radial-gradient(ellipse 60% 40% at 100% 100%, rgb(92 200 255 / 0.08), transparent 70%);
+      radial-gradient(ellipse 75% 46% at 50% -8%, rgb(255 210 36 / 0.17), transparent 70%),
+      radial-gradient(ellipse 55% 42% at 102% 100%, rgb(255 210 36 / 0.06), transparent 72%),
+      repeating-linear-gradient(135deg, rgb(246 239 224 / 0.022) 0 2px, transparent 2px 12px);
     background-attachment: fixed;
   }
+  /* Feines Papierkorn über allem (reine Optik, klickt nicht durch) */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
   h1,
   h2,
   h3 {
-    @apply font-display tracking-tight;
+    @apply font-display;
+    letter-spacing: 0.008em;
+  }
+  h1 {
+    text-transform: uppercase;
+    line-height: 0.98;
+  }
+}
+
+@media print {
+  body::after {
+    display: none;
+  }
+}
+
+@layer components {
+  /* Absperrband / Warnstreifen – dezentes Boxkampf-Ornament */
+  .wk-tape {
+    background-color: var(--color-accent);
+    background-image: repeating-linear-gradient(
+      -55deg,
+      var(--color-accent) 0 9px,
+      var(--color-accent-ink) 9px 18px
+    );
+  }
+
+  /* Halbton-Raster für Plakatflächen */
+  .wk-halftone {
+    background-image: radial-gradient(rgb(246 239 224 / 0.16) 1px, transparent 1.4px);
+    background-size: 9px 9px;
+  }
+
+  /* Plakatkarte auf Tinte: klare Kante, harter Versatzschatten wie geklebt */
+  .wk-card {
+    background-color: var(--color-surface);
+    background-image: linear-gradient(180deg, rgb(246 239 224 / 0.045), transparent 58%);
+    border: 1.5px solid rgb(246 239 224 / 0.2);
+    box-shadow: 5px 5px 0 0 rgb(0 0 0 / 0.42);
+  }
+
+  /* Dunkle Plakatfläche über der 3D-Szene */
+  .wk-poster-panel {
+    background-color: rgb(24 20 15 / 0.92);
+    border: 1.5px solid rgb(246 239 224 / 0.26);
+    box-shadow: 5px 5px 0 0 rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Heller Papierbogen: geklebtes Wahlplakat mit Tinte */
+  .wk-sheet {
+    color: var(--color-paper-ink);
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(rgb(23 19 12 / 0.08) 1px, transparent 1.35px),
+      linear-gradient(118deg, rgb(255 255 255 / 0.38), transparent 46%, rgb(23 19 12 / 0.06));
+    background-size:
+      7px 7px,
+      100% 100%;
+    border: 2px solid var(--color-paper-ink);
+    box-shadow: 8px 8px 0 0 rgb(0 0 0 / 0.5);
+  }
+
+  /* Marker-Highlight im Plakatstil (Tinte auf Signalgelb) */
+  .wk-highlight {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: 5px 5px 0 0 rgb(0 0 0 / 0.55);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Sticker / Preisschild */
+  .wk-sticker {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+    border: 2px solid var(--color-accent-ink);
+    box-shadow: 3px 3px 0 0 rgb(0 0 0 / 0.45);
+  }
+
+  /* Buttons: Sticker-Optik mit hartem Versatzschatten */
+  .wk-btn {
+    border: 2px solid var(--color-accent-ink);
+    font-weight: 700;
+    transition:
+      transform 130ms ease,
+      box-shadow 130ms ease,
+      background-color 130ms ease,
+      color 130ms ease,
+      filter 130ms ease;
+  }
+  .wk-btn-primary {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+  }
+  .wk-btn-primary:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--color-ink);
+    filter: brightness(1.04);
+  }
+  .wk-btn-primary:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 var(--color-ink);
+  }
+  .wk-btn-secondary {
+    background-color: var(--color-surface-2);
+    color: var(--color-ink);
+    border-color: rgb(246 239 224 / 0.55);
+    box-shadow: 4px 4px 0 0 var(--color-accent);
+  }
+  .wk-btn-secondary:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--color-accent);
+    background-color: #352a1d;
+  }
+  .wk-btn-secondary:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 var(--color-accent);
+  }
+  .wk-btn-ghost {
+    border-color: transparent;
+    color: var(--color-muted);
+    box-shadow: none;
+  }
+  .wk-btn-ghost:hover:not(:disabled) {
+    color: var(--color-ink);
+    background-color: rgb(246 239 224 / 0.08);
+  }
+
+  /* Auf Papierbögen wäre der gelbe Fokusring zu schwach → Tinte verwenden */
+  .wk-sheet :focus-visible {
+    outline-color: var(--color-paper-ink);
+  }
+}
+
+@layer utilities {
+  /*
+   * Harmonisiert die (bewusst unveränderten) TravelButtonLinks aus features/world3d
+   * mit der neuen Sticker-Optik der gemeinsamen Buttons.
+   */
+  a.bg-accent.text-accent-ink:not(.wk-btn),
+  button.bg-accent.text-accent-ink:not(.wk-btn) {
+    border: 2px solid var(--color-accent-ink);
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+    transition:
+      transform 130ms ease,
+      box-shadow 130ms ease,
+      filter 130ms ease;
+  }
+  a.bg-accent.text-accent-ink:not(.wk-btn):hover,
+  button.bg-accent.text-accent-ink:not(.wk-btn):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--color-ink);
+  }
+  a.bg-accent.text-accent-ink:not(.wk-btn):active,
+  button.bg-accent.text-accent-ink:not(.wk-btn):active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 var(--color-ink);
+  }
+  a.bg-surface-2.text-ink:not(.wk-btn),
+  button.bg-surface-2.text-ink:not(.wk-btn) {
+    border: 2px solid rgb(246 239 224 / 0.5);
+    box-shadow: 4px 4px 0 0 var(--color-accent);
+    transition:
+      transform 130ms ease,
+      box-shadow 130ms ease,
+      background-color 130ms ease;
+  }
+  a.bg-surface-2.text-ink:not(.wk-btn):hover,
+  button.bg-surface-2.text-ink:not(.wk-btn):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--color-accent);
+  }
+  a.bg-surface-2.text-ink:not(.wk-btn):active,
+  button.bg-surface-2.text-ink:not(.wk-btn):active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 var(--color-accent);
   }
 }
 

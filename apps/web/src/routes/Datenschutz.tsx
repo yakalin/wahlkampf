@@ -6,10 +6,13 @@ export default function Datenschutz() {
   return (
     <Page className="pb-16">
       <div className="mt-8">
-        <p className="text-sm uppercase tracking-widest text-muted">Transparenz</p>
-        <h1 className="mt-1 text-4xl">Datenschutz</h1>
-        <p className="mt-3 max-w-2xl text-muted">
-          Plenum ist so gebaut, dass deine politischen Antworten möglichst wenig Spuren hinterlassen. Hier steht
+        <p className="inline-flex items-center gap-2.5 text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
+          <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
+          Transparenz · Deine Daten
+        </p>
+        <h1 className="mt-2 text-5xl sm:text-6xl">Datenschutz</h1>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
+          Wahlkampf ist so gebaut, dass deine politischen Antworten möglichst wenig Spuren hinterlassen. Hier steht
           verständlich, was im Solo- und im Gruppenmodus mit deinen Daten passiert.
         </p>
       </div>
@@ -80,7 +83,7 @@ export default function Datenschutz() {
       <Card className="mt-6">
         <h2 className="text-2xl">Keine Tracker, keine Cookies</h2>
         <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted">
-          <li>Plenum setzt <strong className="text-ink">keine Cookies</strong> für Tracking oder Werbung ein.</li>
+          <li>Wahlkampf setzt <strong className="text-ink">keine Cookies</strong> für Tracking oder Werbung ein.</li>
           <li>Es gibt <strong className="text-ink">keine Analyse-, Statistik- oder Werbedienste</strong> Dritter und keine Social-Media-Plugins.</li>
           <li>Schriften und Programme werden aus demselben Angebot geladen; es werden keine externen Font- oder Skript-Dienste eingebunden.</li>
           <li>Technisch notwendige Speicherung im Browser beschränkt sich auf den oben beschriebenen localStorage (Solo-Modus) sowie einen Sitzungs-Token zur Wiederverbindung im Gruppenmodus.</li>
@@ -98,7 +101,7 @@ export default function Datenschutz() {
           Daten</strong> nach Art. 9 DSGVO und dürfen nur unter engen Voraussetzungen verarbeitet werden.
         </p>
         <p className="mt-2 text-sm text-muted">
-          Deshalb gilt bei Plenum: Die Teilnahme ist freiwillig, es gibt keine Bewertung deiner Person und keine
+          Deshalb gilt bei Wahlkampf: Die Teilnahme ist freiwillig, es gibt keine Bewertung deiner Person und keine
           automatisierte Entscheidung über dich. Im Solo-Modus verlassen deine Antworten dein Gerät nicht. Im
           Gruppenmodus werden sie nur für die Dauer der Sitzung und nur zusammengefasst verarbeitet und danach
           automatisch gelöscht. Wie bei allen politischen Bildungsangeboten bleibt die Teilnahme ohne

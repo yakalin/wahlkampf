@@ -21,7 +21,7 @@ export function HostLobby({ session }: { session: PublicSessionState }) {
       width: 420,
       margin: 1,
       errorCorrectionLevel: 'M',
-      color: { dark: '#0b1020', light: '#f3f5fa' },
+      color: { dark: '#14110d', light: '#f6efe0' },
     })
       .then((url) => {
         if (alive) setQr(url);
@@ -48,10 +48,10 @@ export function HostLobby({ session }: { session: PublicSessionState }) {
     <div className="mx-auto grid max-w-6xl gap-8 py-6 lg:grid-cols-[1fr_auto] lg:items-start">
       <div className="space-y-6">
         <div className="text-center lg:text-left">
-          <p className="text-lg font-semibold uppercase tracking-[0.25em] text-accent">Beitreten</p>
-          <p className="mt-1 text-xl text-muted">Code eingeben oder QR-Code scannen:</p>
+          <p className="text-[0.68rem] font-bold uppercase tracking-[0.25em] text-accent">Beitreten</p>
+          <p className="mt-1.5 text-xl text-muted">Code eingeben oder QR-Code scannen:</p>
           <div
-            className="mt-3 select-all font-display text-[clamp(4rem,11vw,8.5rem)] font-semibold leading-none tracking-[0.18em] text-ink"
+            className="mt-3 select-all font-display text-[clamp(4rem,11vw,8.5rem)] font-normal uppercase leading-none tracking-[0.1em] text-ink"
             aria-label={`Session-Code: ${session.code.split('').join(' ')}`}
           >
             {session.code}
@@ -74,16 +74,16 @@ export function HostLobby({ session }: { session: PublicSessionState }) {
       </div>
 
       <div className="flex flex-col items-center gap-4">
-        <div className="rounded-[var(--radius-card)] bg-ink p-4 shadow-2xl">
+        <div className="rounded-[var(--radius-card)] border-2 border-accent bg-ink p-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.5)]">
           {qr ? (
             <img src={qr} alt={`QR-Code zum Beitreten: ${joinUrl}`} className="h-64 w-64 md:h-72 md:w-72" />
           ) : (
-            <div className="grid h-64 w-64 place-items-center text-sm text-bg md:h-72 md:w-72">
+            <div className="grid h-64 w-64 place-items-center text-sm font-semibold text-bg md:h-72 md:w-72">
               QR-Code wird erzeugt …
             </div>
           )}
         </div>
-        <p className="text-sm text-muted">Mit dem Smartphone scannen</p>
+        <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted">Mit dem Smartphone scannen</p>
       </div>
 
       <div className="lg:col-span-2">

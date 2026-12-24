@@ -23,10 +23,13 @@ export default function Methodik() {
   return (
     <Page className="pb-16">
       <div className="mt-8">
-        <p className="text-sm uppercase tracking-widest text-muted">Transparenz</p>
-        <h1 className="mt-1 text-4xl">Methodik</h1>
-        <p className="mt-3 max-w-2xl text-muted">
-          Wie Plenum die Übereinstimmung zwischen deinen Antworten und den Parteipositionen berechnet –
+        <p className="inline-flex items-center gap-2.5 text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
+          <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
+          Transparenz · Spielregeln
+        </p>
+        <h1 className="mt-2 text-5xl sm:text-6xl">Methodik</h1>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
+          Wie Wahlkampf die Übereinstimmung zwischen deinen Antworten und den Parteipositionen berechnet –
           nachvollziehbar, einheitlich für alle Parteien und ohne Wahlempfehlung.
         </p>
       </div>
@@ -370,7 +373,7 @@ export default function Methodik() {
       <Card className="mt-6">
         <h2 className="text-2xl">Fakt, Forderung, Einordnung</h2>
         <p className="mt-1 text-sm text-muted">
-          Inhalte in Plenum tragen sichtbare Kennzeichnungen, damit du einschätzen kannst, was belegt ist und was
+          Inhalte in Wahlkampf tragen sichtbare Kennzeichnungen, damit du einschätzen kannst, was belegt ist und was
           eine politische Position darstellt:
         </p>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">

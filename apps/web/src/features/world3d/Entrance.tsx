@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
-import { GlassDome } from './Sky';
+import { Text } from '@react-three/drei';
+import { FONT_INTER, GlassDome } from './Sky';
 
 const COLUMN_X = [-8.6, -5.6, -2.8, 2.8, 5.6, 8.6];
 const WING_WINDOW_X = [11.7, 13.6, 15.5];
@@ -165,6 +166,89 @@ export const Entrance = memo(function Entrance({ shadows }: { shadows: boolean }
         <boxGeometry args={[5.5, 0.55, 0.85]} />
         <meshStandardMaterial color="#cfc5b2" roughness={0.8} />
       </mesh>
+
+      {/* Kampagnen-Plakate: Banner über dem Portal + zwei Hängeplakate am Säulengang */}
+      <group>
+        {/* Großer Schriftzug über dem Portal */}
+        <mesh position={[0, 9.46, 4.42]}>
+          <boxGeometry args={[17.8, 1.46, 0.12]} />
+          <meshStandardMaterial color="#17130f" roughness={0.7} metalness={0.05} />
+        </mesh>
+        {[-0.69, 0.69].map((y) => (
+          <mesh key={`banner-h-${y}`} position={[0, 9.46 + y, 4.49]}>
+            <boxGeometry args={[17.8, 0.07, 0.07]} />
+            <meshStandardMaterial color="#ffd224" emissive="#ffd224" emissiveIntensity={0.65} roughness={0.4} />
+          </mesh>
+        ))}
+        {[-8.86, 8.86].map((x) => (
+          <mesh key={`banner-v-${x}`} position={[x, 9.46, 4.49]}>
+            <boxGeometry args={[0.07, 1.46, 0.07]} />
+            <meshStandardMaterial color="#ffd224" emissive="#ffd224" emissiveIntensity={0.65} roughness={0.4} />
+          </mesh>
+        ))}
+        <Text
+          position={[0, 9.47, 4.52]}
+          font={FONT_INTER}
+          fontSize={1.02}
+          letterSpacing={0.1}
+          anchorX="center"
+          anchorY="middle"
+          color="#ffd224"
+        >
+          WAHLKAMPF
+        </Text>
+
+        {/* Zwei senkrechte Papierplakate am Säulengang rechts des Portals */}
+        {[
+          { x: 4.2, label: 'POLITIK', size: 0.36 },
+          { x: 7.1, label: 'ERLEBEN', size: 0.33 },
+        ].map((b) => (
+          <group key={b.label} position={[b.x, 6.45, 4.46]}>
+            <mesh>
+              <boxGeometry args={[1.9, 4.4, 0.08]} />
+              <meshStandardMaterial
+                color="#f4ecd9"
+                emissive="#f4ecd9"
+                emissiveIntensity={0.28}
+                roughness={0.8}
+              />
+            </mesh>
+            {[-2.13, 2.13].map((y) => (
+              <mesh key={y} position={[0, y, 0.06]}>
+                <boxGeometry args={[1.9, 0.16, 0.07]} />
+                <meshStandardMaterial color="#ffd224" emissive="#ffd224" emissiveIntensity={0.55} roughness={0.45} />
+              </mesh>
+            ))}
+            <mesh position={[0, 1.62, 0.055]}>
+              <boxGeometry args={[1.28, 0.12, 0.03]} />
+              <meshStandardMaterial color="#ffd224" emissive="#ffd224" emissiveIntensity={0.55} roughness={0.45} />
+            </mesh>
+            <Text
+              position={[0, 0.55, 0.06]}
+              font={FONT_INTER}
+              fontSize={b.size}
+              letterSpacing={0.03}
+              anchorX="center"
+              anchorY="middle"
+              color="#17130f"
+            >
+              {b.label}
+            </Text>
+            <Text
+              position={[0, -1.3, 0.06]}
+              font={FONT_INTER}
+              fontSize={0.21}
+              letterSpacing={0.07}
+              anchorX="center"
+              anchorY="middle"
+              color="#17130f"
+              fillOpacity={0.72}
+            >
+              WAHLKAMPF
+            </Text>
+          </group>
+        ))}
+      </group>
 
       {/* Warm erleuchtete Fenster in den Seitenflügeln */}
       {WING_WINDOW_X.flatMap((x) =>

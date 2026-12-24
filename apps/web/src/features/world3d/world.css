@@ -8,7 +8,7 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #050914;
+  background: #08090c;
   pointer-events: auto;
 }
 
@@ -33,7 +33,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 85% 80% at 50% 45%, transparent 42%, rgba(4, 7, 15, 0.55) 100%);
+  background: radial-gradient(ellipse 85% 80% at 50% 45%, transparent 42%, rgba(12, 9, 6, 0.6) 100%);
 }
 
 /* Inhalte liegen über der 3D-Welt (Page-Komponente gehört uns nicht → hier global) */
@@ -67,23 +67,24 @@ html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) [data-world-block] {
 
 /* Kopf-/Fußzeile über der Szene lesbar halten */
 html.wk-3d header {
-  background: linear-gradient(180deg, rgba(6, 10, 22, 0.94) 0%, rgba(6, 10, 22, 0.84) 72%, rgba(6, 10, 22, 0.42) 100%);
+  background: linear-gradient(180deg, rgba(20, 17, 13, 0.95) 0%, rgba(20, 17, 13, 0.86) 72%, rgba(20, 17, 13, 0.42) 100%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 
 html.wk-3d footer {
-  background: rgba(6, 10, 22, 0.66);
+  background: rgba(20, 17, 13, 0.78);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
 /* Glasflächen über der 3D-Welt */
 html.wk-3d .wk-glass {
-  background: rgba(9, 14, 28, 0.68);
-  backdrop-filter: blur(18px) saturate(1.12);
-  -webkit-backdrop-filter: blur(18px) saturate(1.12);
-  box-shadow: 0 24px 70px -30px rgba(0, 0, 0, 0.85);
+  background: rgba(21, 17, 13, 0.86);
+  border: 1.5px solid rgba(246, 239, 224, 0.24);
+  backdrop-filter: blur(18px) saturate(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.5);
 }
 
 /* Auswertungsseite: Karten liegen über der Anzeigetafel → dunkle Glasfläche hinter #main */
@@ -93,18 +94,20 @@ html.wk-3d #main:has(.print-card) {
   padding-top: 1.5rem;
   padding-bottom: 2rem;
   border-radius: 2rem;
-  background: rgba(7, 11, 22, 0.84);
-  backdrop-filter: blur(22px) saturate(1.1);
-  -webkit-backdrop-filter: blur(22px) saturate(1.1);
-  box-shadow: 0 30px 90px -30px rgba(0, 0, 0, 0.92);
+  background: rgba(20, 17, 13, 0.9);
+  border: 1.5px solid rgba(246, 239, 224, 0.2);
+  backdrop-filter: blur(22px) saturate(1.08);
+  -webkit-backdrop-filter: blur(22px) saturate(1.08);
+  box-shadow: 6px 6px 0 0 rgba(0, 0, 0, 0.5);
   pointer-events: auto;
 }
 
 html.wk-3d .wk-glass-strong {
-  background: rgba(8, 12, 25, 0.82);
-  backdrop-filter: blur(20px) saturate(1.12);
-  -webkit-backdrop-filter: blur(20px) saturate(1.12);
-  box-shadow: 0 26px 80px -28px rgba(0, 0, 0, 0.9);
+  background: rgba(20, 17, 13, 0.93);
+  border: 1.5px solid rgba(246, 239, 224, 0.26);
+  backdrop-filter: blur(20px) saturate(1.08);
+  -webkit-backdrop-filter: blur(20px) saturate(1.08);
+  box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.55);
 }
 
 /* Umschalter „3D an/aus“ unten links */
@@ -118,9 +121,9 @@ html.wk-3d .wk-glass-strong {
   gap: 0.5rem;
   padding: 0.45rem 0.85rem 0.45rem 0.7rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(8, 12, 24, 0.66);
-  color: #f3f5fa;
+  border: 1px solid rgba(246, 239, 224, 0.32);
+  background: rgba(21, 17, 13, 0.86);
+  color: #f6efe0;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -134,8 +137,8 @@ html.wk-3d .wk-glass-strong {
 }
 
 .wk-3d-toggle:hover {
-  background: rgba(16, 24, 44, 0.86);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(38, 31, 23, 0.94);
+  border-color: rgba(246, 239, 224, 0.55);
 }
 
 .wk-3d-toggle:active {
@@ -146,12 +149,12 @@ html.wk-3d .wk-glass-strong {
   width: 0.48rem;
   height: 0.48rem;
   border-radius: 999px;
-  background: #5cc8ff;
-  box-shadow: 0 0 12px #5cc8ff;
+  background: #ffd224;
+  box-shadow: 0 0 12px rgba(255, 210, 36, 0.8);
 }
 
 .wk-3d-toggle[aria-pressed='false'] .wk-3d-toggle-dot {
-  background: #6c7690;
+  background: #8f8574;
   box-shadow: none;
 }
 
@@ -216,14 +219,14 @@ html.wk-3d.wk-landing .wk-world-layer::before {
   background:
     linear-gradient(
       90deg,
-      rgba(7, 11, 24, 0.96) 0%,
-      rgba(7, 11, 24, 0.93) 34%,
-      rgba(7, 11, 24, 0.84) 48%,
-      rgba(7, 11, 24, 0.46) 60%,
-      rgba(7, 11, 24, 0.12) 72%,
-      rgba(7, 11, 24, 0) 84%
+      rgba(20, 17, 13, 0.96) 0%,
+      rgba(20, 17, 13, 0.93) 34%,
+      rgba(20, 17, 13, 0.84) 48%,
+      rgba(20, 17, 13, 0.46) 60%,
+      rgba(20, 17, 13, 0.12) 72%,
+      rgba(20, 17, 13, 0) 84%
     ),
-    linear-gradient(180deg, rgba(7, 11, 24, 0.6) 0%, rgba(7, 11, 24, 0) 30%);
+    linear-gradient(180deg, rgba(20, 17, 13, 0.6) 0%, rgba(20, 17, 13, 0) 30%);
 }
 
 @media (max-width: 1023px) {
@@ -231,11 +234,11 @@ html.wk-3d.wk-landing .wk-world-layer::before {
     background:
       linear-gradient(
         180deg,
-        rgba(7, 11, 24, 0.95) 0%,
-        rgba(7, 11, 24, 0.92) 45%,
-        rgba(7, 11, 24, 0.86) 72%,
-        rgba(7, 11, 24, 0.68) 100%
+        rgba(20, 17, 13, 0.95) 0%,
+        rgba(20, 17, 13, 0.92) 45%,
+        rgba(20, 17, 13, 0.86) 72%,
+        rgba(20, 17, 13, 0.68) 100%
       ),
-      linear-gradient(90deg, rgba(7, 11, 24, 0.5) 0%, rgba(7, 11, 24, 0.1) 70%, rgba(7, 11, 24, 0) 100%);
+      linear-gradient(90deg, rgba(20, 17, 13, 0.5) 0%, rgba(20, 17, 13, 0.1) 70%, rgba(20, 17, 13, 0) 100%);
   }
 }

@@ -88,9 +88,12 @@ export default function Join() {
     <Page>
       <div className="mx-auto max-w-lg py-8">
         <header className="mb-6 text-center">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-accent">Gruppenmodus</p>
-          <h1 className="text-4xl font-semibold">Session beitreten</h1>
-          <p className="mt-2 text-muted">
+          <p className="mb-2 inline-flex items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
+            <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
+            Gruppenmodus · Teilnehmende
+          </p>
+          <h1 className="mt-1 text-4xl sm:text-5xl">Session beitreten</h1>
+          <p className="mt-3 text-muted">
             Gib den Code vom großen Bildschirm ein und wähle einen Nickname für die Runde.
           </p>
         </header>
@@ -119,8 +122,8 @@ export default function Join() {
                 maxLength={6}
                 aria-invalid={!!codeError}
                 aria-describedby={codeError ? codeErrId : undefined}
-                className={`w-full rounded-2xl bg-surface px-4 py-4 text-center font-display text-3xl font-semibold uppercase tracking-[0.35em] text-ink ring-1 transition placeholder:text-muted/40 focus:outline-none focus:ring-2 ${
-                  codeError ? 'ring-kind-demand' : 'ring-line focus:ring-accent'
+                className={`w-full rounded-xl border-2 bg-bg-2 px-4 py-4 text-center font-display text-3xl uppercase tracking-[0.28em] text-ink transition placeholder:text-muted/40 focus:outline-none ${
+                  codeError ? 'border-kind-demand' : 'border-line focus:border-accent'
                 }`}
               />
               {codeError && (
@@ -148,8 +151,8 @@ export default function Join() {
                 maxLength={20}
                 aria-invalid={!!nickError}
                 aria-describedby={nickError ? nickErrId : undefined}
-                className={`w-full rounded-2xl bg-surface px-4 py-4 text-lg text-ink ring-1 transition placeholder:text-muted/50 focus:outline-none focus:ring-2 ${
-                  nickError ? 'ring-kind-demand' : 'ring-line focus:ring-accent'
+                className={`w-full rounded-xl border-2 bg-bg-2 px-4 py-4 text-lg text-ink transition placeholder:text-muted/50 focus:outline-none ${
+                  nickError ? 'border-kind-demand' : 'border-line focus:border-accent'
                 }`}
               />
               <div className="mt-1 flex items-center justify-between text-xs text-muted">
@@ -178,8 +181,8 @@ export default function Join() {
           </form>
         </Card>
 
-        <aside className="mt-5 rounded-2xl bg-surface p-4 text-sm leading-relaxed text-muted ring-1 ring-line">
-          <p className="mb-1 font-semibold text-ink">Dein Datenschutz</p>
+        <aside className="mt-5 rounded-2xl border-l-4 border-accent bg-surface p-4 text-sm leading-relaxed text-muted ring-1 ring-line">
+          <p className="mb-1 font-bold uppercase tracking-[0.12em] text-ink">Dein Datenschutz</p>
           <p>
             Deine Meinungsantworten bleiben anonym – niemand sieht, wie du geantwortet hast. Dein Nickname wird
             nie mit deinen Antworten verknüpft. Es gibt kein Konto; die Session wird am Ende gelöscht.

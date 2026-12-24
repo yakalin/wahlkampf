@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import '@fontsource-variable/inter';
-import '@fontsource-variable/fraunces';
+import '@fontsource/anton';
 import '@fontsource/press-start-2p';
 import './styles.css';
 

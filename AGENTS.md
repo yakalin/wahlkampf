@@ -1,4 +1,4 @@
-# AGENTS.md – Plenum (gamifizierte Bundestags-App)
+# AGENTS.md – Wahlkampf (gamifizierte Bundestags-App)
 
 Diese Datei ist der Einstiegspunkt für neue (KI-)Sessions. Sie fasst Vision, Entscheidungen, Architektur,
 Arbeitsweise und offenen Stand zusammen. Ausführlicher: `docs/PLAN.md` (Ursprungsplan), `docs/AGENT-BRIEFING.md`
@@ -8,7 +8,7 @@ Arbeitsweise und offenen Stand zusammen. Ausführlicher: `docs/PLAN.md` (Ursprun
 
 ## 1. Projekt in Kürze
 
-**„Plenum – Politik erleben“**: Web-App zur politischen Bildung für eine **politische Weiterbildungsakademie**.
+**„Wahlkampf – Politik erleben“** (Wortspiel: Wahl-*Kampf*): Web-App zur politischen Bildung für eine **politische Weiterbildungsakademie**.
 Kombination aus Wahl-O-Mat (Thesen → Übereinstimmung mit Parteien), virtuellem Rundgang durch einen stilisierten
 3D-Bundestag und Kahoot-artigem Gruppenmodus. Abschluss: humorvoller 3D-Arcade-Boxkampf der Kandidat:innen
 („Showdown“) als **Grand Reveal** vor der transparenten Auswertung.
@@ -59,7 +59,7 @@ pnpm test                # Vitest (126 Tests: Pakete, Server inkl. Socket-Integr
 pnpm typecheck           # tsc in allen Paketen
 pnpm e2e                 # Playwright (System-Chromium, baut & startet Server auf :3111; Solo + Gruppe)
 pnpm build && pnpm start # Produktion: Server liefert SPA + Socket.IO auf :3001
-docker build -t plenum . && docker run -p 3001:3001 plenum
+docker build -t wahlkampf . && docker run -p 3001:3001 wahlkampf
 pnpm tsx scripts/import-votes.ts --list [--search <text>]          # Abstimmungen auflisten
 pnpm tsx scripts/import-votes.ts --poll <id> --pack btw2025         # → content/imports/btw2025/
 ```
@@ -82,7 +82,7 @@ Headless nutzt SwiftShader (langsam, aber WebGL vorhanden). Animationen mit `mot
   TS-Quellen direkt (`main: src/index.ts`), Import per `@wk/<name>`.
 - Web: React 19, Vite 8, Tailwind v4 (Tokens in `apps/web/src/styles.css` → Klassen `bg-surface`, `text-muted`,
   `text-accent`, `ring-line`, `font-display`, `font-arcade` …), React Router 7 (`from 'react-router'`), Zustand 5,
-  `motion` (`motion/react`), selbst gehostete Fonts via `@fontsource` (Inter, Fraunces, Press Start 2P).
+  `motion` (`motion/react`), selbst gehostete Fonts via `@fontsource` (Inter, Anton als Plakat-Display, Press Start 2P).
 - 3D: `three` **~0.187 (gepinnt, wegen Peer-Dep von postprocessing)**, `@react-three/fiber` 9, `drei` 10,
   `@react-three/rapier` 2, `@react-three/postprocessing` 3. PixiJS 8 nur noch für den 2D-Showdown-Fallback.
 - Server: Node 24, Fastify 5, Socket.IO 4, `@fastify/static` 11, Build per esbuild.

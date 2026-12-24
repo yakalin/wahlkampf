@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Button, ButtonLink, Page } from '../ui';
 import { ConnectionBanner } from '../features/group-host/ConnectionBanner';
 import { PlayerBetween, PlayerIntro, PlayerLobby } from '../features/group-player/PlayerScreens';
@@ -201,9 +201,15 @@ export default function Play() {
     <Page bare>
       <ConnectionBanner />
       <div className="mx-auto min-h-dvh w-full max-w-lg px-4 py-5">
+        <Link
+          to="/"
+          className="mb-3 inline-flex items-baseline font-display text-lg uppercase leading-none tracking-wide text-ink"
+        >
+          Wahlkampf<span className="text-accent">.</span>
+        </Link>
         {showHeader && (
           <div className="mb-4 flex items-center justify-between gap-3 text-sm text-muted">
-            <span className="rounded-full bg-surface px-3 py-1 font-display font-semibold tracking-[0.15em] text-ink ring-1 ring-line">
+            <span className="rounded-md bg-surface-2 px-3 py-1 font-display text-base uppercase tracking-[0.15em] text-accent ring-1 ring-line">
               {session.code}
             </span>
             {self && <span className="truncate">Angemeldet als {self.nickname}</span>}

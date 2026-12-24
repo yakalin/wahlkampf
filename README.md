@@ -1,8 +1,10 @@
-# Plenum – Politik erleben
+# Wahlkampf – Politik erleben
 
-Interaktive, gamifizierte Web-App zur politischen Bildung: ein virtueller Rundgang durch einen
-stilisierten Bundestag mit filmischen Themen-Intros, Thesen, transparenter Übereinstimmungs-Auswertung,
-einem Gruppenmodus für Beamer + Smartphones und einem humorvollen Arcade-Showdown.
+> **Wahlkampf – Politik erleben** (Wortspiel: Wahl-*Kampf*): Interaktive, gamifizierte Web-App zur politischen
+> Bildung. Ein virtueller Rundgang durch einen stilisierten Bundestag mit filmischen Themen-Intros, Thesen,
+> transparenter Übereinstimmungs-Auswertung, einem Gruppenmodus für Beamer + Smartphones und einem humorvollen
+> Arcade-Showdown im Plenarsaal. Erscheinungsbild: Boxkampf-Plakat trifft Wahlplakat – Tinte, Papierweiß und
+> ein Signalgelb, keine Parteifarben.
 
 > Ein Orientierungsangebot – **keine Wahlempfehlung**.
 
@@ -20,7 +22,7 @@ pnpm dev            # baut Inhalte, startet Web (http://localhost:5173) + Server
 | `pnpm test` | Unit- und Integrationstests (Vitest) |
 | `pnpm typecheck` | TypeScript-Prüfung aller Pakete |
 | `pnpm build && pnpm start` | Produktions-Build, Server liefert SPA + Socket.IO auf :3001 |
-| `docker build -t plenum . && docker run -p 3001:3001 plenum` | Container |
+| `docker build -t wahlkampf . && docker run -p 3001:3001 wahlkampf` | Container |
 
 ## Struktur
 

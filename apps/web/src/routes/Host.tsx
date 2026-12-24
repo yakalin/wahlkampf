@@ -127,10 +127,10 @@ export default function Host() {
       )}
 
       {initialized && session && phase && phase.type !== 'lobby' && phase.type !== 'ended' && !ended && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 backdrop-blur-md">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-accent/50 bg-bg/95 backdrop-blur-md">
           <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-5 py-3 md:px-8">
             <div className="flex items-center gap-4 text-base text-muted">
-              <span className="font-display text-2xl font-semibold tracking-[0.15em] text-ink">
+              <span className="font-display text-2xl uppercase tracking-[0.14em] text-ink">
                 {session.code}
               </span>
               <span aria-live="polite">

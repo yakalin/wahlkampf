@@ -69,9 +69,12 @@ export default function Quellen() {
   return (
     <Page wide className="pb-16">
       <div className="mt-8">
-        <p className="text-sm uppercase tracking-widest text-muted">Transparenz</p>
-        <h1 className="mt-1 text-4xl">Quellen</h1>
-        <p className="mt-3 max-w-3xl text-muted">
+        <p className="inline-flex items-center gap-2.5 text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
+          <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
+          Transparenz · Belege
+        </p>
+        <h1 className="mt-2 text-5xl sm:text-6xl">Quellen</h1>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">
           Alle verwendeten Quellen mit Herausgeber, Abruf-/Prüfdatum und Link – dazu sämtliche
           Programmpositionen je These mit Stand (last_updated) sowie die hinterlegten Abstimmungen mit ihren
           Ergebnissen je Partei.

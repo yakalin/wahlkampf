@@ -133,25 +133,26 @@ export default function Hall() {
           data-world-block
           className="pointer-events-auto absolute inset-x-4 top-[3.25rem] flex flex-wrap items-start justify-between gap-3 sm:inset-x-6 sm:top-[3.5rem]"
         >
-          <div className="wk-glass rounded-2xl px-4 py-3 ring-1 ring-white/10">
+          <div className="wk-glass rounded-2xl px-4 py-3 pt-4 ring-1 ring-line">
+            <span aria-hidden="true" className="wk-tape mb-2.5 block h-1.5 w-14 rounded-[2px]" />
             <div className="flex items-center gap-3">
-              <TravelLink to="/" className="font-display text-lg font-semibold tracking-tight text-ink">
-                Plenum<span className="text-accent">.</span>
+              <TravelLink to="/" className="font-display text-lg uppercase tracking-wide text-ink">
+                Wahlkampf<span className="text-accent">.</span>
               </TravelLink>
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+              <span className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-accent">
                 Eingangshalle
               </span>
             </div>
-            <h1 className="mt-1 font-display text-xl font-semibold leading-tight text-ink sm:text-3xl">
+            <h1 className="mt-1 font-display text-xl font-normal uppercase leading-[0.98] tracking-wide text-ink sm:text-3xl">
               Wähle deinen Themenraum.
             </h1>
-            <p className="mt-1 hidden max-w-md text-xs leading-relaxed text-ink/75 sm:block sm:text-sm">
+            <p className="mt-1.5 hidden max-w-md text-xs leading-relaxed text-ink/80 sm:block sm:text-sm">
               Klicke eine leuchtende Tür im Saal an – oder nutze die Liste unten (Tastatur &
               Screenreader).
             </p>
           </div>
 
-          <div className="wk-glass min-w-[230px] rounded-2xl px-4 py-3 ring-1 ring-white/10">
+          <div className="wk-glass min-w-[230px] rounded-2xl px-4 py-3 ring-1 ring-line">
             <ProgressBar value={doneCount} max={total} label="Abgeschlossene Themenräume" />
             {suggestion && !allDone ? (
               <p className="mt-2 flex items-center gap-2 text-xs text-ink/80">
@@ -196,12 +197,12 @@ export default function Hall() {
             data-world-block
             className="pointer-events-auto absolute left-1/2 top-36 z-20 w-[min(92vw,760px)] -translate-x-1/2 sm:top-40"
           >
-            <div className="wk-glass-strong flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4 ring-1 ring-accent/40">
+            <div className="wk-glass-strong flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4 ring-1 ring-accent/50">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
-                  Rundgang vollständig
+                <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-accent">
+                  Rundgang vollständig · Ring frei
                 </p>
-                <p className="mt-1 text-sm text-ink/85">
+                <p className="mt-1 text-sm text-ink/90">
                   Alle Themenräume besucht – weiter in den Plenarsaal zum Showdown.
                 </p>
               </div>
@@ -222,7 +223,7 @@ export default function Hall() {
           <nav
             data-world-block
             aria-label="Themenräume"
-            className="pointer-events-auto wk-glass-strong mx-auto max-w-6xl rounded-2xl px-3 py-2.5 ring-1 ring-white/10"
+            className="pointer-events-auto wk-glass-strong mx-auto max-w-6xl rounded-2xl px-3 py-2.5 ring-1 ring-line"
           >
             <ul className="flex flex-wrap items-center justify-center gap-1.5">
               {ordered.map((t, i) => {
@@ -242,7 +243,7 @@ export default function Hall() {
                       style={
                         done
                           ? {
-                              background: `color-mix(in srgb, ${t.color} 26%, rgba(10,14,28,0.7))`,
+                              background: `color-mix(in srgb, ${t.color} 26%, rgba(20,17,13,0.78))`,
                               boxShadow: `0 0 22px -8px ${t.color}`,
                             }
                           : undefined
@@ -296,8 +297,11 @@ export default function Hall() {
 
         {/* Kopfbereich */}
         <header className="pt-4 sm:pt-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Eingangshalle</p>
-          <h1 className="mt-2 max-w-2xl font-display text-4xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-5xl">
+          <p className="inline-flex items-center gap-2.5 text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
+            <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
+            Eingangshalle
+          </p>
+          <h1 className="mt-2 max-w-2xl font-display text-4xl font-normal uppercase leading-[0.96] tracking-wide text-ink sm:text-6xl">
             Wähle deinen Themenraum.
           </h1>
           <p className="mt-3 max-w-2xl leading-relaxed text-muted">
@@ -307,7 +311,7 @@ export default function Hall() {
         </header>
 
         {/* Fortschritt */}
-        <div className="mt-6 flex flex-col gap-4 rounded-[var(--radius-card)] bg-surface p-4 ring-1 ring-line backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:p-5">
+        <div className="mt-6 flex flex-col gap-4 rounded-[var(--radius-card)] wk-card p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:p-5">
           <div className="sm:flex-1">
             <ProgressBar value={doneCount} max={total} label="Abgeschlossene Themenräume" />
           </div>
@@ -337,10 +341,10 @@ export default function Hall() {
 
         {/* Alle Räume fertig */}
         {allDone && (
-          <div className="mt-6 rounded-[var(--radius-card)] bg-accent/10 p-5 ring-1 ring-accent/35 sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div className="mt-6 rounded-[var(--radius-card)] wk-card p-5 ring-2 ring-accent/60 sm:flex sm:items-center sm:justify-between sm:gap-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
-                Rundgang vollständig
+              <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-accent">
+                Rundgang vollständig · Ring frei
               </p>
               <p className="mt-1.5 text-ink">
                 Du hast alle Themenräume besucht. Im Plenarsaal wartet der Showdown – danach geht es

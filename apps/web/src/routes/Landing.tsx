@@ -110,7 +110,7 @@ export default function Landing() {
       <section
         data-world-block
         className={cx(
-          'relative overflow-hidden pt-4 sm:pt-8 lg:pt-12',
+          'relative overflow-hidden pt-4 sm:pt-8 lg:pt-10',
           worldOn && 'flex min-h-[calc(100dvh-8rem)] flex-col justify-center pb-10 pt-2 sm:pt-4 lg:pt-4',
         )}
       >
@@ -126,11 +126,15 @@ export default function Landing() {
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-40 -top-32 -z-10 h-[520px] w-[520px] rounded-full bg-accent/10 blur-3xl"
+              className="wk-halftone pointer-events-none absolute -right-10 -top-10 -z-10 h-72 w-72 rotate-6 opacity-70"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -left-40 top-60 -z-10 h-[420px] w-[420px] rounded-full bg-sky/10 blur-3xl"
+              className="pointer-events-none absolute -right-32 -top-24 -z-10 h-[460px] w-[460px] rounded-full bg-accent/10 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-40 top-60 -z-10 h-[420px] w-[420px] rounded-full bg-accent/[0.05] blur-3xl"
             />
           </>
         )}
@@ -145,30 +149,36 @@ export default function Landing() {
             <motion.p
               {...fadeUp(0)}
               className={cx(
-                'inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent ring-1 backdrop-blur-sm',
-                worldOn ? 'bg-bg-2/70 ring-white/15' : 'bg-surface ring-line',
+                'inline-flex items-center gap-2.5 rounded-md border-2 px-3 py-1.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] backdrop-blur-sm',
+                worldOn
+                  ? 'border-accent/70 bg-bg/85 text-accent'
+                  : 'border-ink/25 bg-surface text-accent',
               )}
             >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--color-accent)]" />
-              Interaktiver Rundgang · {bundle.pack.title}
+              <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
+              Wahlkampf<span className="hidden sm:inline"> · Interaktiver Rundgang</span> ·{' '}
+              {bundle.pack.title}
             </motion.p>
 
             <motion.h1
               {...fadeUp(0.06)}
-              className="mt-5 font-display text-[2.6rem] font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl"
-              style={worldOn ? { textShadow: '0 2px 6px rgba(0,0,0,0.8), 0 10px 38px rgba(0,0,0,0.7)' } : undefined}
+              className="mt-4 font-display text-[2.5rem] font-normal uppercase leading-[0.94] tracking-wide text-ink sm:text-[3.7rem] lg:text-[4.05rem] xl:text-[4.35rem]"
+              style={
+                worldOn
+                  ? { textShadow: '0 2px 0 rgba(0,0,0,0.55), 0 10px 38px rgba(0,0,0,0.6)' }
+                  : undefined
+              }
             >
               Politik nicht nur lesen.
               <br />
-              <span className="text-accent">Politik erleben.</span>
+              <span className="wk-highlight mt-1.5 inline-block -rotate-[1.2deg] px-2 pb-0.5 pt-1 text-accent-ink sm:px-3">
+                Politik erleben.
+              </span>
             </motion.h1>
 
             <motion.p
               {...fadeUp(0.12)}
-              className={cx(
-                'mt-5 max-w-xl text-lg leading-relaxed',
-                worldOn ? 'text-ink/85' : 'text-muted',
-              )}
+              className={cx('mt-4 max-w-xl text-base leading-relaxed sm:text-lg', worldOn ? 'text-ink/90' : 'text-muted')}
               style={worldOn ? { textShadow: '0 1px 3px rgba(0,0,0,0.9), 0 5px 22px rgba(0,0,0,0.75)' } : undefined}
             >
               Ein virtueller Rundgang durch den Bundestag: In {total} Themenräumen schaust du dir
@@ -180,12 +190,12 @@ export default function Landing() {
             {hasProgress && (
               <motion.div
                 {...fadeUp(0.18)}
-                className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] bg-accent/10 p-4 ring-1 ring-accent/30 backdrop-blur-md"
+                className="mt-5 flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border-2 border-accent/60 bg-accent/10 p-4 backdrop-blur-md"
               >
                 <TravelButtonLink to={resumePath} size="lg">
                   Weitermachen <span aria-hidden="true">→</span>
                 </TravelButtonLink>
-                <p className="text-sm text-ink/80">
+                <p className="text-sm text-ink/85">
                   {allDone
                     ? 'Dein Rundgang ist vollständig – zur Auswertung.'
                     : suggestion
@@ -197,17 +207,19 @@ export default function Landing() {
             )}
 
             {/* Die zwei großen CTAs */}
-            <motion.div {...fadeUp(0.22)} className="mt-6 grid gap-4 sm:grid-cols-2">
+            <motion.div {...fadeUp(0.22)} className="mt-5 grid gap-4 sm:grid-cols-2">
               <div
                 className={cx(
-                  'flex h-full flex-col rounded-[var(--radius-card)] p-5 ring-1 backdrop-blur-md transition hover:ring-white/25',
-                  worldOn ? 'bg-bg-2/85 ring-white/12' : 'bg-surface ring-line',
+                  'relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] p-5 pt-6 sm:p-5 sm:pt-6 xl:p-6 xl:pt-6',
+                  worldOn ? 'wk-poster-panel' : 'wk-card',
                 )}
               >
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
-                  Solo-Rundgang
+                <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-1.5" />
+                <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-accent">Solo-Rundgang</p>
+                <p className="mt-1 font-display text-2xl uppercase leading-none tracking-wide text-ink">
+                  Ring frei.
                 </p>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
                   Ohne Anmeldung, jederzeit und in deinem Tempo. Deine Antworten bleiben lokal auf
                   diesem Gerät.
                 </p>
@@ -231,25 +243,35 @@ export default function Landing() {
                         aria-pressed={active}
                         onClick={() => setThesisSet(opt.set)}
                         className={cx(
-                          'rounded-2xl px-3 py-2.5 text-left ring-1 transition',
+                          'rounded-xl border-2 px-3 py-2.5 text-left transition',
                           active
-                            ? 'bg-accent/15 ring-accent/60'
-                            : 'bg-bg-2/60 ring-line hover:bg-white/5',
+                            ? 'border-accent-ink bg-accent text-accent-ink shadow-[3px_3px_0_0_var(--color-ink)]'
+                            : 'border-line bg-bg-2/70 hover:border-line-strong hover:bg-surface-2',
                         )}
                       >
-                        <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                        <span
+                          className={cx(
+                            'flex items-center gap-1.5 text-sm font-bold',
+                            active ? 'text-accent-ink' : 'text-ink',
+                          )}
+                        >
                           <span
                             aria-hidden="true"
                             className={cx(
                               'grid h-4 w-4 place-items-center rounded-full text-[9px]',
-                              active ? 'bg-accent text-accent-ink' : 'bg-white/10 text-transparent',
+                              active ? 'bg-accent-ink text-accent' : 'bg-white/10 text-transparent',
                             )}
                           >
                             ✓
                           </span>
                           {opt.title}
                         </span>
-                        <span className="mt-0.5 block whitespace-nowrap text-xs text-muted">
+                        <span
+                          className={cx(
+                            'mt-0.5 block whitespace-nowrap text-xs',
+                            active ? 'text-accent-ink/80' : 'text-muted',
+                          )}
+                        >
                           {opt.count} {opt.unit} · ~{opt.minutes} min
                         </span>
                       </button>
@@ -269,17 +291,21 @@ export default function Landing() {
 
               <div
                 className={cx(
-                  'flex h-full flex-col rounded-[var(--radius-card)] p-5 ring-1 backdrop-blur-md transition hover:ring-white/25',
-                  worldOn ? 'bg-bg-2/85 ring-white/12' : 'bg-surface ring-line',
+                  'relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] p-5 pt-6 sm:p-5 sm:pt-6 xl:p-6 xl:pt-6',
+                  worldOn ? 'wk-poster-panel' : 'wk-card',
                 )}
               >
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky">Gruppenspiel</p>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">
+                <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-1.5" />
+                <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-sky">Gruppenspiel</p>
+                <p className="mt-1 font-display text-2xl uppercase leading-none tracking-wide text-ink">
+                  Alle im Ring.
+                </p>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
                   Gemeinsam im Raum: Präsentation am Beamer, alle stimmen anonym auf dem
                   Smartphone ab.
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <TravelButtonLink to="/host" variant="secondary" className="w-full">
+                  <TravelButtonLink to="/host" variant="secondary" className="w-full whitespace-nowrap">
                     Host werden
                   </TravelButtonLink>
                   <TravelButtonLink to="/join" variant="secondary" className="w-full">
@@ -291,10 +317,8 @@ export default function Landing() {
 
             <motion.p
               {...fadeUp(0.28)}
-              className={cx(
-                'mt-4 text-xs leading-relaxed',
-                worldOn ? 'pl-24 text-ink/70' : 'text-muted',
-              )}
+              className={cx('mt-4 text-xs leading-relaxed', worldOn ? 'pl-24 text-ink/75' : 'text-muted')}
+              style={worldOn ? { textShadow: '0 1px 3px rgba(0,0,0,0.9)' } : undefined}
             >
               Keine Wahlempfehlung. Die Inhalte dienen der politischen Orientierung; deine Meinung
               wird nicht bewertet.
@@ -317,22 +341,30 @@ export default function Landing() {
                 aria-hidden="true"
                 className="absolute inset-10 -z-10 rounded-full bg-accent/15 blur-3xl"
               />
-              <motion.div
-                {...(reduced
-                  ? {}
-                  : {
-                      animate: { y: [0, -10, 0], rotate: [0, 0.5, 0] },
-                      transition: { duration: 10, repeat: Infinity, ease: 'easeInOut' as const },
-                    })}
-              >
-                <PlenaryDome className="h-auto w-full drop-shadow-[0_24px_60px_rgba(0,0,0,0.45)]" />
-              </motion.div>
+              <div className="wk-card relative rounded-[var(--radius-card)] p-4 pt-7 sm:p-6 sm:pt-8">
+                <span
+                  aria-hidden="true"
+                  className="wk-tape absolute -top-2.5 left-1/2 z-10 h-5 w-28 -translate-x-1/2 -rotate-2 rounded-[2px] shadow-[2px_2px_0_0_rgba(0,0,0,0.45)]"
+                />
+                <div aria-hidden="true" className="wk-halftone absolute inset-0 rounded-[var(--radius-card)] opacity-40" />
+                <motion.div
+                  className="relative"
+                  {...(reduced
+                    ? {}
+                    : {
+                        animate: { y: [0, -10, 0], rotate: [0, 0.5, 0] },
+                        transition: { duration: 10, repeat: Infinity, ease: 'easeInOut' as const },
+                      })}
+                >
+                  <PlenaryDome className="h-auto w-full drop-shadow-[0_24px_60px_rgba(0,0,0,0.45)]" />
+                </motion.div>
+              </div>
 
               <div className="mt-3 flex flex-wrap justify-center gap-2">
                 {[`${total} Themenräume`, 'Filmische Intros', 'Lokal gespeichert'].map((chip) => (
                   <span
                     key={chip}
-                    className="rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-muted ring-1 ring-line backdrop-blur-sm"
+                    className="rounded-md border border-line bg-surface px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted"
                   >
                     {chip}
                   </span>
@@ -347,31 +379,42 @@ export default function Landing() {
       <div
         data-world-block
         className={cx(
-          worldOn && 'mt-6 rounded-[2.2rem] bg-bg/80 p-5 ring-1 ring-white/10 backdrop-blur-xl sm:p-8',
+          worldOn && 'mt-6 rounded-[2rem] border-2 border-line bg-bg/85 p-5 backdrop-blur-xl sm:p-8',
         )}
       >
         {/* In 3 Schritten */}
         <section aria-labelledby="how-title" className={worldOn ? '' : 'mt-20'}>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">So funktioniert’s</p>
+          <p className="inline-flex items-center gap-2.5 text-[0.68rem] font-bold uppercase tracking-[0.2em] text-accent">
+            <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
+            So läuft dein Rundgang
+          </p>
           <h2
             id="how-title"
-            className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
+            className="mt-2 font-display text-3xl font-normal uppercase leading-[1.02] tracking-wide text-ink sm:text-4xl"
           >
-            In drei Schritten zum Ergebnis.
+            In drei Runden zum Ergebnis.
           </h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {STEPS.map((step, i) => (
               <motion.li key={step.title} {...stepMotion(i)} className="h-full">
                 <div
                   className={cx(
-                    'flex h-full flex-col rounded-[var(--radius-card)] p-6 ring-1 backdrop-blur-md',
-                    worldOn ? 'bg-bg-2/70 ring-white/10' : 'bg-surface ring-line',
+                    'relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] p-6 pt-7',
+                    worldOn ? 'wk-poster-panel' : 'wk-card',
                   )}
                 >
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-accent/15 font-display text-lg font-semibold text-accent ring-1 ring-accent/30">
-                    {i + 1}
-                  </span>
-                  <h3 className="mt-4 font-display text-xl font-semibold text-ink">{step.title}</h3>
+                  <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-1.5" />
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="font-display text-4xl leading-none text-accent" aria-hidden="true">
+                      0{i + 1}
+                    </span>
+                    <span className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-muted">
+                      Runde {i + 1}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-display text-xl uppercase leading-tight tracking-wide text-ink">
+                    {step.title}
+                  </h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{step.text}</p>
                 </div>
               </motion.li>
@@ -380,18 +423,27 @@ export default function Landing() {
         </section>
 
         {/* Keine Wahlempfehlung + Stand der Inhalte */}
-        <section className="mt-16 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-          <div role="note" className="rounded-[var(--radius-card)] bg-accent/10 p-6 ring-1 ring-accent/30">
-            <h2 className="font-display text-2xl font-semibold text-ink">Keine Wahlempfehlung</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{bundle.pack.disclaimer}</p>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
+        <section className="mt-16 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+          <div role="note" className="wk-sheet relative rounded-[var(--radius-card)] p-6 sm:p-7">
+            <span
+              aria-hidden="true"
+              className="wk-tape absolute -top-2.5 left-7 h-5 w-24 -rotate-2 rounded-[2px]"
+            />
+            <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-paper-ink/65">
+              Fair bleibt fair
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-normal uppercase leading-none tracking-wide text-paper-ink">
+              Keine Wahlempfehlung
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-paper-ink/85">{bundle.pack.disclaimer}</p>
+            <p className="mt-2 text-sm leading-relaxed text-paper-ink/85">
               Die Auswertung zeigt ausschließlich Übereinstimmungen mit dokumentierten Positionen aus
               Wahlprogrammen und namentlichen Abstimmungen. Sie ist keine Empfehlung, eine bestimmte
               Partei zu wählen.
             </p>
             <Link
               to="/methodik"
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-paper-ink underline decoration-2 underline-offset-4 transition hover:decoration-paper-ink/50"
             >
               So funktioniert die Auswertung <span aria-hidden="true">→</span>
             </Link>
@@ -399,25 +451,28 @@ export default function Landing() {
 
           <div
             className={cx(
-              'rounded-[var(--radius-card)] p-6 ring-1 backdrop-blur-md',
-              worldOn ? 'bg-bg-2/70 ring-white/10' : 'bg-surface ring-line',
+              'relative overflow-hidden rounded-[var(--radius-card)] p-6',
+              worldOn ? 'wk-poster-panel' : 'wk-card',
             )}
           >
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">Stand der Inhalte</p>
-            <p className="mt-2 font-display text-xl font-semibold text-ink">{bundle.pack.title}</p>
-            <p className="mt-1 text-sm text-muted">
+            <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-1.5" />
+            <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-muted">Stand der Inhalte</p>
+            <p className="mt-1.5 font-display text-2xl uppercase leading-none tracking-wide text-ink">
+              {bundle.pack.title}
+            </p>
+            <p className="mt-2 text-sm text-muted">
               Zuletzt aktualisiert:{' '}
               <time dateTime={bundle.pack.updated}>{formatDate(bundle.pack.updated)}</time>
             </p>
             <p className="mt-0.5 text-xs text-muted">{bundle.pack.election}</p>
             <nav aria-label="Weitere Informationen" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-              <Link to="/methodik" className="text-muted underline-offset-4 hover:text-ink hover:underline">
+              <Link to="/methodik" className="font-semibold text-accent underline-offset-4 hover:underline">
                 Methodik
               </Link>
-              <Link to="/quellen" className="text-muted underline-offset-4 hover:text-ink hover:underline">
+              <Link to="/quellen" className="font-semibold text-accent underline-offset-4 hover:underline">
                 Quellen
               </Link>
-              <Link to="/datenschutz" className="text-muted underline-offset-4 hover:text-ink hover:underline">
+              <Link to="/datenschutz" className="font-semibold text-accent underline-offset-4 hover:underline">
                 Datenschutz
               </Link>
             </nav>

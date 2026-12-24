@@ -471,7 +471,7 @@ const isMain = (() => {
 if (isMain) {
   createServer()
     .then((server) => {
-      console.log(`Plenum-Server läuft auf ${server.url}`);
+      console.log(`Wahlkampf-Server läuft auf ${server.url}`);
     })
     .catch((e) => {
       console.error('Server konnte nicht gestartet werden:', e);

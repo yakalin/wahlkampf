@@ -1,5 +1,5 @@
 /**
- * Geometrie- & Kamera-Layout der zusammenhängenden 3D-Welt („Plenum“).
+ * Geometrie- & Kamera-Layout der zusammenhängenden 3D-Welt („Wahlkampf“).
  *
  * Ein einziger Weltraum entlang eines Pfades:
  *   Vorplatz (z ≈ 32) → Portal → Eingangshalle (Halbkreis mit 5 Thementüren)

@@ -42,11 +42,11 @@ function ToggleRow({
         />
         <span
           aria-hidden="true"
-          className="h-7 w-12 rounded-full bg-surface-2 ring-1 ring-line transition peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+          className="h-7 w-12 rounded-full bg-bg-2 ring-1 ring-line-strong transition peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full bg-ink transition peer-checked:translate-x-5 peer-checked:bg-accent-ink"
+          className="pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full bg-muted transition peer-checked:translate-x-5 peer-checked:bg-accent-ink"
         />
       </span>
     </label>
@@ -109,11 +109,16 @@ export function HostSetup() {
   return (
     <div className="mx-auto max-w-5xl py-8">
       <header className="mb-8 text-center">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-accent">Gruppenmodus · Host</p>
-        <h1 className="text-4xl font-semibold md:text-5xl">Plenum-Session einrichten</h1>
-        <p className="mt-3 text-lg text-muted">
-          Du steuerst die Session auf diesem Bildschirm. Teilnehmende treten per Code oder QR-Code auf ihrem
-          Smartphone bei.
+        <p className="mb-2 inline-flex items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
+          <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
+          Gruppenmodus · Host · Ring frei
+        </p>
+        <h1 className="text-4xl font-normal uppercase leading-[0.96] tracking-wide md:text-5xl">
+          Wahlkampf-Session einrichten
+        </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted">
+          Du steuerst die Session auf diesem Bildschirm – vom ersten Gong bis zum Showdown. Teilnehmende treten
+          per Code oder QR-Code auf ihrem Smartphone bei.
         </p>
       </header>
 
@@ -343,7 +348,7 @@ export function HostSetup() {
           {creating ? 'Session wird erstellt …' : 'Session erstellen'}
         </Button>
         <p className="text-sm text-muted">
-          Inhalte: {bundle.pack.title} · Stand {bundle.pack.updated}
+          Inhalte: {bundle.pack.title} · Stand {bundle.pack.updated} · Keine Wahlempfehlung
         </p>
       </div>
     </div>
