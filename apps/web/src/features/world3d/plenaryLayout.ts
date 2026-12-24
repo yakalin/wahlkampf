@@ -3,13 +3,15 @@
  *
  * Der gemeinsame Saal (features/plenary3d) ist lokal um den Ring zentriert
  * (Ursprung = Ring-Mitte, -Z = Präsidium). In der Tour-Welt wird er so platziert und
- * gedreht, dass seine Seitentür (lokaler Winkel +50°, Radius 22) exakt am Ende des
- * Korridors (Welt x=34, z=-7.5) liegt – der Einzug erfolgt also durch die Seitentür.
+ * gedreht, dass sein freier Eingangsgang (PLENARY_ENTRANCE_ANGLE_DEG, Radius 22) exakt am
+ * Ende des Korridors (Welt x=34, z=Korridorachse) liegt – der Einzug erfolgt durch den
+ * freien Gang, nicht durch Sitzreihen oder Publikum.
  */
 import {
   PLENARY_BOARD_POSITION as LOCAL_BOARD_POSITION,
   PLENARY_BOARD_ROTATION_Y as LOCAL_BOARD_ROTATION_Y,
   PLENARY_BOARD_SIZE as LOCAL_BOARD_SIZE,
+  PLENARY_ENTRANCE_ANGLE_DEG,
   PLENARY_ENTRANCE_POSITION,
   PLENARY_ENTRANCE_TARGET,
   PLENARY_SEATS_CAMERA,
@@ -24,13 +26,14 @@ export interface PlenaryCameraPreset {
 }
 
 /** Weltposition des lokalen Ursprungs des Plenarsaals (= Ring-Mitte auf Bodenhöhe). */
-export const PLENARY_GROUP_ORIGIN: Vec3 = [56, 0, -7.5];
+export const PLENARY_GROUP_ORIGIN: Vec3 = [56, 0, -8];
 
 /**
  * Drehung des Plenarsaal-Gruppenobjekts um die Y-Achse.
- * Lokale Seitentür (+50° ab +Z) zeigt in Weltrichtung -X zum Korridor.
+ * Lokale Saalwinkel (ab +Z) werden um diesen Winkel gedreht; der freie Eingangsgang
+ * (PLENARY_ENTRANCE_ANGLE_DEG) zeigt dadurch exakt in Weltrichtung -X zum Korridor.
  */
-export const PLENARY_ROTATION_Y = (-140 * Math.PI) / 180;
+export const PLENARY_ROTATION_Y = -((90 + PLENARY_ENTRANCE_ANGLE_DEG) * Math.PI) / 180;
 
 /** Bodenhöhe des Plenarsaals (Weltkoordinaten). */
 export const PLENARY_FLOOR_Y = 0;
@@ -75,9 +78,13 @@ export const PLENARY_DOME_CENTER: Vec3 = [
 
 /** Kamerapresets je Plenarsaal-Ansicht (Weltkoordinaten, Blickziel). */
 export const PLENARY_CAMERA_PRESETS: Record<'arrival' | 'arena' | 'board' | 'seats', PlenaryCameraPreset> = {
-  /** Einzug: durch die Seitentür in den Saal, über die Sitzreihen zum Ring/Präsidium. */
+  /** Einzug: durch den freien Eingangsgang in den Saal, über die Sitzreihen zum Ring/Präsidium. */
   arrival: {
-    position: plenaryLocalToWorld([12.8, 6.2, 10.8]),
+    position: plenaryLocalToWorld([
+      16.2 * Math.sin((PLENARY_ENTRANCE_ANGLE_DEG * Math.PI) / 180),
+      6.2,
+      16.2 * Math.cos((PLENARY_ENTRANCE_ANGLE_DEG * Math.PI) / 180),
+    ]),
     target: plenaryLocalToWorld([0, 2.6, -6.5]),
   },
   /** Arena: Blick von der Besucherseite (Mittelgang) auf den Ring in der Saalmitte. */

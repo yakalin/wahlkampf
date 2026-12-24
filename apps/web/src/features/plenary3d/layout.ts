@@ -73,9 +73,20 @@ export const PLENARY_BOARD_ROTATION_Y = (PLENARY_BOARD_ANGLE_DEG * Math.PI) / 18
 export const PLENARY_BOARD_SIZE = { width: 7.6, height: 3.6 } as const;
 
 /** Seitentür für den Einzug (Winkel ab +Z, Grad, positive = +X-Seite). */
-export const PLENARY_ENTRANCE_ANGLE_DEG = 50;
+export const PLENARY_ENTRANCE_ANGLE_DEG = 67;
+/**
+ * Halbe Winkelbreite des freien Eingangsgangs um die Einzugstür (Grad).
+ * Durch den Gang werden Sitzreihen, Pulte, Tribünenboden und Publikum in diesem
+ * Sektor ausgespart, damit die Tür in einer freien Wand und die Kamerafahrt
+ * Korridor → Saal ohne Geometrie-Kontakt erfolgen kann.
+ */
+export const PLENARY_ENTRANCE_BAY_DEG = 7.0;
 /** Punkt unmittelbar innerhalb der Einzugstür (Bodenhöhe). */
-export const PLENARY_ENTRANCE_POSITION: Vec3 = [15.4, 0, 13.0];
+export const PLENARY_ENTRANCE_POSITION: Vec3 = [
+  20.2 * Math.sin((PLENARY_ENTRANCE_ANGLE_DEG * Math.PI) / 180),
+  0,
+  20.2 * Math.cos((PLENARY_ENTRANCE_ANGLE_DEG * Math.PI) / 180),
+];
 /** Blickrichtung beim Einzug in den Saal (zur Saalmitte). */
 export const PLENARY_ENTRANCE_TARGET: Vec3 = [0, 2.4, -8.0];
 

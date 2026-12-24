@@ -20,6 +20,8 @@ export type { SeatColoring } from './seating';
 import {
   PLENARY_BOARD_POSITION,
   PLENARY_BOARD_ROTATION_Y,
+  PLENARY_ENTRANCE_ANGLE_DEG,
+  PLENARY_ENTRANCE_BAY_DEG,
   PLENARY_FREE_RADIUS,
   PLENARY_PODIUM_POSITION,
   PLENARY_RING_RADIUS,
@@ -44,6 +46,32 @@ export interface PlenaryHallProps {
 const DEG = Math.PI / 180;
 const SEAT_ARC = PLENARY_SIZE.seatArcDeg * DEG;
 const PODIUM_TARGET: [number, number] = [0, PLENARY_PODIUM_POSITION[2]];
+/** Freier Eingangsgang (Sitzreihen, Pulte, Tribünenboden und Publikum ausgespart). */
+const ENTRANCE_ANGLE = PLENARY_ENTRANCE_ANGLE_DEG * DEG;
+const ENTRANCE_BAY = PLENARY_ENTRANCE_BAY_DEG * DEG;
+
+function inEntranceBay(a: number): boolean {
+  let diff = Math.abs(a - ENTRANCE_ANGLE);
+  if (diff > Math.PI) diff = Math.PI * 2 - diff;
+  return diff < ENTRANCE_BAY;
+}
+
+/** Ruft `cb` für die Teile von [a0, a1] außerhalb des Eingangsgangs auf (Reihenfolge bleibt). */
+function forEachArcOutsideBay(
+  a0: number,
+  a1: number,
+  cb: (from: number, to: number) => void,
+): void {
+  const lo = ENTRANCE_ANGLE - ENTRANCE_BAY;
+  const hi = ENTRANCE_ANGLE + ENTRANCE_BAY;
+  if (a1 <= a0) return;
+  if (a1 <= lo || a0 >= hi) {
+    cb(a0, a1);
+    return;
+  }
+  if (a0 < lo) cb(a0, Math.min(a1, lo));
+  if (a1 > hi) cb(Math.max(a0, hi), a1);
+}
 
 /* ------------------------------------------------------------------ */
 /* Sitzreihen-Konfiguration                                            */
@@ -132,6 +160,7 @@ function buildSeatData(high: boolean): SeatData {
         const step = span / n;
         for (let k = 0; k < n; k++) {
           const a = aLo + (k + 0.5) * step;
+          if (inEntranceBay(a)) continue;
           const x = seatR * Math.sin(a);
           const z = seatR * Math.cos(a);
           specs.push({
@@ -192,6 +221,7 @@ function buildSeatData(high: boolean): SeatData {
     const step = (2 * half) / n;
     for (let k = 0; k < n; k++) {
       const a = -half + (k + 0.5) * step;
+      if (inEntranceBay(a)) continue;
       const x = r * Math.sin(a);
       const z = r * Math.cos(a);
       specs.push({
@@ -286,46 +316,52 @@ function buildArchitecture(high: boolean): ArchGeom {
     const r1 = r0 + cfg.depth;
     const y = rowFloorY(cfg, i);
     const yPrev = i === 0 ? 0 : rowFloorY(cfg, i - 1);
-    terraces.addSector({
-      r0,
-      r1,
-      y0: yPrev,
-      y1: y,
-      a0: -SEAT_ARC,
-      a1: SEAT_ARC,
-      top: true,
-      inner: true,
-      bottom: false,
-      outer: false,
-      caps: true,
-    });
-    nosings.addSector({
-      r0: r0,
-      r1: r0 + 0.07,
-      y0: y,
-      y1: y + 0.012,
-      a0: -SEAT_ARC,
-      a1: SEAT_ARC,
-      top: true,
-      inner: false,
-      outer: false,
-      caps: false,
-    });
+    forEachArcOutsideBay(-SEAT_ARC, SEAT_ARC, (a0, a1) =>
+      terraces.addSector({
+        r0,
+        r1,
+        y0: yPrev,
+        y1: y,
+        a0,
+        a1,
+        top: true,
+        inner: true,
+        bottom: false,
+        outer: false,
+        caps: true,
+      }),
+    );
+    forEachArcOutsideBay(-SEAT_ARC, SEAT_ARC, (a0, a1) =>
+      nosings.addSector({
+        r0: r0,
+        r1: r0 + 0.07,
+        y0: y,
+        y1: y + 0.012,
+        a0,
+        a1,
+        top: true,
+        inner: false,
+        outer: false,
+        caps: false,
+      }),
+    );
   }
   const lastR = cfg.inner + cfg.rows * cfg.depth;
   const lastY = rowFloorY(cfg, cfg.rows - 1);
-  terraces.addSector({
-    r0: lastR - 0.02,
-    r1: lastR,
-    y0: 0,
-    y1: lastY,
-    a0: -SEAT_ARC,
-    a1: SEAT_ARC,
-    top: false,
-    inner: false,
-    outer: true,
-    caps: false,
-  });
+  forEachArcOutsideBay(-SEAT_ARC, SEAT_ARC, (a0, a1) =>
+    terraces.addSector({
+      r0: lastR - 0.02,
+      r1: lastR,
+      y0: 0,
+      y1: lastY,
+      a0,
+      a1,
+      top: false,
+      inner: false,
+      outer: true,
+      caps: false,
+    }),
+  );
 
   // Gang-Streifen (dunkler Teppich) über die Stufen
   for (let i = 0; i < cfg.rows; i++) {
@@ -336,18 +372,22 @@ function buildArchitecture(high: boolean): ArchGeom {
         if (aisle.centreDeg === 0 && sign === -1) continue;
         const aA = (aisle.centreDeg - aisle.halfDeg) * DEG * sign;
         const aB = (aisle.centreDeg + aisle.halfDeg) * DEG * sign;
-        aisles.addSector({
-          r0: rowBase + 0.02,
-          r1: rowBase + cfg.depth - 0.02,
-          y0: y,
-          y1: y + 0.016,
-          a0: Math.min(aA, aB),
-          a1: Math.max(aA, aB),
-          top: true,
-          inner: false,
-          outer: false,
-          caps: false,
-        });
+        const from = Math.min(aA, aB);
+        const to = Math.max(aA, aB);
+        forEachArcOutsideBay(from, to, (a0, a1) =>
+          aisles.addSector({
+            r0: rowBase + 0.02,
+            r1: rowBase + cfg.depth - 0.02,
+            y0: y,
+            y1: y + 0.016,
+            a0,
+            a1,
+            top: true,
+            inner: false,
+            outer: false,
+            caps: false,
+          }),
+        );
       }
     }
   }
@@ -365,31 +405,33 @@ function buildArchitecture(high: boolean): ArchGeom {
         const a0 = aA + margin;
         const a1 = aB - margin;
         if (a1 <= a0) continue;
-        desks.addSector({
-          r0: rowBase + 0.08,
-          r1: rowBase + 0.44,
-          y0: floorY + 0.7,
-          y1: floorY + 0.76,
-          a0,
-          a1,
-          top: true,
-          bottom: true,
-          inner: true,
-          outer: true,
-          caps: true,
-        });
-        panels.addSector({
-          r0: rowBase + 0.08,
-          r1: rowBase + 0.125,
-          y0: floorY + 0.38,
-          y1: floorY + 0.71,
-          a0,
-          a1,
-          top: true,
-          bottom: true,
-          inner: true,
-          outer: true,
-          caps: true,
+        forEachArcOutsideBay(a0, a1, (s0, s1) => {
+          desks.addSector({
+            r0: rowBase + 0.08,
+            r1: rowBase + 0.44,
+            y0: floorY + 0.7,
+            y1: floorY + 0.76,
+            a0: s0,
+            a1: s1,
+            top: true,
+            bottom: true,
+            inner: true,
+            outer: true,
+            caps: true,
+          });
+          panels.addSector({
+            r0: rowBase + 0.08,
+            r1: rowBase + 0.125,
+            y0: floorY + 0.38,
+            y1: floorY + 0.71,
+            a0: s0,
+            a1: s1,
+            top: true,
+            bottom: true,
+            inner: true,
+            outer: true,
+            caps: true,
+          });
         });
       }
     }
@@ -468,44 +510,50 @@ function buildArchitecture(high: boolean): ArchGeom {
   // Besuchertribünen: Geschossdecken, Brüstungen, Handläufe, Stützen
   const gIn = PLENARY_SIZE.galleryRadius;
   const gY = PLENARY_SIZE.galleryHeight;
-  stone.addSector({
-    r0: gIn,
-    r1: 22.0,
-    y0: gY - 0.2,
-    y1: gY,
-    a0: -GAL_ARC,
-    a1: GAL_ARC,
-    top: true,
-    bottom: true,
-    inner: true,
-    outer: false,
-    caps: true,
-  });
-  stone.addSector({
-    r0: gIn,
-    r1: gIn + 0.16,
-    y0: gY,
-    y1: gY + 0.57,
-    a0: -GAL_ARC,
-    a1: GAL_ARC,
-    top: true,
-    inner: true,
-    outer: true,
-    caps: true,
-  });
-  rails.addSector({
-    r0: gIn + 0.03,
-    r1: gIn + 0.13,
-    y0: gY + 1.17,
-    y1: gY + 1.24,
-    a0: -GAL_ARC,
-    a1: GAL_ARC,
-    top: true,
-    bottom: true,
-    inner: true,
-    outer: true,
-    caps: true,
-  });
+  forEachArcOutsideBay(-GAL_ARC, GAL_ARC, (a0, a1) =>
+    stone.addSector({
+      r0: gIn,
+      r1: 22.0,
+      y0: gY - 0.2,
+      y1: gY,
+      a0,
+      a1,
+      top: true,
+      bottom: true,
+      inner: true,
+      outer: false,
+      caps: true,
+    }),
+  );
+  forEachArcOutsideBay(-GAL_ARC, GAL_ARC, (a0, a1) =>
+    stone.addSector({
+      r0: gIn,
+      r1: gIn + 0.16,
+      y0: gY,
+      y1: gY + 0.57,
+      a0,
+      a1,
+      top: true,
+      inner: true,
+      outer: true,
+      caps: true,
+    }),
+  );
+  forEachArcOutsideBay(-GAL_ARC, GAL_ARC, (a0, a1) =>
+    rails.addSector({
+      r0: gIn + 0.03,
+      r1: gIn + 0.13,
+      y0: gY + 1.17,
+      y1: gY + 1.24,
+      a0,
+      a1,
+      top: true,
+      bottom: true,
+      inner: true,
+      outer: true,
+      caps: true,
+    }),
+  );
 
   const uIn = 20.4;
   const uY = PLENARY_SIZE.upperGalleryHeight;
@@ -549,6 +597,7 @@ function buildArchitecture(high: boolean): ArchGeom {
   });
 
   for (const ang of [-140, -105, -70, -35, 0, 35, 70, 105, 140]) {
+    if (inEntranceBay(ang * DEG)) continue;
     const [x, , z] = plenaryPolar(19.88, ang, 0);
     stone.addBox(x, (gY - 0.2) / 2, z, 0.32, gY - 0.2, 0.32, ang * DEG);
   }
@@ -994,7 +1043,11 @@ export const PlenaryHall = memo(function PlenaryHall({
   const skyRadius = wallR + 0.25;
   const skyStretch = domeHeight / skyRadius;
 
-  const doorAngles = [50, -50, 125, -125];
+  const doorAngles = [-50, 125, -125];
+  const galleryGlassArcs: ReadonlyArray<readonly [number, number]> = [
+    [-GAL_ARC, ENTRANCE_ANGLE - ENTRANCE_BAY],
+    [ENTRANCE_ANGLE + ENTRANCE_BAY, GAL_ARC],
+  ];
   const wallLights = useMemo(() => {
     const out: Array<{ x: number; y: number; h: number }> = [];
     for (let k = -5; k <= 5; k++) {
@@ -1174,30 +1227,32 @@ export const PlenaryHall = memo(function PlenaryHall({
         <meshStandardMaterial color="#d5dce6" roughness={0.42} metalness={0.3} />
       </mesh>
 
-      {/* Glasbrüstungen der Tribünen */}
-      <mesh position={[0, PLENARY_SIZE.galleryHeight + 0.87, 0]}>
-        <cylinderGeometry
-          args={[
-            PLENARY_SIZE.galleryRadius + 0.08,
-            PLENARY_SIZE.galleryRadius + 0.08,
-            0.6,
-            48,
-            1,
-            true,
-            -GAL_ARC,
-            GAL_ARC * 2,
-          ]}
-        />
-        <meshPhysicalMaterial
-          color="#cfe6ff"
-          transparent
-          opacity={0.22}
-          roughness={0.12}
-          metalness={0.05}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-        />
-      </mesh>
+      {/* Glasbrüstungen der Tribünen (untere Brüstung mit Lücke im Eingangsgang) */}
+      {galleryGlassArcs.map(([a0, a1], i) => (
+        <mesh key={`gal-glass-${i}`} position={[0, PLENARY_SIZE.galleryHeight + 0.87, 0]}>
+          <cylinderGeometry
+            args={[
+              PLENARY_SIZE.galleryRadius + 0.08,
+              PLENARY_SIZE.galleryRadius + 0.08,
+              0.6,
+              36,
+              1,
+              true,
+              a0,
+              a1 - a0,
+            ]}
+          />
+          <meshPhysicalMaterial
+            color="#cfe6ff"
+            transparent
+            opacity={0.22}
+            roughness={0.12}
+            metalness={0.05}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
       <mesh position={[0, PLENARY_SIZE.upperGalleryHeight + 0.8, 0]}>
         <cylinderGeometry args={[20.48, 20.48, 0.54, 40, 1, true, -UPPER_ARC, UPPER_ARC * 2]} />
         <meshPhysicalMaterial

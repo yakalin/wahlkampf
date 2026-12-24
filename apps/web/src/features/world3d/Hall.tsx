@@ -22,6 +22,19 @@ const DOOR_WIDTH = 3.2;
 const DOOR_HEIGHT = 4.9;
 const RAIL_RADIUS = 16.4;
 
+/* Plenarsaal-Portal in der gekrümmten Hallenwand: klare Öffnung = Türflügel,
+ * Rahmen füllt die Wandöffnung bündig in voller Wandstärke (leicht vorstehend). */
+const PORTAL_CLEAR_WIDTH = PLENARY_PORTAL_WIDTH;
+const PORTAL_CLEAR_HEIGHT = PLENARY_PORTAL_HEIGHT;
+const PORTAL_COLUMN = 0.46;
+const PORTAL_BEAM = 0.46;
+const PORTAL_DEPTH = 0.66;
+const PORTAL_OUTER_HALF = PORTAL_CLEAR_WIDTH / 2 + PORTAL_COLUMN;
+const PORTAL_OUTER_TOP = PORTAL_CLEAR_HEIGHT + PORTAL_BEAM;
+/** Wandenden ragen minimal in die Rahmenschenkel (in deren Tiefe verdeckt) – keine Fugen. */
+const PORTAL_WALL_OVERLAP = 0.06;
+const PORTAL_LINTEL_OVERLAP = 0.05;
+
 interface Opening {
   center: number;
   half: number;
@@ -31,7 +44,9 @@ interface Opening {
 
 function buildOpenings(count: number): Opening[] {
   const doorHalf = (Math.atan(DOOR_WIDTH / 2 / HALL_DOOR_RADIUS) * 180) / Math.PI + 0.2;
-  const portalHalf = (Math.atan(PLENARY_PORTAL_WIDTH / 2 / HALL_DOOR_RADIUS) * 180) / Math.PI + 0.3;
+  const portalHalf =
+    (Math.atan((PORTAL_OUTER_HALF - PORTAL_WALL_OVERLAP) / HALL_WALL_RADIUS) * 180) / Math.PI +
+    0.12;
   const doors: Opening[] = hallDoorAnglesDeg(count).map((center) => ({
     center,
     half: doorHalf,
@@ -41,7 +56,7 @@ function buildOpenings(count: number): Opening[] {
   const portal: Opening = {
     center: PLENARY_PORTAL_ANGLE_DEG,
     half: portalHalf,
-    height: PLENARY_PORTAL_HEIGHT + 0.2,
+    height: PORTAL_OUTER_TOP - PORTAL_LINTEL_OVERLAP,
     kind: 'portal',
   };
   return [...doors, portal].sort((a, b) => a.center - b.center);
@@ -343,34 +358,81 @@ function HallDoor({
 function PlenaryPortal({ onNavigate, open }: { onNavigate: (to: string) => void; open: boolean }) {
   const pos = useMemo(() => plenaryPortalPosition(), []);
   const rotation = (-PLENARY_PORTAL_ANGLE_DEG * Math.PI) / 180;
+  const colX = PORTAL_CLEAR_WIDTH / 2 + PORTAL_COLUMN / 2;
+  const gold = (
+    <meshStandardMaterial
+      color="#ffd43b"
+      emissive="#f5c542"
+      emissiveIntensity={0.45}
+      metalness={0.55}
+      roughness={0.35}
+    />
+  );
   return (
     <group position={pos} rotation={[0, rotation, 0]}>
-      {[-2.0, 2.0].map((x) => (
-        <mesh key={x} position={[x, (PLENARY_PORTAL_HEIGHT + 0.4) / 2, 0.06]}>
-          <boxGeometry args={[0.4, PLENARY_PORTAL_HEIGHT + 0.4, 0.6]} />
-          <meshStandardMaterial color="#ffd43b" emissive="#f5c542" emissiveIntensity={0.45} metalness={0.55} roughness={0.35} />
+      {/* Schwelle: schließt den Boden zwischen Halle und Korridor, bündig mit dem Hallenboden */}
+      <mesh position={[0, -0.035, 0]} receiveShadow>
+        <boxGeometry args={[4.9, 0.1, 1.7]} />
+        <meshStandardMaterial color="#e8cda0" roughness={0.78} metalness={0.05} />
+      </mesh>
+      {/* Rahmen: zwei Ständer + Sturz zwischen den Ständern, volle Wandstärke, leicht vorstehend */}
+      {[-colX, colX].map((x) => (
+        <mesh key={x} position={[x, PORTAL_OUTER_TOP / 2, 0]}>
+          <boxGeometry args={[PORTAL_COLUMN, PORTAL_OUTER_TOP, PORTAL_DEPTH]} />
+          {gold}
         </mesh>
       ))}
-      <mesh position={[0, PLENARY_PORTAL_HEIGHT + 0.22, 0.06]}>
-        <boxGeometry args={[4.4, 0.46, 0.6]} />
-        <meshStandardMaterial color="#ffd43b" emissive="#f5c542" emissiveIntensity={0.45} metalness={0.55} roughness={0.35} />
+      <mesh position={[0, PORTAL_CLEAR_HEIGHT + PORTAL_BEAM / 2, 0]}>
+        <boxGeometry args={[PORTAL_CLEAR_WIDTH, PORTAL_BEAM, PORTAL_DEPTH]} />
+        {gold}
       </mesh>
-      <mesh position={[0, PLENARY_PORTAL_HEIGHT / 2, 0.02]}>
-        <planeGeometry args={[PLENARY_PORTAL_WIDTH, PLENARY_PORTAL_HEIGHT]} />
-        <meshBasicMaterial color="#ffd88a" transparent opacity={0.6} depthWrite={false} side={2} toneMapped={false} />
+      {/* Licht im Durchgang (gedämpft, wenn die Flügel offen sind) */}
+      <mesh position={[0, PORTAL_CLEAR_HEIGHT / 2, 0.02]}>
+        <planeGeometry args={[PORTAL_CLEAR_WIDTH, PORTAL_CLEAR_HEIGHT]} />
+        <meshBasicMaterial
+          color="#ffd88a"
+          transparent
+          opacity={open ? 0.14 : 0.6}
+          depthWrite={false}
+          side={2}
+          toneMapped={false}
+        />
       </mesh>
-      <mesh position={[0, PLENARY_PORTAL_HEIGHT / 2, 0.035]}>
-        <planeGeometry args={[PLENARY_PORTAL_WIDTH * 0.8, PLENARY_PORTAL_HEIGHT * 0.9]} />
-        <meshBasicMaterial color="#fff0c8" transparent opacity={0.22} blending={2} depthWrite={false} toneMapped={false} />
+      <mesh position={[0, PORTAL_CLEAR_HEIGHT / 2, 0.035]}>
+        <planeGeometry args={[PORTAL_CLEAR_WIDTH * 0.8, PORTAL_CLEAR_HEIGHT * 0.9]} />
+        <meshBasicMaterial
+          color="#fff0c8"
+          transparent
+          opacity={open ? 0.06 : 0.22}
+          blending={2}
+          depthWrite={false}
+          toneMapped={false}
+        />
       </mesh>
-      <DoorLeaf open={open} color="#f5c542" x={-PLENARY_PORTAL_WIDTH / 2} side={-1} width={PLENARY_PORTAL_WIDTH / 2 - 0.03} height={PLENARY_PORTAL_HEIGHT - 0.04} />
-      <DoorLeaf open={open} color="#f5c542" x={PLENARY_PORTAL_WIDTH / 2} side={1} width={PLENARY_PORTAL_WIDTH / 2 - 0.03} height={PLENARY_PORTAL_HEIGHT - 0.04} />
-      <mesh position={[0, 6.25, 0.3]}>
-        <boxGeometry args={[4.4, 1.0, 0.18]} />
+      {/* Türflügel: passen exakt in die klare Öffnung, öffnen nach außen durch die Wandöffnung */}
+      <DoorLeaf
+        open={open}
+        color="#f5c542"
+        x={-PORTAL_CLEAR_WIDTH / 2}
+        side={-1}
+        width={PORTAL_CLEAR_WIDTH / 2}
+        height={PORTAL_CLEAR_HEIGHT - 0.02}
+      />
+      <DoorLeaf
+        open={open}
+        color="#f5c542"
+        x={PORTAL_CLEAR_WIDTH / 2}
+        side={1}
+        width={PORTAL_CLEAR_WIDTH / 2}
+        height={PORTAL_CLEAR_HEIGHT - 0.02}
+      />
+      {/* Schild auf der Wandfläche über dem Rahmen */}
+      <mesh position={[0, 6.27, 0.36]}>
+        <boxGeometry args={[4.6, 1.0, 0.16]} />
         <meshStandardMaterial color="#fffdf6" roughness={0.5} metalness={0.3} />
       </mesh>
       <Text
-        position={[0, 6.27, 0.41]}
+        position={[0, 6.29, 0.46]}
         font={FONT_FRAUNCES}
         fontSize={0.46}
         anchorX="center"

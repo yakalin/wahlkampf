@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import * as THREE from 'three';
 import { Text } from '@react-three/drei';
 import { PlenaryHall } from '../plenary3d/PlenaryHall';
 import {
@@ -14,6 +15,10 @@ import { FONT_FRAUNCES, FONT_INTER } from './Sky';
 import { useWorld } from './store';
 import { DoorLeaf } from './Hall';
 
+const CORRIDOR_INNER_HALF = 2.15;
+const CORRIDOR_WALL_CENTER = CORRIDOR_INNER_HALF + 0.15;
+const CORRIDOR_OUTER_HALF = CORRIDOR_WALL_CENTER + 0.15;
+
 function PlenaryCorridor() {
   const start = PLENARY_CORRIDOR_START_X;
   const end = PLENARY_CORRIDOR_END_X;
@@ -23,16 +28,16 @@ function PlenaryCorridor() {
   return (
     <group>
       <mesh position={[midX, -0.08, z]}>
-        <boxGeometry args={[len + 1, 0.16, 5.4]} />
+        <boxGeometry args={[len, 0.16, CORRIDOR_OUTER_HALF * 2]} />
         <meshStandardMaterial color="#1a2030" roughness={0.8} metalness={0.12} />
       </mesh>
       <mesh position={[midX, 6.3, z]}>
-        <boxGeometry args={[len + 1, 0.2, 5.7]} />
+        <boxGeometry args={[len, 0.2, CORRIDOR_OUTER_HALF * 2]} />
         <meshStandardMaterial color="#101624" roughness={0.9} />
       </mesh>
-      {[-2.72, 2.72].map((dz) => (
+      {[-CORRIDOR_WALL_CENTER, CORRIDOR_WALL_CENTER].map((dz) => (
         <mesh key={dz} position={[midX, 3.1, z + dz]}>
-          <boxGeometry args={[len + 1, 6.3, 0.3]} />
+          <boxGeometry args={[len, 6.3, 0.3]} />
           <meshStandardMaterial color="#1c2437" roughness={0.85} />
         </mesh>
       ))}
@@ -43,8 +48,8 @@ function PlenaryCorridor() {
         </mesh>
       ))}
       {[-1, 1].map((side) => (
-        <mesh key={side} position={[midX, 0.06, z + side * 2.52]}>
-          <boxGeometry args={[len, 0.07, 0.08]} />
+        <mesh key={side} position={[midX, 0.045, z + side * (CORRIDOR_INNER_HALF - 0.1)]}>
+          <boxGeometry args={[len - 0.2, 0.07, 0.08]} />
           <meshBasicMaterial color="#f5c542" transparent opacity={0.45} />
         </mesh>
       ))}
@@ -140,58 +145,63 @@ function PlenaryBoard() {
   );
 }
 
-/** Animierte Seitentür + Lichtschwelle am Korridorende (Einzug in den Plenarsaal). */
+const ENTRANCE_CLEAR_WIDTH = 4.2;
+const ENTRANCE_CLEAR_HEIGHT = 5.75;
+const ENTRANCE_COLUMN = 0.4;
+const ENTRANCE_BEAM = 0.45;
+const ENTRANCE_OUTER_TOP = ENTRANCE_CLEAR_HEIGHT + ENTRANCE_BEAM;
+const ENTRANCE_DEPTH = 0.5;
+
+/** Animierte Seitentür + Lichtschwelle am Korridorende (Einzug in den freien Eingangsgang). */
 function PlenaryEntrance({ open }: { open: boolean }) {
-  const width = 5.2;
-  const height = 5.5;
+  const width = ENTRANCE_CLEAR_WIDTH;
+  const height = ENTRANCE_CLEAR_HEIGHT;
+  const outerTop = ENTRANCE_OUTER_TOP;
   const x = PLENARY_CORRIDOR_END_X;
   const z = PLENARY_CORRIDOR_Z;
+  const colX = width / 2 + ENTRANCE_COLUMN / 2;
+  const gold = (
+    <meshStandardMaterial
+      color="#e8c16a"
+      emissive="#f5c542"
+      emissiveIntensity={0.4}
+      metalness={0.55}
+      roughness={0.35}
+    />
+  );
   return (
-    <group>
-      {/* Sanft leuchtende Schwelle, die die geschlossenen Halltüren dahinter verdeckt */}
-      <mesh position={[x + 0.24, height / 2, z]} rotation={[0, -Math.PI / 2, 0]}>
+    <group position={[x, 0, z]} rotation={[0, -Math.PI / 2, 0]}>
+      {/* Dunkle Lichtschwelle direkt hinter der Wand: verdeckt die Hallenwand (nur von innen
+          sichtbar, damit die offene Tür aus dem Korridor freie Sicht in den Saal lässt). */}
+      <mesh position={[0, height / 2, -0.1]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[width, height]} />
-        <meshBasicMaterial color="#5a462c" toneMapped />
+        <meshBasicMaterial color="#1a2030" toneMapped />
       </mesh>
-      <mesh position={[x + 0.22, height / 2 - 0.2, z]} rotation={[0, -Math.PI / 2, 0]}>
-        <planeGeometry args={[width * 0.62, height * 0.78]} />
+      <mesh position={[0, height / 2 - 0.15, -0.085]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[width * 0.72, height * 0.84]} />
         <meshBasicMaterial
           color="#ffe2ae"
           transparent
-          opacity={0.42}
-          blending={2}
+          opacity={0.3}
+          blending={THREE.AdditiveBlending}
           depthWrite={false}
           toneMapped
         />
       </mesh>
-      {/* Goldener Portalmantel */}
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[x - 0.02, height / 2, z + side * (width / 2 + 0.16)]}>
-          <boxGeometry args={[0.42, height + 0.3, 0.32]} />
-          <meshStandardMaterial
-            color="#e8c16a"
-            emissive="#f5c542"
-            emissiveIntensity={0.4}
-            metalness={0.55}
-            roughness={0.35}
-          />
+      {/* Goldener Portalmantel: Ständer + Sturz exakt in der Wandöffnung */}
+      {[-colX, colX].map((lx) => (
+        <mesh key={lx} position={[lx, outerTop / 2, 0]}>
+          <boxGeometry args={[ENTRANCE_COLUMN, outerTop, ENTRANCE_DEPTH]} />
+          {gold}
         </mesh>
       ))}
-      <mesh position={[x - 0.02, height + 0.14, z]}>
-        <boxGeometry args={[0.42, 0.34, width + 0.65]} />
-        <meshStandardMaterial
-          color="#e8c16a"
-          emissive="#f5c542"
-          emissiveIntensity={0.4}
-          metalness={0.55}
-          roughness={0.35}
-        />
+      <mesh position={[0, height + ENTRANCE_BEAM / 2, 0]}>
+        <boxGeometry args={[width, ENTRANCE_BEAM, ENTRANCE_DEPTH]} />
+        {gold}
       </mesh>
-      {/* Zwei Türflügel (öffnen sich, bevor die Kamera hindurchfährt) */}
-      <group position={[x, 0, z]} rotation={[0, -Math.PI / 2, 0]}>
-        <DoorLeaf open={open} color="#f5c542" x={-width / 2} side={-1} width={width / 2 - 0.04} height={height - 0.04} />
-        <DoorLeaf open={open} color="#f5c542" x={width / 2} side={1} width={width / 2 - 0.04} height={height - 0.04} />
-      </group>
+      {/* Zwei Türflügel (öffnen sich nach innen in den freien Gang, bevor die Kamera hindurchfährt) */}
+      <DoorLeaf open={open} color="#f5c542" x={-width / 2} side={-1} width={width / 2} height={height - 0.02} />
+      <DoorLeaf open={open} color="#f5c542" x={width / 2} side={1} width={width / 2} height={height - 0.02} />
     </group>
   );
 }

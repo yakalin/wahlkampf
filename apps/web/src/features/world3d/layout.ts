@@ -9,7 +9,11 @@
  * Szenen-Komponenten dieselben Positionen verwenden.
  */
 import type { Station } from './store';
-import { PLENARY_CAMERA_PRESETS, type Vec3 } from './plenaryLayout';
+import {
+  PLENARY_CAMERA_PRESETS,
+  PLENARY_GROUP_ORIGIN,
+  type Vec3,
+} from './plenaryLayout';
 
 export type { Vec3 };
 
@@ -39,9 +43,10 @@ export const PLENARY_PORTAL_ANGLE_DEG = 74;
 export const PLENARY_PORTAL_WIDTH = 3.6;
 export const PLENARY_PORTAL_HEIGHT = 5.2;
 /** Korridorlänge vom Hallenportal bis zum Plenarsaal. */
-export const PLENARY_CORRIDOR_START_X = 15.2;
+export const PLENARY_CORRIDOR_START_X = 16.55;
 export const PLENARY_CORRIDOR_END_X = 34;
-export const PLENARY_CORRIDOR_Z = -7.5;
+/** Korridorachse = Weltposition des Plenarsaal-Ursprungs (Tor liegt bei x=34, z=Korridorachse). */
+export const PLENARY_CORRIDOR_Z = PLENARY_GROUP_ORIGIN[2];
 
 /** Ganglänge vom Hallentor bis zum Raum. */
 export const ROOM_CORRIDOR_LENGTH = 24;
@@ -123,7 +128,11 @@ export function getDoorSlot(index: number, total: number): DoorSlot {
 
 export function plenaryPortalPosition(): Vec3 {
   const a = (PLENARY_PORTAL_ANGLE_DEG * Math.PI) / 180;
-  return [HALL_CENTER[0] + Math.sin(a) * HALL_DOOR_RADIUS, 0, HALL_CENTER[2] - Math.cos(a) * HALL_DOOR_RADIUS];
+  return [
+    HALL_CENTER[0] + Math.sin(a) * HALL_WALL_RADIUS,
+    0,
+    HALL_CENTER[2] - Math.cos(a) * HALL_WALL_RADIUS,
+  ];
 }
 
 export function roomCameraPreset(slot: DoorSlot): CameraPreset {
@@ -232,11 +241,12 @@ function routeFromHallToStation(station: Station, orderedTopicIds: string[]): Ve
     }
     case 'plenary': {
       const portal = plenaryPortalPosition();
+      const portalMidZ = hub[2] + (portal[2] - hub[2]) * 0.55;
       const base: Vec3[] = [
         hub,
-        [portal[0] * 0.55, 3.15, -5.4],
+        [portal[0] * 0.55, 3.15, portalMidZ],
         [portal[0], 3.15, portal[2]],
-        [19.5, 3.15, PLENARY_CORRIDOR_Z],
+        [PLENARY_CORRIDOR_START_X + 4.0, 3.15, PLENARY_CORRIDOR_Z],
         [27, 3.15, PLENARY_CORRIDOR_Z],
         [PLENARY_CORRIDOR_END_X, 3.15, PLENARY_CORRIDOR_Z],
       ];
@@ -322,13 +332,14 @@ export function buildTravelPath(
   // 2) Im Plenarsaalkorridor / Plenarsaal? → zurück durch das Seitenportal in die Halle.
   if (isInPlenaryRegion(currentPosition)) {
     const portal = plenaryPortalPosition();
+    const portalMidZ = hub[2] + (portal[2] - hub[2]) * 0.55;
     const base: Vec3[] = [
       currentPosition,
       [PLENARY_CORRIDOR_END_X, 3.15, PLENARY_CORRIDOR_Z],
       [27, 3.15, PLENARY_CORRIDOR_Z],
-      [19.5, 3.15, PLENARY_CORRIDOR_Z],
+      [PLENARY_CORRIDOR_START_X + 4.0, 3.15, PLENARY_CORRIDOR_Z],
       [portal[0], 3.15, portal[2]],
-      [portal[0] * 0.55, 3.15, -5.4],
+      [portal[0] * 0.55, 3.15, portalMidZ],
       hub,
       ...toRoute.slice(1),
     ];
