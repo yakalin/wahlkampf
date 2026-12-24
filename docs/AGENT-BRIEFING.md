@@ -146,3 +146,24 @@ Feedback des Auftraggebers zu Runde 4:
    (Gleichstand: alle Sieger stehen).
 
 Parallelbetrieb wie in Runde 4 (kein `pnpm build`/`e2e`/`start`, eigener Vite-Port, nur eigene Dateien, nicht committen).
+
+### Nachbesserung Runde 5 (Comic-3D & helle Overlays)
+
+Feedback des Auftraggebers nach dem ersten Comic-Redesign:
+1. **3D-Overlays hell**: Der Comic-Look kam fast nur im 2D-Modus an; Overlays über der 3D-Welt (Header,
+   Glas-Panels, Startseite, Tour, Räume, Auswertung) sind jetzt helle Comic-Papierpanels (Cremeweiß mit
+   Ben-Day-Raster, dicke Tinte-Kontur, harter Versatzschatten, dunkle Schrift, opak genug für Lesbarkeit).
+   Dunkle Token-Scopes (`styles.css`) bleiben nur für die Wahlkampf-Arena (`Showdown-Arena*`) und das
+   Intro-Kinopanel (`Filmische Einführung`).
+2. **Tageslicht-3D-Welt**: `Sky.tsx` liefert einen Pop-Art-Tageshimmel (Shader: kräftiges Blau, gelbe
+   Sonne, Wolkenbänder, Punktraster + Low-Poly-Wolken als InstancedMesh). `Entrance.tsx`, `Hall.tsx`,
+   `Room3D.tsx` (nur Farben/Licht) und `WorldCanvas.tsx` (Tone Mapping/Exposure/ClearColor) sind auf
+   warme Creme-, Korall-, Himmelblau-, Wiesen- und CMYK-Akzente umgestellt; Schatten/Beleuchtung bleiben
+   billig (keine neuen Postprocessing-Pässe), Kamera-/Routing-Logik unverändert.
+3. **Auswertungstexte neutral**: Hinweise zur Sitzverteilung sagen „Blöcke nach Übereinstimmung sortiert,
+   Blockgröße = Übereinstimmung“ (keine Links→rechts-Aussage mehr, da die Kamera über dem Rednerpult steht).
+4. **Doku**: Fontliste in `apps/web/public/assets/3d/CREDITS.md` aktualisiert (Bangers, Comic Neue,
+   Inter, Press Start 2P, Fraunces).
+
+Hinweis: `plenary3d/*` und `showdown3d/*` bleiben bei den Parallel-Agents; die hellen Panels funktionieren
+dort über die Tokens in `styles.css`/`world.css`.

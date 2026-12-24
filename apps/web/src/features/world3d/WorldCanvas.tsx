@@ -166,8 +166,11 @@ function WorldHost({
         },
         events: r3fEvents,
         onCreated: (state) => {
-          state.gl.toneMapping = THREE.ACESFilmicToneMapping;
-          state.gl.toneMappingExposure = 1.06;
+          // Tageslicht-Comic: neutrale Tonwertkurve, etwas hellere Belichtung, blauer Fallback-Himmel
+          state.gl.toneMapping = THREE.NeutralToneMapping;
+          state.gl.toneMappingExposure = 1.18;
+          state.gl.setClearColor('#58b6f5');
+          state.scene.background = new THREE.Color('#58b6f5');
           state.events.connect?.(wrap);
         },
       })

@@ -96,7 +96,7 @@ function WallSegment({ seg, alt }: { seg: Segment; alt: boolean }) {
       receiveShadow
     >
       <boxGeometry args={[width, height, 0.55]} />
-      <meshStandardMaterial color={alt ? '#b3aa97' : '#beb5a2'} roughness={0.88} metalness={0.02} />
+      <meshStandardMaterial color={alt ? '#fff2d6' : '#ffe6bd'} roughness={0.88} metalness={0.02} />
     </mesh>
   );
 }
@@ -138,7 +138,7 @@ export function DoorLeaf({
         <mesh>
           <boxGeometry args={[width, height, 0.1]} />
           <meshStandardMaterial
-            color="#141b2e"
+            color="#fff0d0"
             emissive={color}
             emissiveIntensity={0.32}
             metalness={0.35}
@@ -149,7 +149,7 @@ export function DoorLeaf({
         <mesh position={[0, 0.35, 0.056]}>
           <planeGeometry args={[width * 0.66, height * 0.62]} />
           <meshStandardMaterial
-            color="#0a1426"
+            color="#fff8e6"
             emissive={color}
             emissiveIntensity={0.5}
             roughness={0.25}
@@ -160,12 +160,12 @@ export function DoorLeaf({
         </mesh>
         <mesh position={[0, 0.35, 0.06]}>
           <boxGeometry args={[0.06, height * 0.62, 0.02]} />
-          <meshStandardMaterial color="#1f2a44" metalness={0.6} roughness={0.35} />
+          <meshStandardMaterial color="#3a2a20" metalness={0.6} roughness={0.35} />
         </mesh>
         {/* Griff */}
         <mesh position={[side === -1 ? width * 0.38 : -width * 0.38, -0.1, 0.1]}>
           <boxGeometry args={[0.07, 0.62, 0.08]} />
-          <meshStandardMaterial color="#e2c275" metalness={0.75} roughness={0.28} />
+          <meshStandardMaterial color="#ffd43b" metalness={0.75} roughness={0.28} />
         </mesh>
       </group>
     </group>
@@ -240,20 +240,20 @@ function HallDoor({
       {/* Sockel */}
       <mesh position={[0, 0.09, 0.2]}>
         <boxGeometry args={[3.9, 0.18, 0.9]} />
-        <meshStandardMaterial color="#3a3f4e" roughness={0.7} metalness={0.2} />
+        <meshStandardMaterial color="#d99a5e" roughness={0.7} metalness={0.2} />
       </mesh>
 
       {/* Leuchtendes Portal / offener Durchgang */}
       <mesh position={[0, DOOR_HEIGHT / 2, -0.02]}>
         <planeGeometry args={[DOOR_WIDTH, DOOR_HEIGHT]} />
-        <meshBasicMaterial color="#070c18" transparent opacity={0.82} depthWrite={false} side={2} />
+        <meshBasicMaterial color="#ffe9bf" transparent opacity={0.82} depthWrite={false} side={2} />
       </mesh>
       <mesh position={[0, DOOR_HEIGHT / 2, -0.01]}>
         <planeGeometry args={[DOOR_WIDTH, DOOR_HEIGHT]} />
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={open ? 0.55 : completed ? (hovered ? 0.85 : 0.62) : hovered ? 0.55 : 0.36}
+          opacity={open ? 0.34 : completed ? (hovered ? 0.58 : 0.44) : hovered ? 0.38 : 0.26}
           depthWrite={false}
           side={2}
           toneMapped={false}
@@ -264,7 +264,7 @@ function HallDoor({
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={hovered ? 0.55 : completed ? 0.38 : 0.18}
+          opacity={hovered ? 0.32 : completed ? 0.24 : 0.12}
           blending={2 /* THREE.AdditiveBlending */}
           depthWrite={false}
           side={2}
@@ -277,7 +277,7 @@ function HallDoor({
         <meshBasicMaterial
           color="#ffffff"
           transparent
-          opacity={hovered ? 0.22 : completed ? 0.14 : 0.06}
+          opacity={hovered ? 0.14 : completed ? 0.08 : 0.03}
           blending={2}
           depthWrite={false}
           toneMapped={false}
@@ -290,7 +290,7 @@ function HallDoor({
       {/* Schild mit Titel */}
       <mesh position={[0, 5.78, 0.28]}>
         <boxGeometry args={[3.85, 1.2, 0.18]} />
-        <meshStandardMaterial color="#0c1322" roughness={0.55} metalness={0.25} />
+        <meshStandardMaterial color="#fffdf6" roughness={0.55} metalness={0.25} />
       </mesh>
       <mesh position={[-1.78, 5.78, 0.38]}>
         <boxGeometry args={[0.08, 0.92, 0.05]} />
@@ -305,9 +305,9 @@ function HallDoor({
         textAlign="center"
         anchorX="center"
         anchorY="middle"
-        color={hovered ? '#ffffff' : '#eef3ff'}
+        color={hovered ? '#ffffff' : '#1a140e'}
         outlineWidth={0.006}
-        outlineColor="#05080f"
+        outlineColor="#fffdf6"
       >
         {topic.title}
       </Text>
@@ -348,12 +348,12 @@ function PlenaryPortal({ onNavigate, open }: { onNavigate: (to: string) => void;
       {[-2.0, 2.0].map((x) => (
         <mesh key={x} position={[x, (PLENARY_PORTAL_HEIGHT + 0.4) / 2, 0.06]}>
           <boxGeometry args={[0.4, PLENARY_PORTAL_HEIGHT + 0.4, 0.6]} />
-          <meshStandardMaterial color="#e8c16a" emissive="#f5c542" emissiveIntensity={0.45} metalness={0.55} roughness={0.35} />
+          <meshStandardMaterial color="#ffd43b" emissive="#f5c542" emissiveIntensity={0.45} metalness={0.55} roughness={0.35} />
         </mesh>
       ))}
       <mesh position={[0, PLENARY_PORTAL_HEIGHT + 0.22, 0.06]}>
         <boxGeometry args={[4.4, 0.46, 0.6]} />
-        <meshStandardMaterial color="#e8c16a" emissive="#f5c542" emissiveIntensity={0.45} metalness={0.55} roughness={0.35} />
+        <meshStandardMaterial color="#ffd43b" emissive="#f5c542" emissiveIntensity={0.45} metalness={0.55} roughness={0.35} />
       </mesh>
       <mesh position={[0, PLENARY_PORTAL_HEIGHT / 2, 0.02]}>
         <planeGeometry args={[PLENARY_PORTAL_WIDTH, PLENARY_PORTAL_HEIGHT]} />
@@ -367,7 +367,7 @@ function PlenaryPortal({ onNavigate, open }: { onNavigate: (to: string) => void;
       <DoorLeaf open={open} color="#f5c542" x={PLENARY_PORTAL_WIDTH / 2} side={1} width={PLENARY_PORTAL_WIDTH / 2 - 0.03} height={PLENARY_PORTAL_HEIGHT - 0.04} />
       <mesh position={[0, 6.25, 0.3]}>
         <boxGeometry args={[4.4, 1.0, 0.18]} />
-        <meshStandardMaterial color="#0c1322" roughness={0.5} metalness={0.3} />
+        <meshStandardMaterial color="#fffdf6" roughness={0.5} metalness={0.3} />
       </mesh>
       <Text
         position={[0, 6.27, 0.41]}
@@ -375,7 +375,7 @@ function PlenaryPortal({ onNavigate, open }: { onNavigate: (to: string) => void;
         fontSize={0.46}
         anchorX="center"
         anchorY="middle"
-        color="#ffe4a8"
+        color="#1a140e"
       >
         Plenarsaal
       </Text>
@@ -441,19 +441,19 @@ export const Hall = memo(function Hall({
       {/* Boden */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[HALL_CENTER[0], 0, HALL_CENTER[2]]} receiveShadow>
         <circleGeometry args={[16.3, 56]} />
-        <meshStandardMaterial color="#252a37" roughness={0.72} metalness={0.14} />
+        <meshStandardMaterial color="#f1d4a4" roughness={0.72} metalness={0.14} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -7.4]}>
         <circleGeometry args={[7.6, 48]} />
-        <meshStandardMaterial color="#2f3547" roughness={0.6} metalness={0.18} />
+        <meshStandardMaterial color="#ffe9c4" roughness={0.6} metalness={0.18} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -7.4]}>
         <ringGeometry args={[7.55, 7.72, 56]} />
-        <meshBasicMaterial color="#f5c542" transparent opacity={0.38} />
+        <meshBasicMaterial color="#ff5ca8" transparent opacity={0.55} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -7.4]}>
         <ringGeometry args={[3.6, 3.68, 48]} />
-        <meshBasicMaterial color="#cbd5e8" transparent opacity={0.2} />
+        <meshBasicMaterial color="#7a5a3a" transparent opacity={0.32} />
       </mesh>
 
       {/* Halbrunde Wand */}
@@ -464,27 +464,27 @@ export const Hall = memo(function Hall({
       {/* Rückwand mit Durchgang zum Vorplatz */}
       <mesh position={[-10.0, 4.9, 1.6]}>
         <boxGeometry args={[13.3, 9.8, 0.45]} />
-        <meshStandardMaterial color="#232938" roughness={0.85} />
+        <meshStandardMaterial color="#ffd9a0" roughness={0.85} />
       </mesh>
       <mesh position={[10.0, 4.9, 1.6]}>
         <boxGeometry args={[13.3, 9.8, 0.45]} />
-        <meshStandardMaterial color="#232938" roughness={0.85} />
+        <meshStandardMaterial color="#ffd9a0" roughness={0.85} />
       </mesh>
       <mesh position={[0, 8.2, 1.6]}>
         <boxGeometry args={[6.7, 3.2, 0.45]} />
-        <meshStandardMaterial color="#232938" roughness={0.85} />
+        <meshStandardMaterial color="#ffd9a0" roughness={0.85} />
       </mesh>
       {[-16.45, 16.45].map((x) => (
         <mesh key={x} position={[x, 4.9, -0.95]}>
           <boxGeometry args={[0.45, 9.8, 5.2]} />
-          <meshStandardMaterial color="#242a39" roughness={0.86} />
+          <meshStandardMaterial color="#f2bd80" roughness={0.86} />
         </mesh>
       ))}
 
       {/* Decke */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[HALL_CENTER[0], 9.8, HALL_CENTER[2]]}>
         <circleGeometry args={[16.35, 56]} />
-        <meshStandardMaterial color="#151a28" roughness={0.9} />
+        <meshStandardMaterial color="#9edcff" roughness={0.9} />
       </mesh>
 
       {/* Lichtschacht / Oculus */}
@@ -533,19 +533,19 @@ export const Hall = memo(function Hall({
           <group key={deg} position={[x, 0, z]}>
             <mesh position={[0, 4.15, 0]} castShadow={shadows}>
               <cylinderGeometry args={[0.36, 0.42, 8.3, 16]} />
-              <meshStandardMaterial color="#cfc6b4" roughness={0.78} />
+              <meshStandardMaterial color="#fffdf6" roughness={0.78} />
             </mesh>
             <mesh position={[0, 8.42, 0]}>
               <boxGeometry args={[1.1, 0.4, 1.1]} />
-              <meshStandardMaterial color="#c4bba9" roughness={0.8} />
+              <meshStandardMaterial color="#fff2d6" roughness={0.8} />
             </mesh>
             <mesh position={[0, 0.22, 0]}>
               <boxGeometry args={[1.05, 0.44, 1.05]} />
-              <meshStandardMaterial color="#aea594" roughness={0.82} />
+              <meshStandardMaterial color="#ffd9a0" roughness={0.82} />
             </mesh>
             <mesh position={[0, 0.9, 0]}>
               <cylinderGeometry args={[0.54, 0.48, 0.5, 16]} />
-              <meshStandardMaterial color="#c1b8a6" roughness={0.82} />
+              <meshStandardMaterial color="#ffe9bf" roughness={0.82} />
             </mesh>
           </group>
         );

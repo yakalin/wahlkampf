@@ -183,8 +183,7 @@ function RoomContent({ topic }: { topic: Topic }) {
         <div
           className={cx(
             'mb-4 flex flex-wrap items-center justify-between gap-3',
-            worldOn &&
-              'rounded-2xl bg-bg-2/65 px-4 py-2.5 ring-1 ring-white/10 backdrop-blur-md',
+            worldOn && 'wk-poster-panel rounded-2xl px-4 py-2.5',
           )}
         >
           <TravelLink
@@ -201,8 +200,7 @@ function RoomContent({ topic }: { topic: Topic }) {
         <div
           className={cx(
             'mb-5 flex items-center gap-3.5',
-            worldOn &&
-              'rounded-2xl bg-bg-2/60 px-4 py-3 ring-1 ring-white/10 backdrop-blur-md',
+            worldOn && 'wk-poster-panel rounded-2xl px-4 py-3',
           )}
         >
           <span
@@ -227,7 +225,8 @@ function RoomContent({ topic }: { topic: Topic }) {
         <ol
           className={cx(
             'mb-6 flex flex-wrap items-center gap-1.5 text-xs sm:gap-2',
-            worldOn && 'w-fit rounded-full bg-bg-2/55 px-3 py-2 ring-1 ring-white/10 backdrop-blur-md',
+            worldOn &&
+              'w-fit rounded-full border-2 border-ink bg-surface/95 px-3 py-2 shadow-[3px_3px_0_0_var(--color-ink)] backdrop-blur-sm',
           )}
           aria-label="Fortschritt im Raum"
         >
@@ -297,7 +296,7 @@ function RoomContent({ topic }: { topic: Topic }) {
 
           {phase === 'weight' && (
             <motion.div key="weight" {...phaseMotion}>
-              <section className="rounded-[var(--radius-card)] bg-bg-2/75 p-5 ring-1 ring-line backdrop-blur-md sm:p-7">
+              <section className="wk-card rounded-[var(--radius-card)] p-5 sm:p-7">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--topic)]">
                   Fast geschafft
                 </p>
@@ -314,7 +313,7 @@ function RoomContent({ topic }: { topic: Topic }) {
                   role="switch"
                   aria-checked={weighted}
                   onClick={() => toggleWeight(topic.id)}
-                  className="mt-6 flex w-full items-center justify-between gap-4 rounded-2xl bg-bg-2/60 px-5 py-4 text-left ring-1 ring-line transition hover:bg-white/5"
+                  className="mt-6 flex w-full items-center justify-between gap-4 rounded-xl border-2 border-ink/35 bg-surface-2 px-5 py-4 text-left transition hover:border-ink/70"
                   style={
                     weighted
                       ? {
@@ -335,7 +334,7 @@ function RoomContent({ topic }: { topic: Topic }) {
                   <span
                     aria-hidden="true"
                     className="relative h-7 w-12 shrink-0 rounded-full transition-colors"
-                    style={{ background: weighted ? 'var(--topic)' : 'rgba(255,255,255,0.16)' }}
+                    style={{ background: weighted ? 'var(--topic)' : 'rgba(26,20,14,0.18)' }}
                   >
                     <span
                       className={cx(

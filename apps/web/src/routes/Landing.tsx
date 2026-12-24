@@ -148,12 +148,7 @@ export default function Landing() {
           <div>
             <motion.p
               {...fadeUp(0)}
-              className={cx(
-                'inline-flex items-center gap-2.5 rounded-full border-2 px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] backdrop-blur-sm',
-                worldOn
-                  ? 'border-accent/80 bg-bg/85 text-accent'
-                  : 'border-ink bg-surface text-accent shadow-[2px_2px_0_0_var(--color-ink)]',
-              )}
+              className="inline-flex items-center gap-2.5 rounded-full border-2 border-ink bg-surface/95 px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-accent shadow-[2px_2px_0_0_var(--color-ink)] backdrop-blur-sm"
             >
               <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
               Wahlkampf<span className="hidden sm:inline"> · Interaktiver Rundgang</span> ·{' '}
@@ -163,11 +158,6 @@ export default function Landing() {
             <motion.h1
               {...fadeUp(0.06)}
               className="mt-4 font-display text-[2.5rem] font-normal uppercase leading-[0.94] tracking-wide text-ink sm:text-[3.7rem] lg:text-[4.05rem] xl:text-[4.35rem]"
-              style={
-                worldOn
-                  ? { textShadow: '0 2px 0 rgba(0,0,0,0.55), 0 10px 38px rgba(0,0,0,0.6)' }
-                  : undefined
-              }
             >
               Politik nicht nur lesen.
               <br />
@@ -178,8 +168,7 @@ export default function Landing() {
 
             <motion.p
               {...fadeUp(0.12)}
-              className={cx('mt-4 max-w-xl text-base leading-relaxed sm:text-lg', worldOn ? 'text-ink/90' : 'text-muted')}
-              style={worldOn ? { textShadow: '0 1px 3px rgba(0,0,0,0.9), 0 5px 22px rgba(0,0,0,0.75)' } : undefined}
+              className={cx('mt-4 max-w-xl text-base leading-relaxed sm:text-lg', worldOn ? 'text-ink/85' : 'text-muted')}
             >
               Ein virtueller Rundgang durch den Bundestag: In {total} Themenräumen schaust du dir
               kurze Einführungen an, beantwortest Wissensfragen und positionierst dich zu Thesen.
@@ -190,7 +179,7 @@ export default function Landing() {
             {hasProgress && (
               <motion.div
                 {...fadeUp(0.18)}
-                className="mt-5 flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border-2 border-accent/60 bg-accent/10 p-4 backdrop-blur-md"
+                className="mt-5 flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border-2 border-ink bg-surface/95 p-4 shadow-[4px_4px_0_0_var(--color-ink)] backdrop-blur-md"
               >
                 <TravelButtonLink to={resumePath} size="lg">
                   Weitermachen <span aria-hidden="true">→</span>
@@ -317,8 +306,7 @@ export default function Landing() {
 
             <motion.p
               {...fadeUp(0.28)}
-              className={cx('mt-4 text-xs leading-relaxed', worldOn ? 'pl-24 text-ink/75' : 'text-muted')}
-              style={worldOn ? { textShadow: '0 1px 3px rgba(0,0,0,0.9)' } : undefined}
+              className={cx('mt-4 text-xs leading-relaxed', worldOn ? 'pl-24 text-ink/80' : 'text-muted')}
             >
               Keine Wahlempfehlung. Die Inhalte dienen der politischen Orientierung; deine Meinung
               wird nicht bewertet.
@@ -375,12 +363,10 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Unterer Seitenbereich – über der 3D-Welt als dunkle Glasfläche lesbar */}
+      {/* Unterer Seitenbereich – über der 3D-Welt als helles Comic-Papierpanel */}
       <div
         data-world-block
-        className={cx(
-          worldOn && 'mt-6 rounded-[2rem] border-2 border-line bg-bg/85 p-5 backdrop-blur-xl sm:p-8',
-        )}
+        className={cx(worldOn && 'wk-poster-panel mt-6 rounded-[2rem] p-5 sm:p-8')}
       >
         {/* In 3 Schritten */}
         <section aria-labelledby="how-title" className={worldOn ? '' : 'mt-20'}>

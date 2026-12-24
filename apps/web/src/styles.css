@@ -5,12 +5,10 @@
  *
  * Helle Papier-/Cremefläche mit dezentem Ben-Day-Raster, dicke Tinte-Konturen,
  * harte Versatzschatten und ein ausgewogener CMYK-Pop-Akzent (Gelb, Cyan, Magenta).
- * `--color-accent` ist auf hellen Flächen ein sattes Beeren-Magenta (guter Kontrast
- * für Text/Links) und wird in dunklen Overlays über der 3D-Welt automatisch auf
- * Comic-Gelb umgestellt (siehe „Dunkle Flächen“) – so bleibt überall ausreichend
- * Kontrast. Keine Parteifarbe dominiert; Themenfarben kommen weiterhin nur aus dem
- * Content. Features verwenden diese Tokens (bg-surface, text-muted, text-accent,
- * ring-line, font-display, font-arcade …) statt eigener Hex-Werte.
+ * Auch die Overlays über der 3D-Welt sind helle Comic-Panels (Cremepapier, Punktraster,
+ * Tinte-Kontur, harter Versatzschatten). Dunkle Tokens bleiben nur dort, wo eine
+ * dunkle Szene es erzwingt (Wahlkampf-Arena-HUD, filmische Einführung/Kinopanel).
+ * Keine Parteifarbe dominiert; Themenfarben kommen weiterhin nur aus dem Content.
  */
 @theme {
   /* Papier & Flächen (hell, freundlich) */
@@ -126,21 +124,14 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Dunkle Flächen über der 3D-Welt & in dunklen Arenen                 */
+/* Dunkle Flächen – nur für dunkle Szenen (Arena-HUD, Kinopanel)        */
 /* ------------------------------------------------------------------ */
 
 /*
  * Innerhalb dieser Bereiche werden die Tokens auf eine dunkle Comic-Palette
- * umgestellt: helle Schrift, gelber Akzent. Dadurch bleiben alle nicht separat
- * gestalteten Overlays (Plenarsaal, Showdown-Arena, Host über 3D …) lesbar.
+ * umgestellt: helle Schrift, gelber Akzent. Alle hellen Overlays über der 3D-Welt
+ * (Header, Glas-Panels, Auswertung, Plakatflächen) nutzen dagegen die hellen Tokens.
  */
-html.wk-3d #main,
-html.wk-3d header,
-html.wk-3d footer,
-.wk-glass,
-.wk-glass-strong,
-.wk-poster-panel,
-.wk-3d-toggle,
 [aria-label='Showdown-Arena in 3D'],
 [aria-label='Showdown-Arena'],
 [aria-label='Filmische Einführung'] {
@@ -184,10 +175,6 @@ section[aria-labelledby^='thesis-statement'] {
 
 /* Auf dunklen Flächen keine weiße Aufhellung der Comic-Panels */
 :where(
-    html.wk-3d #main,
-    .wk-glass,
-    .wk-glass-strong,
-    .wk-poster-panel,
     [aria-label='Showdown-Arena in 3D'],
     [aria-label='Showdown-Arena'],
     [aria-label='Filmische Einführung']
@@ -229,13 +216,20 @@ section[aria-labelledby^='thesis-statement'] {
     box-shadow: 6px 6px 0 0 var(--color-ink);
   }
 
-  /* Dunkles Comic-Panel über der 3D-Szene */
+  /* Helles Comic-Papierpanel über der 3D-Szene (Cremeweiß, Punktraster, Tinte) */
   .wk-poster-panel {
-    background-color: rgb(26 20 14 / 0.93);
-    border: 2.5px solid #fff6e0;
-    box-shadow: 5px 5px 0 0 #ffd43b;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    color: var(--color-ink);
+    background-color: rgb(255 251 240 / 0.97);
+    background-image:
+      radial-gradient(rgb(26 20 14 / 0.09) 1px, transparent 1.35px),
+      linear-gradient(180deg, rgb(255 255 255 / 0.6), transparent 48%);
+    background-size:
+      10px 10px,
+      100% 100%;
+    border: 3px solid #1a140e;
+    box-shadow: 6px 6px 0 0 #1a140e;
+    backdrop-filter: blur(10px) saturate(1.04);
+    -webkit-backdrop-filter: blur(10px) saturate(1.04);
   }
 
   /* Heller Papierbogen: geklebtes Comic-Panel mit Tinte (setzt helle Tokens zurück) */

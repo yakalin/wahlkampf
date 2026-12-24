@@ -17,7 +17,16 @@ zuverlässig geparst, daher lokale TTF-Dateien.)
 | `fonts/DejaVuSerif-Bold.ttf` | DejaVu Serif Bold | DejaVu Fonts License (freie Software, auf Bitstream Vera License basierend) |
 
 Kopiert aus der lokalen DejaVu-Installation (`dejavu-fonts-2.37`). Die UI-Schriften der Seite
-(Inter, Fraunces, Press Start 2P) kommen weiterhin über `@fontsource` aus dem App-Bundle.
+kommen weiterhin über `@fontsource` aus dem App-Bundle: **Bangers** (Comic-Display), **Comic Neue**
+(Fließtext, 400/700), **Press Start 2P** (Arcade-Effekte), **Inter** (Fallback/3D-Vorschauen) sowie
+**Fraunces** (nur noch für die Victory-Vorschau). `@fontsource/anton` wurde mit dem Comic-Redesign
+entfernt.
+
+## Tageslicht-Comic-Himmel (`features/world3d/Sky.tsx`)
+
+Der Tageshimmel, das Ben-Day-Punktraster, die gestuften Wolkenbänder und die Low-Poly-Wolken sind
+vollständig prozedural (Shader + InstancedMesh, keine Texturen, keine externen Assets). Der Vorplatz
+nutzt weiterhin DejaVu-TTFs für die 3D-Beschilderung.
 
 ## Plenarsaal (`features/plenary3d`)
 

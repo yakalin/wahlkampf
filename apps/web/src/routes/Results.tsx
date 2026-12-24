@@ -352,8 +352,8 @@ export default function Results() {
             {selectedTopic
               ? `Ausgewählt: ${selectedTopic.title} – nur beantwortete Thesen aus diesem Raum.`
               : 'Ausgewählt: Gesamt – alle beantworteten Thesen.'}{' '}
-            Blockgröße = Übereinstimmung (normiert), Blöcke absteigend nach Übereinstimmung
-            sortiert. Keine Wahlempfehlung, keine Sitzprognose.
+            Blöcke nach Übereinstimmung sortiert, Blockgröße = Übereinstimmung (normiert). Keine
+            Wahlempfehlung, keine Sitzprognose.
           </p>
         </div>
       </div>
@@ -426,8 +426,8 @@ export default function Results() {
           <SeatLegend items={legendItems} />
         </div>
         <p className="mt-3 text-xs text-muted">
-          Die Blöcke sind absteigend nach Übereinstimmung sortiert (größter Block zuerst). Die
-          Blockgröße ist auf 100 % normiert und keine Sitzprognose oder Wahlempfehlung.
+          Die Blöcke sind nach Übereinstimmung sortiert; die Blockgröße entspricht der
+          Übereinstimmung (auf 100 % normiert) und ist keine Sitzprognose oder Wahlempfehlung.
         </p>
       </Card>
 

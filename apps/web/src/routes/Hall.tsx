@@ -133,11 +133,11 @@ export default function Hall() {
           data-world-block
           className="pointer-events-auto absolute inset-x-4 top-[3.25rem] flex flex-wrap items-start justify-between gap-3 sm:inset-x-6 sm:top-[3.5rem]"
         >
-          <div className="wk-glass rounded-2xl px-4 py-3 pt-4 ring-1 ring-line">
+          <div className="wk-glass rounded-2xl px-4 py-3 pt-4">
             <span aria-hidden="true" className="wk-tape mb-2.5 block h-1.5 w-14 rounded-[2px]" />
             <div className="flex items-center gap-3">
               <TravelLink to="/" className="font-display text-lg uppercase tracking-wide text-ink">
-                Wahlkampf<span className="text-accent">.</span>
+                Wahlkampf<span className="text-accent">!</span>
               </TravelLink>
               <span className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-accent">
                 Eingangshalle
@@ -152,7 +152,7 @@ export default function Hall() {
             </p>
           </div>
 
-          <div className="wk-glass min-w-[230px] rounded-2xl px-4 py-3 ring-1 ring-line">
+          <div className="wk-glass min-w-[230px] rounded-2xl px-4 py-3">
             <ProgressBar value={doneCount} max={total} label="Abgeschlossene Themenräume" />
             {suggestion && !allDone ? (
               <p className="mt-2 flex items-center gap-2 text-xs text-ink/80">
@@ -178,7 +178,7 @@ export default function Hall() {
                 ref={triggerRef}
                 type="button"
                 onClick={() => setConfirming(true)}
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.7rem] font-semibold text-muted ring-1 ring-line transition hover:bg-white/5 hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink/40 bg-surface px-2.5 py-1 text-[0.7rem] font-semibold text-muted transition hover:border-ink hover:text-ink"
               >
                 Daten löschen
               </button>
@@ -197,7 +197,7 @@ export default function Hall() {
             data-world-block
             className="pointer-events-auto absolute left-1/2 top-36 z-20 w-[min(92vw,760px)] -translate-x-1/2 sm:top-40"
           >
-            <div className="wk-glass-strong flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4 ring-1 ring-accent/50">
+            <div className="wk-glass-strong flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4">
               <div>
                 <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-accent">
                   Rundgang vollständig · Ring frei
@@ -223,7 +223,7 @@ export default function Hall() {
           <nav
             data-world-block
             aria-label="Themenräume"
-            className="pointer-events-auto wk-glass-strong mx-auto max-w-6xl rounded-2xl px-3 py-2.5 ring-1 ring-line"
+            className="pointer-events-auto wk-glass-strong mx-auto max-w-6xl rounded-2xl px-3 py-2.5"
           >
             <ul className="flex flex-wrap items-center justify-center gap-1.5">
               {ordered.map((t, i) => {
@@ -238,13 +238,13 @@ export default function Hall() {
                       className={cx(
                         'group inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[0.8rem] font-semibold transition',
                         done ? 'text-ink' : 'text-ink/85 hover:text-ink',
-                        isSuggested ? 'ring-2 ring-accent/70' : 'ring-1 ring-white/12 hover:bg-white/10',
+                        isSuggested ? 'ring-2 ring-accent' : 'ring-1 ring-line hover:bg-surface-2',
                       )}
                       style={
                         done
                           ? {
-                              background: `color-mix(in srgb, ${t.color} 26%, rgba(20,17,13,0.78))`,
-                              boxShadow: `0 0 22px -8px ${t.color}`,
+                              background: `color-mix(in srgb, ${t.color} 24%, #fffaf0)`,
+                              boxShadow: '2px 2px 0 0 var(--color-ink)',
                             }
                           : undefined
                       }
