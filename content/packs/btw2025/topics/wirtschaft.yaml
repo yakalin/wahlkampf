@@ -83,10 +83,10 @@ next_topics:
 hotspots:
   - prop: "chart"
     label: "Balkendiagramm"
-    scene: 2
+    scene: 3
   - prop: "coins"
     label: "Münzstapel"
     scene: 4
   - prop: "euro"
     label: "Euro-Münze"
-    scene: 3
+    scene: 2

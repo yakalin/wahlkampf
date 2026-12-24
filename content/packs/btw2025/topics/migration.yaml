@@ -76,10 +76,10 @@ next_topics:
 hotspots:
   - prop: "globe"
     label: "Weltkugel"
-    scene: 3
+    scene: 1
   - prop: "suitcase"
     label: "Koffer"
     scene: 2
   - prop: "board"
     label: "Wegweiser"
-    scene: 1
+    scene: 4

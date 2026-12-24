@@ -76,10 +76,7 @@ next_topics:
 hotspots:
   - prop: "servers"
     label: "Serverrack"
-    scene: 2
+    scene: 1
   - prop: "monitor"
     label: "Bildschirm"
-    scene: 3
-  - prop: "coffee"
-    label: "Kaffeetasse"
-    scene: 1
+    scene: 2

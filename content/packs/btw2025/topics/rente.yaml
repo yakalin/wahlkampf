@@ -88,7 +88,7 @@ hotspots:
     scene: 2
   - prop: "stairs"
     label: "Generationentreppe"
-    scene: 3
+    scene: 1
   - prop: "piggy"
     label: "Sparschwein"
     scene: 4

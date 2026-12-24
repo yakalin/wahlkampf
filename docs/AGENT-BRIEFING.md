@@ -202,3 +202,22 @@ Feedback des Auftraggebers zu Runde 6:
    anders sicherstellen).
 
 Parallelbetrieb wie zuvor.
+
+---
+
+## Runde 8
+
+Feedback des Auftraggebers zu Runde 7:
+1. **K.O.-Flüge** gehen teils in andere Objekte hinein (Figuren, Ringpfosten, Seile, Requisiten, Saalgeometrie) → fixen.
+2. **Raum-Hauptelement** zu klein, Text zu klein → so groß wie möglich. Darf anfangs (Einstieg/Kontext-Szenen) die
+   Requisiten überdecken und bei Szenen mit Requisite kompakter werden bzw. zur Seite gehen, damit die Kamera die
+   Requisite zeigen kann.
+3. **Hotspot-Zuordnung** inhaltlich korrigiert (vom Hauptagenten, nur YAML): Wirtschaft Balkendiagramm→Inflations-
+   Chart, Euro-Münze→BIP; Migration Weltkugel→Einstieg „Einwanderungsland“, Wegweiser→„strengerer oder offenerer
+   Kurs“; Rente Generationentreppe→„Gesellschaft altert“; Digitales Serverrack→„schnelles Internet“,
+   Bildschirm→DigitalPakt, Kaffeetasse entfernt.
+4. **Karikaturen ähnlicher an den echten Personen** (respektvoll, wiedererkennbar): Merz mit seiner typischen
+   Frisur (hohe Stirn/zurückweichender Haaransatz mit markanter Strähne/„Insel“ vorn), Weidel bleibt **dunkelbraun**
+   (Entscheidung Auftraggeber) mit glatt zurückgebundenem Haar, usw.
+
+Parallelbetrieb wie zuvor.
