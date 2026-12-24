@@ -184,3 +184,21 @@ Feedback des Auftraggebers zu Runde 5:
 
 Parallelbetrieb wie in Runde 4/5 (kein `pnpm build`/`e2e`/`start`, eigener Vite-Port, nur eigene Dateien,
 nicht committen, Prozesse per PID beenden – nie `pkill -f`/`pgrep -f` mit Mustern, die die eigene Shell treffen).
+
+---
+
+## Runde 7
+
+Feedback des Auftraggebers zu Runde 6:
+1. **Geführter Raum statt Klicken**: Hotspots sind cool, aber man soll automatisch durch den Raum geführt werden
+   (Kamera fährt passend zur Intro-Szene/Phase zu den Requisiten, Infos erscheinen dort), ohne klicken zu müssen.
+   **Hauptinfos wieder in der Mitte** (nicht nur in der rechten Seitenspalte), abgestimmt mit Raum und Requisiten –
+   gute UI/UX.
+2. **Mehr Action im Kampf**: Roundhouse-Kick, Backflips, Uppercuts u. v. m.; Getroffene fliegen dramatisch in
+   Zeitlupe zu Boden. „Gib alles!“ (Ausgang weiterhin nur aus der Timeline, Gleichbehandlung, Slapstick, kein Blut.)
+3. **Halle**: Die Drehung der Kamera in der Eingangshalle (Weg Halle → Raum / Raum → Halle) ist zu schnell → so
+   verlangsamen, dass man als Mensch mitkommt.
+4. **Startseite**: Der weiße/helle Verlauf auf der linken Bildschirmhälfte wirkt komisch → entfernen (Lesbarkeit
+   anders sicherstellen).
+
+Parallelbetrieb wie zuvor.
