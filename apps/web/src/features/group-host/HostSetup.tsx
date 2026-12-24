@@ -107,7 +107,7 @@ export function HostSetup() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl py-8">
+    <div data-world-block className="mx-auto max-w-5xl py-8">
       <header className="mb-8 text-center">
         <p className="mb-2 inline-flex items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
           <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
