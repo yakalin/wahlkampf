@@ -206,7 +206,16 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ---
 
-## 8. Stand (Runde 6) & offene Punkte
+## 8. Stand (Runde 7) & offene Punkte
+
+Runde 7 (erledigt): Geführter Themenraum (Kamera fährt je Intro-Szene zur Requisite, Hauptinfo unten-mittig mit
+Zipfel, Kapitel-Chips statt Entdecken-Leiste, `useRoomSync.ts`); Hallenfahrt mit Geschwindigkeitsprofil + max.
+70°/s Drehung (`CameraRig.planTravel`); Startseite ohne weißen Verlauf (Comic-Cover-Bänder `.wk-cover-title`);
+Kampf: 13 Moves (`SHOWDOWN_BASE_MOVES` + `SHOWDOWN_BIG_MOVES`: Roundhouse, Backflip-Kick, Flying Knee, Spinning
+Backfist, Dropkick, Superman Punch, Suplex), Backflip-Ausweichen, Taunt-Events, faire Verteilung großer Moves
+(Test), Zeitlupen-K.O. mit Orbit/Speedlines/Staub; Vorschau `/move-preview.html?move=…&ko=1`.
+Offen: 1366×768 Panel im Raum recht groß; Hotspot-Szenen-Zuordnung teils inhaltlich schief (YAML); K.O.-Kamera
+gelegentlich durch Ringseile; Hardware-Test.
 
 Runde 6 (erledigt): Raumübergänge ohne Himmel-Blank (Halle als Brückenzone, `compileAsync` + `readyStationKey`,
 Warmlauf-Frame, Comic-Wipe `.wk-travel-cover`); Kampf-Separation aus Körpermaßen (`fighterMetrics`,
