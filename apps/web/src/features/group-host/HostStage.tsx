@@ -8,6 +8,19 @@ import { HostReveal } from './HostReveal';
 import { HostShowdown } from './HostShowdown';
 import { HostSummary } from './HostSummary';
 import { HostThesis } from './HostThesis';
+import { HostWorldStage, type HostRoomPhase } from './world/HostWorldStage';
+import { useWorld } from '../world3d/store';
+
+function isHostRoomPhase(phase: Phase): phase is HostRoomPhase {
+  return (
+    phase.type === 'intro' ||
+    phase.type === 'quiz' ||
+    phase.type === 'quiz-reveal' ||
+    phase.type === 'thesis' ||
+    phase.type === 'reveal' ||
+    phase.type === 'discussion'
+  );
+}
 
 function phaseKey(phase: Phase): string {
   switch (phase.type) {
@@ -50,9 +63,16 @@ export function HostStage({
   aggregate: HostAggregate | null;
 }) {
   const reduced = useReducedMotion() ?? false;
+  const worldOn = useWorld((s) => s.enabled);
   const phase = session.phase;
 
   if (phase.type === 'lobby' || phase.type === 'ended') return null;
+
+  // Runde 10: Bei aktiver 3D-Welt laufen die Themenraum-Phasen als Comic-Panels über
+  // dem 3D-Raum (Portal, Struktur wie im Solo-Raum). Showdown/Summary bleiben hier.
+  if (worldOn && isHostRoomPhase(phase)) {
+    return <HostWorldStage session={session} aggregate={aggregate} phase={phase} />;
+  }
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -68,7 +88,9 @@ export function HostStage({
           <HostQuiz phase={phase} session={session} aggregate={aggregate} />
         )}
         {phase.type === 'thesis' && <HostThesis phase={phase} session={session} />}
-        {phase.type === 'reveal' && <HostReveal phase={phase} session={session} aggregate={aggregate} />}
+        {phase.type === 'reveal' && (
+          <HostReveal phase={phase} session={session} aggregate={aggregate} />
+        )}
         {phase.type === 'discussion' && <HostDiscussion phase={phase} />}
         {phase.type === 'summary' && <HostSummary session={session} aggregate={aggregate} />}
         {phase.type === 'showdown' && (

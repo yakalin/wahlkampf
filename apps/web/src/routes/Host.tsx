@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Page } from '../ui';
 import { ConnectionBanner } from '../features/group-host/ConnectionBanner';
 import { HostEnded } from '../features/group-host/HostEnded';
@@ -37,7 +37,8 @@ export default function Host() {
   }, []);
 
   const phase = session?.phase;
-  const canAdvance = !!session && !!phase && phase.type !== 'lobby' && phase.type !== 'ended' && !ended;
+  const canAdvance =
+    !!session && !!phase && phase.type !== 'lobby' && phase.type !== 'ended' && !ended;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -51,7 +52,8 @@ export default function Host() {
         tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target?.isContentEditable;
       if (inField) return;
       // Leertaste auf Buttons/Links soll deren native Aktivierung nicht doppelt auslösen
-      if (isSpace && (tag === 'BUTTON' || tag === 'A' || target?.getAttribute('role') === 'button')) return;
+      if (isSpace && (tag === 'BUTTON' || tag === 'A' || target?.getAttribute('role') === 'button'))
+        return;
       if (!canAdvance || acting) return;
       e.preventDefault();
       // IntroPlayer (nur in der Intro-Phase) hat eigene globale Tasten-Handler –
@@ -80,58 +82,99 @@ export default function Host() {
   const participants = session?.participants ?? [];
   const online = participants.filter((p) => p.connected).length;
   const step = session ? Math.min(session.stepIndex + 1, session.totalSteps) : 0;
+  const showBar =
+    initialized &&
+    !!session &&
+    !!phase &&
+    phase.type !== 'lobby' &&
+    phase.type !== 'ended' &&
+    !ended;
+
+  // Runde 10: Höhe der festen Host-Leiste als CSS-Variable, damit Raum-Panels nicht
+  // darunter verschwinden (die Leiste liegt außerhalb von #main, bleibt also auch
+  // während Kamerafahrten sichtbar und bedienbar).
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showBar) return;
+    const el = barRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const update = () => {
+      root.style.setProperty(
+        '--wk-host-bar-h',
+        `${Math.round(el.getBoundingClientRect().height)}px`,
+      );
+    };
+    update();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', update);
+      root.style.removeProperty('--wk-host-bar-h');
+    };
+  }, [showBar]);
 
   return (
-    <Page bare wide className="pb-28">
-      <ConnectionBanner />
+    <>
+      <Page bare wide className="pb-28">
+        <ConnectionBanner />
 
-      {!initialized ? (
-        <div className="flex min-h-[70vh] items-center justify-center text-muted" aria-busy="true">
-          Lädt …
-        </div>
-      ) : ended ? (
-        <HostEnded reason={ended} />
-      ) : code && session ? (
-        phase?.type === 'lobby' ? (
-          <HostLobby session={session} />
-        ) : phase?.type === 'ended' ? (
-          <HostEnded reason="host-ended" />
-        ) : (
-          <div className="px-1 py-4 md:px-4">
-            {error && (
-              <div
-                role="alert"
-                className="mb-4 flex items-center justify-between gap-4 rounded-2xl bg-kind-demand/15 p-4 text-kind-demand ring-1 ring-kind-demand/40"
-              >
-                <span>{error}</span>
-                <button
-                  type="button"
-                  onClick={() => useHostStore.setState({ error: null })}
-                  className="rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-kind-demand/40 hover:bg-kind-demand/10"
-                >
-                  Schließen
-                </button>
-              </div>
-            )}
-            <HostStage session={session} aggregate={aggregate} />
-          </div>
-        )
-      ) : code || booting ? (
-        <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 text-center">
+        {!initialized ? (
           <div
-            aria-hidden="true"
-            className="h-12 w-12 animate-spin rounded-full border-4 border-surface-2 border-t-accent"
-          />
-          <p className="text-xl text-muted" role="status">
-            {booting ? 'Session wird wiederhergestellt …' : 'Session wird vorbereitet …'}
-          </p>
-        </div>
-      ) : (
-        <HostSetup />
-      )}
+            className="flex min-h-[70vh] items-center justify-center text-muted"
+            aria-busy="true"
+          >
+            Lädt …
+          </div>
+        ) : ended ? (
+          <HostEnded reason={ended} />
+        ) : code && session ? (
+          phase?.type === 'lobby' ? (
+            <HostLobby session={session} />
+          ) : phase?.type === 'ended' ? (
+            <HostEnded reason="host-ended" />
+          ) : (
+            <div className="px-1 py-4 md:px-4">
+              {error && (
+                <div
+                  role="alert"
+                  className="mb-4 flex items-center justify-between gap-4 rounded-2xl bg-kind-demand/15 p-4 text-kind-demand ring-1 ring-kind-demand/40"
+                >
+                  <span>{error}</span>
+                  <button
+                    type="button"
+                    onClick={() => useHostStore.setState({ error: null })}
+                    className="rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-kind-demand/40 hover:bg-kind-demand/10"
+                  >
+                    Schließen
+                  </button>
+                </div>
+              )}
+              <HostStage session={session} aggregate={aggregate} />
+            </div>
+          )
+        ) : code || booting ? (
+          <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 text-center">
+            <div
+              aria-hidden="true"
+              className="h-12 w-12 animate-spin rounded-full border-4 border-surface-2 border-t-accent"
+            />
+            <p className="text-xl text-muted" role="status">
+              {booting ? 'Session wird wiederhergestellt …' : 'Session wird vorbereitet …'}
+            </p>
+          </div>
+        ) : (
+          <HostSetup />
+        )}
+      </Page>
 
-      {initialized && session && phase && phase.type !== 'lobby' && phase.type !== 'ended' && !ended && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-accent/50 bg-bg/95 backdrop-blur-md">
+      {showBar && (
+        <div
+          ref={barRef}
+          className="wk-host-bar fixed inset-x-0 bottom-0 z-40 border-t-2 border-accent/50 bg-bg/95 backdrop-blur-md"
+        >
           <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-5 py-3 md:px-8">
             <div className="flex items-center gap-4 text-base text-muted">
               <span className="font-display text-2xl uppercase tracking-[0.14em] text-ink">
@@ -169,6 +212,6 @@ export default function Host() {
           </div>
         </div>
       )}
-    </Page>
+    </>
   );
 }
