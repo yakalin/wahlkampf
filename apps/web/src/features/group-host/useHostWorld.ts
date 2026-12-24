@@ -21,6 +21,7 @@ import { coloringFromScope } from '../results/scopes';
 import { useImmersion, type RoomPhase } from '../room/immersion/store';
 import { useIntroSceneIndex } from '../room/immersion/useIntroScene';
 import { useStation, useWorld, type Station } from '../world3d/store';
+import { scopeGroupMatches, useHostSummarySelection } from './plenary/hostSummaryScope';
 
 /** Themen der Session in Plan-Reihenfolge. */
 export function sessionTopics(
@@ -56,7 +57,9 @@ export function stationForHostPhase(phase: Phase | undefined): Station {
     case 'showdown':
       return { kind: 'plenary', view: 'arena' };
     case 'summary':
-      return { kind: 'plenary', view: 'board' };
+      // Gruppenauswertung: Sitzansicht über dem Rednerpult auf die gefärbten Sitzreihen
+      // (analog zur Solo-`seats`-Ansicht; die schmale Panel-Spalte lässt den Saal sichtbar).
+      return { kind: 'plenary', view: 'seats' };
     case 'ended':
       return { kind: 'entrance' };
   }
@@ -182,19 +185,30 @@ export function useHostWorld(session: PublicSessionState | null, aggregate: Host
 
   /* ---------------- Sitzfärbung nach Gruppenergebnis ---------------- */
 
+  // Runde 10: Die Auswertungs-Panels können Gesamt / Raum und Programm / Abstimmungen
+  // umschalten. Die Färbung im Plenarsaal folgt derselben Auswahl (Standard: Programm · Gesamt).
+  const summarySource = useHostSummarySelection((s) => s.source);
+  const summaryScope = useHostSummarySelection((s) => s.scopeId);
   const gm = aggregate?.groupMatches ?? null;
   const coloring = useMemo(() => {
     if (phase?.type !== 'summary' || !gm || gm.suppressed) return null;
     const partyById = new Map(bundle.parties.map((p) => [p.id, p]));
+    const sourceMatches = gm.data[summarySource];
+    if (!sourceMatches || sourceMatches.length === 0) return null;
+    const ordered = scopeGroupMatches(
+      sourceMatches,
+      summaryScope,
+      (id) => partyById.get(id)?.name ?? id,
+    );
     return coloringFromScope(
-      'group:overall',
-      gm.data.program.map((m) => ({
+      `group:${summarySource}:${summaryScope}`,
+      ordered.map((m) => ({
         partyId: m.partyId,
         color: partyById.get(m.partyId)?.color ?? '#6b7280',
         percent: m.percent,
       })),
     );
-  }, [phase?.type, gm, bundle.parties]);
+  }, [phase?.type, gm, bundle.parties, summarySource, summaryScope]);
   useEffect(() => {
     setPlenaryColoring(coloring);
   }, [coloring, setPlenaryColoring]);

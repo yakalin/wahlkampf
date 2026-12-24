@@ -266,3 +266,259 @@ html.wk-3d.wk-door-flash #root::after {
   opacity: 1;
   transition: opacity 80ms ease-in;
 }
+
+/* ================================================================== */
+/* Runde 10 – Host: Themenraum-Panels über der 3D-Welt                 */
+/* (eigener Abschnitt; Layout nutzt die Klassen aus styles.css, hier   */
+/*  nur Host-spezifische Anpassungen: feste Leiste, Panel-Abstände,    */
+/*  Portal-Stacking und Beamer-taugliche Einbettung der Host-Inhalte)  */
+/* ================================================================== */
+
+/* Feste Host-Leiste liegt außerhalb von #main (Portal-/Fragment-Grund):
+   in 3D bleibt sie trotz `#root > …`-Regeln fixiert, sichtbar und klickbar. */
+html.wk-3d #root > .wk-host-bar {
+  position: fixed !important;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50 !important;
+  pointer-events: auto !important;
+}
+
+/* Panel-Shell wird an <body> portalt (nicht in #main wegen will-change: transform) */
+html.wk-3d .wk-host-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Unterkante der Panels oberhalb der festen Host-Leiste halten */
+html.wk-3d .wk-host-shell .wk-room-panel-layer {
+  padding-bottom: calc(var(--wk-host-bar-h, 4.5rem) + 0.85rem + env(safe-area-inset-bottom));
+}
+
+/* Kopfzeile: Thema + Phasen-Schritte kompakt, auch auf 1366×768 */
+html.wk-3d .wk-host-top {
+  gap: 0.5rem;
+}
+
+/* Eingebettete Host-Inhalte: Außenabstände der 2D-Ansicht reduzieren,
+   volle Panelbreite nutzen (Verteilungsbalken & Raster nicht beschneiden). */
+html.wk-3d .wk-host-panel .wk-host-embed {
+  width: 100%;
+}
+html.wk-3d .wk-host-panel .wk-host-embed > * {
+  max-width: none;
+  margin-inline: 0;
+  padding-top: 0.35rem;
+  padding-bottom: 0.5rem;
+}
+
+/* Verteilungs-Legende im großen Host-Panel: fünf Spalten erst, wenn genug Platz ist */
+html.wk-3d .wk-host-panel .wk-host-embed ul.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 1024px) {
+  html.wk-3d .wk-host-panel .wk-host-embed ul.grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  html.wk-3d .wk-host-shell .wk-room-panel-layer.is-big {
+    padding-top: calc(var(--wk-room-top-bottom, 4.2rem) + 2.75rem);
+  }
+}
+
+/* ================================================================== */
+/* Runde 10 – Host-Saal: Wahlkampf-Einzug, Bühne & Gruppenauswertung   */
+/* (eigener Abschnitt; Panels werden an <body> portalt und liegen      */
+/*  über der 3D-Welt, aber unter der festen Host-Leiste, damit         */
+/*  „Weiter →“ jederzeit sichtbar und bedienbar bleibt)                */
+/* ================================================================== */
+
+/* Feste Host-Leiste in 3D (liegt außerhalb von #main) */
+html.wk-3d #root > .wk-host-bar {
+  position: fixed !important;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50 !important;
+  pointer-events: auto !important;
+}
+
+/* Portal-Shell für Einzug/Hinweise/Auswertung */
+html.wk-3d .wk-host-plenary-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 3D-Schalter nicht auf der Host-Leiste parken, sondern darüber im Rand */
+html.wk-3d:has(.wk-host-plenary-shell) .wk-3d-toggle,
+html.wk-3d.wk-host-plenary-stage .wk-3d-toggle {
+  bottom: calc(var(--wk-host-bar-h, 4.5rem) + 0.55rem);
+  left: 0.65rem;
+  z-index: 45;
+}
+
+/* 2D-Fallback im Host: 3D-Schalter nicht auf der festen Host-Leiste parken */
+html:not(.wk-3d):has(#root > .wk-host-bar) .wk-3d-toggle {
+  bottom: calc(var(--wk-host-bar-h, 4.5rem) + 0.55rem);
+}
+
+/* Wahlkampf-Bühne (ShowdownStage, Vollbild-Portal): endet über der Host-Leiste */
+html.wk-3d.wk-host-plenary-stage [role='dialog'][aria-label='Wahlkampf – 3D-Arena'] {
+  bottom: var(--wk-host-bar-h, 4.5rem) !important;
+  height: auto !important;
+}
+
+/* Einzug / Hinweise / Abschluss über der 3D-Szene */
+html.wk-3d .wk-host-showdown-layer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: calc(var(--wk-host-banner-h, 0px) + 0.75rem) 1rem
+    calc(var(--wk-host-bar-h, 4.5rem) + 0.85rem + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+html.wk-3d .wk-host-showdown-layer.is-center {
+  align-items: center;
+}
+html.wk-3d .wk-host-showdown-card {
+  width: min(50rem, 100%);
+  max-height: calc(100dvh - var(--wk-host-bar-h, 4.5rem) - 2.2rem);
+  overflow-y: auto;
+  border-radius: 1.5rem;
+  padding: clamp(1rem, 2.2vw, 1.75rem);
+  pointer-events: auto;
+}
+
+/* Gruppenauswertung: schmale Comic-Spalte am rechten Rand über der Sitzansicht.
+   Der Saal mit den eingefärbten Abgeordneten bleibt links davon großflächig sichtbar. */
+html.wk-3d .wk-host-summary-column {
+  position: absolute;
+  top: calc(var(--wk-host-banner-h, 0px) + 0.4rem);
+  right: max(0.6rem, env(safe-area-inset-right));
+  width: clamp(340px, 32vw, 600px);
+  max-height: calc(100dvh - var(--wk-host-banner-h, 0px) - var(--wk-host-bar-h, 4.5rem) - 0.95rem);
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  pointer-events: auto;
+  background-color: rgb(255 251 240 / 0.95);
+  backdrop-filter: blur(8px) saturate(1.04);
+  -webkit-backdrop-filter: blur(8px) saturate(1.04);
+  box-shadow: 5px 5px 0 0 #1a140e;
+}
+html.wk-3d .wk-host-summary-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(0.5rem, 0.75vw, 0.85rem);
+  pointer-events: auto;
+}
+html.wk-3d .wk-host-summary-head {
+  display: flex;
+  flex-direction: column;
+}
+html.wk-3d .wk-host-summary-section {
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid rgb(26 20 14 / 0.18);
+}
+@media (max-height: 820px) {
+  html.wk-3d .wk-host-summary-section {
+    margin-top: 0.3rem;
+    padding-top: 0.28rem;
+  }
+}
+
+/* Kompakte Parteibalken in der schmalen Spalte (Schrift bleibt groß genug) */
+html.wk-3d .wk-host-plenary .wk-match-bars > li + li {
+  margin-top: 0.32rem !important;
+}
+html.wk-3d .wk-host-plenary .wk-match-bars .font-semibold {
+  font-size: 0.86rem;
+  line-height: 1.2;
+}
+html.wk-3d .wk-host-plenary .wk-match-bars .mb-1\.5 {
+  margin-bottom: 0.15rem;
+  line-height: 1.12rem !important;
+}
+html.wk-3d .wk-host-plenary .wk-match-bars .h-3\.5 {
+  height: 0.62rem;
+}
+html.wk-3d .wk-host-plenary .wk-host-summary-section h3 {
+  line-height: 1.1;
+}
+html.wk-3d .wk-host-plenary .wk-match-bars .tabular-nums {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  html.wk-3d .wk-host-plenary .wk-match-bars .font-semibold {
+    font-size: 0.95rem;
+  }
+  html.wk-3d .wk-host-plenary .wk-match-bars .tabular-nums {
+    font-size: 1.02rem;
+  }
+}
+html.wk-3d .wk-host-plenary .wk-seat-legend {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.22rem 0.7rem;
+}
+@media (max-width: 1500px) {
+  html.wk-3d .wk-host-plenary .wk-host-summary-head button {
+    font-size: 0.72rem;
+    padding-inline: 0.42rem;
+    padding-block: 0.22rem;
+  }
+}
+html.wk-3d .wk-host-plenary .wk-seat-legend .text-sm {
+  font-size: 0.8rem;
+  line-height: 1.15;
+}
+html.wk-3d .wk-host-plenary .wk-seat-legend .text-xs {
+  font-size: 0.68rem;
+}
+html.wk-3d .wk-host-plenary .wk-seat-legend .mt-1\.5 {
+  margin-top: 0.25rem;
+}
+html.wk-3d .wk-host-plenary .wk-host-heatmap table {
+  font-size: 0.88rem;
+}
+html.wk-3d .wk-host-plenary .wk-host-heatmap thead th {
+  font-size: 0.72rem;
+}
+
+/* 3D-Schalter im Host: solange (noch) kein Raum-Panel gemountet ist (z. B. während
+   der Kamerafahrt), oberhalb der festen Host-Leiste halten statt dahinter. */
+html.wk-3d:has(.wk-host-bar):not(:has(.wk-room-shell)) .wk-3d-toggle {
+  bottom: calc(var(--wk-host-bar-h, 4.5rem) + 0.75rem);
+}
+
+/* 1920×1080-Beamer: in der schmalen Spalte etwas größere Schrift (genug Höhe) */
+@media (min-width: 1600px) {
+  html.wk-3d .wk-host-plenary .wk-match-bars .font-semibold {
+    font-size: 1.05rem;
+  }
+  html.wk-3d .wk-host-plenary .wk-match-bars .tabular-nums {
+    font-size: 1.15rem;
+  }
+  html.wk-3d .wk-host-plenary .wk-match-bars .h-3\.5 {
+    height: 0.72rem;
+  }
+  html.wk-3d .wk-host-plenary .wk-seat-legend .text-sm {
+    font-size: 0.94rem;
+  }
+  html.wk-3d .wk-host-plenary .wk-seat-legend .text-xs {
+    font-size: 0.8rem;
+  }
+}

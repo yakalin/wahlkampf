@@ -3,10 +3,29 @@ import type { HostAggregate, PublicSessionState } from '@wk/protocol';
 import { useContent } from '../../lib/content';
 import { Card, cx } from '../../ui';
 import { PartyMatchBars, TopicHeatmap } from '../results';
+import { useWorld } from '../world3d/store';
+import { HostPlenarySummary } from './plenary/HostPlenarySummary';
 
 type Source = 'program' | 'votes';
 
+/**
+ * Runde 10: Bei aktiver 3D-Welt erscheint die Gruppenauswertung als Comic-Panels
+ * über der Anzeigetafel im 3D-Plenarsaal (Portal, Sitzfärbung über useHostWorld).
+ * 2D-Fallback (3D aus / reduzierte Bewegung) bleibt die bisherige Ansicht.
+ */
 export function HostSummary({
+  session,
+  aggregate,
+}: {
+  session: PublicSessionState;
+  aggregate: HostAggregate | null;
+}) {
+  const worldOn = useWorld((s) => s.enabled);
+  if (worldOn) return <HostPlenarySummary session={session} aggregate={aggregate} />;
+  return <HostSummary2D session={session} aggregate={aggregate} />;
+}
+
+function HostSummary2D({
   session,
   aggregate,
 }: {
