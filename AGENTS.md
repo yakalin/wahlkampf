@@ -1,0 +1,228 @@
+# AGENTS.md – Plenum (gamifizierte Bundestags-App)
+
+Diese Datei ist der Einstiegspunkt für neue (KI-)Sessions. Sie fasst Vision, Entscheidungen, Architektur,
+Arbeitsweise und offenen Stand zusammen. Ausführlicher: `docs/PLAN.md` (Ursprungsplan), `docs/AGENT-BRIEFING.md`
+(Briefing für Sub-Agents, Runden 1–3), `docs/IMPORT-ABSTIMMUNGEN.md`, `README.md`.
+
+---
+
+## 1. Projekt in Kürze
+
+**„Plenum – Politik erleben“**: Web-App zur politischen Bildung für eine **politische Weiterbildungsakademie**.
+Kombination aus Wahl-O-Mat (Thesen → Übereinstimmung mit Parteien), virtuellem Rundgang durch einen stilisierten
+3D-Bundestag und Kahoot-artigem Gruppenmodus. Abschluss: humorvoller 3D-Arcade-Boxkampf der Kandidat:innen
+(„Showdown“) als **Grand Reveal** vor der transparenten Auswertung.
+
+Ablauf Solo: Startseite (Vorplatz) → Eingangshalle mit Türen → 6 Themenräume (filmisches Intro → Wissensquiz →
+Thesen) → Einzug in den Plenarsaal → Showdown → Auswertung (Anzeigetafel im Plenarsaal).
+Ablauf Gruppe: Host (Beamer) erstellt Session (Code + QR), Teilnehmende antworten am Handy; je Raum Intro → Quiz
+(mit Rangliste) → These → anonyme Verteilung → Diskussion (→ optional Revote) … → Showdown → Gruppenauswertung.
+
+### Nicht verhandelbare Grundsätze
+- **Keine Wahlempfehlung**, politisch neutral, Beutelsbacher Konsens (Überwältigungsverbot, Kontroversität).
+- Fakten / Forderungen / Einordnungen getrennt kennzeichnen (`kind: fact|demand|interpretation|context`); jede
+  Faktenangabe und jede Parteiposition braucht eine Quelle.
+- Datenschutz (politische Meinung = Art. 9 DSGVO): Solo nur `localStorage`; Gruppe nur RAM, automatische Löschung,
+  **Nicknames nie mit Meinungsantworten verknüpft** an Clients senden, Verteilungen erst ab `minGroupSize` (k-Anonymität).
+- Showdown ist reine Visualisierung: Ausgang/Platzierung kommt **ausschließlich** aus den Übereinstimmungswerten
+  (deterministisches Script), Physik/Animation ist nur Optik. Gleiche Behandlung aller Figuren (gleich viele Moves,
+  gleich aufwendige Sieger-Animationen). Keine erfundenen Zitate realer Personen, kein Blut, keine Ideologie-Symbole.
+- **Kein Bundesadler/Bundeswappen** (rechtlich geschützt); Reichstag nur „inspiriert von“, kein exakter Nachbau.
+  Keine Nachbauten existierender Spiele/Figuren.
+- UI-Sprache **Deutsch, du-Form**, sachlich-freundlich. Barrierearm (Tastatur, ARIA, `prefers-reduced-motion` → 2D).
+- Inhalte müssen **ohne Code-Änderung** pflegbar sein (YAML im Content-Pack).
+
+### Entscheidungen des Auftraggebers (chronologisch)
+1. Kontext: politische Weiterbildungsakademie. Tech-Stack: „was am besten passt“ (siehe unten).
+2. Showdown-Figuren: **Kanzler-/Spitzenkandidat:innen als Karikaturen** (Merz, Weidel, Scholz, Habeck, Reichinnek),
+   „Nur Logos“-Modus als Fallback umschaltbar.
+3. Datenquellen: **Wahlprogramme UND namentliche Abstimmungen** (abgeordnetenwatch.de), getrennt ausgewiesen.
+4. Parteien lagen zu nah beieinander → mehr, **trennschärfere Thesen** nach Wahl-O-Mat-Vorbild (umgesetzt, s. u.).
+5. **Gruppensession max. 15–30 min** → Gruppe nutzt standardmäßig nur Kernthesen, Revote aus, Diskussion 60 s.
+6. 3D: **Option C** – stilisierter 3D-Bundestag mit **geführter Kamerafahrt** (keine freie Steuerung), HTML-Overlays.
+7. 3D-Assets: **Code-Geometrie + CC0** (keine Designer-Modelle).
+8. Showdown vor den Ergebnissen; echte **Echtzeit-Rauferei** mit Ragdoll-Physik; Sieger steht am Ende triumphierend;
+   **individuelle lustige Sieger-Animation** je Kandidat:in.
+9. Die inhaltliche Datenprüfung (`[PRÜFEN]`-Stellen) macht der Auftraggeber selbst später.
+
+---
+
+## 2. Befehle
+
+```bash
+pnpm install
+pnpm dev                 # Content bauen, Web (http://localhost:5173, proxied /socket.io → :3001) + Server (:3001)
+pnpm content:build       # YAML → apps/web/public/content/<pack>.json (+ index.json)
+pnpm content:validate    # nur prüfen (CI)
+pnpm content:report      # Trennschärfe-Bericht (Spiegel-Matrix + Warnungen), alle Thesen + Kernthesen
+pnpm test                # Vitest (126 Tests: Pakete, Server inkl. Socket-Integration, Timeline-Invarianten)
+pnpm typecheck           # tsc in allen Paketen
+pnpm e2e                 # Playwright (System-Chromium, baut & startet Server auf :3111; Solo + Gruppe)
+pnpm build && pnpm start # Produktion: Server liefert SPA + Socket.IO auf :3001
+docker build -t plenum . && docker run -p 3001:3001 plenum
+pnpm tsx scripts/import-votes.ts --list [--search <text>]          # Abstimmungen auflisten
+pnpm tsx scripts/import-votes.ts --poll <id> --pack btw2025         # → content/imports/btw2025/
+```
+
+**Visuelle Prüfung** (wichtig bei 3D-Arbeit – Screenshots ansehen und iterieren):
+```bash
+pnpm build && PORT=3077 node apps/server/dist/index.js &   # danach Prozess wieder beenden
+node scripts/dev/screenshot.mjs http://localhost:3077 /tmp/shots 1400 900 "goto:/|6000" shot:home
+# Solo-Zustand setzen: "js:localStorage.setItem('plenum-solo-v1', JSON.stringify({state:{…}, version:2}))"
+```
+Headless nutzt SwiftShader (langsam, aber WebGL vorhanden). Animationen mit `motion` laufen in
+`--virtual-time-budget`-Screenshots NICHT ab → immer das CDP-Skript mit Echtzeit verwenden.
+
+---
+
+## 3. Stack & Versionen (mit Fallstricken)
+
+- pnpm 12 Monorepo (`pnpm-workspace.yaml`, `allowBuilds: esbuild`), TypeScript **~6.0** strict
+  (`noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `allowImportingTsExtensions`), ESM. Pakete exportieren
+  TS-Quellen direkt (`main: src/index.ts`), Import per `@wk/<name>`.
+- Web: React 19, Vite 8, Tailwind v4 (Tokens in `apps/web/src/styles.css` → Klassen `bg-surface`, `text-muted`,
+  `text-accent`, `ring-line`, `font-display`, `font-arcade` …), React Router 7 (`from 'react-router'`), Zustand 5,
+  `motion` (`motion/react`), selbst gehostete Fonts via `@fontsource` (Inter, Fraunces, Press Start 2P).
+- 3D: `three` **~0.187 (gepinnt, wegen Peer-Dep von postprocessing)**, `@react-three/fiber` 9, `drei` 10,
+  `@react-three/rapier` 2, `@react-three/postprocessing` 3. PixiJS 8 nur noch für den 2D-Showdown-Fallback.
+- Server: Node 24, Fastify 5, Socket.IO 4, `@fastify/static` 11, Build per esbuild.
+- Tests: Vitest 4, Playwright (`playwright.config.ts`, `CHROMIUM_PATH` oder `/etc/profiles/per-user/yakalin/bin/chromium`).
+
+**Bekannte Workarounds – nicht „aufräumen“, ohne es zu testen:**
+- `WorldCanvas` nutzt `createRoot` aus `@react-three/fiber` statt `<Canvas>`: `<Canvas>` blieb im Produktions-Build
+  (R3F 9.8 + React 19.3) am Suspense-Gate hängen. Der Showdown hat einen eigenen Canvas.
+- 3D-Texte (drei `<Text>`/troika) nutzen lokale **DejaVu-TTFs** (`apps/web/public/assets/3d/fonts/`, siehe
+  `CREDITS.md`) – die @fontsource-WOFF2-Variable-Fonts lassen sich von troika nicht parsen.
+- `#main` bekommt in 3D `will-change: transform` (Overlay-Übergänge) → ist Containing-Block für `position: fixed`.
+  Vollflächige Effekte daher an `.wk-world-layer` hängen (z. B. Landing-Scrim via `html.wk-landing`).
+- Showdown-Chunk ist ~945 KB gzip (Rapier-WASM). Wird nur in `/plenarsaal`, `/showdown` und `/host` geladen,
+  nicht auf Teilnehmer-Handys (`/play`).
+
+---
+
+## 4. Struktur & wichtige Dateien
+
+```
+apps/web/src/
+  App.tsx                     Routen (lazy) + persistente <WorldCanvas/> hinter allen Routen
+  ui/index.tsx                Basis-UI: Page, Card, Button, ButtonLink, ProgressBar, KindBadge, SourceRef, AnswerScale, DraftBanner
+  lib/content.tsx             ContentProvider/useContent() – lädt /content/<pack>.json
+  lib/soloStore.ts            useSolo() (localStorage 'plenum-solo-v1', v2): answers, weights, completedTopics,
+                              quizPoints, tourOrder, thesisSet ('core'|'all'), showdownSeen
+  lib/socket.ts               typisierter Socket.IO-Client, emitAck, Resume-Tokens (sessionStorage)
+  routes/                     Landing, Hall(/tour), Room(/raum/:topicId), Plenary(/plenarsaal), Results(/ergebnis),
+                              Methodik, Quellen, Datenschutz, Host, Join(/join/:code?), Play, Showdown(/showdown)
+  features/world3d/           3D-Tour: store.ts (useWorld, Station, useStation), WorldCanvas, World, CameraRig
+                              (Catmull-Rom, Bogenlänge), transition.ts (useTravelNavigate/travelTo, useArrived,
+                              TravelLink), Entrance, Hall, Room3D, props, Plenary, layout.ts, plenaryLayout.ts, world.css
+  features/plenary3d/         EIN gemeinsamer Plenarsaal (PlenaryHall {quality, ring?, crowd?}, layout.ts,
+                              Vorschau: /plenary-preview.html?cam=0..5)
+  features/showdown3d/        3D-Showdown: ShowdownStage (Props in types.ts = feste Schnittstelle), Showdown3DPlayer,
+                              StageScene, stage.ts (Timeline-getriebene Welt), Caricature, rig/moves, Ragdoll,
+                              VictoryStage, Particles, resolve.ts (WebGL-/Qualitätserkennung)
+  features/showdown/          2D-Fallback (PixiJS Arena, ShowdownPlayer), ReducedSequence, ResultBoard, sfx.ts
+                              (prozedurale WebAudio-SFX), commentary.ts (CommentaryPicker, ohne Wiederholung)
+  features/intro-player/      IntroPlayer (Szenen title/text/stat/chart/positions, Autoplay, Untertitel/Transkript)
+  features/questions/         QuizCard, ThesisCard
+  features/hall, room/        2D-Türen, Tour-Logik (tour.ts), TopicComplete
+  features/results/           PartyMatchBars, TopicHeatmap, ThesisBreakdown, QuizSummary (auch für Gruppe genutzt)
+  features/group-host/        HostSetup (Zeitschätzung), HostLobby (QR), HostStage, HostQuiz/Thesis/Reveal/
+                              Discussion, HostShowdown (eingebettete ShowdownStage), HostSummary
+  features/group-player/      PlayerScreens/Quiz/Thesis/Result (persönliches Ergebnis nur lokal)
+apps/server/src/
+  index.ts                    Fastify + Socket.IO, createServer({contentDir, port}), Rate-Limit, SPA-Fallback
+  sessions/Session.ts         State-Machine über buildPlan, Antworten (RAM), Quizpunkte, Leaderboard, Reconnect
+  sessions/SessionManager.ts  Codes, Tokens, TTL (4 h inaktiv / 30 min nach Ende)
+  aggregation/aggregate.ts    HostAggregate inkl. k-Anonymität, Shifts, groupMatches (ab Phase showdown)
+packages/
+  content-schema/             Zod-Schemas + Typen, validate.ts (Querverweise, Regeln), discrimination.ts (Trennschärfe)
+  matching/                   computeMatches/computeGroupMatches/distribution – Methodik (siehe Kopfkommentar)
+  protocol/                   Socket-Events, Phasen, SessionOptions, buildPlan, selectTheses,
+                              estimateDurationSeconds, quizPoints, estimateCorrectness
+  game-logic/                 buildShowdownScript (Ausgang), buildBrawlTimeline + hpAt (Echtzeit-Rauferei),
+                              fromPartyMatches/fromGroupMatches
+content/
+  packs/btw2025/              pack.yaml, parties/, fighters/ (appearance, victory, catchphrases), topics/ (Intro-
+                              Szenen), theses/, quiz/, positions/, sources/, showdown/commentary.yaml
+  drafts/btw2025-kandidaten.yaml   Pool von ~60 Kandidatenthesen (nicht im Bundle)
+  imports/btw2025/            importierte Abstimmungen (redaktionell prüfen, dann ins Pack verschieben + verknüpfen)
+scripts/                      build-content.ts, import-votes.ts (+Test), dev/screenshot.mjs
+e2e/                          solo.spec.ts, group.spec.ts (inkl. Datenschutz-Check: keine Nicknames im Host-DOM)
+```
+
+---
+
+## 5. Kernlogik
+
+**Matching** (`packages/matching`): Nutzer u ∈ {+2…−2}, übersprungen zählt nicht. Partei p: Programm agree=+2,
+neutral=0, disagree=−2, no_statement=zählt nicht; Abstimmung = (Ja−Nein)/(Ja+Nein+Enthaltung)·2 mit Polarität,
+Mittelwert über Abstimmungen. Punkte = 4 − |u − p|, „wichtig“ ×2, Prozent = Σ/Σmax. Programm und Abstimmungen
+werden **getrennt** ausgewiesen. Neutral-Antworten ergeben 50 % für alle – Unterschiede entstehen vor allem durch
+die Thesenauswahl, nicht durch die Formel (Formel bewusst NICHT künstlich spreizen).
+
+**Trennschärfe** (`pnpm content:report`): Spiegel-Matrix („antwortet exakt wie Partei X → % bei Y“), Ziele:
+jedes Parteienpaar unterscheidet sich bei ≥ 25 % aller Thesen (Kern: ≥ 20 %), max. 4 (Kern: 2) Thesen mit
+identischem Lager-Muster, keine These ohne Unterschied. Aktuell: 6 Räume, 30 Thesen, 12 Kernthesen (2/Raum),
+**keine Warnungen**. Regeln: jedes Sachthema nur einmal, Thesen thematisch im richtigen Raum, keine bereits
+geltende Rechtslage als Forderung, Positiv-/Negativformulierungen mischen.
+
+**Sessions** (`packages/protocol` + Server): Plan = lobby → je Thema [intro → (quiz → quiz-reveal)* → je These
+(thesis r1 → reveal r1 → discussion → (thesis r2 → reveal r2)?)] → **showdown → summary** → ended.
+Defaults: `thesisSet: 'core'`, `revote: false`, `discussionSeconds: 60`, `minGroupSize: 5`, `quiz: true`.
+
+**Showdown**: `buildShowdownScript` (Ausgang, K.O.-Reihenfolge = Gesamtranking, Gleichstand =
+„KOALITIONSVERHANDLUNGEN!“) → `buildBrawlTimeline` verteilt den Schaden je Runde auf viele Austausche; HUD liest
+ausschließlich `hpAt()`. Invarianten sind getestet (`packages/game-logic/src/timeline.test.ts`). Seed variiert pro
+Abspielen (Solo: `plenum-solo-<timestamp>`, Gruppe: `plenum-group-<code>`) → andere Choreografie, gleicher Ausgang.
+Fallbacks: kein WebGL → 2D-PixiJS, Reduced Motion → statische Rundenkarten; `onFinished` wird immer aufgerufen.
+
+---
+
+## 6. Feste Schnittstellen (nur bewusst ändern, alle Nutzer anpassen)
+
+`packages/content-schema` (Schemas/Typen), `packages/matching`, `packages/protocol`, `apps/web/src/ui/index.tsx`,
+`lib/content.tsx`, `lib/soloStore.ts`, `features/world3d/store.ts` + `useStation.ts`,
+`features/showdown3d/types.ts` (`ShowdownStageProps`), `features/plenary3d/PlenaryHall.tsx` (Props) + `layout.ts`
+(Ursprung = Ring-Mitte, −Z = Präsidium). Nach Schemaänderungen: Test-Fixtures in `packages/*/src/*.test.ts` und
+`apps/server/src/testing/fixture.ts` mitziehen.
+
+---
+
+## 7. Arbeitsweise mit Sub-Agents
+
+Der Auftraggeber möchte, dass Teilaufgaben an **DeepSeek-Subagents** gehen:
+Modell `opencode-go/deepseek-v4.1-flash` (Agent-Typ `general`). Bewährtes Vorgehen:
+1. Gemeinsame Grundlagen/Schnittstellen selbst bauen und committen (Schema, Protokoll, Stubs mit stabilen Props).
+2. `docs/AGENT-BRIEFING.md` um einen Abschnitt „Runde N“ ergänzen (Feedback, Entscheidungen, neue Schnittstellen).
+3. Agents parallel starten, jeder mit **klar abgegrenztem Datei-Besitz**, „nicht committen“, Abschluss-Checks
+   (typecheck/test/build/e2e) und – bei UI/3D – Pflicht zur **visuellen Selbstprüfung per Screenshot**.
+4. Ergebnisse selbst prüfen (Tests, Screenshots ansehen, Inhalte lesen!), dann pro Agent committen.
+   Erfahrung: Content-Agents optimieren Kennzahlen notfalls mit unpassenden/doppelten Thesen → Inhalte immer lesen.
+
+Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
+
+---
+
+## 8. Stand (Ende Runde 3) & offene Punkte
+
+Erledigt: Solo-Tour (2D + 3D), 6 Themenräume, Intro-Player, Quiz, Thesen, Express/Komplett, Auswertung
+(Programm/Abstimmung, Heatmap, Thesen-Aufschlüsselung), Methodik/Quellen/Datenschutz, Gruppenmodus komplett
+(inkl. Zeitschätzung, eingebetteter Showdown, Summary), Server mit Tests, 3D-Bundestag mit choreografierten
+Kamerafahrten, gemeinsamer realistischer Plenarsaal, 3D-Echtzeit-Showdown mit Ragdolls, Kommentar-Pool,
+5 Sieger-Animationen, CI, Docker, E2E.
+
+Offen / bekannte Mängel:
+- **Inhalte sind Entwurf** (`review_status: draft`): ~83 `[PRÜFEN]`-Stellen (v. a. Parteipositionen), Zahlen in
+  Intros prüfen. Abstimmungen aus `content/imports/` noch nicht mit Thesen verknüpft → Vergleich „laut
+  Abstimmungsverhalten“ wird ausgeblendet, bis `positions/*.yaml` `votes:` enthält.
+- Datenschutzerklärung: `[PLATZHALTER]` für verantwortliche Stelle/Kontakt der Akademie.
+- Weidel-Karikatur: Pferdeschwanz wirkt in manchen Ansichten gestreift/zu hell; Karikaturen allgemein noch grob.
+- Startseite: ganz schwacher Kasten des nächsten Abschnitts am unteren Rand sichtbar.
+- 3D/Showdown nur headless (SwiftShader) geprüft – Performance, Flüssigkeit der Kamerafahrten und Ton auf echter
+  Hardware (Handy, Laptop, Beamer) noch testen.
+- Showdown rendert den Plenarsaal in eigenem Canvas (gleiches Modell wie die Tour, aber kein nahtloser Übergang
+  aus der Tour-Kamera in den Showdown).
+- Doppelte Namensanzeige im Showdown (Figur-Label + HUD) teilweise noch vorhanden.
+- `three`-Warnung „THREE.Clock deprecated“ (aus R3F, harmlos).
+- Ideen für später: Einfache Sprache, weitere Content-Packs (Landtagswahlen, BTW 2029), Lehrkräfte-Material,
+  juristische Prüfung der Karikaturen durch die Akademie.
