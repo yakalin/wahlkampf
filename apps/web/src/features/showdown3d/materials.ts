@@ -4,6 +4,7 @@ import type { StagedFighter } from './resolve';
 export interface FighterMaterials {
   skin: THREE.MeshStandardMaterial;
   hair: THREE.MeshStandardMaterial;
+  hairTie: THREE.MeshStandardMaterial;
   outfit: THREE.MeshStandardMaterial;
   shirt: THREE.MeshStandardMaterial;
   tie: THREE.MeshStandardMaterial;
@@ -59,6 +60,7 @@ export function createFighterMaterials(fighter: StagedFighter): FighterMaterials
     return {
       skin: std(partyLight, 0.42, 0.05),
       hair: std(partyDark, 0.5, 0.05),
+      hairTie: std(partyDeep, 0.6, 0.05),
       outfit: std(party, 0.38, 0.08),
       shirt: std(partyDark, 0.45, 0.05),
       tie: std(partyLighter, 0.4, 0.05),
@@ -97,7 +99,8 @@ export function createFighterMaterials(fighter: StagedFighter): FighterMaterials
 
   return {
     skin: std(skin, 0.62, 0.0),
-    hair: std(hair, 0.7, 0.0),
+    hair: std(hair, 0.72, 0.0, { side: THREE.DoubleSide }),
+    hairTie: std(hair.clone().multiplyScalar(0.55), 0.86, 0.0),
     outfit: std(outfit, 0.66, 0.0),
     shirt: std(shirt, 0.6, 0.0),
     tie: std(party, 0.5, 0.05),
@@ -118,7 +121,7 @@ export function createFighterMaterials(fighter: StagedFighter): FighterMaterials
     pupil: std('#1b1b25', 0.35),
     mouth: std('#7a3b34', 0.6),
     brow: std(hair.clone().lerp(new THREE.Color('#161616'), 0.35), 0.65),
-    stubble: std(hair.clone().lerp(skin, 0.35), 0.7, 0, { transparent: true, opacity: 0.42 }),
+    stubble: std(hair.clone().lerp(skin, 0.8), 0.86, 0, { side: THREE.DoubleSide }),
     accent: std(party, 0.42, 0.05),
     gold: std('#f5c542', 0.28, 0.75),
     white: std('#f4f7ff', 0.45),
