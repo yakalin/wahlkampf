@@ -62,6 +62,11 @@ export function ReducedSequence({ script, fighters }: ReducedSequenceProps) {
           Intro-Reihenfolge (per Seed gemischt, nicht nach Ergebnis):{' '}
           {script.introOrder.map(nameOf).join(' · ')}
         </p>
+        <p className="mt-1 text-sm text-muted">
+          Lebensbalken = Übereinstimmung: Alle starten bei 100. Jede Runde kostet so viel, wie
+          beim Thema an Übereinstimmung fehlt – nach der letzten Runde steht jeder Balken genau
+          auf dem Gesamtergebnis.
+        </p>
       </Card>
 
       <ol className="space-y-4">
@@ -70,8 +75,11 @@ export function ReducedSequence({ script, fighters }: ReducedSequenceProps) {
           const tie = round.events.find((e) => e.type === 'tie');
           const neutral = round.events.find((e) => e.type === 'commentary');
           let outcome: string;
-          if (round.attackerId && round.defenderId && attack) {
-            outcome = `${attack.text} ${nameOf(round.attackerId)} trifft ${nameOf(round.defenderId)} (−${round.damage}).`;
+          if (round.hits.length > 0 && attack) {
+            const list = round.hits
+              .map((h) => `${nameOf(h.attackerId)} trifft ${nameOf(h.defenderId)} (−${h.damage})`)
+              .join(', ');
+            outcome = `${attack.text} ${list}.`;
           } else if (tie) {
             outcome = tie.text;
           } else if (neutral) {
@@ -96,8 +104,11 @@ export function ReducedSequence({ script, fighters }: ReducedSequenceProps) {
                         <th scope="col" className="py-1.5 pr-3 text-right">
                           {round.topicTitle}
                         </th>
-                        <th scope="col" className="py-1.5 text-right">
+                        <th scope="col" className="py-1.5 pr-3 text-right">
                           Gesamt
+                        </th>
+                        <th scope="col" className="py-1.5 text-right">
+                          Balken danach
                         </th>
                       </tr>
                     </thead>
@@ -113,8 +124,11 @@ export function ReducedSequence({ script, fighters }: ReducedSequenceProps) {
                           <td className="py-1.5 pr-3 text-right tabular-nums">
                             {formatPercent(round.topicValues[id] ?? null)}
                           </td>
-                          <td className="py-1.5 text-right tabular-nums">
+                          <td className="py-1.5 pr-3 text-right tabular-nums">
                             {formatPercent(round.overall[id] ?? null)}
+                          </td>
+                          <td className="py-1.5 text-right tabular-nums">
+                            {round.hpAfter[id] ?? 100}
                           </td>
                         </tr>
                       ))}

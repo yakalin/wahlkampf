@@ -117,28 +117,34 @@ describe('buildShowdownScript', () => {
     }
   });
 
-  it('funktioniert mit 2 Parteien und trifft immer die höhere Themenübereinstimmung', () => {
+  it('funktioniert mit 2 Parteien; Treffer setzt, wer beim Thema besser übereinstimmt', () => {
     for (let seed = 0; seed < 10; seed++) {
       const script = buildShowdownScript(two, topics, { seed });
       expect(script.ranking).toEqual(['a', 'b']);
       expect(script.winnerIds).toEqual(['a']);
       for (const round of script.rounds) {
-        const va = round.topicValues['a'] ?? null;
-        const vb = round.topicValues['b'] ?? null;
-        if (va !== null && vb !== null && va !== vb) {
-          const expectedAttacker = va > vb ? 'a' : 'b';
-          const expectedDefender = va > vb ? 'b' : 'a';
-          expect(round.attackerId).toBe(expectedAttacker);
-          expect(round.defenderId).toBe(expectedDefender);
-          expect(round.damage).toBeGreaterThan(0);
+        for (const hit of round.hits) {
+          expect(hit.attackerId).not.toBe(hit.defenderId);
+          expect(hit.damage).toBeGreaterThan(0);
+          const va = round.topicValues[hit.attackerId] ?? null;
+          const vd = round.topicValues[hit.defenderId] ?? null;
+          // Der Getroffene hat beim Thema nicht mehr Übereinstimmung – außer er
+          // liegt vorn und kann nur von der nächstbesten Figur getroffen werden.
+          if (va !== null && vd !== null && va !== vd && vd > va) {
+            const others = Object.entries(round.topicValues).filter(([id]) => id !== hit.defenderId);
+            expect(others.every(([, v]) => v === null || v <= vd)).toBe(true);
+          }
+        }
+        if (round.hits.length > 0) {
           const attack = round.events.find((e) => e.type === 'attack');
           expect(attack).toBeDefined();
           if (attack?.type === 'attack') {
-            expect(attack.attackerId).toBe(expectedAttacker);
-            expect(attack.defenderId).toBe(expectedDefender);
+            expect(attack.attackerId).toBe(round.attackerId);
+            expect(attack.defenderId).toBe(round.defenderId);
             expect(attack.damage).toBe(round.damage);
+            expect(attack.damage).toBe(Math.max(...round.hits.map((h) => h.damage)));
             expect(attack.text).toBe(SHOWDOWN_TEXTS.hit(round.topicTitle));
-            expect(attack.hpAfter[expectedDefender]).toBeLessThan(100);
+            expect(attack.hpAfter).toEqual(round.hpAfter);
           }
         }
       }
@@ -147,10 +153,32 @@ describe('buildShowdownScript', () => {
     }
   });
 
-  it('Schaden wächst mit der Themendifferenz und hat ein Minimum', () => {
+  it('Lebensbalken = Übereinstimmung: nach der letzten Runde stehen alle auf ihrem Gesamtergebnis', () => {
+    for (let seed = 0; seed < 15; seed++) {
+      for (const inputs of [five, two]) {
+        const script = buildShowdownScript(inputs, topics, { seed });
+        const last = script.rounds.at(-1)!;
+        expect(last.hpAfter).toEqual(script.finale.hp);
+        for (const f of inputs) expect(last.hpAfter[f.partyId]).toBe(Math.round(f.percent!));
+        // HP sinken monoton und Treffer summieren sich exakt
+        let prev: Record<string, number> = Object.fromEntries(inputs.map((f) => [f.partyId, 100]));
+        for (const round of script.rounds) {
+          for (const f of inputs) {
+            const lost = round.hits
+              .filter((h) => h.defenderId === f.partyId)
+              .reduce((sum, h) => sum + h.damage, 0);
+            expect(round.hpAfter[f.partyId]).toBe((prev[f.partyId] ?? 0) - lost);
+          }
+          prev = { ...round.hpAfter };
+        }
+      }
+    }
+  });
+
+  it('Verlust landet in Runden, in denen das Gegenüber besser ist – gewichtet nach fehlender Übereinstimmung', () => {
     const fighters: ShowdownFighterInput[] = [
-      { partyId: 'x', percent: 80, byTopic: { t1: 90, t2: 55, t3: 60, t4: 50 } },
-      { partyId: 'y', percent: 20, byTopic: { t1: 20, t2: 50, t3: 60, t4: null } },
+      { partyId: 'x', percent: 80, byTopic: { t1: 95, t2: 55, t3: 60, t4: 50 } },
+      { partyId: 'y', percent: 20, byTopic: { t1: 20, t2: 50, t3: 100, t4: null } },
     ];
     const topicsT: ShowdownTopicInput[] = [
       { id: 't1', title: 'T1' },
@@ -159,18 +187,27 @@ describe('buildShowdownScript', () => {
       { id: 't4', title: 'T4' },
     ];
     const script = buildShowdownScript(fighters, topicsT, { seed: 'dmg' });
-    const byTopic = new Map(script.rounds.map((r, i) => [topicsT[i % topicsT.length]!.id, r]));
-    // t1: Differenz 70 → deutlich mehr Schaden als t2 (Differenz 5) und t4 (ohne Wertung → Minimum)
-    const t1 = byTopic.get('t1')!;
-    const t2 = byTopic.get('t2')!;
-    const t3 = byTopic.get('t3')!;
-    const t4 = byTopic.get('t4')!;
-    expect(t1.damage).toBeGreaterThan(t2.damage);
-    expect(t2.damage).toBeGreaterThan(0);
-    expect(t4.damage).toBeGreaterThanOrEqual(2);
-    expect(t3.attackerId).toBeNull();
-    expect(t3.damage).toBe(0);
-    expect(t3.events.some((e) => e.type === 'tie' && e.text === 'KOALITIONSVERHANDLUNGEN!')).toBe(true);
+    const loss = (topicId: string, id: string) =>
+      script.rounds
+        .filter((r) => r.topicId === topicId)
+        .flatMap((r) => r.hits)
+        .filter((h) => h.defenderId === id)
+        .reduce((s, h) => s + h.damage, 0);
+    // x ist nur bei t3 schwächer als y → der ganze Verlust (20) dort
+    expect(loss('t3', 'x')).toBe(20);
+    expect(loss('t1', 'x') + loss('t2', 'x') + loss('t4', 'x')).toBe(0);
+    // y ist bei t1 und t2 schwächer; t1 (20 %) kostet mehr als t2 (50 %)
+    expect(loss('t1', 'y')).toBeGreaterThan(loss('t2', 'y'));
+    expect(loss('t2', 'y')).toBeGreaterThan(0);
+    expect(loss('t3', 'y')).toBe(0);
+    expect(loss('t4', 'y')).toBe(0);
+    expect(loss('t1', 'y') + loss('t2', 'y')).toBe(80);
+    // Getroffen wird immer vom Gegenüber, das beim Thema besser ist
+    for (const r of script.rounds) {
+      for (const h of r.hits) {
+        expect(r.topicValues[h.attackerId]!).toBeGreaterThan(r.topicValues[h.defenderId]!);
+      }
+    }
   });
 
   it('Gleichstand ergibt gemeinsamen Rang und „KOALITIONSVERHANDLUNGEN!“', () => {
@@ -313,8 +350,8 @@ describe('buildShowdownScript', () => {
     const dominant: ShowdownFighterInput[] = [
       {
         partyId: 'champ',
-        percent: 80,
-        byTopic: Object.fromEntries(topicsLong.map((t) => [t.id, 90])),
+        percent: 100,
+        byTopic: Object.fromEntries(topicsLong.map((t) => [t.id, 100])),
       },
       {
         partyId: 'challenger',

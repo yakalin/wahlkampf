@@ -449,7 +449,10 @@ export default function Methodik() {
           Der Wahlkampf ist eine <strong className="text-ink">humorvolle Visualisierung</strong> deines Ergebnisses
           bzw. der Gruppenübereinstimmung – keine Prognose, keine Empfehlung und keine Aussage über künftige
           Politik. Die Choreografie wird deterministisch aus den berechneten Werten abgeleitet; in jeder Runde
-          werden Thema und Prozentwerte eingeblendet. Alle Figuren haben denselben Animationsumfang, es werden
+          werden Thema und Prozentwerte eingeblendet. Die Lebensbalken zeigen die Übereinstimmung: Alle starten
+          bei 100, und jede Themenrunde zieht den Anteil ab, der beim Thema an Übereinstimmung fehlt (gewichtet
+          mit 100 − Themenwert). Nach der letzten Runde steht jeder Balken exakt auf dem gerundeten
+          Gesamtergebnis; im Finale scheiden die Figuren in der Reihenfolge des Rankings aus. Alle Figuren haben denselben Animationsumfang, es werden
           keine Zitate erfunden, und ein „K.O.“ ist ein Wahlzettelregen ohne Gewaltdarstellung. Am Ende steht
           eine Tafel mit allen Prozentwerten und dem Hinweis „Visualisierung, keine Empfehlung“. Bei reduzierter
           Bewegung erscheint eine statische Ergebnisszene.

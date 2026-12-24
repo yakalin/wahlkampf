@@ -215,7 +215,7 @@ Server → Teilnehmer: `player:ack`, persönliche Quiz-Punkte
 
 - **Grundlage:** durchschnittliche Gruppenübereinstimmung je Partei, berechnet je Thema.
 - **Choreografie (packages/game-logic, deterministisch aus den Daten):**
-  - Runde pro Thema; in jeder Runde trifft die Figur mit höherer Gruppenübereinstimmung im Thema; Schaden ∝ Differenz.
+  - Runde pro Thema; Lebensbalken = Übereinstimmung: jede Figur verliert je Runde den Anteil ihrer fehlenden Übereinstimmung, der auf das Thema entfällt (Gewicht 100 − Themenwert); getroffen wird sie von einer Figur mit höherer Themenübereinstimmung. Nach der letzten Runde steht jeder Balken auf der Gesamtübereinstimmung (Runde 9).
   - Bei mehreren Parteien: Turnier-Bracket bzw. Battle-Royale-Format; die Endplatzierung entspricht genau dem Gesamt-Ranking.
   - Jede Runde zeigt eingeblendet: Thema + Prozentwerte (Transparenz).
 - **Darstellung:** PixiJS, eigene stilisierte 2D-Karikaturen (selbst illustriert, keine Fotos, kein Nachbau bestehender Spiele), Arena im stilisierten Plenarsaal, Lebensbalken, fliegende Wahlzettel, Kommentator (Text + optional Audio).

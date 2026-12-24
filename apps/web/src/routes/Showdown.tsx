@@ -220,9 +220,12 @@ export default function Showdown() {
                       </p>
                       <p className="mt-2 text-sm leading-relaxed text-muted">
                         In der Arcade-Arena treten die Parteien in einem Battle-Royale im
-                        Plenarsaal-Ring an: Jede Runde gehört zu einem Thema, die Figur mit höherer
-                        Themenübereinstimmung trifft, und der Schaden wächst mit dem Unterschied. Im
-                        Finale entscheidet das Gesamtranking – Gleichstände teilen sich den Rang.
+                        Plenarsaal-Ring an. Die Lebensbalken zeigen die Übereinstimmung: Alle starten
+                        bei 100, jede Runde gehört zu einem Thema und kostet so viel, wie dort an
+                        Übereinstimmung fehlt; getroffen wird man von einer Figur, die beim Thema
+                        besser abschneidet. Nach der letzten Runde steht jeder Balken genau auf den
+                        Prozent der Auswertung. Im Finale zählt die Spitze die anderen in der
+                        Reihenfolge des Gesamtrankings aus – Gleichstände teilen sich den Rang.
                         Es werden keine Fotos und keine nachgebauten Figuren verwendet; alle
                         Kämpfer:innen sind prozedural aus den Inhaltsdaten erzeugte, stilisierte
                         3D-Karikaturen bzw. neutrale Partei-Dummies. Die Physik ist reine Optik.

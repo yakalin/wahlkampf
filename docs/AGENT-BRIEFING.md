@@ -221,3 +221,19 @@ Feedback des Auftraggebers zu Runde 7:
    (Entscheidung Auftraggeber) mit glatt zurückgebundenem Haar, usw.
 
 Parallelbetrieb wie zuvor.
+
+---
+
+## Runde 9
+
+Feedback des Auftraggebers zu Runde 8:
+1. **K.O.-Kamera im Finale** („Auszählung“, der Sieger knockt alle nacheinander aus): Kameraführung wirkt komisch,
+   man sieht die K.O.s nicht vollständig → jeder K.O. muss klar im Bild sein (Angreifer + Getroffener + Flug bis zur
+   Landung), ruhige, nachvollziehbare Kamera.
+2. **Plenarsaal-Eingang** steckt im Publikum (Tribüne/Abgeordnete), **Tür in der Eingangshalle** zum Plenarsaal
+   steckt teils in der Wand → sauber modellieren.
+3. **Lebensbalken = Übereinstimmung** (vom Hauptagenten in `packages/game-logic`): Jede Themenrunde zieht genau den
+   Anteil ab, bei dem die Figur beim Thema nicht übereinstimmt; nach der letzten Runde steht der Balken exakt auf der
+   Gesamtübereinstimmung (kein Sprung mehr im Finale).
+
+Parallelbetrieb wie zuvor.

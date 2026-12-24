@@ -4,12 +4,13 @@
  * Grundlage sind die (Gruppen- oder Solo-)Übereinstimmungen je Partei, gesamt und
  * je Thema. Das Skript ist eine Battle-Royale-Choreografie:
  *  - Die Intro-Reihenfolge wird per Seed gemischt (nicht nach Ergebnis sortiert).
- *  - Jede Runde ist einem Thema zugeordnet. Die Figur mit höherer Übereinstimmung
- *    in diesem Thema trifft; der Schaden wächst mit der Differenz (mind. kleiner
- *    Schaden, damit es spannend bleibt).
- *  - Im Finale wird die HP auf das Gesamtergebnis (percent) korrigiert und die
- *    Ausscheidungsreihenfolge exakt aus dem Ranking abgeleitet. Gleichstände
- *    teilen sich den Rang („KOALITIONSVERHANDLUNGEN!“).
+ *  - Lebensbalken = Übereinstimmung: Jede Runde ist einem Thema zugeordnet, die
+ *    Figuren treten in wechselnden Paaren an. Getroffen wird man vom Gegenüber,
+ *    wenn es beim Thema besser abschneidet; der Verlust verteilt sich gewichtet
+ *    mit der fehlenden Themenübereinstimmung auf diese Runden. Nach der letzten
+ *    Runde steht jeder Balken exakt auf der (gerundeten) Gesamtübereinstimmung.
+ *  - Im Finale wird die Ausscheidungsreihenfolge exakt aus dem Ranking
+ *    abgeleitet. Gleichstände teilen sich den Rang („KOALITIONSVERHANDLUNGEN!“).
  *  - Parteien ohne Wertung (percent === null) treten an, scheiden aber „ohne
  *    Wertung“ und ohne Rang aus.
  *
@@ -187,6 +188,13 @@ export type ShowdownEvent =
     }
   | { type: 'commentary'; text: string };
 
+/** Ein wirksamer Treffer einer Themenrunde (Schaden = Anteil fehlender Übereinstimmung). */
+export interface ShowdownHit {
+  attackerId: string;
+  defenderId: string;
+  damage: number;
+}
+
 export interface ShowdownRound {
   /** 1-basierte Rundennummer */
   round: number;
@@ -194,9 +202,16 @@ export interface ShowdownRound {
   topicTitle: string;
   topicValues: Record<string, number | null>;
   overall: Record<string, number | null>;
+  /** Größter Treffer der Runde (Kurzfassung für einfache Anzeigen) */
   attackerId: string | null;
   defenderId: string | null;
   damage: number;
+  /**
+   * Alle wirksamen Treffer der Runde. Jede Figur verliert genau den Anteil ihrer
+   * fehlenden Gesamtübereinstimmung, der auf dieses Thema entfällt.
+   */
+  hits: ShowdownHit[];
+  /** HP nach allen Treffern der Runde (nach der letzten Runde = Gesamtübereinstimmung) */
   hpAfter: Record<string, number>;
   events: ShowdownEvent[];
 }
@@ -277,9 +292,6 @@ export const SHOWDOWN_TEXTS = {
   ko: ['Ausgezählt!', 'Der Schlag sitzt!', 'Die Glocke des Präsidiums läutet!'] as const,
 } as const;
 
-const MIN_DAMAGE = 4;
-/** Maximaler Gesamtschaden über alle Themenrunden – das Finale korrigiert danach. */
-const BATTLE_DAMAGE_BUDGET = 70;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const clampHp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
@@ -390,156 +402,184 @@ export function buildShowdownScript(
   const hasUnranked = unrankedIds.length > 0;
 
   /* ---------------- Themenrunden ---------------- */
-
-  interface RawRound {
-    round: number;
-    topic: ShowdownTopicInput;
-    topicValues: Record<string, number | null>;
-    a: string;
-    b: string;
-    outcome: 'attack' | 'tie' | 'none';
-    attackerId: string | null;
-    defenderId: string | null;
-    rawDamage: number;
-  }
+  //
+  // Lebensbalken = Übereinstimmung: Jede Figur startet mit 100 HP und verliert
+  // über alle Runden genau 100 − Gesamtübereinstimmung (gerundet). Nach der
+  // letzten Runde steht der Balken damit exakt auf dem Ergebnis der Auswertung.
+  //
+  // Jede Runde gehört zu einem Thema; die Figuren treten in festen Paaren an
+  // (Rundenturnier, wechselnde Gegenüber). Getroffen wird man vom Gegenüber, wenn
+  // es beim Thema besser abschneidet. Der Verlust einer Figur wird auf genau diese
+  // Runden verteilt – gewichtet mit der fehlenden Themenübereinstimmung
+  // (100 − Themenwert). Ist eine Figur nie die Schwächere ihres Paares, verteilt
+  // sich ihr Verlust auf alle Runden mit Gegenüber.
 
   const n = introOrder.length;
-  const rawRounds: RawRound[] = [];
+  const roundTopics: ShowdownTopicInput[] = [];
   if (n >= 2) {
     const roundCount = Math.max(usableTopics.length, n);
-    for (let i = 0; i < roundCount; i++) {
-      const topic = usableTopics[i % usableTopics.length]!;
-      const a = introOrder[i % n]!;
-      const b = introOrder[(i + 1) % n]!;
-      if (a === b) continue;
-      const fa = byId.get(a)!;
-      const fb = byId.get(b)!;
-      const va = topicValue(fa, topic.id);
-      const vb = topicValue(fb, topic.id);
-      const topicValues: Record<string, number | null> = {};
-      for (const id of introOrder) {
-        const f = byId.get(id)!;
-        topicValues[id] = topicValue(f, topic.id);
-      }
-
-      let outcome: RawRound['outcome'] = 'none';
-      let attackerId: string | null = null;
-      let defenderId: string | null = null;
-      let rawDamage = 0;
-
-      if (va !== null && vb !== null) {
-        if (va > vb) {
-          outcome = 'attack';
-          attackerId = a;
-          defenderId = b;
-          rawDamage = MIN_DAMAGE + Math.round((va - vb) * 0.6);
-        } else if (vb > va) {
-          outcome = 'attack';
-          attackerId = b;
-          defenderId = a;
-          rawDamage = MIN_DAMAGE + Math.round((vb - va) * 0.6);
-        } else {
-          outcome = 'tie';
-        }
-      } else if (va !== null) {
-        outcome = 'attack';
-        attackerId = a;
-        defenderId = b;
-        rawDamage = MIN_DAMAGE;
-      } else if (vb !== null) {
-        outcome = 'attack';
-        attackerId = b;
-        defenderId = a;
-        rawDamage = MIN_DAMAGE;
-      }
-
-      rawRounds.push({
-        round: rawRounds.length + 1,
-        topic,
-        topicValues,
-        a,
-        b,
-        outcome,
-        attackerId,
-        defenderId,
-        rawDamage,
-      });
-    }
+    for (let i = 0; i < roundCount; i++) roundTopics.push(usableTopics[i % usableTopics.length]!);
   }
 
-  const totalRaw = rawRounds.reduce((sum, r) => sum + r.rawDamage, 0);
-  const factor = totalRaw > BATTLE_DAMAGE_BUDGET ? BATTLE_DAMAGE_BUDGET / totalRaw : 1;
+  // Paarungen je Runde (Kreismethode; bei ungerader Zahl hat reihum eine Figur Pause)
+  const slots: Array<string | null> = [...introOrder];
+  if (slots.length % 2 === 1) slots.push(null);
+  const m = slots.length;
+  const partnerByRound: Array<Map<string, string>> = roundTopics.map((_, ri) => {
+    const k = m > 1 ? ri % (m - 1) : 0;
+    const rest = slots.slice(1);
+    const rot = [slots[0] ?? null, ...rest.slice(k), ...rest.slice(0, k)];
+    const map = new Map<string, string>();
+    for (let i = 0; i < m / 2; i++) {
+      const x = rot[i];
+      const y = rot[m - 1 - i];
+      if (x && y) {
+        map.set(x, y);
+        map.set(y, x);
+      }
+    }
+    return map;
+  });
+
+  // Ganzzahliger Verlust je Figur und Runde (Largest-Remainder → Summe exakt)
+  const lossByRound: Array<Record<string, number>> = roundTopics.map(() => ({}));
+  for (const id of introOrder) {
+    const f = byId.get(id)!;
+    if (f.percent === null || roundTopics.length === 0) continue;
+    const total = 100 - clampHp(f.percent);
+    if (total <= 0) continue;
+    const info = roundTopics.map((t, i) => {
+      const partner = partnerByRound[i]?.get(id) ?? null;
+      const v = topicValue(f, t.id);
+      const pv = partner ? topicValue(byId.get(partner)!, t.id) : null;
+      return { partner, v, weaker: partner !== null && v !== null && pv !== null && pv > v };
+    });
+    // 1) Runden, in denen das Gegenüber beim Thema besser ist
+    let weights: Array<number | null> = info.map((x) =>
+      x.weaker && x.v !== null ? Math.max(0, 100 - x.v) : null,
+    );
+    // 2) sonst alle Runden mit Gegenüber und Themenwert
+    if (weights.every((w) => w === null || w === 0)) {
+      weights = info.map((x) => (x.partner && x.v !== null ? Math.max(0, 100 - x.v) : null));
+    }
+    // 3) sonst alle Runden mit Gegenüber
+    if (weights.every((w) => w === null)) weights = info.map((x) => (x.partner ? 1 : null));
+    if (weights.every((w) => w === null)) continue;
+    const valid = weights.map((w) => w !== null);
+    let sum = weights.reduce<number>((s, w) => s + (w ?? 0), 0);
+    if (sum <= 0) {
+      weights = weights.map((_, i) => (valid[i] ? 1 : null));
+      sum = valid.filter(Boolean).length;
+    }
+    const quotas = weights.map((w) => ((w ?? 0) * total) / sum);
+    const parts = quotas.map((q) => Math.floor(q));
+    let rest = total - parts.reduce((s, p) => s + p, 0);
+    const order = quotas
+      .map((q, i) => ({ i, frac: q - Math.floor(q) }))
+      .filter(({ i }) => valid[i])
+      .sort((a, b) => b.frac - a.frac || a.i - b.i);
+    for (let k = 0; rest > 0 && order.length > 0; k++, rest--) {
+      const idx = order[k % order.length]!.i;
+      parts[idx] = (parts[idx] ?? 0) + 1;
+    }
+    // Einzelpunkte zur größten Runde schieben (Kombos brauchen ≥ 2 Schläge)
+    if (total >= 2) {
+      for (let i = 0; i < parts.length; i++) {
+        if (parts[i] !== 1) continue;
+        let best = -1;
+        for (let j = 0; j < parts.length; j++) {
+          if (j !== i && (parts[j] ?? 0) >= 1 && (best < 0 || (parts[j] ?? 0) > (parts[best] ?? 0))) best = j;
+        }
+        if (best >= 0) {
+          parts[best] = (parts[best] ?? 0) + 1;
+          parts[i] = 0;
+        }
+      }
+    }
+    parts.forEach((p, i) => {
+      if (p > 0) lossByRound[i]![id] = p;
+    });
+  }
 
   const liveHp: Record<string, number> = {};
   for (const id of introOrder) liveHp[id] = 100;
 
   const rounds: ShowdownRound[] = [];
-  for (const r of rawRounds) {
-    const roundEvents: ShowdownEvent[] = [];
-    const roundEvent: Extract<ShowdownEvent, { type: 'round' }> = {
-      type: 'round',
-      round: r.round,
-      topicId: r.topic.id,
-      topicTitle: r.topic.title,
-      topicValues: { ...r.topicValues },
-      overall: { ...overall },
-      text: `Runde ${r.round} – ${r.topic.title}`,
-    };
-    roundEvents.push(roundEvent);
+  roundTopics.forEach((topic, ri) => {
+    const roundNo = ri + 1;
+    const topicValues: Record<string, number | null> = {};
+    for (const id of introOrder) topicValues[id] = topicValue(byId.get(id)!, topic.id);
 
-    let damage = 0;
-    if (r.outcome === 'attack' && r.attackerId && r.defenderId) {
-      damage = Math.max(2, Math.round(r.rawDamage * factor));
-      liveHp[r.defenderId] = Math.max(10, (liveHp[r.defenderId] ?? 100) - damage);
+    const roundEvents: ShowdownEvent[] = [];
+    roundEvents.push({
+      type: 'round',
+      round: roundNo,
+      topicId: topic.id,
+      topicTitle: topic.title,
+      topicValues: { ...topicValues },
+      overall: { ...overall },
+      text: `Runde ${roundNo} – ${topic.title}`,
+    });
+
+    // Getroffen wird man vom Gegenüber der Runde
+    const hits: ShowdownHit[] = [];
+    for (const defenderId of introOrder) {
+      const damage = lossByRound[ri]?.[defenderId] ?? 0;
+      if (damage <= 0) continue;
+      const attackerId = partnerByRound[ri]?.get(defenderId);
+      if (!attackerId || attackerId === defenderId) continue;
+      hits.push({ attackerId, defenderId, damage });
+      liveHp[defenderId] = Math.max(0, (liveHp[defenderId] ?? 100) - damage);
+    }
+
+    const main = hits
+      .slice()
+      .sort(
+        (a, b) =>
+          b.damage - a.damage ||
+          (introIndex.get(a.defenderId) ?? 0) - (introIndex.get(b.defenderId) ?? 0),
+      )[0];
+    if (main) {
+      // Ein Angriffs-Event je Runde (größter Treffer); hpAfter enthält alle Treffer.
       roundEvents.push({
         type: 'attack',
-        round: r.round,
-        topicId: r.topic.id,
-        topicTitle: r.topic.title,
-        attackerId: r.attackerId,
-        defenderId: r.defenderId,
-        damage,
-        move: nextMove(r.attackerId),
-        reaction: reactionForDamage(damage),
-        topicValues: { ...r.topicValues },
+        round: roundNo,
+        topicId: topic.id,
+        topicTitle: topic.title,
+        attackerId: main.attackerId,
+        defenderId: main.defenderId,
+        damage: main.damage,
+        move: nextMove(main.attackerId),
+        reaction: reactionForDamage(main.damage),
+        topicValues: { ...topicValues },
         overall: { ...overall },
         hpAfter: { ...liveHp },
-        text: SHOWDOWN_TEXTS.hit(r.topic.title),
-      });
-    } else if (r.outcome === 'tie') {
-      roundEvents.push({
-        type: 'tie',
-        round: r.round,
-        topicId: r.topic.id,
-        topicTitle: r.topic.title,
-        fighterIds: [r.a, r.b],
-        topicValues: { ...r.topicValues },
-        overall: { ...overall },
-        text: SHOWDOWN_TEXTS.tie,
+        text: SHOWDOWN_TEXTS.hit(topic.title),
       });
     } else {
       roundEvents.push({
         type: 'commentary',
-        text: `Beim Thema ${r.topic.title} bleiben beide ohne Wertung.`,
+        text: `Beim Thema ${topic.title} verliert niemand Punkte.`,
       });
     }
 
     rounds.push({
-      round: r.round,
-      topicId: r.topic.id,
-      topicTitle: r.topic.title,
-      topicValues: { ...r.topicValues },
+      round: roundNo,
+      topicId: topic.id,
+      topicTitle: topic.title,
+      topicValues: { ...topicValues },
       overall: { ...overall },
-      attackerId: r.attackerId && damage > 0 ? r.attackerId : null,
-      defenderId: r.defenderId && damage > 0 ? r.defenderId : null,
-      damage,
+      attackerId: main?.attackerId ?? null,
+      defenderId: main?.defenderId ?? null,
+      damage: main?.damage ?? 0,
+      hits,
       hpAfter: { ...liveHp },
       events: roundEvents,
     });
     events.push(...roundEvents);
-  }
+  });
 
-  /* ---------------- Finale (Korrektur auf Gesamtergebnis) ---------------- */
+  /* ---------------- Finale (Auszählung; HP stehen bereits auf dem Gesamtergebnis) ---------------- */
 
   const finalHp: Record<string, number> = {};
   for (const id of introOrder) {
@@ -998,7 +1038,9 @@ export function buildBrawlTimeline(
   const ids = [...script.introOrder];
   const introIndex = new Map(ids.map((id, i) => [id, i]));
   const n = ids.length;
-  const busy = new Occupancy(ids);
+  // '__lane': weiche Spur, damit Kombos verschiedener Paare leicht versetzt laufen
+  const HIT_LANE = '__lane';
+  const busy = new Occupancy([...ids, HIT_LANE]);
   const events: BrawlTimelineEvent[] = [];
 
   // Eigener Zufallsstrom für gleichzeitige Schlagabtausche (Clashs).
@@ -1039,34 +1081,62 @@ export function buildBrawlTimeline(
     const winStart = roundStart + Math.round(roundMs * 0.07);
     const winEnd = roundEnd - Math.round(roundMs * 0.08);
 
-    const attackerId = round.attackerId;
-    const defenderId = round.defenderId;
-    const isAttack = attackerId !== null && defenderId !== null && attackerId !== defenderId;
-    const va = isAttack ? topicScore(round.topicValues[attackerId]) : 0;
-    const vb = isAttack ? topicScore(round.topicValues[defenderId]) : 0;
-    const hpBefore = liveHp[defenderId ?? ''] ?? 0;
-    const hpTarget = isAttack ? (round.hpAfter[defenderId] ?? hpBefore) : hpBefore;
-    const effectiveDamage = isAttack ? Math.max(0, Math.round(hpBefore - hpTarget)) : 0;
     const { round: roundNo } = round;
+    // Wirksame Treffer der Runde laut Skript (mehrere Paare gleichzeitig)
+    // Kleine Treffer zuerst einplanen (brauchen nur eine Kombo); große Treffer können
+    // überzählige Kombos notfalls in ihren eigenen letzten Schlag zusammenlegen.
+    // Reihenfolge: Wer in dieser Runde selbst noch getroffen wird, teilt vorher aus
+    // (Knockdowns blockieren sonst den eigenen Angriff); danach kleine vor großen.
+    const roundHits = (round.hits ?? []).filter((h) => h.damage > 0 && h.attackerId !== h.defenderId);
+    const defenders = new Set(roundHits.map((h) => h.defenderId));
+    const scriptHits: ShowdownHit[] = roundHits
+      .slice()
+      .sort(
+        (x, y) =>
+          Number(!defenders.has(x.attackerId)) - Number(!defenders.has(y.attackerId)) ||
+          x.damage - y.damage,
+      );
+    const isAttack = scriptHits.length > 0;
 
-    /* --- 1) Wirksame Treffer des Skript-Angreifers --- */
+    /* --- 1) Wirksame Treffer der Skript-Angreifer --- */
 
-    const plannedHits: PlannedHit[] = [];
-    let defenderAttemptsScheduled = 0;
-    const hitCount = Math.max(
-      1,
-      Math.min(effectiveDamage, Math.max(2, Math.min(9, Math.round(1.5 + effectiveDamage / 2.4)))),
-    );
-    const plannedAttempts =
-      isAttack && vb > 0 && effectiveDamage > 0
-        ? Math.max(1, Math.round((hitCount * vb) / Math.max(1, va)))
-        : 0;
+    type PlannedPairHit = PlannedHit & {
+      attackerId: string;
+      defenderId: string;
+      round: number;
+      /** Reservierte Erholung des Getroffenen nach diesem Schlag (ms) */
+      reserved: number;
+    };
+    const plannedHits: PlannedPairHit[] = [];
+    const defenderAttempts: Array<{ attackerId: string; defenderId: string; remaining: number }> = [];
+    // Bei vielen gleichzeitigen Paaren weniger Einzelschläge je Paar (Zeitfenster)
+    const involvement = (id: string): number =>
+      scriptHits.filter((h) => h.attackerId === id || h.defenderId === id).length;
 
-    if (isAttack && effectiveDamage > 0) {
+    scriptHits.forEach((scriptHit, hitNo) => {
+      const attackerId = scriptHit.attackerId;
+      const defenderId = scriptHit.defenderId;
+      const va = topicScore(round.topicValues[attackerId]);
+      const vb = topicScore(round.topicValues[defenderId]);
+      const effectiveDamage = Math.max(0, Math.round(scriptHit.damage));
+      let defenderAttemptsScheduled = 0;
+      const load = Math.max(involvement(attackerId), involvement(defenderId));
+      // Mehrfach beschäftigte Figuren: eine Kombo je Paar (weniger Zielwechsel)
+      const maxHitsPerPair = load >= 2 || scriptHits.length >= 3 ? 3 : 9;
+      const hitCount = Math.max(
+        1,
+        Math.min(
+          effectiveDamage,
+          Math.max(2, Math.min(maxHitsPerPair, Math.round(1.5 + effectiveDamage / 2.4))),
+        ),
+      );
+      const plannedAttempts =
+        vb > 0 && effectiveDamage > 0 ? Math.max(1, Math.round((hitCount * vb) / Math.max(1, va))) : 0;
+      if (effectiveDamage <= 0) return;
       const parts = splitDamageParts(effectiveDamage, hitCount, rng);
       const comboPlan = partitionCombos(hitCount, rng);
       // Großtreffer-Reaktion wechselt je Runde zwischen knockdown und knockback
-      const bigReaction: ShowdownReaction = roundNo % 2 === 0 ? 'knockback' : 'knockdown';
+      const bigReaction: ShowdownReaction = (roundNo + hitNo) % 2 === 0 ? 'knockback' : 'knockdown';
       const comboCount = comboPlan.length;
       const slotLen = Math.max(900, (winEnd - winStart) / Math.max(1, comboCount));
       // Freiraum am Ende jedes Slots für Block-/Ausweich-Austausche der Paare
@@ -1078,10 +1148,20 @@ export function buildBrawlTimeline(
         const dur = (size - 1) * BRAWL_COMBO_GAP_MS;
         const slotStart = winStart + ci * slotLen;
         const maxOffset = Math.max(0, slotLen - dur - reserveMs);
-        let startT = Math.round(slotStart + rng() * maxOffset);
+        // Einzelkombo: früh im Fenster beginnen und nach hinten schieben (dichte Packung)
+        let startT =
+          comboCount === 1
+            ? Math.round(winStart + 1300 + rng() * 400)
+            : Math.round(slotStart + rng() * maxOffset);
         const isLastCombo = ci === comboCount - 1;
         const recoverAtk = 220;
-        const recoverDef = isLastCombo && bigReaction === 'knockdown' ? 1650 : 180;
+        // Vor dem ersten Kombo eines Paares Laufweg einplanen (Zielwechsel)
+        const approach = ci === 0 ? 1300 : 260;
+        // …und das Ziel muss vorher frei sein, damit der Angreifer es erreicht
+        const defLead = ci === 0 ? 700 : 80;
+        // Abschluss-Kombo: Rückweg nach Knockback; Knockdowns (Ragdoll + Aufstehen
+        // ≈ 2,6 s) werden erst nach der Planung vergeben, wenn danach Platz ist.
+        const recoverDef = isLastCombo ? 1500 : 180;
         const wantPreludeRoll = ci === 0 ? rng() : 1;
         const wantPreludeKind = rng();
         const maxStart = Math.max(winEnd - dur, roundEnd - 200 - dur);
@@ -1098,13 +1178,18 @@ export function buildBrawlTimeline(
             preT - 100 >= roundStart + 160 &&
             busy.isFree(attackerId, preT - 40, preT + 220) &&
             busy.isFree(defenderId, preT - 100, preT + 220);
-          const atkFrom = usePrelude ? preT - 40 : startFinal - 260;
+          const atkFrom = usePrelude ? preT - 40 : startFinal - approach;
           const atkTo = startFinal + dur + recoverAtk;
-          const defFrom = usePrelude ? preT - 100 : startFinal - 80;
+          const defFrom = usePrelude ? preT - 100 : startFinal - defLead;
           const defTo = startFinal + dur + recoverDef;
-          if (busy.isFree(attackerId, atkFrom, atkTo) && busy.isFree(defenderId, defFrom, defTo)) {
+          if (
+            busy.isFree(attackerId, atkFrom, atkTo) &&
+            busy.isFree(defenderId, defFrom, defTo) &&
+            busy.isFree(HIT_LANE, startFinal - 150, startFinal + dur + 150)
+          ) {
             busy.occupy(attackerId, atkFrom, atkTo);
             busy.occupy(defenderId, defFrom, defTo);
+            busy.occupy(HIT_LANE, startFinal - 150, startFinal + dur + 150);
             placed = true;
             break;
           }
@@ -1113,15 +1198,61 @@ export function buildBrawlTimeline(
           const step = Math.max(shiftA, shiftD, 160);
           startFinal = Math.max(minStart + Math.round(rng() * 120), startFinal + step);
         }
+        let reserved = recoverDef;
         if (!placed) {
-          // Notfall: kollisionsfrei hinter das Ende der laufenden Belegung schieben
-          startFinal = Math.max(
-            busy.nextFree(attackerId, startFinal - 260) + 260,
-            busy.nextFree(defenderId, startFinal - 80) + 80,
+          // Ganzes Rundenfenster nach einer freien Lücke absuchen (ohne Vorspiel);
+          // im zweiten Durchgang mit kurzer Erholung (Knockback statt Knockdown).
+          for (const rec of isLastCombo ? [recoverDef, 900] : [recoverDef]) {
+            for (let t = minStart; t <= maxStart && !placed; t += 40) {
+              if (
+                busy.isFree(attackerId, t - approach, t + dur + recoverAtk) &&
+                busy.isFree(defenderId, t - defLead, t + dur + rec)
+              ) {
+                busy.occupy(attackerId, t - approach, t + dur + recoverAtk);
+                busy.occupy(defenderId, t - defLead, t + dur + rec);
+                startFinal = t;
+                usePrelude = false;
+                placed = true;
+                reserved = rec;
+              }
+            }
+            if (placed) break;
+          }
+        }
+        if (!placed) {
+          // Kein Platz mehr in der Runde: Restschaden in den letzten Treffer dieses
+          // Paares legen (HP-Stand am Rundenende bleibt exakt wie im Skript).
+          const samePair = plannedHits.filter(
+            (h) => h.attackerId === attackerId && h.defenderId === defenderId,
+          );
+          // Notfalls einen Treffer eines anderen Angreifers auf dieselbe Figur verstärken
+          const sameDefender = plannedHits
+            .filter((h) => h.defenderId === defenderId && h.round === roundNo)
+            .sort((x, y) => x.time - y.time);
+          const last = samePair[samePair.length - 1] ?? sameDefender[sameDefender.length - 1];
+          if (last) {
+            let rest = 0;
+            for (let k = hitIdx; k < hitCount; k++) rest += parts[k] ?? 0;
+            last.damage += rest;
+            last.big = true;
+            last.reaction = bigReaction;
+            busy.occupy(defenderId, last.time, last.time + 900);
+            last.reserved = Math.max(last.reserved, 900);
+            hitIdx = hitCount;
+            break;
+          }
+          // Notfall: hinter die laufende Belegung schieben, aber nie über das
+          // Rundenende hinaus (der HP-Stand am Rundenende muss exakt stimmen).
+          startFinal = Math.min(
+            maxStart,
+            Math.max(
+              busy.nextFree(attackerId, startFinal - approach) + approach,
+              busy.nextFree(defenderId, startFinal - defLead) + defLead,
+            ),
           );
           usePrelude = false;
-          busy.occupy(attackerId, startFinal - 260, startFinal + dur + recoverAtk);
-          busy.occupy(defenderId, startFinal - 80, startFinal + dur + recoverDef);
+          busy.occupy(attackerId, startFinal - approach, startFinal + dur + recoverAtk);
+          busy.occupy(defenderId, startFinal - defLead, startFinal + dur + recoverDef);
         }
         startT = startFinal;
 
@@ -1145,6 +1276,10 @@ export function buildBrawlTimeline(
           const idx = hitIdx++;
           const isBig = idx === hitCount - 1;
           plannedHits.push({
+            attackerId,
+            defenderId,
+            round: roundNo,
+            reserved: k === size - 1 ? reserved : 0,
             time: startT + k * BRAWL_COMBO_GAP_MS,
             damage: parts[idx] ?? 1,
             move: 'jab',
@@ -1157,12 +1292,50 @@ export function buildBrawlTimeline(
           });
         }
       }
+      defenderAttempts.push({
+        attackerId,
+        defenderId,
+        remaining: Math.max(0, plannedAttempts - defenderAttemptsScheduled),
+      });
+    });
+    plannedHits.sort((x, y) => x.time - y.time);
+    // Pro Paar ist genau der zeitlich letzte Treffer der Großtreffer (die
+    // Fenstersuche kann Kombos vorziehen).
+    {
+      const byPair = new Map<string, PlannedPairHit[]>();
+      for (const h of plannedHits) {
+        const key = `${h.attackerId}>${h.defenderId}`;
+        const list = byPair.get(key) ?? [];
+        list.push(h);
+        byPair.set(key, list);
+      }
+      for (const list of byPair.values()) {
+        const bigOne = list.find((h) => h.big);
+        const wanted: ShowdownReaction =
+          bigOne && bigOne.reaction !== 'stagger' ? bigOne.reaction : 'knockback';
+        const lastHit = list[list.length - 1]!;
+        // Knockdown nur, wenn der Getroffene danach lange genug frei ist
+        let reaction: ShowdownReaction = 'knockback';
+        if (
+          wanted === 'knockdown' &&
+          lastHit.reserved >= 1500 &&
+          busy.isFree(lastHit.defenderId, lastHit.time + lastHit.reserved, lastHit.time + 2700)
+        ) {
+          busy.occupy(lastHit.defenderId, lastHit.time + lastHit.reserved, lastHit.time + 2700);
+          reaction = 'knockdown';
+        }
+        list.forEach((h, i) => {
+          const isLast = i === list.length - 1;
+          h.big = isLast;
+          h.reaction = isLast ? reaction : 'stagger';
+        });
+      }
     }
 
     // Wirksame Treffer in die Timeline schreiben (HP exakt nach Skript)
     for (const hit of plannedHits) {
-      const def = defenderId as string;
-      const atk = attackerId as string;
+      const def = hit.defenderId;
+      const atk = hit.attackerId;
       const before = liveHp[def] ?? 0;
       const after = Math.max(0, before - hit.damage);
       liveHp[def] = after;
@@ -1227,12 +1400,11 @@ export function buildBrawlTimeline(
       return false;
     };
 
-    /* --- 2) Geblockte/ausgewichene Versuche des Skript-Verteidigers --- */
+    /* --- 2) Geblockte/ausgewichene Versuche der Getroffenen --- */
 
-    if (isAttack && plannedAttempts > 0) {
-      const remainingAttempts = Math.max(0, plannedAttempts - defenderAttemptsScheduled);
-      for (let a = 0; a < remainingAttempts; a++) {
-        scheduleFreeStrike(defenderId, attackerId, 'random');
+    for (const att of defenderAttempts) {
+      for (let k = 0; k < att.remaining; k++) {
+        scheduleFreeStrike(att.defenderId, att.attackerId, 'random');
       }
     }
 
@@ -1240,10 +1412,12 @@ export function buildBrawlTimeline(
 
     const mainPair = new Set<string>();
     if (isAttack) {
-      mainPair.add(attackerId);
-      mainPair.add(defenderId);
+      for (const h of scriptHits) {
+        mainPair.add(h.attackerId);
+        mainPair.add(h.defenderId);
+      }
     } else if (n >= 2) {
-      // Tie/Runde ohne Wertung: das Script-Paar der Runde rekonstruieren
+      // Runde ohne Treffer: rotierendes Paar tauscht schadenfrei aus
       const a = ids[(round.round - 1) % n];
       const b = ids[round.round % n];
       if (a && b && a !== b) {
@@ -1285,7 +1459,7 @@ export function buildBrawlTimeline(
     // Hauptpaar bei Gleichstand/ohne Wertung (schadenfreie Austausche)
     if (mainPair.size === 2) {
       const [a, b] = [...mainPair] as [string, string];
-      if (!isAttack || effectiveDamage === 0) {
+      if (!isAttack) {
         const total = 3;
         const v1 = topicScore(round.topicValues[a]);
         const v2 = topicScore(round.topicValues[b]);
@@ -1713,7 +1887,22 @@ export function buildBrawlTimeline(
     bigSlots.forEach((slot, i) => slot.set(bigDeck[i % bigDeck.length]!));
     const baseDeck = shuffle(SHOWDOWN_BASE_MOVES, mulberry32(hashSeed(`${seed}:base:${id}`)));
     const baseSlots = nonKo.filter((s) => !chosen.has(s)).sort((a, b) => a.time - b.time);
-    baseSlots.forEach((slot, i) => slot.set(baseDeck[i % baseDeck.length]!));
+    const baseMoves = baseSlots.map((_, i) => baseDeck[i % baseDeck.length]!);
+    // Clashs einer Figur sollen nicht alle denselben Move zeigen: notfalls mit einem
+    // anderen Basis-Slot derselben Figur tauschen (Häufigkeiten bleiben gleich).
+    const clashIdx = baseSlots.map((sl, i) => (sl.kind === 'clash' ? i : -1)).filter((i) => i >= 0);
+    if (clashIdx.length >= 2 && clashIdx.every((i) => baseMoves[i] === baseMoves[clashIdx[0]!])) {
+      const target = clashIdx[clashIdx.length - 1]!;
+      const swapWith = baseSlots.findIndex(
+        (sl, i) => sl.kind !== 'clash' && baseMoves[i] !== baseMoves[target],
+      );
+      if (swapWith >= 0) {
+        const tmp = baseMoves[target]!;
+        baseMoves[target] = baseMoves[swapWith]!;
+        baseMoves[swapWith] = tmp;
+      }
+    }
+    baseSlots.forEach((slot, i) => slot.set(baseMoves[i]!));
   }
 
   /* ---------------- HP-Kurven (einzige Quelle für HUD) ---------------- */
