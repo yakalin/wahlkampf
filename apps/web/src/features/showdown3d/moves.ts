@@ -1,17 +1,18 @@
 import type { VictoryTemplate } from '@wk/content-schema';
-import type { ShowdownMove, ShowdownReaction } from '@wk/game-logic';
+import { gaitCycleParams, gaitFootSample, type ShowdownMove, type ShowdownReaction } from '@wk/game-logic';
 import {
+  RIG_DIMS,
+  applyLegTargets,
   baseGuardPose,
   clamp01,
   clonePose,
   easeInOut,
   easeOut,
   easeOutBack,
-  guardPose,
-  idlePose,
   lerp,
   lerpPose,
-  runPose,
+  smoothstep,
+  idlePose,
   type AnimAction,
   type BodyOffset,
   type JointRotations,
@@ -86,17 +87,22 @@ function sampleKeys(keys: Key[], t: number): RigPose {
 /* Angriffs-Clips (gleicher Umfang/Timing-Struktur für alle)           */
 /* ------------------------------------------------------------------ */
 
-const JAB = buildClip(0.52, 0.15, [
+const JAB = buildClip(0.56, 0.17, [
   [0, undefined],
   [
-    0.07,
+    0.1,
     {
-      rot: { torso: [0.03, 0.05, 0], armR: [-0.65, 0.1, 0.42], forearmR: [-1.95, 0, 0.15] },
-      offset: { z: -0.05 },
+      rot: {
+        torso: [0.02, 0.26, 0],
+        head: [0, -0.18, 0],
+        armR: [-0.55, 0.12, 0.42],
+        forearmR: [-2.05, 0, 0.18],
+      },
+      offset: { z: -0.06 },
     },
   ],
   [
-    0.16,
+    0.18,
     {
       rot: {
         torso: [0.14, -0.62, 0],
@@ -113,7 +119,7 @@ const JAB = buildClip(0.52, 0.15, [
     },
   ],
   [
-    0.25,
+    0.27,
     {
       rot: {
         torso: [0.12, -0.7, 0],
@@ -130,7 +136,7 @@ const JAB = buildClip(0.52, 0.15, [
     },
   ],
   [
-    0.38,
+    0.41,
     {
       rot: {
         torso: [0.06, -0.25, 0],
@@ -141,26 +147,26 @@ const JAB = buildClip(0.52, 0.15, [
       offset: { z: 0.05 },
     },
   ],
-  [0.52, undefined],
+  [0.56, undefined],
 ]);
 
-const HOOK = buildClip(0.68, 0.24, [
+const HOOK = buildClip(0.74, 0.27, [
   [0, undefined],
   [
-    0.1,
+    0.13,
     {
       rot: {
-        torso: [0.05, 0.32, 0],
-        head: [-0.02, 0.05, 0],
-        armR: [-0.85, 0.2, 1.05],
-        forearmR: [-1.35, 0, 0.35],
-        forearmL: [-1.5, 0, -0.2],
+        torso: [0.03, 0.46, 0],
+        head: [-0.02, -0.24, 0],
+        armR: [-0.7, 0.25, 1.25],
+        forearmR: [-1.5, 0, 0.42],
+        forearmL: [-1.55, 0, -0.2],
       },
-      offset: { x: 0.05, y: -0.03, z: -0.04 },
+      offset: { x: 0.07, y: -0.05, z: -0.06 },
     },
   ],
   [
-    0.24,
+    0.27,
     {
       rot: {
         pelvis: [0, -0.12, 0],
@@ -175,7 +181,7 @@ const HOOK = buildClip(0.68, 0.24, [
     },
   ],
   [
-    0.38,
+    0.42,
     {
       rot: {
         pelvis: [0, -0.2, 0],
@@ -190,7 +196,7 @@ const HOOK = buildClip(0.68, 0.24, [
     },
   ],
   [
-    0.54,
+    0.59,
     {
       rot: {
         torso: [0.06, -0.35, 0],
@@ -201,32 +207,32 @@ const HOOK = buildClip(0.68, 0.24, [
       offset: { x: -0.03, z: 0.04 },
     },
   ],
-  [0.68, undefined],
+  [0.74, undefined],
 ]);
 
-const UPPERCUT = buildClip(0.72, 0.28, [
+const UPPERCUT = buildClip(0.78, 0.31, [
   [0, undefined],
   [
-    0.15,
+    0.17,
     {
       rot: {
         pelvis: [0.12, 0, 0],
-        torso: [0.42, 0.3, 0],
-        head: [-0.16, 0.18, 0],
-        armR: [-0.35, 0.05, 0.3],
-        forearmR: [-1.9, 0, 0.1],
+        torso: [0.5, 0.38, 0],
+        head: [-0.2, 0.2, 0],
+        armR: [-0.3, 0.05, 0.32],
+        forearmR: [-2.0, 0, 0.1],
         armL: [-0.6, 0, -0.45],
         forearmL: [-1.8, 0, -0.1],
-        legR: [-0.55, 0.05, 0.14],
-        shinR: [0.95, 0, 0],
-        legL: [-0.35, -0.05, -0.14],
-        shinL: [0.85, 0, 0],
+        legR: [-0.6, 0.05, 0.14],
+        shinR: [1.02, 0, 0],
+        legL: [-0.38, -0.05, -0.14],
+        shinL: [0.9, 0, 0],
       },
-      offset: { y: -0.2, z: 0.06 },
+      offset: { y: -0.22, z: 0.04 },
     },
   ],
   [
-    0.29,
+    0.32,
     {
       rot: {
         torso: [-0.28, -0.42, 0.05],
@@ -244,7 +250,7 @@ const UPPERCUT = buildClip(0.72, 0.28, [
     },
   ],
   [
-    0.44,
+    0.48,
     {
       rot: {
         torso: [-0.2, -0.3, 0],
@@ -262,7 +268,7 @@ const UPPERCUT = buildClip(0.72, 0.28, [
     },
   ],
   [
-    0.6,
+    0.65,
     {
       rot: {
         torso: [0.16, -0.1, 0],
@@ -276,26 +282,29 @@ const UPPERCUT = buildClip(0.72, 0.28, [
       offset: { y: -0.06, z: 0.05 },
     },
   ],
-  [0.72, undefined],
+  [0.78, undefined],
 ]);
 
-const KICK = buildClip(0.72, 0.27, [
+const KICK = buildClip(0.76, 0.3, [
   [0, undefined],
   [
-    0.1,
+    0.13,
     {
       rot: {
-        torso: [0.14, 0.05, 0],
-        legR: [0.32, 0.05, 0.1],
-        shinR: [0.75, 0, 0],
-        armR: [-0.9, 0.05, 0.55],
-        armL: [-1.0, -0.05, -0.55],
+        torso: [0.08, 0.24, 0],
+        head: [0, -0.1, 0],
+        legR: [0.5, 0.05, 0.12],
+        shinR: [1.02, 0, 0],
+        legL: [-0.12, -0.05, -0.1],
+        shinL: [0.16, 0, 0],
+        armR: [-0.85, 0.12, 0.7],
+        armL: [-0.95, -0.1, -0.68],
       },
-      offset: { y: -0.03, z: -0.03 },
+      offset: { y: -0.05, z: -0.05 },
     },
   ],
   [
-    0.27,
+    0.3,
     {
       rot: {
         torso: [-0.3, -0.15, 0.06],
@@ -313,7 +322,7 @@ const KICK = buildClip(0.72, 0.27, [
     },
   ],
   [
-    0.44,
+    0.47,
     {
       rot: {
         torso: [-0.18, -0.1, 0],
@@ -331,7 +340,7 @@ const KICK = buildClip(0.72, 0.27, [
     },
   ],
   [
-    0.58,
+    0.63,
     {
       rot: {
         torso: [0.08, -0.12, 0],
@@ -342,26 +351,27 @@ const KICK = buildClip(0.72, 0.27, [
       offset: { z: 0.04 },
     },
   ],
-  [0.72, undefined],
+  [0.76, undefined],
 ]);
 
-const SPIN_KICK = buildClip(0.9, 0.4, [
+const SPIN_KICK = buildClip(0.94, 0.44, [
   [0, undefined],
   [
-    0.1,
+    0.13,
     {
       rot: {
-        torso: [0.08, 0.55, 0],
-        armR: [-0.85, 0.15, 1.1],
-        armL: [-0.9, -0.15, -1.1],
+        torso: [0.06, 0.78, 0],
+        head: [0, -0.3, 0],
+        armR: [-0.75, 0.18, 1.25],
+        armL: [-0.8, -0.18, -1.25],
         legR: [-0.2, 0.05, 0.1],
         shinR: [0.4, 0, 0],
       },
-      offset: { yaw: -0.35, y: -0.03 },
+      offset: { yaw: -0.5, y: -0.05 },
     },
   ],
   [
-    0.24,
+    0.27,
     {
       rot: {
         torso: [0.0, -0.2, 0],
@@ -378,7 +388,7 @@ const SPIN_KICK = buildClip(0.9, 0.4, [
     },
   ],
   [
-    0.4,
+    0.44,
     {
       rot: {
         torso: [-0.22, -0.35, 0],
@@ -396,7 +406,7 @@ const SPIN_KICK = buildClip(0.9, 0.4, [
     },
   ],
   [
-    0.52,
+    0.57,
     {
       rot: {
         torso: [-0.05, -0.15, 0],
@@ -413,7 +423,7 @@ const SPIN_KICK = buildClip(0.9, 0.4, [
     },
   ],
   [
-    0.64,
+    0.7,
     {
       rot: {
         torso: [0.08, 0.05, 0],
@@ -429,32 +439,32 @@ const SPIN_KICK = buildClip(0.9, 0.4, [
       offset: { yaw: 6.283, y: 0.02, z: 0.02 },
     },
   ],
-  [0.78, { offset: { yaw: 6.283 } }],
-  [0.9, { offset: { yaw: 6.283 } }],
+  [0.84, { offset: { yaw: 6.283 } }],
+  [0.94, { offset: { yaw: 6.283 } }],
 ]);
 
-const BODY_SLAM = buildClip(1.0, 0.48, [
+const BODY_SLAM = buildClip(1.04, 0.52, [
   [0, undefined],
   [
-    0.14,
+    0.17,
     {
       rot: {
-        torso: [0.38, 0, 0],
-        head: [-0.15, 0, 0],
-        armR: [0.35, 0, 0.5],
-        forearmR: [-0.35, 0, 0.1],
-        armL: [0.35, 0, -0.5],
-        forearmL: [-0.35, 0, -0.1],
-        legR: [-0.55, 0.05, 0.14],
-        shinR: [0.95, 0, 0],
-        legL: [-0.45, -0.05, -0.14],
-        shinL: [0.9, 0, 0],
+        torso: [0.46, 0, 0],
+        head: [-0.2, 0, 0],
+        armR: [0.45, 0, 0.55],
+        forearmR: [-0.3, 0, 0.1],
+        armL: [0.45, 0, -0.55],
+        forearmL: [-0.3, 0, -0.1],
+        legR: [-0.62, 0.05, 0.14],
+        shinR: [1.05, 0, 0],
+        legL: [-0.52, -0.05, -0.14],
+        shinL: [1.0, 0, 0],
       },
-      offset: { y: -0.16, z: -0.06 },
+      offset: { y: -0.2, z: -0.08 },
     },
   ],
   [
-    0.3,
+    0.33,
     {
       rot: {
         torso: [-0.22, 0, 0],
@@ -472,7 +482,7 @@ const BODY_SLAM = buildClip(1.0, 0.48, [
     },
   ],
   [
-    0.48,
+    0.52,
     {
       rot: {
         torso: [1.25, 0, 0],
@@ -490,7 +500,7 @@ const BODY_SLAM = buildClip(1.0, 0.48, [
     },
   ],
   [
-    0.64,
+    0.69,
     {
       rot: {
         torso: [0.85, 0, 0],
@@ -508,7 +518,7 @@ const BODY_SLAM = buildClip(1.0, 0.48, [
     },
   ],
   [
-    0.82,
+    0.86,
     {
       rot: {
         torso: [0.25, 0, 0],
@@ -521,7 +531,7 @@ const BODY_SLAM = buildClip(1.0, 0.48, [
       offset: { y: -0.04, z: 0.32 },
     },
   ],
-  [1.0, undefined],
+  [1.04, undefined],
 ]);
 
 export const CLIPS: Record<ShowdownMove, MoveClip> = {
@@ -748,6 +758,250 @@ function triumphPose(t: number, phase = 0): RigPose {
 }
 
 /* ------------------------------------------------------------------ */
+/* Lauf-/Stand-Animation mit Fuß-IK (kein Gleiten)                     */
+/* ------------------------------------------------------------------ */
+
+export interface GaitView {
+  /** Schrittphase in Zyklen, aus zurückgelegter Strecke gespeist */
+  phase: number;
+  /** tatsächliche Boden-Geschwindigkeit (m/s) */
+  speed: number;
+  /** 0 = Gehen, 1 = Laufen */
+  runBlend: number;
+  /** Bewegungsrichtung in lokalen Koordinaten (x rechts, z vorne) */
+  dirX: number;
+  dirZ: number;
+  /** Phase für Dreh-Tippelschritte (aus gedrehtem Winkel) */
+  turnPhase: number;
+  /** 0..1: wie stark gerade auf der Stelle gedreht wird */
+  turnAmt: number;
+  /** Wipp-Phase (Radiant) für die Boxer-Stance */
+  bounce: number;
+  /** Modell-Skalierung (Welt pro Modell-Einheit) */
+  scale: number;
+  /** Hüftbreite (Hüftgelenk x in Modell-Einheiten, abhängig vom Build) */
+  hipX: number;
+}
+
+export interface PoseRuntime {
+  action: AnimAction;
+  /** individuelle Phase je Figur */
+  phase: number;
+  /** zusätzliche Sprunghöhe (Einlauf) in Weltmetern */
+  yHop: number;
+  gait: GaitView;
+}
+
+const GAIT_MAX_SPEED = 4.2;
+const REACTION_KNOCKBACK_DUR = 0.86;
+const REACTION_STAGGER_DUR = 0.46;
+const GUARD_TOTAL = 0.5;
+
+const mix3 = (target: V3, source: V3, k: number): void => {
+  const t = clamp01(k);
+  target[0] = lerp(source[0], target[0], t);
+  target[1] = lerp(source[1], target[1], t);
+  target[2] = lerp(source[2], target[2], t);
+};
+
+/**
+ * Boxer-Stance + Laufzyklus mit analytischer Bein-IK. Die Fußziele werden
+ * lokal aus der aus Strecke gespeisten Schrittphase berechnet; die Wurzelhöhe
+ * wird in den Zielen kompensiert, sodass die Sohlen in der Standphase exakt
+ * auf dem Boden bleiben. Beim Laufen neigt sich der Oberkörper in
+ * Bewegungsrichtung, die Arme schwingen gegengleich. Stillstand = leichtes
+ * Wippen/Fußwechsel, Drehen auf der Stelle = kleine Tippelschritte.
+ */
+function locomotionPose(rt: PoseRuntime, _now: number, extraCrouch = 0): RigPose {
+  const g = rt.gait;
+  const params = gaitCycleParams(g.speed, g.scale, g.runBlend);
+  const speedNorm = clamp01(g.speed / GAIT_MAX_SPEED);
+  const moveBlend = smoothstep((g.speed - 0.05) / 0.42);
+  const idleW = 1 - moveBlend;
+  const beat = g.bounce + rt.phase * 1.9;
+  const bob = Math.sin(beat);
+  const sway = Math.sin(beat * 0.5 + 0.7);
+
+  const p = baseGuardPose();
+  const idleY = -0.05 + bob * 0.016;
+  const gaitY = -0.105 - 0.012 * params.runBlend + Math.cos(Math.PI * 4 * g.phase) * 0.016;
+  const offsetY = lerp(idleY, gaitY, moveBlend) - extraCrouch;
+  p.offset.x = 0;
+  p.offset.z = 0;
+  p.offset.yaw = 0;
+  p.offset.y = offsetY;
+
+  let dx = g.dirX;
+  let dz = g.dirZ;
+  const dl = Math.hypot(dx, dz);
+  if (dl < 0.001) {
+    dx = 0;
+    dz = 1;
+  } else {
+    dx /= dl;
+    dz /= dl;
+  }
+
+  const stepCos = Math.cos(Math.PI * 2 * g.phase); // +1 = rechter Fuß vorn
+  const gaitTwist = stepCos * moveBlend * (0.12 + 0.08 * params.runBlend);
+
+  p.rot.pelvis = [0, 0, 0];
+  p.rot.torso[0] = 0.07 + dz * 0.22 * speedNorm * moveBlend + bob * 0.025 * idleW;
+  p.rot.torso[1] = -0.2 - gaitTwist + sway * 0.12 * idleW;
+  p.rot.torso[2] = -dx * 0.15 * speedNorm * moveBlend + sway * 0.055 * idleW;
+  p.rot.head[0] = -0.02 - (p.rot.torso[0] - 0.07) * 0.55 + bob * 0.02 * idleW;
+  p.rot.head[1] = 0.18 + gaitTwist * 0.55 - sway * 0.08 * idleW;
+  p.rot.head[2] = -p.rot.torso[2] * 0.5 - sway * 0.03 * idleW;
+
+  const swingAmp = (0.24 + 0.32 * params.runBlend) * moveBlend * clamp01(g.speed / 1.0);
+  p.rot.armR[0] = -0.98 + stepCos * swingAmp + bob * 0.05 * idleW;
+  p.rot.armR[1] = 0.06;
+  p.rot.armR[2] = 0.34 - sway * 0.05 * idleW - dx * 0.06 * moveBlend;
+  p.rot.forearmR[0] = -1.52 + stepCos * swingAmp * 0.35 + bob * 0.035 * idleW;
+  p.rot.forearmR[1] = 0;
+  p.rot.forearmR[2] = 0.12;
+  p.rot.armL[0] = -1.05 - stepCos * swingAmp - bob * 0.05 * idleW;
+  p.rot.armL[1] = -0.06;
+  p.rot.armL[2] = -0.38 - sway * 0.05 * idleW - dx * 0.06 * moveBlend;
+  p.rot.forearmL[0] = -1.45 - stepCos * swingAmp * 0.35 - bob * 0.035 * idleW;
+  p.rot.forearmL[1] = 0;
+  p.rot.forearmL[2] = -0.12;
+
+  const footR = gaitFootSample(g.phase, 'right', params);
+  const footL = gaitFootSample(g.phase, 'left', params);
+  const width = lerp(0.145, 0.118, params.runBlend);
+  const perpX = dz;
+  const perpZ = -dx;
+  const grx = perpX * width + dx * footR.along;
+  const grz = perpZ * width + dz * footR.along;
+  const glx = -perpX * width + dx * footL.along;
+  const glz = -perpZ * width + dz * footL.along;
+
+  const idleRx = 0.145;
+  const idleRz = 0.095;
+  const idleLx = -0.15;
+  const idleLz = -0.075;
+  const frx = lerp(idleRx, grx, moveBlend);
+  const frz = lerp(idleRz, grz, moveBlend);
+  const flx = lerp(idleLx, glx, moveBlend);
+  const flz = lerp(idleLz, glz, moveBlend);
+
+  const tapR = Math.max(0, bob) * 0.022 * idleW;
+  const tapL = Math.max(0, -bob) * 0.022 * idleW;
+  let liftR = footR.lift * moveBlend + tapR;
+  let liftL = footL.lift * moveBlend + tapL;
+  let pitchR = footR.pitch * moveBlend + (tapR / 0.022) * 0.2;
+  let pitchL = footL.pitch * moveBlend + (tapL / 0.022) * 0.2;
+
+  const turnAmt = g.turnAmt * (1 - moveBlend * 0.65);
+  if (turnAmt > 0.01) {
+    const tw = Math.sin(Math.PI * 2 * g.turnPhase);
+    const rStep = Math.max(0, tw) * 0.036 * turnAmt;
+    const lStep = Math.max(0, -tw) * 0.036 * turnAmt;
+    liftR += rStep;
+    liftL += lStep;
+    pitchR += (rStep / 0.036) * 0.22 * turnAmt;
+    pitchL += (lStep / 0.036) * 0.22 * turnAmt;
+  }
+
+  const footY = RIG_DIMS.ankleY - offsetY;
+  applyLegTargets(
+    p,
+    { x: flx, y: footY + liftL, z: flz, pitch: pitchL },
+    { x: frx, y: footY + liftR, z: frz, pitch: pitchR },
+    g.hipX,
+  );
+  return p;
+}
+
+function reactionEnvelope(reaction: ShowdownReaction, t: number): number {
+  if (reaction === 'knockback') {
+    return t < 0.07 ? easeOut(t / 0.07) : 1 - easeInOut(clamp01((t - 0.24) / 0.56));
+  }
+  return t < 0.055 ? easeOut(t / 0.055) : 1 - easeInOut(clamp01((t - 0.1) / 0.36));
+}
+
+function applyHitOverlay(p: RigPose, action: AnimAction, t: number, env: number, phase: number): void {
+  const reaction = action.reaction ?? 'stagger';
+  const move = action.move ?? 'jab';
+  const heavy = reaction === 'knockback';
+  const hook = move === 'hook' || move === 'spin_kick';
+  const upper = move === 'uppercut';
+  const twist = hook ? (move === 'spin_kick' ? -0.78 : 0.72) : 0.2;
+  const dirV = move === 'spin_kick' ? -1 : 1;
+  const wobble = Math.sin(t * 26 + phase) * (reaction === 'stagger' ? 0.1 : 0.05) * env;
+
+  p.rot.torso[0] = lerp(p.rot.torso[0], heavy ? -0.62 : -0.38 - (upper ? 0.1 : 0), env);
+  p.rot.torso[1] = lerp(p.rot.torso[1], p.rot.torso[1] + twist * (heavy ? 0.45 : 0.8), env) + wobble;
+  p.rot.torso[2] = lerp(p.rot.torso[2], p.rot.torso[2] + twist * 0.25 * dirV, env) + Math.sin(t * 17) * 0.07 * env;
+  p.rot.head[0] = lerp(p.rot.head[0], upper ? -0.8 : -0.64, env) + Math.sin(t * 23 + 0.4) * 0.07 * env;
+  p.rot.head[1] = lerp(p.rot.head[1], p.rot.head[1] + twist * 0.85, env) - wobble * 1.2;
+  p.rot.head[2] = lerp(p.rot.head[2], (upper ? 0.24 : 0.1) * dirV, env) + Math.sin(t * 19) * 0.1 * env;
+
+  const flail = heavy ? 1 : 0.62;
+  mix3(p.rot.armR, [heavy ? -1.35 : -0.55, 0.1, 0.95], env * flail);
+  mix3(p.rot.forearmR, [heavy ? -0.75 : -1.2, 0, 0.2], env);
+  mix3(p.rot.armL, [heavy ? -1.5 : -0.7, -0.1, -1.0], env * flail);
+  mix3(p.rot.forearmL, [heavy ? -0.65 : -1.15, 0, -0.2], env);
+}
+
+function applyGuardOverlay(p: RigPose, t: number, env: number): void {
+  const tremble = Math.sin(t * 40) * 0.014;
+  p.rot.torso[0] = lerp(p.rot.torso[0], 0.16, env);
+  p.rot.torso[1] = lerp(p.rot.torso[1], -0.06, env);
+  p.rot.head[0] = lerp(p.rot.head[0], 0.12, env);
+  p.rot.head[1] = lerp(p.rot.head[1], 0.08, env);
+  p.rot.armR[0] = lerp(p.rot.armR[0], -1.46 + tremble, env);
+  p.rot.armR[2] = lerp(p.rot.armR[2], 0.04, env);
+  p.rot.forearmR[0] = lerp(p.rot.forearmR[0], -2.15, env);
+  p.rot.armL[0] = lerp(p.rot.armL[0], -1.46 - tremble, env);
+  p.rot.armL[2] = lerp(p.rot.armL[2], -0.04, env);
+  p.rot.forearmL[0] = lerp(p.rot.forearmL[0], -2.15, env);
+}
+
+function applyDodgeOverlay(p: RigPose, _t: number, env: number, sideX: number): void {
+  const side = Math.max(-1, Math.min(1, sideX));
+  p.rot.torso[0] = lerp(p.rot.torso[0], 0.32, env);
+  p.rot.torso[2] = lerp(p.rot.torso[2], -side * 0.55, env);
+  p.rot.head[0] = lerp(p.rot.head[0], -0.06, env);
+  p.rot.head[2] = lerp(p.rot.head[2], side * 0.32, env);
+  p.rot.armR[0] = lerp(p.rot.armR[0], -1.18, env * 0.85);
+  p.rot.armR[2] = lerp(p.rot.armR[2], 0.16, env);
+  p.rot.forearmR[0] = lerp(p.rot.forearmR[0], -1.95, env);
+  p.rot.armL[0] = lerp(p.rot.armL[0], -1.22, env * 0.85);
+  p.rot.armL[2] = lerp(p.rot.armL[2], -0.2, env);
+  p.rot.forearmL[0] = lerp(p.rot.forearmL[0], -1.9, env);
+}
+
+function getupPoseIK(rt: PoseRuntime, elapsed: number, now: number): RigPose {
+  const t = Math.max(0, elapsed);
+  const rise = easeInOut(clamp01(t / GETUP_DURATION));
+  const w = 1 - rise;
+  const loco = locomotionPose(rt, now, w * 0.44);
+  const p = clonePose(loco);
+  p.rot.torso[0] = lerp(p.rot.torso[0], 1.22, w);
+  p.rot.head[0] = lerp(p.rot.head[0], -0.5, w);
+  p.rot.armR[0] = lerp(p.rot.armR[0], -0.38, w);
+  p.rot.armR[2] = lerp(p.rot.armR[2], 0.68, w);
+  p.rot.forearmR[0] = lerp(p.rot.forearmR[0], -1.5, w);
+  p.rot.armL[0] = lerp(p.rot.armL[0], -0.56, w);
+  p.rot.armL[2] = lerp(p.rot.armL[2], -0.66, w);
+  p.rot.forearmL[0] = lerp(p.rot.forearmL[0], -1.58, w);
+  p.rot.torso[1] += Math.sin(t * 7) * 0.12 * w;
+  return p;
+}
+
+function guardEnvelope(t: number): number {
+  const inA = easeOut(clamp01(t / 0.07));
+  const outA = 1 - smoothstep(clamp01((t - (GUARD_TOTAL - 0.12)) / 0.12));
+  return inA * outA;
+}
+
+function dodgeEnvelope(t: number): number {
+  return t < 0.07 ? easeOut(t / 0.07) : 1 - easeInOut(clamp01((t - 0.16) / 0.3));
+}
+
+/* ------------------------------------------------------------------ */
 /* Zentrale Abtastung                                                  */
 /* ------------------------------------------------------------------ */
 
@@ -755,7 +1009,8 @@ function triumphPose(t: number, phase = 0): RigPose {
  * Liefert die Pose für eine Animations-Aktion zum Zeitpunkt `now` oder `null`,
  * wenn die Figur (noch) nicht sichtbar ist (verzögerter Einlauf / am Boden).
  */
-export function sampleAction(action: AnimAction, now: number, phase = 0): RigPose | null {
+export function sampleFighterPose(rt: PoseRuntime, now: number): RigPose | null {
+  const action = rt.action;
   const elapsed = now - action.start - (action.delay ?? 0);
   switch (action.type) {
     case 'hidden':
@@ -763,42 +1018,58 @@ export function sampleAction(action: AnimAction, now: number, phase = 0): RigPos
       return null;
     case 'run':
       if (elapsed < 0) return null;
-      return runPose(elapsed, phase);
+      return locomotionPose(rt, now, 0);
     case 'move': {
       const clip = CLIPS[action.move ?? 'jab'];
-      if (elapsed < 0) return idlePose(now, phase);
-      return sampleKeys(clip.keys, Math.min(elapsed, clip.duration + 0.08));
+      if (elapsed < 0) return locomotionPose(rt, now, 0);
+      const t = Math.max(0, Math.min(elapsed, clip.duration + 0.08));
+      const clipPose = sampleKeys(clip.keys, t);
+      const loco = locomotionPose(rt, now, 0);
+      if (t < 0.07) return lerpPose(loco, clipPose, smoothstep(t / 0.07));
+      const outStart = clip.duration - 0.1;
+      if (t > outStart) {
+        return lerpPose(clipPose, loco, smoothstep((t - outStart) / (clip.duration + 0.08 - outStart)));
+      }
+      return clipPose;
     }
     case 'hit': {
-      if (elapsed < 0) return idlePose(now, phase);
-      if (action.reaction === 'knockback') {
-        return elapsed <= REACTION_DURATION.knockback
-          ? knockbackPose(elapsed)
-          : idlePose(now, phase);
-      }
-      if (action.reaction === 'knockdown') {
-        return idlePose(now, phase);
-      }
-      return elapsed <= REACTION_DURATION.stagger ? staggerPose(elapsed) : idlePose(now, phase);
+      const reaction = action.reaction ?? 'stagger';
+      const dur = reaction === 'knockback' ? REACTION_KNOCKBACK_DUR : REACTION_STAGGER_DUR;
+      if (elapsed < 0) return locomotionPose(rt, now, 0);
+      if (elapsed > dur) return locomotionPose(rt, now, 0);
+      const env = reactionEnvelope(reaction, elapsed);
+      const crouch = (reaction === 'knockback' ? 0.032 : 0.018) * env;
+      const loco = locomotionPose(rt, now, crouch);
+      applyHitOverlay(loco, action, elapsed, env, rt.phase);
+      return loco;
     }
-    case 'guard':
-      return guardPose(now);
-    case 'dodge':
-      if (elapsed < 0) return idlePose(now, phase);
-      return dodgePose(Math.max(0, elapsed));
+    case 'guard': {
+      const t = Math.max(0, elapsed);
+      const env = guardEnvelope(t);
+      const loco = locomotionPose(rt, now, 0.06 * env);
+      applyGuardOverlay(loco, t, env);
+      return loco;
+    }
+    case 'dodge': {
+      const t = Math.max(0, elapsed);
+      const env = dodgeEnvelope(t);
+      const loco = locomotionPose(rt, now, 0.075 * env);
+      applyDodgeOverlay(loco, t, env, rt.gait.dirX);
+      return loco;
+    }
     case 'getup':
-      return getupPose(Math.max(0, elapsed));
+      return getupPoseIK(rt, Math.max(0, elapsed), now);
     case 'tie':
       return tiePose(Math.max(0, elapsed));
     case 'cheer':
       return cheerPose(Math.max(0, elapsed));
     case 'victory':
-      return victoryPose(Math.max(0, elapsed), action.template ?? 'generic_dance', phase);
+      return victoryPose(Math.max(0, elapsed), action.template ?? 'generic_dance', rt.phase);
     case 'triumph':
-      return triumphPose(Math.max(0, elapsed), phase);
+      return triumphPose(Math.max(0, elapsed), rt.phase);
     case 'idle':
     default:
-      return idlePose(now, phase);
+      return locomotionPose(rt, now, 0);
   }
 }
 

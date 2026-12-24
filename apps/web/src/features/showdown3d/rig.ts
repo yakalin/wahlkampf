@@ -29,6 +29,9 @@ export interface BodyOffset {
 export interface RigPose {
   rot: JointRotations;
   offset: BodyOffset;
+  /** Fußstellung (Knöchelwinkel) für IK-Laufanimationen; fehlt bei FK-Clips */
+  footR?: V3;
+  footL?: V3;
 }
 
 export const JOINT_NAMES: ReadonlyArray<keyof JointRotations> = [
@@ -58,11 +61,17 @@ export const RIG_DIMS = {
   gloveY: -0.27,
   hipX: 0.12,
   thighLen: 0.27,
-  shinLen: 0.26,
+  shinLen: 0.29,
   shoeY: -0.27,
+  /** Knöchelhöhe über dem Boden (Modell-Einheiten) */
+  ankleY: 0.064,
+  hipZ: 0.02,
 } as const;
 
 export const DEG = Math.PI / 180;
+
+/** Breitenfaktor der Figur je Build (identisch zu Caricature). */
+export const BUILD_WIDTH = { slim: 0.88, average: 1, broad: 1.18 } as const;
 
 function v3(x = 0, y = 0, z = 0): V3 {
   return [x, y, z];
@@ -104,6 +113,8 @@ export function clonePose(p: RigPose): RigPose {
       shinL: [...p.rot.shinL] as V3,
     },
     offset: { ...p.offset },
+    ...(p.footR ? { footR: [...p.footR] as V3 } : {}),
+    ...(p.footL ? { footL: [...p.footL] as V3 } : {}),
   };
 }
 
@@ -122,6 +133,75 @@ export const easeOutBack = (u: number): number => {
 };
 export const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+export const smoothstep = (x: number): number => {
+  const t = clamp01(x);
+  return t * t * (3 - 2 * t);
+};
+
+/* ------------------------------------------------------------------ */
+/* Bein-IK (Fußkontakt)                                                */
+/* ------------------------------------------------------------------ */
+
+/** Ziel für einen Fuß in Wurzel-lokalen Modell-Einheiten (Knöchelposition). */
+export interface FootTarget {
+  x: number;
+  y: number;
+  z: number;
+  /** Fußneigung (Toe down positiv, Radiant) */
+  pitch?: number;
+}
+
+export interface LegSolve {
+  thigh: V3;
+  shin: V3;
+  foot: V3;
+}
+
+const LEG_L1 = RIG_DIMS.thighLen;
+const LEG_L2 = RIG_DIMS.shinLen;
+
+/**
+ * Analytische Zwei-Gelenk-IK in der Sagittalebene: Bein geht vom Hüftgelenk
+ * (lokal y = pelvisY, z = hipZ) zum Fußziel. Knie beugt nur nach hinten
+ * (positiver shin-Winkel); der Fuß wird so gedreht, dass die Sohle flach bleibt
+ * (`pitch` dreht zusätzlich um die Fußachse).
+ */
+export function solveLegIK(hipX: number, target: FootTarget): LegSolve {
+  const hipY = RIG_DIMS.pelvisY;
+  const hipZ = RIG_DIMS.hipZ;
+  const dx = target.x - hipX;
+  const dy = target.y - hipY;
+  const dz = target.z - hipZ;
+  const planar = Math.hypot(dy, dz);
+  const maxReach = LEG_L1 + LEG_L2 - 0.002;
+  const d = Math.min(maxReach, Math.max(0.07, planar));
+  // Law of cosines: Kniebeuge k (0 = gestreckt)
+  const cosK = (d * d - LEG_L1 * LEG_L1 - LEG_L2 * LEG_L2) / (2 * LEG_L1 * LEG_L2);
+  const knee = Math.acos(Math.max(-1, Math.min(1, cosK)));
+  const aTotal = Math.atan2(-dz, -dy);
+  const alpha = Math.atan2(LEG_L2 * Math.sin(knee), LEG_L1 + LEG_L2 * Math.cos(knee));
+  const thigh = aTotal - alpha;
+  // Seitliches Aufspreizen des Beins (Hüfte → Fußziel)
+  const splay = Math.atan2(dx, Math.max(0.14, -dy));
+  const foot = -(thigh + knee) + (target.pitch ?? 0);
+  return {
+    thigh: [thigh, 0, splay],
+    shin: [knee, 0, 0],
+    foot: [foot, 0, 0],
+  };
+}
+
+/** Setzt IK-Beinwinkel + Fußwinkel in eine Pose. */
+export function applyLegTargets(pose: RigPose, left: FootTarget, right: FootTarget, hipX: number): void {
+  const r = solveLegIK(hipX, right);
+  const l = solveLegIK(-hipX, left);
+  pose.rot.legR = r.thigh;
+  pose.rot.shinR = r.shin;
+  pose.footR = r.foot;
+  pose.rot.legL = l.thigh;
+  pose.rot.shinL = l.shin;
+  pose.footL = l.foot;
+}
 
 /* ------------------------------------------------------------------ */
 /* Prozedurale Grundhaltungen                                          */
@@ -217,6 +297,16 @@ export function lerpPose(a: RigPose, b: RigPose, u: number): RigPose {
   out.offset.y = lerp(a.offset.y, b.offset.y, u);
   out.offset.z = lerp(a.offset.z, b.offset.z, u);
   out.offset.yaw = lerp(a.offset.yaw, b.offset.yaw, u);
+  if (a.footR || b.footR) {
+    const ar = a.footR ?? [0, 0, 0];
+    const br = b.footR ?? [0, 0, 0];
+    out.footR = [lerp(ar[0], br[0], u), lerp(ar[1], br[1], u), lerp(ar[2], br[2], u)];
+  }
+  if (a.footL || b.footL) {
+    const al = a.footL ?? [0, 0, 0];
+    const bl = b.footL ?? [0, 0, 0];
+    out.footL = [lerp(al[0], bl[0], u), lerp(al[1], bl[1], u), lerp(al[2], bl[2], u)];
+  }
   return out;
 }
 

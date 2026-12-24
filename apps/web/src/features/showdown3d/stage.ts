@@ -1,25 +1,27 @@
 import type { VictoryTemplate } from '@wk/content-schema';
-import type {
-  BrawlHitEvent,
-  BrawlKoEvent,
-  BrawlStrikeEvent,
-  BrawlTimeline,
-  BrawlTimelineEvent,
-  ShowdownKoStyle,
-  ShowdownMove,
+import {
+  gaitCycleParams,
+  type BrawlClashEvent,
+  type BrawlHitEvent,
+  type BrawlKoEvent,
+  type BrawlStrikeEvent,
+  type BrawlTimeline,
+  type BrawlTimelineEvent,
+  type ShowdownKoStyle,
+  type ShowdownMove,
 } from '@wk/game-logic';
 import {
   MODEL_SCALE,
   cameraFacingYaw,
   clampToRing,
   hashString,
-  homeSlots,
   seededRandom,
   type StagedFighter,
 } from './resolve';
-import { CLIPS, GETUP_DURATION, REACTION_DURATION } from './moves';
+import { CLIPS, GETUP_DURATION } from './moves';
 import { updateVictoryCues } from './victoryCues';
-import type { AnimAction } from './rig';
+import { BUILD_WIDTH, RIG_DIMS, clamp01, type AnimAction } from './rig';
+import type { GaitView } from './moves';
 
 export interface RagdollConfig {
   token: number;
@@ -38,7 +40,7 @@ export interface RagdollConfig {
   scale: number;
 }
 
-type TravelKind = 'intro' | 'approach' | 'knock' | 'dodge' | 'toCenter';
+type TravelKind = 'intro' | 'toCenter';
 
 interface Travel {
   kind: TravelKind;
@@ -48,6 +50,44 @@ interface Travel {
   duration: number;
   hop: number;
   faceYaw?: number;
+}
+
+interface SteerGoal {
+  x: number;
+  z: number;
+  speed: number;
+  arrive: number;
+  /** dynamisches Ziel: Punkt im Abstand `standDist` um diese Figur */
+  targetId?: string;
+  standDist?: number;
+  /** Winkelversatz um das Ziel (Vielfache von π/9) */
+  side?: number;
+  /** fixer Anlaufwinkel (Weltradiant) um das Ziel – verhindert Umkreisen */
+  standAngle?: number;
+  /** späteste Ankunftszeit (für Annäherung vor einem Schlag) */
+  deadline?: number;
+}
+
+interface PendingStrike {
+  strikeAt: number;
+  attackStart: number;
+  approachAt: number;
+  move: ShowdownMove;
+  targetId: string;
+  side: number;
+  standDist: number;
+  kind: 'hit' | 'block' | 'dodge' | 'ko' | 'clash';
+  launched: boolean;
+}
+
+interface PendingDefense {
+  at: number;
+  endAt: number;
+  kind: 'block' | 'dodge';
+  attackerId: string;
+  dodgeVx: number;
+  dodgeVz: number;
+  started: boolean;
 }
 
 export interface FighterRuntime {
@@ -66,6 +106,7 @@ export interface FighterRuntime {
   actionEnd: number | null;
   ragdoll: RagdollConfig | null;
   ragdollPelvis: [number, number, number];
+  ragdollYaw: number;
   travel: Travel | null;
   moveStart: number | null;
   returnStarted: boolean;
@@ -77,10 +118,22 @@ export interface FighterRuntime {
   ko: boolean;
   /** Laufende Annäherung an einen kommenden Schlag */
   approachFor: { time: number; targetId: string } | null;
-  /** Idle-Umkreisen */
+  /** Idle-Umkreisen (Altfeld, nicht mehr für Gleiten genutzt) */
   idleAngle: number;
   idleRadius: number;
   idleSpeed: number;
+  /** Bodenbewegung */
+  velX: number;
+  velZ: number;
+  friction: number;
+  goal: SteerGoal | null;
+  /** Geplante Schläge (Antizipation/Wind-up vor dem Trefferzeitpunkt) */
+  pending: PendingStrike[];
+  /** Geplante Deckungs-/Ausweichreaktionen */
+  defenses: PendingDefense[];
+  gait: GaitView;
+  idleWanderTimer: number;
+  wanderCount: number;
 }
 
 export interface CameraState {
@@ -88,6 +141,13 @@ export interface CameraState {
   focusStrength: number;
   focusUntil: number;
   shake: number;
+  focusPriority: number;
+  side: number;
+  sideTarget: number;
+  shotKind: 'none' | 'action' | 'knockdown' | 'ko';
+  shotUntil: number;
+  punch: number;
+  cutToken: number;
 }
 
 export interface ImpactBurst {
@@ -119,10 +179,12 @@ export const VICTORY_ANIM_SEC = 5.8;
 export const VICTORY_ORBIT_SPEED = 0.13;
 export const VICTORY_ORBIT_START = 0.55;
 
-const LOOKAHEAD_SEC = 0.52;
-const STAND_DIST = 1.16;
-const MIN_SEPARATION = 0.96;
-const KNOCKDOWN_GETUP_SEC = 1.35;
+const LOOKAHEAD_SEC = 1.5;
+const STAND_DIST = 1.0;
+const MIN_SEPARATION = 0.78;
+const KNOCKDOWN_GETUP_SEC = 1.45;
+const WALK_SPEED = 5.2;
+const TRAVEL_LOOKAHEAD = 1.3;
 
 const wrapAngle = (a: number): number => {
   let x = a;
@@ -133,6 +195,9 @@ const wrapAngle = (a: number): number => {
 
 const hitClipHit = (move: ShowdownMove): number => CLIPS[move]?.hit ?? 0.2;
 const hitClipDuration = (move: ShowdownMove): number => CLIPS[move]?.duration ?? 0.6;
+
+const easeInOutQuad = (u: number): number =>
+  u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 
 export class ShowdownWorld {
   readonly seed: string;
@@ -148,6 +213,13 @@ export class ShowdownWorld {
     focusStrength: 0,
     focusUntil: 0,
     shake: 0,
+    focusPriority: 0,
+    side: 0,
+    sideTarget: 0,
+    shotKind: 'none',
+    shotUntil: 0,
+    punch: 0,
+    cutToken: 0,
   };
   bursts: ImpactBurst[] = [];
   ballotRainStart = -1;
@@ -158,6 +230,8 @@ export class ShowdownWorld {
   ended = false;
   onEvent: ((ev: BrawlTimelineEvent) => void) | null = null;
   onCue: ((cue: string) => void) | null = null;
+  /** Zuletzt wirksame Zeitrate (Tempo × Slowmo) für Physik-Synchronisation */
+  lastRate = 1;
 
   private eventIndex = 0;
   private cueIndex = 0;
@@ -175,6 +249,8 @@ export class ShowdownWorld {
     this.timeline = timeline;
     const ids: string[] = [];
     fighters.forEach((f, i) => {
+      const heightScale = f.appearance.height * MODEL_SCALE;
+      const buildW = BUILD_WIDTH[f.appearance.build] ?? 1;
       const rt: FighterRuntime = {
         data: f,
         index: i,
@@ -189,6 +265,7 @@ export class ShowdownWorld {
         actionEnd: null,
         ragdoll: null,
         ragdollPelvis: [0, 0.7, 0],
+        ragdollYaw: 0,
         travel: null,
         moveStart: null,
         returnStarted: false,
@@ -198,8 +275,29 @@ export class ShowdownWorld {
         approachFor: null,
         idleAngle: (hashString(`${seed}:angle:${f.partyId}`) % 628) / 100,
         idleRadius: 1.4 + ((hashString(`${seed}:radius:${f.partyId}`) % 100) / 100) * 1.5,
-        idleSpeed: (0.16 + ((hashString(`${seed}:speed:${f.partyId}`) % 100) / 100) * 0.18) *
-          (((hashString(`${seed}:dir:${f.partyId}`) % 2) === 0 ? 1 : -1)),
+        idleSpeed:
+          (0.16 + ((hashString(`${seed}:speed:${f.partyId}`) % 100) / 100) * 0.18) *
+          (hashString(`${seed}:dir:${f.partyId}`) % 2 === 0 ? 1 : -1),
+        velX: 0,
+        velZ: 0,
+        friction: 24,
+        goal: null,
+        pending: [],
+        defenses: [],
+        gait: {
+          phase: 0,
+          speed: 0,
+          runBlend: 0,
+          dirX: 0,
+          dirZ: 1,
+          turnPhase: 0,
+          turnAmt: 0,
+          bounce: (hashString(`${seed}:bounce:${f.partyId}`) % 628) / 100,
+          scale: heightScale,
+          hipX: RIG_DIMS.hipX * buildW,
+        },
+        idleWanderTimer: 1.0 + ((hashString(`${seed}:wander:${f.partyId}`) % 100) / 100) * 1.8,
+        wanderCount: 0,
       };
       this.fighters.set(f.partyId, rt);
       ids.push(f.partyId);
@@ -210,17 +308,24 @@ export class ShowdownWorld {
 
   private assignSlots(): void {
     const count = this.order.length;
-    const slots = homeSlots(count);
+    const mid = (count - 1) / 2;
+    // Startformation: benachbarte Duelle stehen nah beieinander, aber die
+    // Paare verteilen sich über den Ring (kein Knäuel in der Mitte).
+    const spacing = count <= 2 ? 1.35 : count <= 4 ? 1.7 : 1.35;
+    const depth = count <= 2 ? 0.15 : count <= 4 ? 0.4 : 0.72;
     this.order.forEach((id, i) => {
       const rt = this.fighters.get(id);
-      const slot = slots[i];
-      if (!rt || !slot) return;
+      if (!rt) return;
+      const slot =
+        count === 1
+          ? { x: 0, z: 0.2 }
+          : { x: (i - mid) * spacing, z: i % 2 === 0 ? depth : -depth };
       rt.home = { x: slot.x, z: slot.z };
       rt.homeYaw = cameraFacingYaw(slot.x, slot.z);
       rt.pos = { x: slot.x, z: slot.z };
       rt.yaw = rt.homeYaw;
       rt.targetYaw = rt.homeYaw;
-      rt.ragdollPelvis = [slot.x, 0.7, slot.z];
+      rt.ragdollPelvis = [slot.x, 0.72 * rt.gait.scale, slot.z];
     });
   }
 
@@ -248,9 +353,17 @@ export class ShowdownWorld {
     return this.time * 1000;
   }
 
-  reportRagdollPelvis(fighterId: string, x: number, y: number, z: number): void {
+  reportRagdollPelvis(
+    fighterId: string,
+    x: number,
+    y: number,
+    z: number,
+    yaw?: number,
+  ): void {
     const rt = this.fighters.get(fighterId);
-    if (rt && rt.ragdoll) rt.ragdollPelvis = [x, y, z];
+    if (!rt || !rt.ragdoll) return;
+    rt.ragdollPelvis = [x, y, z];
+    if (typeof yaw === 'number' && Number.isFinite(yaw)) rt.ragdollYaw = yaw;
   }
 
   /* ---------------- Helfer ---------------- */
@@ -285,29 +398,6 @@ export class ShowdownWorld {
     if (Math.hypot(dx, dz) > 0.01) rt.targetYaw = Math.atan2(dx, dz);
   }
 
-  private placeNear(attacker: FighterRuntime, defender: FighterRuntime, standDist = STAND_DIST): void {
-    const dx = defender.pos.x - attacker.pos.x;
-    const dz = defender.pos.z - attacker.pos.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist > 1.72) {
-      const ux = dist > 0.001 ? dx / dist : 0;
-      const uz = dist > 0.001 ? dz / dist : 1;
-      const target = clampToRing(
-        defender.pos.x - ux * (standDist * 0.72),
-        defender.pos.z - uz * (standDist * 0.72),
-        0.78,
-      );
-      attacker.pos = { x: target.x, z: target.z };
-      attacker.travel = null;
-    } else if (dist < 0.72) {
-      // zu dicht: minimal Abstand halten
-      const ux = dist > 0.001 ? dx / dist : 0;
-      const uz = dist > 0.001 ? dz / dist : 1;
-      const target = clampToRing(defender.pos.x - ux * 0.85, defender.pos.z - uz * 0.85, 0.78);
-      attacker.pos = { x: target.x, z: target.z };
-    }
-  }
-
   private spawnBurst(x: number, y: number, z: number, color: string, big: boolean): void {
     this.bursts.push({ start: this.time, x, y, z, color, big });
     if (this.bursts.length > 10) this.bursts.shift();
@@ -319,67 +409,203 @@ export class ShowdownWorld {
     this.onCue?.(cue);
   }
 
+  private nearestOpponent(rt: FighterRuntime): FighterRuntime | null {
+    let best: FighterRuntime | null = null;
+    let bestD = Infinity;
+    for (const other of this.fighters.values()) {
+      if (other === rt || other.ragdoll || other.ko) continue;
+      const d = Math.hypot(other.pos.x - rt.pos.x, other.pos.z - rt.pos.z);
+      if (d < bestD) {
+        bestD = d;
+        best = other;
+      }
+    }
+    return best;
+  }
+
+  /** Sucht einen freien Anlaufwinkel um das Ziel (nicht auf andere Figuren). */
+  private pickStandAngle(
+    rt: FighterRuntime,
+    tgt: FighterRuntime,
+    baseAng: number,
+    side: number,
+    standDist: number,
+  ): number {
+    const candidates = [
+      baseAng + side * (Math.PI / 9),
+      baseAng - side * (Math.PI / 9),
+      baseAng + side * (2 * Math.PI / 9),
+      baseAng - side * (2 * Math.PI / 9),
+      baseAng + side * (3 * Math.PI / 9),
+      baseAng - side * (3 * Math.PI / 9),
+    ];
+    let bestAng = candidates[0]!;
+    let bestClear = -Infinity;
+    for (const ang of candidates) {
+      const p = clampToRing(
+        tgt.pos.x + Math.sin(ang) * standDist,
+        tgt.pos.z + Math.cos(ang) * standDist,
+        0.78,
+      );
+      let clear = 4;
+      for (const other of this.fighters.values()) {
+        if (other === rt || other === tgt || other.ragdoll || other.ko) continue;
+        clear = Math.min(clear, Math.hypot(other.pos.x - p.x, other.pos.z - p.z));
+      }
+      if (clear > bestClear) {
+        bestClear = clear;
+        bestAng = ang;
+      }
+      if (clear >= 0.95) return ang;
+    }
+    return bestAng;
+  }
+
+  private setCameraFocus(
+    x: number,
+    z: number,
+    strength: number,
+    duration: number,
+    priority: number,
+    side: number,
+    shotKind: CameraState['shotKind'] = 'action',
+  ): void {
+    const cam = this.camera;
+    const expired = this.time >= cam.focusUntil || cam.focusStrength < 0.12;
+    if (!expired && priority < cam.focusPriority) return;
+    cam.focus = { x, z };
+    cam.focusStrength = expired ? strength : Math.max(cam.focusStrength, strength);
+    cam.focusUntil = this.time + duration;
+    cam.focusPriority = priority;
+    cam.sideTarget = Math.max(-1, Math.min(1, side));
+    if (shotKind !== 'action' || priority >= cam.focusPriority) {
+      cam.shotKind = shotKind;
+      cam.shotUntil = this.time + duration;
+    }
+  }
+
   /* ---------------- Timeline-Abarbeitung ---------------- */
 
   private handleCue(ev: BrawlTimelineEvent): void {
     if (ev.time <= 0) return;
     const timeSec = ev.time / 1000;
-    if (ev.type === 'hit' || ev.type === 'block' || ev.type === 'dodge') {
-      this.cueStrike(ev.attackerId, ev.defenderId, timeSec);
+    if (ev.type === 'hit') {
+      this.cueStrike(ev.attackerId, ev.defenderId, timeSec, 'hit', ev.move, STAND_DIST);
+    } else if (ev.type === 'block' || ev.type === 'dodge') {
+      this.cueStrike(ev.attackerId, ev.defenderId, timeSec, ev.type, ev.move, STAND_DIST * 0.96);
+      this.queueDefense(ev.defenderId, ev.attackerId, ev.type, timeSec);
     } else if (ev.type === 'ko' && ev.attackerId) {
-      this.cueStrike(ev.attackerId, ev.fighterId, timeSec, 1.25);
+      this.cueStrike(
+        ev.attackerId,
+        ev.fighterId,
+        timeSec,
+        'ko',
+        ev.move ?? 'body_slam',
+        1.24,
+      );
+    } else if (ev.type === 'clash') {
+      this.cueClash(ev, timeSec);
     }
   }
 
-  private cueStrike(attackerId: string, targetId: string, strikeTime: number, standDist = STAND_DIST): void {
+  private cueStrike(
+    attackerId: string,
+    targetId: string,
+    strikeTime: number,
+    kind: PendingStrike['kind'],
+    move: ShowdownMove,
+    standDist: number,
+    sideOverride?: number,
+  ): void {
     const atk = this.fighters.get(attackerId);
     const tgt = this.fighters.get(targetId);
-    if (!atk || !tgt || atk.ragdoll || atk.ko || tgt.ragdoll || tgt.ko) return;
-    if (this.victory) return;
-    const dx = tgt.pos.x - atk.pos.x;
-    const dz = tgt.pos.z - atk.pos.z;
-    const dist = Math.hypot(dx, dz);
-    const prev = atk.approachFor;
-    if (prev && prev.targetId === targetId && strikeTime >= prev.time) {
-      const delta = strikeTime - prev.time;
-      if (delta < 1.6) {
-        // Kombo-Folgeschlag: Angreifer bleibt am Ziel
-        atk.approachFor = { time: strikeTime, targetId };
-        this.face(atk, tgt.pos.x, tgt.pos.z);
-        return;
-      }
-    }
+    if (!atk || !tgt || atk.ragdoll || atk.ko || this.victory) return;
+    if (atk.pending.some((p) => Math.abs(p.strikeAt - strikeTime) < 0.03)) return;
+    const hitTime = hitClipHit(move);
+    const attackStart = strikeTime - hitTime;
+    const prevCombo = atk.pending
+      .filter((p) => p.targetId === targetId && p.strikeAt < strikeTime)
+      .sort((a, b) => a.strikeAt - b.strikeAt)
+      .at(-1);
+    const combo = Boolean(prevCombo && strikeTime - prevCombo.strikeAt < 0.75);
+    const approachLead = combo ? 0.08 : hitTime + TRAVEL_LOOKAHEAD;
+    const approachAt = Math.max(this.time, strikeTime - approachLead);
+    const side =
+      sideOverride !== undefined
+        ? sideOverride
+        : combo
+          ? 0
+          : atk.index % 2 === 0
+            ? 1
+            : -1;
+    const pending: PendingStrike = {
+      strikeAt: strikeTime,
+      attackStart,
+      approachAt,
+      move,
+      targetId,
+      side,
+      standDist,
+      kind,
+      launched: false,
+    };
+    atk.pending.push(pending);
+    atk.pending.sort((a, b) => a.strikeAt - b.strikeAt);
     atk.approachFor = { time: strikeTime, targetId };
-    const faceYaw = Math.atan2(dx, dz);
-    atk.targetYaw = faceYaw;
-    // Zielposition: schräg vor dem Gegner, mit etwas Winkel, damit sie sich nicht stapeln
-    const angle = Math.atan2(dx, dz);
-    const side = ((atk.index % 2 === 0 ? 1 : -1) * Math.PI) / 9;
-    const targetPos = clampToRing(
-      tgt.pos.x - Math.sin(angle + side) * standDist,
-      tgt.pos.z - Math.cos(angle + side) * standDist,
-      0.76,
-    );
-    const travelDist = Math.hypot(targetPos.x - atk.pos.x, targetPos.z - atk.pos.z);
-    if (travelDist > 0.24) {
-      if (atk.action.type !== 'run' && atk.action.type !== 'hit') {
-        atk.action = { type: 'run', start: this.time };
-        atk.actionEnd = null;
-      }
-      this.startTravel(
-        atk,
-        'approach',
-        targetPos,
-        Math.min(0.42, Math.max(0.12, travelDist / 7.2)),
-        travelDist > 1.4 ? 0.12 : 0.04,
-        faceYaw,
-      );
-    } else {
-      atk.travel = null;
-    }
-    if (!tgt.travel && tgt.action.type === 'idle') {
+    // Ziel schaut zum Angreifer, sobald der Schlag angekündigt ist
+    if (!tgt.travel && tgt.action.type === 'idle' && !tgt.goal) {
       this.face(tgt, atk.pos.x, atk.pos.z);
     }
+  }
+
+  private queueDefense(
+    defenderId: string,
+    attackerId: string,
+    kind: 'block' | 'dodge',
+    strikeTime: number,
+  ): void {
+    const def = this.fighters.get(defenderId);
+    const atk = this.fighters.get(attackerId);
+    if (!def || !atk || def.ragdoll || def.ko || this.victory) return;
+    let dx = def.pos.x - atk.pos.x;
+    let dz = def.pos.z - atk.pos.z;
+    let d = Math.hypot(dx, dz);
+    if (d < 0.001) {
+      const ang = Math.atan2(def.pos.x, def.pos.z);
+      dx = Math.sin(ang);
+      dz = Math.cos(ang);
+      d = 1;
+    }
+    dx /= d;
+    dz /= d;
+    // Seite: bevorzugt zur Ringmitte hin ausweichen
+    const perpX = -dz;
+    const perpZ = dx;
+    const radial = Math.hypot(def.pos.x, def.pos.z);
+    let sign: number;
+    if (radial > 0.55) {
+      sign = perpX * def.pos.x + perpZ * def.pos.z >= 0 ? -1 : 1;
+    } else {
+      sign = def.index % 2 === 0 ? 1 : -1;
+    }
+    const dodgeSpeed = 3.5;
+    const defense: PendingDefense = {
+      at: strikeTime - 0.16,
+      endAt: strikeTime + (kind === 'block' ? 0.36 : 0.4),
+      kind,
+      attackerId,
+      dodgeVx: perpX * sign * dodgeSpeed + dx * 0.2,
+      dodgeVz: perpZ * sign * dodgeSpeed + dz * 0.2,
+      started: false,
+    };
+    def.defenses.push(defense);
+    def.defenses.sort((a, b) => a.at - b.at);
+  }
+
+  private cueClash(ev: BrawlClashEvent, timeSec: number): void {
+    const dist = 1.06;
+    this.cueStrike(ev.fighterAId, ev.fighterBId, timeSec, 'clash', ev.moveA, dist, 0);
+    this.cueStrike(ev.fighterBId, ev.fighterAId, timeSec, 'clash', ev.moveB, dist, 0);
   }
 
   private dispatch(ev: BrawlTimelineEvent): void {
@@ -396,13 +622,19 @@ export class ShowdownWorld {
       case 'dodge':
         this.fireStrikeReaction(ev);
         break;
+      case 'clash':
+        this.fireClash(ev);
+        break;
       case 'tie':
         this.triggerTie(ev.fighterIds);
         break;
       case 'finale':
         this.camera.focus = { x: 0, z: 0 };
-        this.camera.focusStrength = 0.55;
+        this.camera.focusStrength = Math.max(this.camera.focusStrength, 0.55);
+        this.camera.focusPriority = Math.max(this.camera.focusPriority, 1.3);
         this.camera.focusUntil = this.time + 1.1;
+        this.camera.shotKind = 'action';
+        this.camera.shotUntil = this.time + 1.1;
         break;
       case 'ko':
         this.fireKo(ev);
@@ -424,6 +656,12 @@ export class ShowdownWorld {
       const delayIdx = Math.max(0, order.indexOf(id));
       const entry = { x: rt.home.x * 1.15 + (delayIdx % 2 === 0 ? -0.45 : 0.45), z: -5.4 };
       rt.pos = { ...entry };
+      rt.velX = 0;
+      rt.velZ = 0;
+      rt.goal = null;
+      rt.friction = 24;
+      rt.pending = [];
+      rt.defenses = [];
       rt.travel = null;
       rt.ragdoll = null;
       rt.ko = false;
@@ -432,6 +670,11 @@ export class ShowdownWorld {
       rt.moveStart = null;
       rt.returnStarted = false;
       rt.approachFor = null;
+      rt.gait.speed = 0;
+      rt.gait.runBlend = 0;
+      rt.gait.dirX = 0;
+      rt.gait.dirZ = 1;
+      rt.gait.turnAmt = 0;
       const delay = 0.12 + delayIdx * 0.28;
       rt.action = { type: 'run', start: this.time, delay };
       rt.travel = {
@@ -447,97 +690,175 @@ export class ShowdownWorld {
       const dz = rt.home.z - entry.z;
       rt.targetYaw = Math.atan2(dx, dz);
       rt.yaw = rt.targetYaw;
-      rt.ragdollPelvis = [rt.home.x, 0.7, rt.home.z];
+      rt.ragdollPelvis = [rt.home.x, 0.72 * rt.gait.scale, rt.home.z];
     });
     this.camera.focusStrength = 0;
+    this.camera.focusUntil = 0;
+    this.camera.focusPriority = 0;
+    this.camera.shotKind = 'none';
+    this.camera.shotUntil = 0;
+    this.camera.side = 0;
+    this.camera.sideTarget = 0;
+    this.camera.punch = 0;
     this.camera.shake = 0.14;
     this.ballotRainStart = -1;
     this.confettiStart = -1;
   }
 
-  private fireAtkClip(atk: FighterRuntime, move: ShowdownMove): void {
+  private ensureAttackClip(atk: FighterRuntime, move: ShowdownMove): void {
     const hitAt = hitClipHit(move);
     const dur = hitClipDuration(move);
-    atk.action = { type: 'move', move, start: this.time - hitAt + 0.025 };
-    atk.moveStart = this.time;
-    atk.actionEnd = this.time + Math.max(0.16, dur - hitAt) + 0.12;
+    const ok = atk.action.type === 'move' && atk.action.move === move;
+    if (!ok) {
+      atk.action = { type: 'move', move, start: this.time - hitAt };
+    }
+    atk.actionEnd = Math.max(
+      atk.actionEnd ?? 0,
+      this.time + Math.max(0.14, dur - hitAt) + 0.12,
+    );
     atk.returnStarted = false;
+    atk.moveStart = this.time;
+  }
+
+  private clearPendingFor(fighterId: string, beforeTime: number): void {
+    const rt = this.fighters.get(fighterId);
+    if (!rt) return;
+    rt.pending = rt.pending.filter((p) => p.strikeAt > beforeTime + 0.02);
   }
 
   private fireHit(ev: BrawlHitEvent): void {
     const atk = this.fighters.get(ev.attackerId);
     const def = this.fighters.get(ev.defenderId);
     if (!atk || !def || def.ragdoll || def.ko || this.victory) return;
-    this.placeNear(atk, def);
+    this.clearPendingFor(ev.attackerId, this.time);
+    atk.goal = null;
+    atk.friction = 28;
+    atk.velX *= 0.15;
+    atk.velZ *= 0.15;
+    atk.targetYaw = Math.atan2(def.pos.x - atk.pos.x, def.pos.z - atk.pos.z);
+    this.ensureAttackClip(atk, ev.move);
+
     const dx = def.pos.x - atk.pos.x;
     const dz = def.pos.z - atk.pos.z;
     const dist = Math.hypot(dx, dz);
     const dir = dist > 0.001 ? { x: dx / dist, z: dz / dist } : { x: 0, z: 1 };
-    atk.targetYaw = Math.atan2(dir.x, dir.z);
-    atk.travel = null;
-    this.fireAtkClip(atk, ev.move);
-
     def.lastHitDir = dir;
     def.targetYaw = Math.atan2(-dir.x, -dir.z);
-    def.travel = null;
+    def.goal = null;
+    def.defenses = [];
+
     const height = def.data.appearance.height;
     const impactPos = {
       x: (atk.pos.x + def.pos.x) / 2,
       y: 1.28 * height,
       z: (atk.pos.z + def.pos.z) / 2,
     };
+    const side = ((atk.index % 2 === 0 ? 1 : -1) * 0.55 + clamp01((impactPos.x + 4) / 8) * 0.35 - 0.175) * 1.4;
 
-    this.hitStop = Math.max(this.hitStop, ev.big ? 0.055 : 0.028);
-    this.camera.shake = Math.max(this.camera.shake, ev.big ? 0.62 : ev.counter ? 0.38 : 0.26);
-    this.camera.focus = { x: (atk.pos.x + def.pos.x) / 2, z: (atk.pos.z + def.pos.z) / 2 };
-    this.camera.focusStrength = Math.max(
-      this.camera.focusStrength,
-      ev.big ? 1.0 : ev.counter ? 0.82 : 0.5,
+    this.hitStop = Math.max(
+      this.hitStop,
+      ev.big ? 0.085 : ev.counter ? 0.055 : 0.034 + Math.min(0.015, ev.damage * 0.0015),
     );
-    this.camera.focusUntil = this.time + (ev.big ? 1.6 : 1.05);
-    this.spawnBurst(impactPos.x, impactPos.y, impactPos.z, ev.big ? '#ffe07a' : '#ffd166', ev.big);
+    this.camera.shake = Math.max(
+      this.camera.shake,
+      ev.big ? 1.05 : ev.counter ? 0.7 : 0.4,
+    );
+    this.camera.punch = Math.max(this.camera.punch, ev.big ? 0.85 : ev.counter ? 0.6 : 0.35);
+    this.spawnBurst(
+      impactPos.x,
+      impactPos.y,
+      impactPos.z,
+      ev.big ? '#ffe07a' : ev.counter ? '#ffd166' : '#ffcf6a',
+      ev.big || ev.counter,
+    );
+
+    const isKnockdown = ev.big && ev.reaction === 'knockdown';
+    const shotKind: CameraState['shotKind'] = isKnockdown ? 'knockdown' : 'action';
+    this.setCameraFocus(
+      impactPos.x,
+      impactPos.z,
+      ev.big ? 1.0 : ev.counter ? 0.78 : 0.48,
+      ev.big ? 1.55 : 1.0,
+      ev.big ? 3 : ev.counter ? 2.3 : 1.1,
+      side,
+      shotKind,
+    );
 
     if (ev.big) {
       if (this.time >= this.slowmoCooldownUntil) {
-        this.slowmo = Math.max(this.slowmo, 0.2);
-        this.slowmoCooldownUntil = this.time + 0.75;
+        this.slowmo = Math.max(this.slowmo, isKnockdown ? 0.32 : 0.22);
+        this.slowmoCooldownUntil = this.time + (isKnockdown ? 1.0 : 0.7);
       }
-      if (ev.reaction === 'knockdown') {
+      if (isKnockdown) {
+        def.velX = 0;
+        def.velZ = 0;
+        def.pending = [];
+        def.defenses = [];
+        def.goal = null;
         this.spawnRagdoll(def, dir, 'knockdown', this.time + KNOCKDOWN_GETUP_SEC);
         return;
       }
       if (ev.reaction === 'knockback') {
-        def.action = { type: 'hit', start: this.time, reaction: 'knockback' };
-        def.actionEnd = this.time + REACTION_DURATION.knockback;
-        const to = clampToRing(def.pos.x + dir.x * 0.95, def.pos.z + dir.z * 0.95, 0.78);
-        this.startTravel(def, 'knock', to, 0.32, 0.14, Math.atan2(-dir.x, -dir.z));
+        const impulse = 5.2;
+        def.velX = dir.x * impulse;
+        def.velZ = dir.z * impulse;
+        def.friction = 13.5;
+        def.action = { type: 'hit', start: this.time, reaction: 'knockback', move: ev.move };
+        def.actionEnd = this.time + 0.86;
         return;
       }
     }
-    def.action = { type: 'hit', start: this.time, reaction: 'stagger' };
-    def.actionEnd = this.time + REACTION_DURATION.stagger;
-    const to = clampToRing(def.pos.x + dir.x * 0.3, def.pos.z + dir.z * 0.3, 0.78);
-    this.startTravel(def, 'knock', to, 0.22, 0.04, Math.atan2(-dir.x, -dir.z));
+    const impulse = ev.reaction === 'knockback' ? 4.8 : 1.25;
+    def.velX = dir.x * impulse;
+    def.velZ = dir.z * impulse;
+    def.friction = ev.reaction === 'knockback' ? 13.5 : 24;
+    if (ev.reaction === 'knockdown') {
+      def.velX = 0;
+      def.velZ = 0;
+      def.pending = [];
+      def.defenses = [];
+      this.spawnRagdoll(def, dir, 'knockdown', this.time + KNOCKDOWN_GETUP_SEC);
+      return;
+    }
+    def.action = {
+      type: 'hit',
+      start: this.time,
+      reaction: ev.reaction === 'knockback' ? 'knockback' : 'stagger',
+      move: ev.move,
+    };
+    def.actionEnd = this.time + (ev.reaction === 'knockback' ? 0.84 : 0.46);
   }
 
   private fireStrikeReaction(ev: BrawlStrikeEvent): void {
     const atk = this.fighters.get(ev.attackerId);
     const def = this.fighters.get(ev.defenderId);
     if (!atk || !def || atk.ragdoll || atk.ko || def.ragdoll || def.ko || this.victory) return;
-    this.placeNear(atk, def);
+    this.clearPendingFor(ev.attackerId, this.time);
+    atk.goal = null;
+    atk.friction = 28;
+    atk.targetYaw = Math.atan2(def.pos.x - atk.pos.x, def.pos.z - atk.pos.z);
+    this.ensureAttackClip(atk, ev.move);
+
     const dx = def.pos.x - atk.pos.x;
     const dz = def.pos.z - atk.pos.z;
     const dist = Math.hypot(dx, dz);
     const dir = dist > 0.001 ? { x: dx / dist, z: dz / dist } : { x: 0, z: 1 };
-    atk.targetYaw = Math.atan2(dir.x, dir.z);
-    atk.travel = null;
-    this.fireAtkClip(atk, ev.move);
-
     def.targetYaw = Math.atan2(-dir.x, -dir.z);
+    def.goal = null;
+    const side = ((atk.index % 2 === 0 ? 1 : -1) * 0.5 + clamp01((def.pos.x + 4) / 8) * 0.3 - 0.15) * 1.3;
+
     if (ev.type === 'block') {
-      def.action = { type: 'guard', start: this.time };
-      def.actionEnd = this.time + 0.5;
-      def.travel = null;
+      if (def.action.type !== 'guard') {
+        def.action = { type: 'guard', start: this.time };
+        def.actionEnd = this.time + 0.5;
+      } else if (def.actionEnd !== null) {
+        def.actionEnd = Math.max(def.actionEnd, this.time + 0.32);
+      }
+      def.velX = dir.x * 1.2;
+      def.velZ = dir.z * 1.2;
+      def.friction = 16;
+      this.hitStop = Math.max(this.hitStop, 0.02);
+      this.camera.shake = Math.max(this.camera.shake, 0.24);
       this.spawnBurst(
         (atk.pos.x + def.pos.x) / 2,
         1.15 * def.data.appearance.height,
@@ -545,33 +866,79 @@ export class ShowdownWorld {
         '#bcd8ff',
         false,
       );
-      this.camera.shake = Math.max(this.camera.shake, 0.14);
-      this.camera.focus = { x: (atk.pos.x + def.pos.x) / 2, z: (atk.pos.z + def.pos.z) / 2 };
-      this.camera.focusStrength = Math.max(this.camera.focusStrength, 0.36);
-      this.camera.focusUntil = this.time + 0.8;
-    } else {
-      def.action = { type: 'dodge', start: this.time };
-      def.actionEnd = this.time + 0.4;
-      // Seitlicher Ausweichschritt
-      const perp = { x: -dir.z, z: dir.x };
-      const sideSign =
-        Math.hypot(def.pos.x, def.pos.z) > 0.4
-          ? perp.x * def.pos.x + perp.z * def.pos.z >= 0
-            ? 1
-            : -1
-          : def.index % 2 === 0
-            ? 1
-            : -1;
-      const to = clampToRing(
-        def.pos.x + perp.x * sideSign * 0.55 + dir.x * 0.12,
-        def.pos.z + perp.z * sideSign * 0.55 + dir.z * 0.12,
-        0.76,
+      this.setCameraFocus(
+        (atk.pos.x + def.pos.x) / 2,
+        (atk.pos.z + def.pos.z) / 2,
+        0.4,
+        0.72,
+        1.0,
+        side,
+        'action',
       );
-      this.startTravel(def, 'dodge', to, 0.26, 0.07, Math.atan2(-dir.x, -dir.z));
-      this.camera.focus = { x: (atk.pos.x + def.pos.x) / 2, z: (atk.pos.z + def.pos.z) / 2 };
-      this.camera.focusStrength = Math.max(this.camera.focusStrength, 0.32);
-      this.camera.focusUntil = this.time + 0.75;
+    } else {
+      if (def.action.type !== 'dodge') {
+        def.action = { type: 'dodge', start: this.time };
+        def.actionEnd = this.time + 0.46;
+        const perpX = -dir.z;
+        const perpZ = dir.x;
+        const radial = Math.hypot(def.pos.x, def.pos.z);
+        let sign: number;
+        if (radial > 0.55) {
+          sign = perpX * def.pos.x + perpZ * def.pos.z >= 0 ? -1 : 1;
+        } else {
+          sign = def.index % 2 === 0 ? 1 : -1;
+        }
+        const hasGoal = def.goal !== null;
+        def.velX = (hasGoal ? def.velX * 0.55 : 0) + perpX * sign * 3.4 * (hasGoal ? 0.45 : 1) + dir.x * 0.2;
+        def.velZ = (hasGoal ? def.velZ * 0.55 : 0) + perpZ * sign * 3.4 * (hasGoal ? 0.45 : 1) + dir.z * 0.2;
+        def.friction = hasGoal ? 24 : 15;
+      }
+      this.setCameraFocus(
+        (atk.pos.x + def.pos.x) / 2,
+        (atk.pos.z + def.pos.z) / 2,
+        0.32,
+        0.68,
+        0.8,
+        side,
+        'action',
+      );
     }
+  }
+
+  private fireClash(ev: BrawlClashEvent): void {
+    const a = this.fighters.get(ev.fighterAId);
+    const b = this.fighters.get(ev.fighterBId);
+    if (!a || !b || a.ragdoll || a.ko || b.ragdoll || b.ko || this.victory) return;
+    this.clearPendingFor(ev.fighterAId, this.time);
+    this.clearPendingFor(ev.fighterBId, this.time);
+    a.goal = null;
+    b.goal = null;
+    a.friction = 16;
+    b.friction = 16;
+    a.targetYaw = Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z);
+    b.targetYaw = Math.atan2(a.pos.x - b.pos.x, a.pos.z - b.pos.z);
+    this.ensureAttackClip(a, ev.moveA);
+    this.ensureAttackClip(b, ev.moveB);
+
+    const dx = b.pos.x - a.pos.x;
+    const dz = b.pos.z - a.pos.z;
+    const dist = Math.hypot(dx, dz) || 1;
+    const ux = dx / dist;
+    const uz = dz / dist;
+    const mx = (a.pos.x + b.pos.x) / 2;
+    const mz = (a.pos.z + b.pos.z) / 2;
+    const my = 1.2 * ((a.data.appearance.height + b.data.appearance.height) / 2);
+    this.hitStop = Math.max(this.hitStop, 0.032);
+    this.camera.shake = Math.max(this.camera.shake, 0.46);
+    this.camera.punch = Math.max(this.camera.punch, 0.5);
+    this.spawnBurst(mx, my, mz, '#ffe6a0', true);
+    // kleiner Rückstoß für beide (rein optisch, kein Schaden)
+    a.velX = -ux * 1.9;
+    a.velZ = -uz * 1.9;
+    b.velX = ux * 1.9;
+    b.velZ = uz * 1.9;
+    const side = ((a.index % 2 === 0 ? 1 : -1) * 0.5 + clamp01((mx + 4) / 8) * 0.3 - 0.15) * 1.3;
+    this.setCameraFocus(mx, mz, 0.55, 0.9, 1.4, side, 'action');
   }
 
   private triggerTie(fighterIds: string[]): void {
@@ -583,6 +950,10 @@ export class ShowdownWorld {
       rt.action = { type: 'tie', start: this.time };
       rt.actionEnd = this.time + 0.85;
       rt.travel = null;
+      rt.goal = null;
+      rt.velX = 0;
+      rt.velZ = 0;
+      rt.friction = 24;
       if (fighterIds.length === 2) {
         const otherId = fighterIds.find((x) => x !== id);
         const other = otherId ? this.fighters.get(otherId) : undefined;
@@ -591,9 +962,7 @@ export class ShowdownWorld {
         rt.targetYaw = cameraFacingYaw(rt.pos.x, rt.pos.z);
       }
     }
-    this.camera.focus = { x: 0, z: 0 };
-    this.camera.focusStrength = Math.max(this.camera.focusStrength, 0.45);
-    this.camera.focusUntil = this.time + 0.9;
+    this.setCameraFocus(0, 0, 0.48, 0.9, 1.6, 0, 'action');
   }
 
   private fireKo(ev: BrawlKoEvent): void {
@@ -602,7 +971,7 @@ export class ShowdownWorld {
     const attacker = ev.attackerId ? this.fighters.get(ev.attackerId) : null;
     let dir: { x: number; z: number };
     if (attacker) {
-      this.placeNear(attacker, victim, 1.22);
+      this.clearPendingFor(attacker.data.partyId, this.time);
       const dx = victim.pos.x - attacker.pos.x;
       const dz = victim.pos.z - attacker.pos.z;
       const d = Math.hypot(dx, dz) || 1;
@@ -610,15 +979,17 @@ export class ShowdownWorld {
       const rx = radialLen > 0.4 ? victim.pos.x / radialLen : 0;
       const rz = radialLen > 0.4 ? victim.pos.z / radialLen : 1;
       dir = {
-        x: dx / d * 0.45 + rx * 0.78,
-        z: dz / d * 0.45 + rz * 0.78,
+        x: ((dx / d) * 0.45 + rx * 0.78),
+        z: ((dz / d) * 0.45 + rz * 0.78),
       };
       const dl = Math.hypot(dir.x, dir.z) || 1;
       dir = { x: dir.x / dl, z: dir.z / dl };
       attacker.targetYaw = Math.atan2(dx, dz);
+      attacker.goal = null;
+      attacker.friction = 28;
       attacker.travel = null;
-      this.fireAtkClip(attacker, ev.move ?? 'body_slam');
-      attacker.actionEnd = this.time + 0.75;
+      this.ensureAttackClip(attacker, ev.move ?? 'body_slam');
+      attacker.actionEnd = this.time + 0.85;
     } else {
       const radialLen = Math.hypot(victim.pos.x, victim.pos.z);
       dir =
@@ -632,15 +1003,30 @@ export class ShowdownWorld {
     victim.actionEnd = null;
     victim.travel = null;
     victim.approachFor = null;
-    this.camera.shake = Math.max(this.camera.shake, 0.72);
-    this.camera.focus = { x: victim.pos.x, z: victim.pos.z };
-    this.camera.focusStrength = Math.max(this.camera.focusStrength, 1.08);
-    this.camera.focusUntil = this.time + 1.9;
+    victim.goal = null;
+    victim.velX = 0;
+    victim.velZ = 0;
+    victim.pending = [];
+    victim.defenses = [];
+
+    this.camera.shake = Math.max(this.camera.shake, 1.35);
+    this.camera.punch = 1;
+    const fx = attacker ? (attacker.pos.x + victim.pos.x) / 2 : victim.pos.x;
+    const fz = attacker ? (attacker.pos.z + victim.pos.z) / 2 : victim.pos.z;
+    this.camera.focus = { x: fx, z: fz };
+    this.camera.focusStrength = 1.06;
+    this.camera.focusPriority = 5;
+    this.camera.focusUntil = this.time + 1.75;
+    this.camera.shotKind = 'ko';
+    this.camera.shotUntil = this.time + 1.75;
+    const side = ((victim.index % 2 === 0 ? 1 : -1) * 0.65 + clamp01((victim.pos.x + 4) / 8) * 0.4 - 0.2) * 1.2;
+    this.camera.sideTarget = Math.max(-1, Math.min(1, side));
+    this.camera.cutToken++;
     if (this.time >= this.slowmoCooldownUntil) {
-      this.slowmo = Math.max(this.slowmo, 0.4);
-      this.slowmoCooldownUntil = this.time + 1.0;
+      this.slowmo = Math.max(this.slowmo, 0.62);
+      this.slowmoCooldownUntil = this.time + 1.2;
     }
-    this.hitStop = Math.max(this.hitStop, 0.06);
+    this.hitStop = Math.max(this.hitStop, 0.095);
     this.spawnBurst(
       victim.pos.x,
       1.35 * victim.data.appearance.height,
@@ -681,6 +1067,9 @@ export class ShowdownWorld {
     this.cuesFired.clear();
     this.camera.focusStrength = 0;
     this.camera.focusUntil = 0;
+    this.camera.focusPriority = 0;
+    this.camera.shotKind = 'none';
+    this.camera.shotUntil = 0;
     this.confettiStart = this.time;
     if (this.ballotRainStart < 0) this.ballotRainStart = this.time;
 
@@ -705,6 +1094,12 @@ export class ShowdownWorld {
       rt.approachFor = null;
       rt.travel = null;
       rt.actionEnd = null;
+      rt.pending = [];
+      rt.defenses = [];
+      rt.goal = null;
+      rt.velX = 0;
+      rt.velZ = 0;
+      rt.friction = 24;
       rt.action = { type: 'run', start: this.time };
       const faceYaw = cameraFacingYaw(slot.x, slot.z);
       const dist = Math.hypot(slot.x - rt.pos.x, slot.z - rt.pos.z);
@@ -721,6 +1116,12 @@ export class ShowdownWorld {
     for (const rt of this.fighters.values()) {
       if (this.winnerSlots.has(rt.data.partyId) || rt.ragdoll || rt.ko) continue;
       rt.travel = null;
+      rt.goal = null;
+      rt.velX = 0;
+      rt.velZ = 0;
+      rt.pending = [];
+      rt.defenses = [];
+      rt.friction = 24;
       rt.action = { type: 'cheer', start: this.time };
       rt.actionEnd = this.time + 2.2;
       rt.targetYaw = cameraFacingYaw(rt.pos.x, rt.pos.z);
@@ -751,6 +1152,8 @@ export class ShowdownWorld {
         rt.pos = { ...slot };
         rt.travel = null;
         rt.yHop = 0;
+        rt.velX = 0;
+        rt.velZ = 0;
         rt.action = { type: 'triumph', start: this.time };
         rt.actionEnd = null;
         rt.targetYaw = cameraFacingYaw(slot.x, slot.z);
@@ -801,18 +1204,22 @@ export class ShowdownWorld {
       seed,
       scale: rt.data.appearance.height * MODEL_SCALE,
     };
-    rt.ragdollPelvis = [
-      rt.pos.x,
-      0.72 * rt.data.appearance.height * MODEL_SCALE,
-      rt.pos.z,
-    ];
+    rt.ragdollYaw = rt.yaw;
+    rt.ragdollPelvis = [rt.pos.x, 0.72 * rt.data.appearance.height * MODEL_SCALE, rt.pos.z];
     rt.action = { type: 'down', start: this.time };
     rt.actionEnd = null;
     rt.travel = null;
     rt.moveStart = null;
     rt.returnStarted = false;
     rt.approachFor = null;
+    rt.goal = null;
+    rt.pending = [];
+    rt.defenses = [];
+    rt.velX = 0;
+    rt.velZ = 0;
     rt.yHop = 0;
+    rt.gait.speed = 0;
+    rt.gait.runBlend = 0;
     this.notifyRagdolls();
   }
 
@@ -820,13 +1227,25 @@ export class ShowdownWorld {
 
   advance(deltaReal: number): void {
     const real = Math.min(Math.max(deltaReal, 0), 0.2);
-    this.camera.shake = Math.max(0, this.camera.shake - real * 2.2);
+    this.camera.shake = Math.max(0, this.camera.shake - real * 2.35);
     if (this.camera.focusStrength > 0 && this.time > this.camera.focusUntil) {
-      this.camera.focusStrength = Math.max(0, this.camera.focusStrength - real * 1.6);
+      this.camera.focusStrength = Math.max(0, this.camera.focusStrength - real * 1.7);
+      if (this.camera.focusStrength <= 0.001) {
+        this.camera.focusPriority = 0;
+        this.camera.shotKind = 'none';
+      }
     }
+    if (this.camera.shotKind !== 'none' && this.time > this.camera.shotUntil) {
+      this.camera.shotKind = 'none';
+    }
+    this.camera.side +=
+      (this.camera.sideTarget - this.camera.side) * Math.min(1, real * 4.5);
+    this.camera.punch = Math.max(0, this.camera.punch - real * 4.2);
+
     let dt: number;
     if (this.hitStop > 0) {
       this.hitStop = Math.max(0, this.hitStop - real);
+      this.lastRate = this.speed * (this.slowmo > 0 ? 0.34 : 1);
       dt = 0;
     } else {
       let rate = this.speed;
@@ -834,15 +1253,13 @@ export class ShowdownWorld {
         this.slowmo = Math.max(0, this.slowmo - real);
         rate *= 0.34;
       }
+      this.lastRate = rate;
       dt = real * rate;
     }
-    if (dt <= 0) {
-      // Kamera/Props trotzdem rechtzeitig aktualisieren? Zeit steht bei Hit-Stop.
-      return;
-    }
+    if (dt <= 0) return;
     this.time += dt;
 
-    // Events mit Vorlauf (Annäherung) und zum exakten Zeitpunkt abarbeiten
+    // Events mit Vorlauf (Antizipation/Annäherung) und zum exakten Zeitpunkt abarbeiten
     const events = this.timeline.events;
     while (this.cueIndex < events.length) {
       const ev = events[this.cueIndex]!;
@@ -865,9 +1282,301 @@ export class ShowdownWorld {
       this.bursts = this.bursts.filter((b) => this.time - b.start < 0.7);
     }
 
-    // Figuren bewegen / animieren
+    this.updateFighters(dt);
+  }
+
+  private canSteer(rt: FighterRuntime): boolean {
+    if (rt.travel || rt.ragdoll || rt.ko) return false;
+    if (rt.action.type === 'idle' || rt.action.type === 'run') return true;
+    // Deckung/Ausweichen darf parallel zu einer anstehenden Annäherung laufen
+    return (rt.action.type === 'guard' || rt.action.type === 'dodge') && rt.goal !== null;
+  }
+
+  private canApproach(rt: FighterRuntime): boolean {
+    if (rt.travel || rt.ragdoll || rt.ko) return false;
+    const t = rt.action.type;
+    return (
+      t === 'idle' ||
+      t === 'run' ||
+      t === 'guard' ||
+      t === 'dodge'
+    );
+  }
+
+  private processPending(rt: FighterRuntime): void {
+    // fällige Kämpfe aufräumen (Event wurde bereits dispatched)
+    rt.pending = rt.pending.filter(
+      (p) => !(p.launched && this.time >= p.strikeAt - 1e-4) && this.time < p.strikeAt + 0.5,
+    );
+    if (rt.pending.length === 0) {
+      rt.approachFor = null;
+      return;
+    }
+    const next = rt.pending.find((p) => !p.launched);
+    if (!next) return;
+    const tgt = this.fighters.get(next.targetId);
+    if (this.time >= next.attackStart) {
+      if (rt.ragdoll || rt.ko || this.victory) return;
+      const clip = CLIPS[next.move];
+      const hitTime = clip?.hit ?? 0.2;
+      const dur = clip?.duration ?? 0.6;
+      rt.action = { type: 'move', move: next.move, start: next.attackStart };
+      rt.actionEnd = next.strikeAt + Math.max(0.12, dur - hitTime) + 0.12;
+      rt.goal = null;
+      rt.friction = 28;
+      rt.moveStart = next.strikeAt;
+      rt.returnStarted = false;
+      next.launched = true;
+      if (tgt && !tgt.ragdoll && !tgt.ko) {
+        this.face(rt, tgt.pos.x, tgt.pos.z);
+      }
+      return;
+    }
+    // Annäherung erst ab approachAt
+    if (this.time < next.approachAt) return;
+    if (!this.canApproach(rt)) return;
+    if (!tgt || tgt.ragdoll || tgt.ko) return;
+    const dx = tgt.pos.x - rt.pos.x;
+    const dz = tgt.pos.z - rt.pos.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > next.standDist * 0.9) {
+      const existing = rt.goal;
+      if (
+        !existing ||
+        existing.targetId !== next.targetId ||
+        existing.deadline !== next.attackStart - 0.16
+      ) {
+        const baseAng = Math.atan2(rt.pos.x - tgt.pos.x, rt.pos.z - tgt.pos.z);
+        rt.goal = {
+          x: tgt.pos.x,
+          z: tgt.pos.z,
+          speed: WALK_SPEED,
+          arrive: 0.1,
+          targetId: next.targetId,
+          standDist: next.standDist,
+          side: next.side,
+          standAngle: this.pickStandAngle(rt, tgt, baseAng, next.side, next.standDist),
+          deadline: next.attackStart - 0.16,
+        };
+      }
+      this.face(rt, tgt.pos.x, tgt.pos.z);
+    } else if (rt.action.type === 'idle' || rt.action.type === 'run') {
+      rt.goal = null;
+    }
+  }
+
+  private processDefenses(rt: FighterRuntime): void {
+    if (rt.defenses.length === 0) return;
+    for (const d of rt.defenses) {
+      if (d.started) continue;
+      if (this.time < d.at) continue;
+      if (this.time > d.at + 0.22) {
+        d.started = true;
+        continue;
+      }
+      if (rt.ragdoll || rt.ko || this.victory) {
+        d.started = true;
+        continue;
+      }
+      if (
+        rt.action.type === 'hit' ||
+        rt.action.type === 'move' ||
+        rt.action.type === 'down' ||
+        rt.action.type === 'getup' ||
+        rt.action.type === 'tie' ||
+        rt.action.type === 'cheer' ||
+        rt.action.type === 'victory' ||
+        rt.action.type === 'triumph'
+      ) {
+        // von einem Treffer unterbrochen: Deckung entfällt
+        d.started = true;
+        continue;
+      }
+      const atk = this.fighters.get(d.attackerId);
+      if (atk) {
+        rt.targetYaw = Math.atan2(atk.pos.x - rt.pos.x, atk.pos.z - rt.pos.z);
+      }
+      rt.travel = null;
+      // Eine anstehende eigene Annäherung (Deadline-Ziel) nicht abbrechen –
+      // Deckung/Ausweichen soll den Angreifer nicht vom Ziel wegreißen.
+      if (rt.pending.length === 0) rt.goal = null;
+      d.started = true;
+      if (d.kind === 'block') {
+        rt.action = { type: 'guard', start: this.time };
+        rt.actionEnd = Math.max(d.endAt + 0.12, this.time + 0.42);
+        rt.velX *= 0.2;
+        rt.velZ *= 0.2;
+        rt.friction = 26;
+      } else {
+        rt.action = { type: 'dodge', start: this.time };
+        rt.actionEnd = Math.max(d.endAt + 0.08, this.time + 0.44);
+        const hasGoal = rt.goal !== null;
+        rt.velX = (hasGoal ? rt.velX * 0.55 : 0) + d.dodgeVx * (hasGoal ? 0.45 : 1);
+        rt.velZ = (hasGoal ? rt.velZ * 0.55 : 0) + d.dodgeVz * (hasGoal ? 0.45 : 1);
+        rt.friction = hasGoal ? 24 : 15;
+      }
+    }
+    rt.defenses = rt.defenses.filter((d) => this.time < d.at + 1.0);
+  }
+
+  private steer(rt: FighterRuntime, dt: number): void {
+    if (rt.goal && this.canSteer(rt)) {
+      const goal = rt.goal;
+      let gx = goal.x;
+      let gz = goal.z;
+      if (goal.targetId) {
+        const tgt = this.fighters.get(goal.targetId);
+        if (tgt && !tgt.ragdoll && !tgt.ko) {
+          const ang =
+            goal.standAngle ??
+            Math.atan2(rt.pos.x - tgt.pos.x, rt.pos.z - tgt.pos.z) + (goal.side ?? 0) * (Math.PI / 9);
+          const stand = goal.standDist ?? STAND_DIST;
+          const cl = clampToRing(
+            tgt.pos.x + Math.sin(ang) * stand,
+            tgt.pos.z + Math.cos(ang) * stand,
+            0.78,
+          );
+          gx = cl.x;
+          gz = cl.z;
+        }
+      }
+      const dx = gx - rt.pos.x;
+      const dz = gz - rt.pos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= goal.arrive) {
+        rt.goal = null;
+      } else {
+        const ux = dx / dist;
+        const uz = dz / dist;
+        // Einfache Hindernisvermeidung: nicht durch andere Figuren pflügen
+        let sx = ux;
+        let sz = uz;
+        if (dist > 0.35) {
+          for (const other of this.fighters.values()) {
+            if (
+              other === rt ||
+              other.data.partyId === goal.targetId ||
+              other.ragdoll ||
+              other.ko
+            ) {
+              continue;
+            }
+            const ox = other.pos.x - rt.pos.x;
+            const oz = other.pos.z - rt.pos.z;
+            const od = Math.hypot(ox, oz);
+            if (od > 0.001 && od < 1.05) {
+              const ahead = (ox * ux + oz * uz) / od;
+              if (ahead > 0.15) {
+                const px = -uz;
+                const pz = ux;
+                const sideDot = ox * px + oz * pz;
+                const w = (1 - od / 1.05) * 2.0 * ahead;
+                const sideSign =
+                  Math.abs(sideDot) < 0.12 && od < 0.6
+                    ? rt.index % 2 === 0
+                      ? 1
+                      : -1
+                    : sideDot >= 0
+                      ? 1
+                      : -1;
+                const ax = px * w * sideSign;
+                const az = pz * w * sideSign;
+                sx -= ax;
+                sz -= az;
+              }
+            }
+          }
+          const sl = Math.hypot(sx, sz);
+          if (sl > 0.001) {
+            sx /= sl;
+            sz /= sl;
+          } else {
+            sx = ux;
+            sz = uz;
+          }
+        }
+        let desiredSpeed: number;
+        let maxAccel = 26;
+        if (goal.deadline !== undefined) {
+          const remain = Math.max(0.06, goal.deadline - this.time);
+          const need = dist / remain;
+          const stopCap = Math.sqrt(2 * 30 * Math.max(0, dist - goal.arrive)) + 0.25;
+          desiredSpeed = Math.min(10.5, Math.max(0.8, need * 1.03), stopCap);
+          if (need > 6) maxAccel = 34;
+        } else {
+          desiredSpeed = Math.min(goal.speed, Math.sqrt(Math.max(0, 2 * 14 * dist)));
+        }
+        const desVx = sx * desiredSpeed;
+        const desVz = sz * desiredSpeed;
+        const curSpeed = Math.hypot(rt.velX, rt.velZ);
+        const maxDelta = (desiredSpeed < curSpeed ? 32 : maxAccel) * dt;
+        const dvx = desVx - rt.velX;
+        const dvz = desVz - rt.velZ;
+        const dvl = Math.hypot(dvx, dvz);
+        if (dvl > maxDelta && dvl > 1e-6) {
+          rt.velX += (dvx / dvl) * maxDelta;
+          rt.velZ += (dvz / dvl) * maxDelta;
+        } else {
+          rt.velX = desVx;
+          rt.velZ = desVz;
+        }
+        return;
+      }
+    }
+    const curSpeed = Math.hypot(rt.velX, rt.velZ);
+    if (curSpeed > 0.001) {
+      const decel = rt.friction * dt;
+      if (curSpeed <= decel) {
+        rt.velX = 0;
+        rt.velZ = 0;
+      } else {
+        const k = (curSpeed - decel) / curSpeed;
+        rt.velX *= k;
+        rt.velZ *= k;
+      }
+    } else {
+      rt.velX = 0;
+      rt.velZ = 0;
+    }
+  }
+
+  private startIdleWander(rt: FighterRuntime): void {
+    const rng = seededRandom(hashString(`${this.seed}:${rt.data.partyId}:w:${rt.wanderCount++}`));
+    const ang = rng() * Math.PI * 2;
+    const rad = 0.25 + rng() * 0.45;
+    const tx = rt.home.x + Math.cos(ang) * rad;
+    const tz = rt.home.z + Math.sin(ang) * rad;
+    const clamped = clampToRing(tx, tz, 0.86);
+    rt.goal = {
+      x: clamped.x,
+      z: clamped.z,
+      speed: 1.35 + rng() * 0.35,
+      arrive: 0.1,
+    };
+    rt.idleWanderTimer = 1.5 + rng() * 2.4;
+  }
+
+  private updateFighters(dt: number): void {
+    const starts = new Map<string, { x: number; z: number }>();
     const live: FighterRuntime[] = [];
+
     for (const rt of this.fighters.values()) {
+      let worldBusy = false;
+      for (const other of this.fighters.values()) {
+        if (
+          other.pending.length > 0 ||
+          other.defenses.length > 0 ||
+          other.action.type === 'move' ||
+          other.action.type === 'hit' ||
+          other.action.type === 'guard' ||
+          other.action.type === 'dodge'
+        ) {
+          worldBusy = true;
+          break;
+        }
+      }
+
+      // Get-up nach Knockdown (Ragdoll → Figur, an der Liegeposition)
       if (rt.ragdoll) {
         if (rt.ragdoll.getUpAt !== null && this.time >= rt.ragdoll.getUpAt) {
           const [px, , pz] = rt.ragdollPelvis;
@@ -875,69 +1584,117 @@ export class ShowdownWorld {
           rt.pos = clamped;
           rt.yHop = 0;
           rt.ragdoll = null;
+          rt.ragdollPelvis = [rt.pos.x, 0.72 * rt.gait.scale, rt.pos.z];
+          rt.yaw = rt.ragdollYaw;
+          rt.targetYaw = rt.ragdollYaw;
           rt.action = { type: 'getup', start: this.time };
           rt.actionEnd = this.time + GETUP_DURATION;
-          rt.targetYaw = cameraFacingYaw(rt.pos.x, rt.pos.z);
-          rt.yaw = rt.targetYaw;
           rt.travel = null;
+          rt.goal = null;
+          rt.velX = 0;
+          rt.velZ = 0;
+          rt.friction = 24;
+          rt.pending = [];
+          rt.defenses = [];
           rt.approachFor = null;
           rt.ko = false;
+          rt.gait.speed = 0;
+          rt.gait.runBlend = 0;
+          rt.gait.dirX = 0;
+          rt.gait.dirZ = 1;
+          rt.gait.turnAmt = 0;
           this.notifyRagdolls();
         }
         continue;
       }
       if (rt.ko) continue;
 
+      starts.set(rt.data.partyId, { x: rt.pos.x, z: rt.pos.z });
+
+      // Aktionsende → zurück in die Boxer-Stance
+      if (rt.actionEnd !== null && this.time >= rt.actionEnd) {
+        rt.action = { type: 'idle', start: this.time };
+        rt.actionEnd = null;
+      }
+
+      this.processDefenses(rt);
+      this.processPending(rt);
+
       if (rt.travel) {
         const tr = rt.travel;
         if (this.time >= tr.start) {
           const u = Math.min(1, (this.time - tr.start) / tr.duration);
-          const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          const e = easeInOutQuad(u);
           rt.pos.x = tr.from.x + (tr.to.x - tr.from.x) * e;
           rt.pos.z = tr.from.z + (tr.to.z - tr.from.z) * e;
           rt.yHop = tr.hop > 0 ? Math.sin(Math.PI * u) * tr.hop : 0;
           if (u >= 1) this.completeTravel(rt, tr);
         }
-      } else if (rt.action.type !== 'down') {
+        rt.velX = 0;
+        rt.velZ = 0;
+      } else {
         rt.yHop = 0;
-      }
-
-      // Idle-Umkreisen: alle Figuren bleiben in Bewegung
-      if (
-        !rt.travel &&
-        rt.action.type === 'idle' &&
-        !this.victory &&
-        this.time > 0.8
-      ) {
-        rt.idleAngle += rt.idleSpeed * dt;
-        const wobble = 1 + Math.sin(this.time * 0.35 + rt.phase) * 0.14;
-        const r = rt.idleRadius * wobble;
-        const tx = Math.cos(rt.idleAngle) * r;
-        const tz = Math.sin(rt.idleAngle) * r * 0.68;
-        const dx = tx - rt.pos.x;
-        const dz = tz - rt.pos.z;
-        const d = Math.hypot(dx, dz);
-        if (d > 0.03) {
-          const step = Math.min(d, 1.05 * dt);
-          rt.pos.x += (dx / d) * step;
-          rt.pos.z += (dz / d) * step;
-          rt.targetYaw = Math.atan2(dx, dz);
+        // Laufziel (Rückkehr/Leerlauf) abbrechen, sobald irgendwo gekämpft wird –
+        // Ziele sollen beim Anlauf nicht aus dem Weg schlendern.
+        if (worldBusy && rt.goal && !rt.goal.targetId) {
+          rt.goal = null;
+        }
+        // Leerlauf: kleine Fußarbeit statt Gleiten
+        if (
+          this.canSteer(rt) &&
+          !this.victory &&
+          rt.action.type === 'idle' &&
+          rt.pending.length === 0 &&
+          this.time > 1.4 &&
+          !worldBusy
+        ) {
+          const hx = rt.home.x - rt.pos.x;
+          const hz = rt.home.z - rt.pos.z;
+          if (Math.hypot(hx, hz) > 0.95) {
+            // nach Kampf/Rückstoß zurück in die Ausgangsformation laufen
+            rt.goal = { x: rt.home.x, z: rt.home.z, speed: 2.8, arrive: 0.12 };
+          } else if (!rt.goal) {
+            rt.idleWanderTimer -= dt;
+            if (rt.idleWanderTimer <= 0) this.startIdleWander(rt);
+          }
+        }
+        this.steer(rt, dt);
+        const nx = rt.pos.x + rt.velX * dt;
+        const nz = rt.pos.z + rt.velZ * dt;
+        const cl = clampToRing(nx, nz, 0.74);
+        if (cl.x !== nx || cl.z !== nz) {
+          // Bande: Geschwindigkeit normal zur Begrenzung dämpfen
+          const cx = cl.x - rt.pos.x;
+          const cz = cl.z - rt.pos.z;
+          rt.pos.x = cl.x;
+          rt.pos.z = cl.z;
+          if (Math.abs(cx) < 1e-6) rt.velX = 0;
+          if (Math.abs(cz) < 1e-6) rt.velZ = 0;
+          rt.velX *= 0.7;
+          rt.velZ *= 0.7;
+        } else {
+          rt.pos.x = cl.x;
+          rt.pos.z = cl.z;
         }
       }
 
-      // Aktionsende
+      // Im Leerlauf zum nächsten Gegner schauen (Boxer-Stance)
       if (
-        rt.actionEnd !== null &&
-        this.time >= rt.actionEnd &&
-        !rt.travel
+        rt.action.type === 'idle' &&
+        !rt.travel &&
+        !rt.goal &&
+        !this.victory &&
+        rt.pending.length === 0 &&
+        rt.defenses.length === 0
       ) {
-        rt.action = { type: 'idle', start: this.time };
-        rt.actionEnd = null;
+        const opp = this.nearestOpponent(rt);
+        if (opp) rt.targetYaw = Math.atan2(opp.pos.x - rt.pos.x, opp.pos.z - rt.pos.z);
       }
 
-      const clamped = clampToRing(rt.pos.x, rt.pos.z, 0.74);
-      rt.pos.x = clamped.x;
-      rt.pos.z = clamped.z;
+      if (rt.travel || rt.ragdoll) {
+        // während Skript-Travel/Intro nicht anrempeln
+        continue;
+      }
       live.push(rt);
     }
 
@@ -958,14 +1715,48 @@ export class ShowdownWorld {
           const push = (MIN_SEPARATION - d) * 0.5;
           const ux = dx / d;
           const uz = dz / d;
-          // Wer gerade läuft/angreift, weicht etwas weniger aus
-          const aWeight = a.travel ? 0.35 : 0.5;
-          const bWeight = b.travel ? 0.35 : 0.5;
-          const total = aWeight + bWeight;
-          const aPush = (push * 2 * aWeight) / total;
-          const bPush = (push * 2 * bWeight) / total;
-          const pa = clampToRing(a.pos.x - ux * aPush, a.pos.z - uz * aPush, 0.74);
-          const pb = clampToRing(b.pos.x + ux * bPush, b.pos.z + uz * bPush, 0.74);
+          // Wer mitten in Schlag/Deckung/Treffer-Reaktion steckt, bleibt stehen;
+          // der andere weicht aus (keine Schiebekette quer durch den Ring).
+          const aAnchored =
+            a.action.type === 'move' ||
+            a.action.type === 'hit' ||
+            a.action.type === 'guard';
+          const bAnchored =
+            b.action.type === 'move' ||
+            b.action.type === 'hit' ||
+            b.action.type === 'guard';
+          const aMoving = a.velX !== 0 || a.velZ !== 0;
+          const bMoving = b.velX !== 0 || b.velZ !== 0;
+          let aWeight: number;
+          if (!aMoving && bMoving) aWeight = 0;
+          else if (aMoving && !bMoving) aWeight = 1;
+          else if (aMoving && bMoving) {
+            if (aAnchored && !bAnchored) aWeight = 0;
+            else if (bAnchored && !aAnchored) aWeight = 1;
+            else aWeight = 0.5;
+          } else {
+            aWeight = 0.5;
+          }
+          const bWeight = 1 - aWeight;
+          // Bewegungsanteil normal zur Kollision dämpfen, damit niemand weiter hineinläuft
+          if (aWeight > 0.5) {
+            const vn = a.velX * ux + a.velZ * uz;
+            if (vn > 0) {
+              a.velX -= ux * vn;
+              a.velZ -= uz * vn;
+            }
+          }
+          if (bWeight > 0.5) {
+            const vn = b.velX * -ux + b.velZ * -uz;
+            if (vn > 0) {
+              b.velX -= -ux * vn;
+              b.velZ -= -uz * vn;
+            }
+          }
+          const maxMove = Math.min(push * 2 * aWeight, 0.085);
+          const maxMoveB = Math.min(push * 2 * bWeight, 0.085);
+          const pa = clampToRing(a.pos.x - ux * maxMove, a.pos.z - uz * maxMove, 0.74);
+          const pb = clampToRing(b.pos.x + ux * maxMoveB, b.pos.z + uz * maxMoveB, 0.74);
           a.pos.x = pa.x;
           a.pos.z = pa.z;
           b.pos.x = pb.x;
@@ -974,13 +1765,63 @@ export class ShowdownWorld {
       }
     }
 
-    // Blickrichtung weich nachführen
+    // Gait-Phase aus tatsächlicher Strecke, Blickrichtung weich nachführen
     for (const rt of this.fighters.values()) {
-      if (rt.ragdoll) continue;
+      if (rt.ragdoll || rt.ko) continue;
+      const start = starts.get(rt.data.partyId);
+      if (!start) continue;
+      const dx = rt.pos.x - start.x;
+      const dz = rt.pos.z - start.z;
+      const dist = Math.hypot(dx, dz);
+
       const diff = wrapAngle(rt.targetYaw - rt.yaw);
-      rt.yaw += diff * Math.min(1, dt * 10);
+      const turnRate =
+        rt.action.type === 'move' || rt.action.type === 'hit' || rt.action.type === 'guard'
+          ? 14
+          : 8.5;
+      const maxTurn = turnRate * dt;
+      const step = Math.max(-maxTurn, Math.min(maxTurn, diff));
+      rt.yaw += step;
+      const g = rt.gait;
+      g.turnPhase += Math.abs(step) / (Math.PI / 3);
+
+      const actualSpeed = dist / Math.max(dt, 1e-4);
+      const kSpeed = 1 - Math.exp(-dt * 22);
+      g.speed += (actualSpeed - g.speed) * kSpeed;
+      if (g.speed < 0.01) g.speed = 0;
+      const targetBlend = clamp01((actualSpeed - 1.5) / 2.5);
+      g.runBlend += (targetBlend - g.runBlend) * (1 - Math.exp(-dt * 9));
+
+      if (dist > 1e-5) {
+        const params = gaitCycleParams(actualSpeed, g.scale, g.runBlend);
+        g.phase += dist / params.cycleLenWorld;
+        const cos = Math.cos(rt.yaw);
+        const sin = Math.sin(rt.yaw);
+        const lx = dx * cos - dz * sin;
+        const lz = dx * sin + dz * cos;
+        const dl = Math.hypot(lx, lz);
+        if (dl > 1e-5) {
+          const tx = lx / dl;
+          const tz = lz / dl;
+          const k = 1 - Math.exp(-dt * 14);
+          g.dirX += (tx - g.dirX) * k;
+          g.dirZ += (tz - g.dirZ) * k;
+          const nd = Math.hypot(g.dirX, g.dirZ);
+          if (nd > 1e-5) {
+            g.dirX /= nd;
+            g.dirZ /= nd;
+          } else {
+            g.dirX = 0;
+            g.dirZ = 1;
+          }
+        }
+      }
+      g.bounce += dt * 5.2;
+      const turning = actualSpeed < 0.9 && Math.abs(diff) > 0.08 ? 1 : 0;
+      g.turnAmt += (turning - g.turnAmt) * (1 - Math.exp(-dt * 10));
+
+      // Sieger schauen immer zur Kamera (Orbit)
       if (this.victory && this.victory.winnerIds.includes(rt.data.partyId)) {
-        // Sieger schauen immer zur Kamera (Orbit)
         const t = this.time - this.victory.startSec;
         const angle = t * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
         const cx = Math.sin(angle) * 5.4;
@@ -988,7 +1829,6 @@ export class ShowdownWorld {
         rt.targetYaw = Math.atan2(cx - rt.pos.x, cz - rt.pos.z);
       }
     }
-
   }
 
   private completeTravel(rt: FighterRuntime, tr: Travel): void {
@@ -1000,17 +1840,6 @@ export class ShowdownWorld {
         rt.action = { type: 'idle', start: this.time };
         rt.actionEnd = null;
         rt.targetYaw = rt.homeYaw;
-        break;
-      case 'approach':
-        if (rt.action.type === 'run') {
-          rt.action = { type: 'idle', start: this.time };
-          rt.actionEnd = null;
-        }
-        if (tr.faceYaw !== undefined) rt.targetYaw = tr.faceYaw;
-        break;
-      case 'knock':
-      case 'dodge':
-        if (tr.faceYaw !== undefined) rt.targetYaw = tr.faceYaw;
         break;
       case 'toCenter': {
         const v = this.victory;

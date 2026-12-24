@@ -395,6 +395,58 @@ describe('buildBrawlTimeline', () => {
     }
   });
 
+  it('Gleichzeitige Schlagabtausche (Clash) sind schadenfrei, fair verteilt und nur unter Lebenden', () => {
+    for (const seed of ['demo-42', 0, 7]) {
+      const { script, timeline } = timelineFor(five, seed);
+      const clashes = timeline.events.filter((e) => e.type === 'clash');
+      expect(clashes.length).toBeGreaterThan(0);
+      const koTime = new Map<string, number>();
+      for (const ev of timeline.events) {
+        if (ev.type === 'ko') koTime.set(ev.fighterId, ev.time);
+      }
+      const moveCounts = new Map<string, Map<string, number>>();
+      for (const c of clashes) {
+        if (c.type !== 'clash') continue;
+        expect(c.fighterAId).not.toBe(c.fighterBId);
+        expect(script.introOrder).toContain(c.fighterAId);
+        expect(script.introOrder).toContain(c.fighterBId);
+        expect(SHOWDOWN_MOVES).toContain(c.moveA);
+        expect(SHOWDOWN_MOVES).toContain(c.moveB);
+        for (const id of [c.fighterAId, c.fighterBId]) {
+          const kt = koTime.get(id);
+          if (kt !== undefined) expect(c.time).toBeLessThan(kt);
+          const mc = moveCounts.get(id) ?? new Map<string, number>();
+          mc.set(id === c.fighterAId ? c.moveA : c.moveB, (mc.get(id === c.fighterAId ? c.moveA : c.moveB) ?? 0) + 1);
+          moveCounts.set(id, mc);
+        }
+      }
+      // Clash-Moves rotieren deterministisch durch alle Move-Typen (Gleichbehandlung)
+      for (const [, counts] of moveCounts) {
+        const values = SHOWDOWN_MOVES.map((m) => counts.get(m) ?? 0);
+        expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(1);
+      }
+      // HP-Kurve bleibt von Clashs unberührt (nur Hit-Events ändern HP)
+      const firstClash = clashes[0]!;
+      if (firstClash.type === 'clash') {
+        for (const id of script.introOrder) {
+          expect(hpAt(timeline, id, firstClash.time - 1)).toBe(hpAt(timeline, id, firstClash.time + 1));
+        }
+      }
+    }
+  });
+
+  it('Kombos bestehen aus 2–3 Schlägen in Folge', () => {
+    const { timeline } = timelineFor(five);
+    const hits = hitsOf(timeline);
+    expect(hits.length).toBeGreaterThan(0);
+    for (const h of hits) {
+      expect(h.comboLength).toBeGreaterThanOrEqual(2);
+      expect(h.comboLength).toBeLessThanOrEqual(3);
+    }
+    const sizes = new Set(hits.map((h) => h.comboLength));
+    expect([...sizes].sort()).toEqual([2, 3]);
+  });
+
   it('Gleichstandsrunden haben keine Treffer aber Aktionen und ein Tie-Event', () => {
     const tieInputs: ShowdownFighterInput[] = [
       { partyId: 'a', percent: 70, byTopic: { klima: 50, wirtschaft: 90, soziales: 50, bildung: 50, digital: 50, migration: 50 } },

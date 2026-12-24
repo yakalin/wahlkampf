@@ -17,6 +17,8 @@
  */
 import type { GroupPartyMatch, PartyMatch } from '@wk/matching';
 
+export * from './gait';
+
 /* ------------------------------------------------------------------ */
 /* Eingabe / Adapter                                                   */
 /* ------------------------------------------------------------------ */
@@ -692,6 +694,23 @@ export interface BrawlStrikeEvent {
   move: ShowdownMove;
 }
 
+/**
+ * Gleichzeitiger Schlagabtausch zweier Figuren: beide schlagen zu, die Schläge
+ * kreuzen/blocken sich mit einem Funken-Effekt – ohne HP-Änderung (reine Optik;
+ * Schaden kommt weiterhin ausschließlich aus dem `ShowdownScript`).
+ */
+export interface BrawlClashEvent {
+  type: 'clash';
+  time: number;
+  round: number | null;
+  topicId: string | null;
+  topicTitle: string | null;
+  fighterAId: string;
+  fighterBId: string;
+  moveA: ShowdownMove;
+  moveB: ShowdownMove;
+}
+
 export interface BrawlTieEvent {
   type: 'tie';
   time: number;
@@ -744,6 +763,7 @@ export type BrawlTimelineEvent =
   | BrawlRoundStartEvent
   | BrawlHitEvent
   | BrawlStrikeEvent
+  | BrawlClashEvent
   | BrawlTieEvent
   | BrawlFinaleEvent
   | BrawlKoEvent
@@ -870,21 +890,28 @@ function splitDamageParts(total: number, count: number, rng: () => number): numb
 }
 
 function partitionCombos(hitCount: number, rng: () => number): number[] {
-  if (hitCount <= 4) return [hitCount];
-  if (hitCount <= 8) {
-    if (hitCount === 5) return [3, 2];
-    if (hitCount === 6) return rng() < 0.5 ? [3, 3] : [4, 2];
-    if (hitCount === 7) return [4, 3];
-    return [4, 4];
-  }
-  if (hitCount === 9) return rng() < 0.5 ? [4, 3, 2] : [3, 3, 3];
-  // Fallback für unerwartet große Werte
+  if (hitCount <= 0) return [];
+  if (hitCount <= 3) return [hitCount];
   const out: number[] = [];
   let rem = hitCount;
   while (rem > 0) {
-    const size = Math.min(4, rem);
-    out.push(size);
-    rem -= size;
+    if (rem <= 3) {
+      out.push(rem);
+      rem = 0;
+    } else if (rem === 4) {
+      out.push(2, 2);
+      rem = 0;
+    } else if (rem === 5) {
+      out.push(3, 2);
+      rem = 0;
+    } else if (rem === 6) {
+      out.push(3, 3);
+      rem = 0;
+    } else {
+      const size = rng() < 0.72 ? 3 : 2;
+      out.push(size);
+      rem -= size;
+    }
   }
   return out;
 }
@@ -937,6 +964,19 @@ export function buildBrawlTimeline(
     const deck = moveDecks.get(id) ?? [...SHOWDOWN_MOVES];
     const used = moveCounter.get(id) ?? 0;
     moveCounter.set(id, used + 1);
+    return deck[used % deck.length] ?? 'jab';
+  };
+
+  // Eigener Zufallsstrom für gleichzeitige Schlagabtausche (Clashs), damit die
+  // bestehende Treffer-/Kombo-Choreografie deterministisch unverändert bleibt.
+  const clashRng = mulberry32(hashSeed(`${seed}:clash`));
+  const clashDecks = new Map<string, ShowdownMove[]>();
+  const clashCounters = new Map<string, number>();
+  for (const id of ids) clashDecks.set(id, shuffle(SHOWDOWN_MOVES, clashRng));
+  const nextClashMove = (id: string): ShowdownMove => {
+    const deck = clashDecks.get(id) ?? [...SHOWDOWN_MOVES];
+    const used = clashCounters.get(id) ?? 0;
+    clashCounters.set(id, used + 1);
     return deck[used % deck.length] ?? 'jab';
   };
 
@@ -1243,6 +1283,55 @@ export function buildBrawlTimeline(
         const b = others[(rot + p + 1) % others.length]!;
         if (a === b) continue;
         scheduleSecondaryPair(a, b, 2, nearTimes);
+      }
+    }
+
+    // Gleichzeitiger Schlagabtausch (Clash, schadenfrei, beide schlagen zu)
+    const scheduleClash = (first: string, second: string): void => {
+      if (first === second) return;
+      const from = winStart + 180;
+      const to = winEnd - 420;
+      if (to <= from) return;
+      const span = to - from;
+      const step = 55;
+      const offset = Math.floor(clashRng() * step);
+      for (let x = offset; x <= span; x += step) {
+        const t = Math.round(from + x);
+        if (
+          busy.isFree(first, t - 190, t + 430) &&
+          busy.isFree(second, t - 190, t + 430)
+        ) {
+          busy.occupy(first, t - 190, t + 430);
+          busy.occupy(second, t - 190, t + 430);
+          events.push({
+            type: 'clash',
+            time: t,
+            round: roundNo,
+            topicId: round.topicId,
+            topicTitle: round.topicTitle,
+            fighterAId: first,
+            fighterBId: second,
+            moveA: nextClashMove(first),
+            moveB: nextClashMove(second),
+          });
+          return;
+        }
+      }
+    };
+    if (n >= 2) {
+      const rot = (round.round - 1) % n;
+      let a = ids[rot]!;
+      let b = ids[(rot + 1) % n]!;
+      if (others.length >= 2) {
+        const orot = (round.round - 1) % others.length;
+        a = others[orot]!;
+        b = others[(orot + 1) % others.length]!;
+      }
+      scheduleClash(a, b);
+      if (n >= 4 && clashRng() < 0.45) {
+        const a2 = ids[(rot + 2) % n]!;
+        const b2 = ids[(rot + 3) % n]!;
+        if (a2 !== b2) scheduleClash(a2, b2);
       }
     }
 

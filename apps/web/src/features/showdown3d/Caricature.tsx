@@ -4,8 +4,8 @@ import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import type { FighterRuntime, ShowdownWorld } from './stage';
 import type { StageQuality } from './resolve';
-import { RIG_DIMS } from './rig';
-import { sampleAction } from './moves';
+import { BUILD_WIDTH, RIG_DIMS } from './rig';
+import { sampleFighterPose } from './moves';
 import { createFighterMaterials, disposeFighterMaterials } from './materials';
 import { useStageGeometries } from './assets';
 import { MODEL_SCALE } from './resolve';
@@ -15,8 +15,6 @@ interface FighterRigProps {
   world: ShowdownWorld;
   quality: StageQuality;
 }
-
-const BUILD_WIDTH = { slim: 0.88, average: 1, broad: 1.18 } as const;
 
 const CURLS: Array<[number, number, number, number]> = [
   [0, 0.42, 0.02, 0.13],
@@ -52,6 +50,8 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
   const shinRRef = useRef<THREE.Group>(null);
   const legLRef = useRef<THREE.Group>(null);
   const shinLRef = useRef<THREE.Group>(null);
+  const footRRef = useRef<THREE.Group>(null);
+  const footLRef = useRef<THREE.Group>(null);
   const shortRef = useRef<HTMLDivElement>(null);
   const chestRef = useRef<HTMLDivElement>(null);
   const pilotRef = useRef<THREE.Group>(null);
@@ -76,7 +76,7 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
   useFrame((state) => {
     const root = rootRef.current;
     if (!root) return;
-    const pose = runtime.ragdoll ? null : sampleAction(runtime.action, world.time, runtime.phase);
+    const pose = runtime.ragdoll ? null : sampleFighterPose(runtime, world.time);
     if (!pose) {
       root.visible = false;
       setOpacity(shortRef.current, 'short', 0);
@@ -110,6 +110,8 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
     setRot(shinRRef.current, pose.rot.shinR);
     setRot(legLRef.current, pose.rot.legL);
     setRot(shinLRef.current, pose.rot.shinL);
+    setRot(footRRef.current, pose.footR ?? [0, 0, 0]);
+    setRot(footLRef.current, pose.footL ?? [0, 0, 0]);
 
     const stagePose = runtime.action.type === 'victory' || runtime.action.type === 'triumph';
     const showLabels = runtime.action.type !== 'getup' && runtime.action.type !== 'down' && !stagePose;
@@ -949,19 +951,21 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
               position={[0, -0.13, 0]}
               castShadow={cast}
             />
-            <mesh
-              geometry={geoms.box}
-              material={mats.shoe}
-              position={[0, -0.3, 0.065]}
-              scale={[0.15, 0.1, 0.26]}
-              castShadow={cast}
-            />
-            <mesh
-              geometry={geoms.box}
-              material={mats.white}
-              position={[0, -0.342, 0.065]}
-              scale={[0.155, 0.024, 0.265]}
-            />
+            <group ref={footRRef} position={[0, -0.29, 0]}>
+              <mesh
+                geometry={geoms.box}
+                material={mats.shoe}
+                position={[0, -0.01, 0.065]}
+                scale={[0.15, 0.1, 0.26]}
+                castShadow={cast}
+              />
+              <mesh
+                geometry={geoms.box}
+                material={mats.white}
+                position={[0, -0.052, 0.065]}
+                scale={[0.155, 0.024, 0.265]}
+              />
+            </group>
           </group>
         </group>
         <group ref={legLRef} position={[-hipX, 0, 0.02]}>
@@ -978,19 +982,21 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
               position={[0, -0.13, 0]}
               castShadow={cast}
             />
-            <mesh
-              geometry={geoms.box}
-              material={mats.shoe}
-              position={[0, -0.3, 0.065]}
-              scale={[0.15, 0.1, 0.26]}
-              castShadow={cast}
-            />
-            <mesh
-              geometry={geoms.box}
-              material={mats.white}
-              position={[0, -0.342, 0.065]}
-              scale={[0.155, 0.024, 0.265]}
-            />
+            <group ref={footLRef} position={[0, -0.29, 0]}>
+              <mesh
+                geometry={geoms.box}
+                material={mats.shoe}
+                position={[0, -0.01, 0.065]}
+                scale={[0.15, 0.1, 0.26]}
+                castShadow={cast}
+              />
+              <mesh
+                geometry={geoms.box}
+                material={mats.white}
+                position={[0, -0.052, 0.065]}
+                scale={[0.155, 0.024, 0.265]}
+              />
+            </group>
           </group>
         </group>
       </group>

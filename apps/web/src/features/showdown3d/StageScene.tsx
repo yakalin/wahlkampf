@@ -1,6 +1,6 @@
 import { Suspense, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier';
+import { CuboidCollider, Physics, RigidBody, useRapier } from '@react-three/rapier';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { StageAssetsProvider, useStageGeometries } from './assets';
@@ -19,8 +19,24 @@ interface StageSceneProps {
 }
 
 function WorldUpdater({ world }: { world: ShowdownWorld }) {
+  const { step } = useRapier();
   useFrame((_, delta) => {
+    const before = world.time;
     world.advance(delta);
+    // Physik synchron zur Spieluhr steppen (Slowmo ×0.34, Tempo ×2). Im
+    // Hitstop bleiben Figuren/Kamera stehen, die Ragdoll startet aber sofort,
+    // damit kein eingefrorenes Standbild entsteht.
+    let remaining = world.time - before;
+    if (remaining <= 1e-6 && delta > 0.0001) {
+      remaining = Math.min(delta, 0.05) * world.lastRate;
+    }
+    let guard = 0;
+    while (remaining > 1e-4 && guard < 12) {
+      const s = Math.min(remaining, 1 / 60);
+      step(s);
+      remaining -= s;
+      guard++;
+    }
   });
   return null;
 }
@@ -35,10 +51,12 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
   const lookRef = useRef(new THREE.Vector3(0, 1.35, 0));
   const desiredPos = useRef(new THREE.Vector3());
   const desiredLook = useRef(new THREE.Vector3());
+  const lastCutToken = useRef(world.camera.cutToken);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const t = world.time;
     const v = world.victory;
+    let snap = false;
     if (v) {
       const elapsed = t - v.startSec;
       const angle = elapsed * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
@@ -51,38 +69,81 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
       );
       desiredLook.current.set(v.center.x, world.triumphStarted ? 1.32 : 1.28, v.center.z);
     } else {
-      const strength = Math.min(1, Math.max(0, world.camera.focusStrength));
-      const f = world.camera.focus;
-      const wideX = Math.sin(t * 0.13) * 0.65;
-      const wideY = 3.95 + Math.sin(t * 0.21) * 0.15;
-      const wideZ = 10.45 + Math.sin(t * 0.17) * 0.22;
-      const closeX = f.x * 0.72;
-      const closeY = 2.45;
-      const closeZ = f.z + 5.55;
+      const cam = world.camera;
+      const w = Math.min(1.18, Math.max(0, cam.focusStrength));
+      const f = cam.focus;
+      const wideX = Math.sin(t * 0.11) * 0.78;
+      const wideY = 3.78 + Math.sin(t * 0.19) * 0.16;
+      const wideZ = 9.85 + Math.sin(t * 0.15) * 0.24;
+      const shot = cam.shotKind;
+      const closeDist = shot === 'ko' ? 5.25 : shot === 'knockdown' ? 5.6 : 5.85;
+      const closeY = shot === 'ko' ? 2.3 : shot === 'knockdown' ? 2.5 : 2.95;
+      const orbit = shot === 'ko' ? Math.sin(t * 1.15) * 0.18 : 0;
+      const ang =
+        cam.side * (shot === 'ko' ? 0.48 : shot === 'knockdown' ? 0.38 : 0.28) + orbit;
+      const lookCloseX = f.x * 0.92;
+      const lookCloseZ = f.z * 0.92;
+      const closeX = lookCloseX + Math.sin(ang) * closeDist;
+      const closeZ = lookCloseZ + Math.cos(ang) * closeDist;
       desiredPos.current.set(
-        wideX + (closeX - wideX) * strength,
-        wideY + (closeY - wideY) * strength,
-        wideZ + (closeZ - wideZ) * strength,
+        wideX + (closeX - wideX) * w,
+        wideY + (closeY - wideY) * w,
+        wideZ + (closeZ - wideZ) * w,
       );
-      const lookX = f.x * (0.25 + 0.6 * strength);
-      const lookZ = f.z * (0.25 + 0.6 * strength);
-      const lookY = 1.35 + (1.2 - 1.35) * strength;
-      desiredLook.current.set(lookX, lookY, lookZ);
+      desiredLook.current.set(
+        lookCloseX * w,
+        1.32 + (1.2 - 1.32) * w,
+        lookCloseZ * w,
+      );
+      // Kamera knapp außerhalb der Seile halten
+      const rad = Math.hypot(desiredPos.current.x, desiredPos.current.z);
+      if (rad < 5.15 && rad > 1e-4) {
+        const k = 5.15 / rad;
+        desiredPos.current.x *= k;
+        desiredPos.current.z *= k;
+      }
+      if (cam.cutToken !== lastCutToken.current) {
+        lastCutToken.current = cam.cutToken;
+        snap = true;
+      }
     }
 
-    const k = 1 - Math.exp(-delta * (v ? 2.1 : 3.1));
-    posRef.current.lerp(desiredPos.current, k);
-    lookRef.current.lerp(desiredLook.current, k);
+    if (snap) {
+      posRef.current.copy(desiredPos.current);
+      lookRef.current.copy(desiredLook.current);
+    } else {
+      const shotKick = !v && world.camera.shotKind === 'knockdown' ? 5.4 : 3.3;
+      const k = 1 - Math.exp(-delta * (v ? 2.1 : shotKick));
+      posRef.current.lerp(desiredPos.current, k);
+      lookRef.current.lerp(desiredLook.current, k);
+    }
 
     const amp = world.camera.shake;
-    const sx = Math.sin(t * 57.3 + 1.3) * amp * 0.2;
-    const sy = Math.cos(t * 67.1) * amp * 0.15;
-    const sz = Math.sin(t * 51.7 + 0.4) * amp * 0.12;
-    camera.position.set(posRef.current.x + sx, Math.max(1.1, posRef.current.y + sy), posRef.current.z + sz);
-    camera.lookAt(lookRef.current.x + sx * 0.4, lookRef.current.y + sy * 0.4, lookRef.current.z);
-    const targetFov = v ? (world.triumphStarted ? 40 : 42) : 42 - Math.min(1, world.camera.focusStrength) * 3;
+    const clockT = state.clock.elapsedTime;
+    const sx = Math.sin(clockT * 61.3 + 1.3) * amp * 0.25;
+    const sy = Math.cos(clockT * 71.9) * amp * 0.19;
+    const sz = Math.sin(clockT * 53.7 + 0.4) * amp * 0.15;
+    const roll = Math.sin(clockT * 47.3) * amp * 0.016;
+    camera.position.set(
+      posRef.current.x + sx,
+      Math.max(0.9, posRef.current.y + sy),
+      posRef.current.z + sz,
+    );
+    camera.lookAt(
+      lookRef.current.x + sx * 0.35,
+      lookRef.current.y + sy * 0.35,
+      lookRef.current.z,
+    );
+    camera.rotateZ(roll);
+
+    const strength = Math.min(1.2, Math.max(0, world.camera.focusStrength));
+    const targetFov = v
+      ? world.triumphStarted
+        ? 40
+        : 42
+      : Math.max(32, Math.min(46, 42 - strength * 3.4 - world.camera.punch * 2.6));
     if (Math.abs(camera.fov - targetFov) > 0.02) {
-      camera.fov += (targetFov - camera.fov) * Math.min(1, delta * 2.5);
+      camera.fov += (targetFov - camera.fov) * Math.min(1, delta * (snap ? 14 : 3.2));
       camera.updateProjectionMatrix();
     }
   });
@@ -295,7 +356,7 @@ export function StageScene({ world, quality, seed }: StageSceneProps) {
   return (
     <StageAssetsProvider>
       <Suspense fallback={null}>
-        <Physics gravity={[0, -16, 0]}>
+        <Physics gravity={[0, -16, 0]} paused timeStep="vary">
           <StageWorld world={world} quality={quality} seed={seed} />
         </Physics>
       </Suspense>

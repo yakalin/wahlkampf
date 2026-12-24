@@ -201,7 +201,12 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
     const body = refs.pelvis.current;
     if (body) {
       const t = body.translation();
-      world.reportRagdollPelvis(data.partyId, t.x, t.y, t.z);
+      const q = body.rotation();
+      // Körper-Vorwärtsachse (+Z) projiziert auf den Boden → yaw für sauberes Aufstehen
+      const fx = 2 * (q.x * q.z + q.w * q.y);
+      const fz = 1 - 2 * (q.x * q.x + q.y * q.y);
+      const yaw = Math.hypot(fx, fz) > 0.35 ? Math.atan2(fx, fz) : undefined;
+      world.reportRagdollPelvis(data.partyId, t.x, t.y, t.z, yaw);
     }
   });
 

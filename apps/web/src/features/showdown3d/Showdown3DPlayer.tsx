@@ -23,6 +23,7 @@ import type { StageQuality } from './resolve';
 import { hashString, type StagedFighter } from './resolve';
 import { ShowdownWorld, VICTORY_ANIM_SEC } from './stage';
 import { StageScene } from './StageScene';
+import { SatireBadge, ShoutBubble } from './victory/VictorySpeech';
 
 export interface Showdown3DPlayerProps {
   script: ShowdownScript;
@@ -54,6 +55,9 @@ interface VictoryUiState {
   template: VictoryTemplate;
   tie: boolean;
   caption: string;
+  shout: string | null;
+  shoutSource: string | null;
+  satire: boolean;
   winnerIds: string[];
   winnerNames: string;
   elapsed: number;
@@ -270,6 +274,45 @@ export function Showdown3DPlayer({
         case 'pop':
           sfx.tick();
           break;
+        case 'jet':
+          sfx.jet();
+          break;
+        case 'door':
+          sfx.door();
+          break;
+        case 'poof':
+          sfx.poof();
+          break;
+        case 'cash':
+          sfx.cash();
+          break;
+        case 'thud':
+          sfx.thud();
+          break;
+        case 'stamp':
+          sfx.stamp();
+          break;
+        case 'fog':
+          sfx.fog();
+          break;
+        case 'paper':
+          sfx.paper();
+          break;
+        case 'drypop':
+          sfx.dryPop();
+          break;
+        case 'fan':
+          sfx.fan();
+          break;
+        case 'clank':
+          sfx.clank();
+          break;
+        case 'lidSlam':
+          sfx.lidSlam();
+          break;
+        case 'heart':
+          sfx.heart();
+          break;
         case 'triumph':
           sfx.cheer();
           sfx.rustle(1.0);
@@ -306,6 +349,7 @@ export function Showdown3DPlayer({
             const strength = Math.min(1.35, 0.78 + ev.damage * 0.07 + (ev.big ? 0.22 : 0));
             if (ev.move === 'body_slam') sfx.slam();
             else if (ev.move === 'kick' || ev.move === 'spin_kick') sfx.kick(strength);
+            else if (ev.big || ev.counter) sfx.heavyHit(strength);
             else sfx.hit(strength);
             if (ev.big) sfx.whoosh();
           }
@@ -328,6 +372,13 @@ export function Showdown3DPlayer({
           } else {
             say(ev, 'hit', { topic, attacker, defender }, false);
           }
+          break;
+        }
+        case 'clash': {
+          sfx?.clash();
+          const attacker = shortOf(ev.fighterAId);
+          const defender = shortOf(ev.fighterBId);
+          say(ev, 'combo', { topic: lastTopic || undefined, attacker, defender }, false);
           break;
         }
         case 'block': {
@@ -446,12 +497,20 @@ export function Showdown3DPlayer({
         const views =
           template === 'selfie_viral'
             ? Math.round(1240 + Math.pow(Math.max(0, elapsed), 2.1) * 3150)
-            : null;
+            : template === 'rent_cap_smash'
+              ? Math.round(12400 + Math.pow(Math.max(0, elapsed), 2.2) * 186000)
+              : null;
+        const shout = tie ? null : first?.victory.shout ?? null;
+        const shoutSource = tie ? null : (first?.victory.shout_source ?? null);
+        const satire = !tie && template !== 'generic_dance' && first?.victory.satire !== false;
         vUi = {
           key: `${timeline.victoryAt}:${template}`,
           template,
           tie,
           caption,
+          shout,
+          shoutSource,
+          satire,
           winnerIds,
           winnerNames: winnerIds.map(nameOf).join(' & '),
           elapsed,
@@ -745,12 +804,18 @@ export function Showdown3DPlayer({
           )}
         </AnimatePresence>
 
-        {victoryUi && !victoryUi.triumph && victoryUi.template === 'selfie_viral' && victoryUi.views !== null && (
+        {/* Satire-Kennzeichnung + Sprechblase (Ausruf mit Beleg) */}
+        {victoryUi && <SatireBadge show={victoryUi.satire} subtle={victoryUi.triumph} />}
+        {victoryUi && !victoryUi.triumph && (
+          <ShoutBubble shout={victoryUi.shout} source={victoryUi.shoutSource} />
+        )}
+
+        {victoryUi && !victoryUi.triumph && victoryUi.views !== null && (
           <motion.div
             key={`views-${victoryUi.key}`}
             initial={{ opacity: 0, scale: 0.8, x: 20 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
-            className="pointer-events-none absolute right-3 top-[27%] z-20 rounded-xl border border-pink-300/50 bg-[#1b0a19]/85 px-3 py-2 text-right shadow-[0_0_26px_-8px_#ff5d8f] backdrop-blur-sm sm:right-4 sm:top-20"
+            className="pointer-events-none absolute right-3 top-[27%] z-20 rounded-xl border border-pink-300/50 bg-[#1b0a19]/85 px-2.5 py-2 text-right shadow-[0_0_26px_-8px_#ff5d8f] backdrop-blur-sm sm:right-4 sm:top-20 sm:px-3"
           >
             <div className="font-arcade text-[0.45rem] uppercase tracking-widest text-pink-200 sm:text-[0.52rem]">
               Views
@@ -758,8 +823,10 @@ export function Showdown3DPlayer({
             <div className="font-arcade text-base tabular-nums text-pink-100 sm:text-2xl">
               {victoryUi.views.toLocaleString('de-DE')}
             </div>
-            <div className="mt-0.5 text-[0.6rem] font-semibold text-pink-200/90">
-              ♥ viral im Plenarsaal
+            <div className="mt-0.5 text-[0.58rem] font-semibold text-pink-200/90 sm:text-[0.6rem]">
+              {victoryUi.template === 'rent_cap_smash'
+                ? '♥ Mietendeckel geht viral'
+                : '♥ viral im Plenarsaal'}
             </div>
           </motion.div>
         )}
