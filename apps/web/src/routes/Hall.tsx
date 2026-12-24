@@ -203,7 +203,7 @@ export default function Hall() {
                   Rundgang vollständig · Ring frei
                 </p>
                 <p className="mt-1 text-sm text-ink/90">
-                  Alle Themenräume besucht – weiter in den Plenarsaal zum Showdown.
+                  Alle Themenräume besucht – weiter in den Plenarsaal zum Wahlkampf.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -347,7 +347,7 @@ export default function Hall() {
                 Rundgang vollständig · Ring frei
               </p>
               <p className="mt-1.5 text-ink">
-                Du hast alle Themenräume besucht. Im Plenarsaal wartet der Showdown – danach geht es
+                Du hast alle Themenräume besucht. Im Plenarsaal wartet der Wahlkampf – danach geht es
                 zur Auswertung.
               </p>
             </div>

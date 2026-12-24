@@ -160,9 +160,9 @@ export default function Play() {
             >
               🎬
             </div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Showdown</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Wahlkampf</p>
             <h1 className="text-2xl font-semibold leading-snug">
-              Schaut auf den großen Bildschirm – der Showdown läuft!
+              Schaut auf den großen Bildschirm – der Wahlkampf läuft!
             </h1>
             <p className="mt-2 text-muted">
               Im Plenarsaal treten die Parteien im Grand Reveal gegeneinander an. Dein persönliches
@@ -205,7 +205,7 @@ export default function Play() {
           to="/"
           className="mb-3 inline-flex items-baseline font-display text-lg uppercase leading-none tracking-wide text-ink"
         >
-          Wahlkampf<span className="text-accent">.</span>
+          Wahlkampf<span className="text-accent">!</span>
         </Link>
         {showHeader && (
           <div className="mb-4 flex items-center justify-between gap-3 text-sm text-muted">

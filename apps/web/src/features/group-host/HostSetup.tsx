@@ -23,8 +23,8 @@ function ToggleRow({
   return (
     <label
       className={cx(
-        'flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-surface p-4 ring-1 ring-line transition',
-        !disabled && 'hover:bg-surface-2',
+        'flex cursor-pointer items-center justify-between gap-4 rounded-xl border-2 border-ink/35 bg-surface p-4 shadow-[3px_3px_0_0_rgba(26,20,14,0.16)] transition',
+        !disabled && 'hover:border-ink/70 hover:bg-surface-2',
         disabled && 'cursor-not-allowed opacity-50',
       )}
     >
@@ -42,7 +42,7 @@ function ToggleRow({
         />
         <span
           aria-hidden="true"
-          className="h-7 w-12 rounded-full bg-bg-2 ring-1 ring-line-strong transition peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+          className="h-7 w-12 rounded-full border-2 border-ink/60 bg-bg-2 transition peer-checked:border-ink peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
         />
         <span
           aria-hidden="true"
@@ -117,7 +117,7 @@ export function HostSetup() {
           Wahlkampf-Session einrichten
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-          Du steuerst die Session auf diesem Bildschirm – vom ersten Gong bis zum Showdown. Teilnehmende treten
+          Du steuerst die Session auf diesem Bildschirm – vom ersten Gong bis zum Wahlkampf. Teilnehmende treten
           per Code oder QR-Code auf ihrem Smartphone bei.
         </p>
       </header>
@@ -140,8 +140,10 @@ export function HostSetup() {
                   <label
                     key={t.id}
                     className={cx(
-                      'flex cursor-pointer items-start gap-3 rounded-2xl p-4 ring-1 transition',
-                      checked ? 'bg-surface-2 ring-accent/60' : 'bg-surface ring-line hover:bg-surface-2',
+                      'flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition',
+                      checked
+                        ? 'border-ink bg-surface-2 shadow-[3px_3px_0_0_var(--color-ink)]'
+                        : 'border-ink/30 bg-surface hover:border-ink/60 hover:bg-surface-2',
                     )}
                   >
                     <input
@@ -177,7 +179,7 @@ export function HostSetup() {
           <Card
             className={cx(
               'text-center',
-              tooLong && 'bg-kind-demand/10 ring-kind-demand/50',
+              tooLong && 'bg-kind-demand/15',
             )}
           >
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
@@ -198,7 +200,7 @@ export function HostSetup() {
             {tooLong && (
               <div
                 role="alert"
-                className="mt-4 rounded-2xl bg-kind-demand/15 p-4 text-left text-sm leading-relaxed text-kind-demand ring-1 ring-kind-demand/40"
+                className="mt-4 rounded-xl border-2 border-kind-demand bg-kind-demand/10 p-4 text-left text-sm leading-relaxed text-kind-demand"
               >
                 <p className="font-semibold">Diese Session dauert voraussichtlich länger als 30 Minuten.</p>
                 <p className="mt-1">
@@ -223,10 +225,10 @@ export function HostSetup() {
                   <label
                     key={o.value}
                     className={cx(
-                      'cursor-pointer rounded-2xl p-3 text-center ring-1 transition',
+                      'cursor-pointer rounded-xl border-2 p-3 text-center transition',
                       thesisSet === o.value
-                        ? 'bg-accent text-accent-ink ring-transparent'
-                        : 'bg-surface ring-line hover:bg-surface-2',
+                        ? 'border-ink bg-accent text-accent-ink shadow-[3px_3px_0_0_var(--color-ink)]'
+                        : 'border-ink/30 bg-surface hover:border-ink/60 hover:bg-surface-2',
                     )}
                   >
                     <input
@@ -266,7 +268,7 @@ export function HostSetup() {
                 id="discussion-seconds"
                 value={discussionSeconds}
                 onChange={(e) => setDiscussionSeconds(Number(e.target.value))}
-                className="w-full rounded-xl bg-surface px-4 py-3 text-ink ring-1 ring-line focus:outline-accent"
+                className="w-full rounded-xl border-2 border-ink/55 bg-surface px-4 py-3 font-semibold text-ink focus:outline-accent"
               >
                 <option value={0}>Ohne Timer</option>
                 <option value={60}>1 Minute</option>
@@ -303,7 +305,7 @@ export function HostSetup() {
             </div>
 
             <fieldset>
-              <legend className="mb-2 font-semibold">Showdown-Figuren</legend>
+              <legend className="mb-2 font-semibold">Wahlkampf-Figuren</legend>
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
@@ -314,10 +316,10 @@ export function HostSetup() {
                   <label
                     key={o.value}
                     className={cx(
-                      'cursor-pointer rounded-2xl p-3 text-center ring-1 transition',
+                      'cursor-pointer rounded-xl border-2 p-3 text-center transition',
                       fighterMode === o.value
-                        ? 'bg-accent text-accent-ink ring-transparent'
-                        : 'bg-surface ring-line hover:bg-surface-2',
+                        ? 'border-ink bg-accent text-accent-ink shadow-[3px_3px_0_0_var(--color-ink)]'
+                        : 'border-ink/30 bg-surface hover:border-ink/60 hover:bg-surface-2',
                     )}
                   >
                     <input

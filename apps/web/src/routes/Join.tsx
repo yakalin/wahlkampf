@@ -122,8 +122,8 @@ export default function Join() {
                 maxLength={6}
                 aria-invalid={!!codeError}
                 aria-describedby={codeError ? codeErrId : undefined}
-                className={`w-full rounded-xl border-2 bg-bg-2 px-4 py-4 text-center font-display text-3xl uppercase tracking-[0.28em] text-ink transition placeholder:text-muted/40 focus:outline-none ${
-                  codeError ? 'border-kind-demand' : 'border-line focus:border-accent'
+                className={`w-full rounded-xl border-2 bg-surface px-4 py-4 text-center font-display text-3xl uppercase tracking-[0.28em] text-ink shadow-[inset_2px_2px_0_0_rgba(26,20,14,0.08)] transition placeholder:text-muted/80 ${
+                  codeError ? 'border-kind-demand' : 'border-ink/55 focus:border-accent'
                 }`}
               />
               {codeError && (
@@ -151,8 +151,8 @@ export default function Join() {
                 maxLength={20}
                 aria-invalid={!!nickError}
                 aria-describedby={nickError ? nickErrId : undefined}
-                className={`w-full rounded-xl border-2 bg-bg-2 px-4 py-4 text-lg text-ink transition placeholder:text-muted/50 focus:outline-none ${
-                  nickError ? 'border-kind-demand' : 'border-line focus:border-accent'
+                className={`w-full rounded-xl border-2 bg-surface px-4 py-4 text-lg font-semibold text-ink shadow-[inset_2px_2px_0_0_rgba(26,20,14,0.08)] transition placeholder:text-muted/80 ${
+                  nickError ? 'border-kind-demand' : 'border-ink/55 focus:border-accent'
                 }`}
               />
               <div className="mt-1 flex items-center justify-between text-xs text-muted">
@@ -181,7 +181,7 @@ export default function Join() {
           </form>
         </Card>
 
-        <aside className="mt-5 rounded-2xl border-l-4 border-accent bg-surface p-4 text-sm leading-relaxed text-muted ring-1 ring-line">
+        <aside className="wk-bubble mt-5 p-4 pl-5 text-sm leading-relaxed text-muted">
           <p className="mb-1 font-bold uppercase tracking-[0.12em] text-ink">Dein Datenschutz</p>
           <p>
             Deine Meinungsantworten bleiben anonym – niemand sieht, wie du geantwortet hast. Dein Nickname wird

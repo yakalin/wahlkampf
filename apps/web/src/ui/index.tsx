@@ -1,5 +1,5 @@
 /**
- * Gemeinsame UI-Bausteine im Plakat-Stil („Wahlkampf“).
+ * Gemeinsame UI-Bausteine im Comic-/Pop-Art-Stil („Wahlkampf“).
  * Features dürfen eigene Komponenten in ihrem Ordner anlegen,
  * sollen aber diese Basis-Bausteine für ein einheitliches Erscheinungsbild nutzen.
  */
@@ -29,9 +29,9 @@ export function Button({
     <button
       {...rest}
       className={cx(
-        'wk-btn inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition',
+        'wk-btn inline-flex items-center justify-center gap-2 rounded-xl font-bold tracking-wide transition',
         'disabled:cursor-not-allowed disabled:opacity-40',
-        size === 'lg' ? 'px-8 py-3.5 text-base sm:text-lg' : 'px-5 py-2.5 text-sm',
+        size === 'lg' ? 'px-7 py-3.5 text-base sm:text-lg' : 'px-5 py-2.5 text-sm',
         BUTTON_VARIANT[variant],
         className,
       )}
@@ -56,8 +56,8 @@ export function ButtonLink({
     <Link
       to={to}
       className={cx(
-        'wk-btn inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition',
-        size === 'lg' ? 'px-8 py-3.5 text-base sm:text-lg' : 'px-5 py-2.5 text-sm',
+        'wk-btn inline-flex items-center justify-center gap-2 rounded-xl font-bold tracking-wide transition',
+        size === 'lg' ? 'px-7 py-3.5 text-base sm:text-lg' : 'px-5 py-2.5 text-sm',
         BUTTON_VARIANT[variant],
         className,
       )}
@@ -94,34 +94,41 @@ export function Page({
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only-focusable fixed left-4 top-4 z-50 rounded-md bg-accent px-4 py-2 text-sm font-bold text-accent-ink shadow-[3px_3px_0_0_var(--color-ink)]"
+        className="sr-only-focusable fixed left-4 top-4 z-50 rounded-lg border-2 border-[#1a140e] bg-[#ffd43b] px-4 py-2 text-sm font-bold text-[#1a140e] shadow-[3px_3px_0_0_#1a140e]"
       >
         Zum Inhalt springen
       </a>
       {!bare && (
         <header className="relative">
-          <div aria-hidden="true" className="wk-tape h-2 w-full" />
+          <div aria-hidden="true" className="wk-tape h-2.5 w-full border-b-2 border-ink" />
           <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3.5">
-            <Link to="/" className="group inline-flex items-baseline gap-2.5" aria-label="Wahlkampf – zur Startseite">
-              <span className="font-display text-2xl font-normal uppercase leading-none tracking-wide text-ink transition-colors group-hover:text-accent sm:text-3xl">
-                Wahlkampf<span className="text-accent">.</span>
+            <Link
+              to="/"
+              className="group inline-flex items-center gap-3"
+              aria-label="Wahlkampf – zur Startseite"
+            >
+              <span className="wk-burst h-9 w-9 rotate-[-8deg] text-sm sm:h-10 sm:w-10" aria-hidden="true">
+                W!
               </span>
-              <span className="hidden text-[0.62rem] font-bold uppercase tracking-[0.26em] text-muted sm:inline">
+              <span className="font-display text-3xl font-normal uppercase leading-none tracking-[0.04em] text-ink group-hover:text-accent sm:text-4xl">
+                Wahlkampf<span className="text-accent">!</span>
+              </span>
+              <span className="hidden text-[0.68rem] font-bold uppercase tracking-[0.2em] text-muted sm:inline">
                 Politik erleben
               </span>
             </Link>
             <nav
               aria-label="Hauptnavigation"
-              className="flex items-center gap-1.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] sm:gap-2.5 sm:text-xs"
+              className="flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.12em] sm:gap-2.5 sm:text-xs"
             >
               <Link
-                className="rounded-full px-3 py-1.5 text-muted ring-1 ring-line transition hover:bg-surface-2 hover:text-ink"
+                className="rounded-full border-2 border-ink bg-surface px-3.5 py-1.5 text-ink shadow-[2px_2px_0_0_var(--color-ink)] transition-[transform,box-shadow,background-color] hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-[4px_4px_0_0_var(--color-ink)]"
                 to="/tour"
               >
                 Rundgang
               </Link>
               <Link
-                className="rounded-full bg-accent px-3 py-1.5 text-accent-ink ring-2 ring-accent-ink transition hover:brightness-105"
+                className="rounded-full border-2 border-[#1a140e] bg-pop-yellow px-3.5 py-1.5 text-[#1a140e] shadow-[2px_2px_0_0_#1a140e] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#1a140e]"
                 to="/join"
               >
                 Beitreten
@@ -140,27 +147,27 @@ export function Page({
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t-2 border-line bg-bg-2/70 px-5 pb-8 pt-6 text-sm text-muted">
+    <footer className="mt-16 border-t-[3px] border-ink bg-bg-2 px-5 pb-8 pt-6 text-sm text-muted">
       <div className="mx-auto flex max-w-7xl flex-wrap items-start justify-between gap-x-8 gap-y-5">
         <div>
-          <p className="font-display text-lg uppercase leading-none tracking-wide text-ink">
-            Wahlkampf<span className="text-accent">.</span>
+          <p className="font-display text-2xl uppercase leading-none tracking-[0.04em] text-ink">
+            Wahlkampf<span className="text-accent">!</span>
           </p>
-          <p className="mt-1.5 max-w-sm text-xs leading-relaxed">
+          <p className="mt-1.5 max-w-sm text-xs font-bold leading-relaxed text-muted">
             Ein Angebot zur politischen Orientierung – keine Wahlempfehlung.
           </p>
         </div>
         <nav
           aria-label="Informationen"
-          className="flex flex-wrap gap-x-5 gap-y-2 text-[0.68rem] font-bold uppercase tracking-[0.16em]"
+          className="flex flex-wrap gap-x-5 gap-y-2 text-[0.7rem] font-bold uppercase tracking-[0.14em]"
         >
-          <Link className="transition hover:text-accent" to="/methodik">
+          <Link className="underline decoration-2 underline-offset-4 hover:text-accent" to="/methodik">
             Methodik
           </Link>
-          <Link className="transition hover:text-accent" to="/quellen">
+          <Link className="underline decoration-2 underline-offset-4 hover:text-accent" to="/quellen">
             Quellen
           </Link>
-          <Link className="transition hover:text-accent" to="/datenschutz">
+          <Link className="underline decoration-2 underline-offset-4 hover:text-accent" to="/datenschutz">
             Datenschutz
           </Link>
         </nav>
@@ -175,9 +182,9 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
     <div>
-      <div className="mb-1.5 flex justify-between gap-3 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted">
+      <div className="mb-1.5 flex justify-between gap-3 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted">
         <span>{label}</span>
-        <span className="tabular-nums">
+        <span className="tabular-nums text-ink">
           {value}/{max}
         </span>
       </div>
@@ -187,9 +194,12 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
         aria-valuenow={value}
         aria-valuemin={0}
         aria-valuemax={max}
-        className="h-3 overflow-hidden rounded-full border border-ink/25 bg-bg-2"
+        className="h-4 overflow-hidden rounded-full border-2 border-ink bg-surface"
       >
-        <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${pct}%` }} />
+        <div
+          className="h-full rounded-full border-r-2 border-ink bg-pop-yellow bg-[repeating-linear-gradient(-45deg,rgba(255,255,255,0.35)_0_5px,transparent_5px_10px)] transition-[width] duration-700"
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );
@@ -204,10 +214,10 @@ const KIND_LABEL: Record<ContentKind, string> = {
   context: 'Hintergrund',
 };
 const KIND_CLASS: Record<ContentKind, string> = {
-  fact: 'text-kind-fact border-kind-fact/50 bg-kind-fact/10',
-  demand: 'text-kind-demand border-kind-demand/50 bg-kind-demand/10',
-  interpretation: 'text-kind-interpretation border-kind-interpretation/50 bg-kind-interpretation/10',
-  context: 'text-kind-context border-kind-context/50 bg-kind-context/10',
+  fact: 'text-kind-fact border-kind-fact bg-kind-fact/10',
+  demand: 'text-kind-demand border-kind-demand bg-kind-demand/10',
+  interpretation: 'text-kind-interpretation border-kind-interpretation bg-kind-interpretation/10',
+  context: 'text-kind-context border-kind-context bg-kind-context/10',
 };
 
 /** Kennzeichnung, ob ein Inhalt Fakt, Forderung oder Einordnung ist. */
@@ -215,7 +225,7 @@ export function KindBadge({ kind }: { kind: ContentKind }) {
   return (
     <span
       className={cx(
-        'inline-block rounded-[4px] border px-2 py-0.5 text-[0.66rem] font-bold uppercase tracking-[0.16em]',
+        'inline-block rounded-md border-2 px-2 py-0.5 text-[0.66rem] font-bold uppercase tracking-[0.12em]',
         KIND_CLASS[kind],
       )}
     >
@@ -236,7 +246,10 @@ export function SourceRef({ id, className }: { id: string; className?: string })
       target="_blank"
       rel="noreferrer"
       title={s.title}
-      className={cx('text-xs text-muted underline decoration-dotted hover:text-ink', className)}
+      className={cx(
+        'text-xs font-bold text-muted underline decoration-dotted decoration-2 underline-offset-2 hover:text-accent',
+        className,
+      )}
     >
       {text}
     </a>
@@ -286,11 +299,11 @@ export function AnswerScale({
               disabled={disabled}
               onClick={() => onChange(o.value)}
               className={cx(
-                'min-h-14 rounded-xl px-3 py-3 text-sm font-bold ring-1 transition',
+                'min-h-14 rounded-xl px-3 py-3 text-sm font-bold transition',
                 'disabled:opacity-50',
                 selected
-                  ? 'scale-[1.03] text-bg ring-transparent shadow-[3px_3px_0_0_rgba(0,0,0,0.45)]'
-                  : 'bg-surface ring-line hover:bg-surface-2',
+                  ? 'scale-[1.03] border-2 border-[#1a140e] text-[#1a140e] shadow-[4px_4px_0_0_#1a140e]'
+                  : 'border-2 border-ink/35 bg-surface text-ink shadow-[2px_2px_0_0_rgba(26,20,14,0.25)] hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-[4px_4px_0_0_rgba(26,20,14,0.45)]',
               )}
               style={selected ? { background: ANSWER_COLOR[o.value] } : undefined}
             >
@@ -306,7 +319,10 @@ export function AnswerScale({
             disabled={disabled}
             onClick={() => onChange(null)}
             aria-pressed={value === null}
-            className={cx('text-sm underline-offset-4 hover:underline', value === null ? 'text-ink' : 'text-muted')}
+            className={cx(
+              'text-sm font-bold underline-offset-4 decoration-dotted hover:underline',
+              value === null ? 'text-ink' : 'text-muted',
+            )}
           >
             These überspringen
           </button>
@@ -323,7 +339,7 @@ export function DraftBanner() {
   return (
     <div
       role="note"
-      className="border-b-2 border-accent bg-bg-2 px-4 py-2 text-center text-[0.68rem] font-bold uppercase tracking-[0.14em] text-accent"
+      className="border-b-[3px] border-[#1a140e] bg-pop-yellow px-4 py-1.5 text-center text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[#1a140e]"
     >
       Entwurf: Die Inhalte sind noch nicht redaktionell geprüft und dienen nur zu Testzwecken.
     </div>

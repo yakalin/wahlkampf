@@ -7,7 +7,7 @@ async function clickAdvance(host: Page): Promise<void> {
   await button.click();
 }
 
-test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Showdown und Summary', async ({
+test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Wahlkampf und Summary', async ({
   browser,
   page: host,
 }) => {
@@ -130,8 +130,8 @@ test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Showdown und Summar
     await host.getByRole('button', { name: 'Einzug starten →' }).click();
 
     // Showdown-Bühne ist eingebettet und lässt sich überspringen
-    await expect(host.getByRole('button', { name: 'Showdown vorzeitig beenden' })).toBeVisible();
-    await host.getByRole('button', { name: 'Showdown vorzeitig beenden' }).click();
+    await expect(host.getByRole('button', { name: 'Wahlkampf vorzeitig beenden' })).toBeVisible();
+    await host.getByRole('button', { name: 'Wahlkampf vorzeitig beenden' }).click();
     await expect(host.getByRole('heading', { name: 'Weiter zur Auswertung' })).toBeVisible();
     await host.getByRole('button', { name: 'Weiter zur Auswertung →' }).click();
 

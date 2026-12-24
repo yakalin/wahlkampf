@@ -167,82 +167,102 @@ export const Entrance = memo(function Entrance({ shadows }: { shadows: boolean }
         <meshStandardMaterial color="#cfc5b2" roughness={0.8} />
       </mesh>
 
-      {/* Kampagnen-Plakate: Banner über dem Portal + zwei Hängeplakate am Säulengang */}
+      {/* Kampagnen-Plakate im Comic-Stil: gelbes Banner über dem Portal + Pop-Art-Plakate */}
       <group>
+        {/* Harter Versatzschatten hinter dem Banner */}
+        <mesh position={[0.16, 9.32, 4.3]}>
+          <boxGeometry args={[18.15, 1.62, 0.1]} />
+          <meshStandardMaterial color="#1a140e" roughness={0.85} />
+        </mesh>
         {/* Großer Schriftzug über dem Portal */}
         <mesh position={[0, 9.46, 4.42]}>
           <boxGeometry args={[17.8, 1.46, 0.12]} />
-          <meshStandardMaterial color="#17130f" roughness={0.7} metalness={0.05} />
+          <meshStandardMaterial color="#ffd43b" emissive="#ffd43b" emissiveIntensity={0.28} roughness={0.6} />
         </mesh>
-        {[-0.69, 0.69].map((y) => (
-          <mesh key={`banner-h-${y}`} position={[0, 9.46 + y, 4.49]}>
-            <boxGeometry args={[17.8, 0.07, 0.07]} />
-            <meshStandardMaterial color="#ffd224" emissive="#ffd224" emissiveIntensity={0.65} roughness={0.4} />
+        {[-0.68, 0.68].map((y) => (
+          <mesh key={`banner-h-${y}`} position={[0, 9.46 + y, 4.5]}>
+            <boxGeometry args={[17.8, 0.16, 0.08]} />
+            <meshStandardMaterial color="#1a140e" roughness={0.75} />
           </mesh>
         ))}
-        {[-8.86, 8.86].map((x) => (
-          <mesh key={`banner-v-${x}`} position={[x, 9.46, 4.49]}>
-            <boxGeometry args={[0.07, 1.46, 0.07]} />
-            <meshStandardMaterial color="#ffd224" emissive="#ffd224" emissiveIntensity={0.65} roughness={0.4} />
+        {[-8.82, 8.82].map((x) => (
+          <mesh key={`banner-v-${x}`} position={[x, 9.46, 4.5]}>
+            <boxGeometry args={[0.16, 1.46, 0.08]} />
+            <meshStandardMaterial color="#1a140e" roughness={0.75} />
           </mesh>
         ))}
         <Text
           position={[0, 9.47, 4.52]}
           font={FONT_INTER}
-          fontSize={1.02}
-          letterSpacing={0.1}
+          fontSize={1.0}
+          letterSpacing={0.09}
           anchorX="center"
           anchorY="middle"
-          color="#ffd224"
+          color="#1a140e"
         >
-          WAHLKAMPF
+          WAHLKAMPF!
         </Text>
 
-        {/* Zwei senkrechte Papierplakate am Säulengang rechts des Portals */}
+        {/* Zwei senkrechte Pop-Art-Plakate am Säulengang rechts des Portals */}
         {[
-          { x: 4.2, label: 'POLITIK', size: 0.36 },
-          { x: 7.1, label: 'ERLEBEN', size: 0.33 },
+          { x: 4.2, label: 'POLITIK', size: 0.36, bg: '#56d8e8', strip: '#1a140e' },
+          { x: 7.1, label: 'ERLEBEN', size: 0.33, bg: '#ff9cc9', strip: '#1a140e' },
         ].map((b) => (
           <group key={b.label} position={[b.x, 6.45, 4.46]}>
+            {/* Versatzschatten */}
+            <mesh position={[0.14, -0.14, -0.06]}>
+              <boxGeometry args={[1.9, 4.4, 0.08]} />
+              <meshStandardMaterial color="#1a140e" roughness={0.85} />
+            </mesh>
             <mesh>
               <boxGeometry args={[1.9, 4.4, 0.08]} />
               <meshStandardMaterial
-                color="#f4ecd9"
-                emissive="#f4ecd9"
-                emissiveIntensity={0.28}
-                roughness={0.8}
+                color={b.bg}
+                emissive={b.bg}
+                emissiveIntensity={0.22}
+                roughness={0.7}
               />
             </mesh>
-            {[-2.13, 2.13].map((y) => (
+            {[-2.1, 2.1].map((y) => (
               <mesh key={y} position={[0, y, 0.06]}>
-                <boxGeometry args={[1.9, 0.16, 0.07]} />
-                <meshStandardMaterial color="#ffd224" emissive="#ffd224" emissiveIntensity={0.55} roughness={0.45} />
+                <boxGeometry args={[1.9, 0.18, 0.07]} />
+                <meshStandardMaterial color={b.strip} roughness={0.75} />
               </mesh>
             ))}
-            <mesh position={[0, 1.62, 0.055]}>
-              <boxGeometry args={[1.28, 0.12, 0.03]} />
-              <meshStandardMaterial color="#ffd224" emissive="#ffd224" emissiveIntensity={0.55} roughness={0.45} />
+            {[-0.86, 0.86].map((x) => (
+              <mesh key={`side-${x}`} position={[x, 0, 0.06]}>
+                <boxGeometry args={[0.16, 4.4, 0.07]} />
+                <meshStandardMaterial color={b.strip} roughness={0.75} />
+              </mesh>
+            ))}
+            {/* Gelber Sticker-Kreis oben */}
+            <mesh position={[0, 1.52, 0.07]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.34, 0.34, 0.05, 20]} />
+              <meshStandardMaterial color="#ffd43b" roughness={0.55} />
             </mesh>
             <Text
-              position={[0, 0.55, 0.06]}
+              position={[0, 0.42, 0.1]}
               font={FONT_INTER}
               fontSize={b.size}
               letterSpacing={0.03}
               anchorX="center"
               anchorY="middle"
-              color="#17130f"
+              color="#1a140e"
             >
               {b.label}
             </Text>
+            <mesh position={[0, -0.62, 0.07]}>
+              <boxGeometry args={[1.1, 0.1, 0.03]} />
+              <meshStandardMaterial color="#1a140e" roughness={0.7} />
+            </mesh>
             <Text
-              position={[0, -1.3, 0.06]}
+              position={[0, -1.28, 0.1]}
               font={FONT_INTER}
               fontSize={0.21}
               letterSpacing={0.07}
               anchorX="center"
               anchorY="middle"
-              color="#17130f"
-              fillOpacity={0.72}
+              color="#1a140e"
             >
               WAHLKAMPF
             </Text>

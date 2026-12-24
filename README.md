@@ -3,8 +3,9 @@
 > **Wahlkampf – Politik erleben** (Wortspiel: Wahl-*Kampf*): Interaktive, gamifizierte Web-App zur politischen
 > Bildung. Ein virtueller Rundgang durch einen stilisierten Bundestag mit filmischen Themen-Intros, Thesen,
 > transparenter Übereinstimmungs-Auswertung, einem Gruppenmodus für Beamer + Smartphones und einem humorvollen
-> Arcade-Showdown im Plenarsaal. Erscheinungsbild: Boxkampf-Plakat trifft Wahlplakat – Tinte, Papierweiß und
-> ein Signalgelb, keine Parteifarben.
+> Wahlkampf im Plenarsaal. Erscheinungsbild: Comic-/Pop-Art – helle Papierfläche mit dezentem Ben-Day-Raster,
+> dicke Tinte-Konturen, harte Versatzschatten und ausgewogene CMYK-Akzente (Gelb, Cyan, Magenta), keine
+> dominierende Parteifarbe.
 
 > Ein Orientierungsangebot – **keine Wahlempfehlung**.
 
@@ -27,12 +28,12 @@ pnpm dev            # baut Inhalte, startet Web (http://localhost:5173) + Server
 ## Struktur
 
 ```
-apps/web            React-SPA (Solo, Gruppen-Host, Teilnehmer, Showdown)
+apps/web            React-SPA (Solo, Gruppen-Host, Teilnehmer, Wahlkampf)
 apps/server         Fastify + Socket.IO (Sessions nur im RAM)
 packages/content-schema   Zod-Schema für alle Inhalte
 packages/matching         Übereinstimmungs-Berechnung (Methodik)
 packages/protocol         Echtzeit-Protokoll, Ablaufplan, Quizpunkte
-packages/game-logic       Showdown-Choreografie aus Ergebnissen
+packages/game-logic       Wahlkampf-Choreografie aus Ergebnissen
 content/packs/<pack>      Redaktionelle Inhalte (YAML) – ohne Code-Änderung pflegbar
 scripts/                  Content-Build, Abstimmungs-Import (abgeordnetenwatch.de)
 docs/                     Plan, Methodik, Import-Anleitung
@@ -41,7 +42,7 @@ docs/                     Plan, Methodik, Import-Anleitung
 ## Inhalte pflegen
 
 Alle politischen Inhalte liegen als YAML unter `content/packs/<pack>/` (Themen, Intro-Szenen, Thesen,
-Quizfragen, Parteipositionen, Abstimmungen, Quellen, Showdown-Figuren). Jede Faktenangabe und jede
+Quizfragen, Parteipositionen, Abstimmungen, Quellen, Wahlkampf-Figuren). Jede Faktenangabe und jede
 Parteiposition braucht eine Quelle; `pnpm content:validate` prüft Vollständigkeit, Querverweise und
 Gleichbehandlung. Solange `review_status: draft` gesetzt ist, zeigt die App einen Entwurfs-Hinweis.
 

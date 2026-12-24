@@ -1,6 +1,9 @@
 /*
  * Globale Regeln für die persistente 3D-Welt (nur aktiv, solange html.wk-3d gesetzt ist).
  * Wird von features/world3d/WorldCanvas.tsx importiert.
+ *
+ * Comic-/Pop-Art-Anpassung Runde 5: dunkle Glas-Panels mit Cremekontur und hartem
+ * gelbem Versatzschatten; die Token-Umstellung für dunkle Flächen steht in styles.css.
  */
 
 .wk-world-layer {
@@ -8,7 +11,7 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #08090c;
+  background: #0a0910;
   pointer-events: auto;
 }
 
@@ -67,47 +70,48 @@ html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) [data-world-block] {
 
 /* Kopf-/Fußzeile über der Szene lesbar halten */
 html.wk-3d header {
-  background: linear-gradient(180deg, rgba(20, 17, 13, 0.95) 0%, rgba(20, 17, 13, 0.86) 72%, rgba(20, 17, 13, 0.42) 100%);
+  background: linear-gradient(180deg, rgba(23, 18, 13, 0.97) 0%, rgba(23, 18, 13, 0.88) 74%, rgba(23, 18, 13, 0.44) 100%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 
 html.wk-3d footer {
-  background: rgba(20, 17, 13, 0.78);
+  background: rgba(23, 18, 13, 0.88);
+  border-top: 3px solid #ffd43b;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
-/* Glasflächen über der 3D-Welt */
+/* Dunkle Comic-Glasflächen über der 3D-Welt */
 html.wk-3d .wk-glass {
-  background: rgba(21, 17, 13, 0.86);
-  border: 1.5px solid rgba(246, 239, 224, 0.24);
+  background: rgba(23, 18, 13, 0.9);
+  border: 2.5px solid #fff6e0;
   backdrop-filter: blur(18px) saturate(1.08);
   -webkit-backdrop-filter: blur(18px) saturate(1.08);
-  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 4px 4px 0 0 #ffd43b;
 }
 
-/* Auswertungsseite: Karten liegen über der Anzeigetafel → dunkle Glasfläche hinter #main */
+/* Auswertungsseite: Karten liegen über der Anzeigetafel → dunkles Panel hinter #main */
 html.wk-3d #main:has(.print-card) {
   margin-top: 1.25rem;
   margin-bottom: 2rem;
   padding-top: 1.5rem;
   padding-bottom: 2rem;
-  border-radius: 2rem;
-  background: rgba(20, 17, 13, 0.9);
-  border: 1.5px solid rgba(246, 239, 224, 0.2);
+  border-radius: 1.6rem;
+  background: rgba(23, 18, 13, 0.93);
+  border: 3px solid #fff6e0;
   backdrop-filter: blur(22px) saturate(1.08);
   -webkit-backdrop-filter: blur(22px) saturate(1.08);
-  box-shadow: 6px 6px 0 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 6px 6px 0 0 #ffd43b;
   pointer-events: auto;
 }
 
 html.wk-3d .wk-glass-strong {
-  background: rgba(20, 17, 13, 0.93);
-  border: 1.5px solid rgba(246, 239, 224, 0.26);
+  background: rgba(23, 18, 13, 0.95);
+  border: 3px solid #fff6e0;
   backdrop-filter: blur(20px) saturate(1.08);
   -webkit-backdrop-filter: blur(20px) saturate(1.08);
-  box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.55);
+  box-shadow: 5px 5px 0 0 #ffd43b;
 }
 
 /* Umschalter „3D an/aus“ unten links */
@@ -119,38 +123,40 @@ html.wk-3d .wk-glass-strong {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.45rem 0.85rem 0.45rem 0.7rem;
+  padding: 0.45rem 0.9rem 0.45rem 0.72rem;
   border-radius: 999px;
-  border: 1px solid rgba(246, 239, 224, 0.32);
-  background: rgba(21, 17, 13, 0.86);
-  color: #f6efe0;
-  font-size: 0.72rem;
-  font-weight: 600;
+  border: 2px solid #fff6e0;
+  background: rgba(23, 18, 13, 0.92);
+  color: #fff6e0;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1;
   cursor: pointer;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 8px 26px -12px rgba(0, 0, 0, 0.8);
+  box-shadow: 3px 3px 0 0 #ffd43b;
   transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
   pointer-events: auto;
 }
 
 .wk-3d-toggle:hover {
-  background: rgba(38, 31, 23, 0.94);
-  border-color: rgba(246, 239, 224, 0.55);
+  background: rgba(42, 32, 21, 0.96);
+  border-color: #ffd43b;
 }
 
 .wk-3d-toggle:active {
-  transform: scale(0.97);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 0 #ffd43b;
 }
 
 .wk-3d-toggle-dot {
-  width: 0.48rem;
-  height: 0.48rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 999px;
-  background: #ffd224;
-  box-shadow: 0 0 12px rgba(255, 210, 36, 0.8);
+  background: #ffd43b;
+  box-shadow: 0 0 0 2px rgba(255 212 59 / 0.35);
 }
 
 .wk-3d-toggle[aria-pressed='false'] .wk-3d-toggle-dot {
@@ -193,8 +199,8 @@ html.wk-3d #root::after {
   pointer-events: none;
   opacity: 0;
   background:
-    radial-gradient(ellipse 70% 70% at 50% 50%, rgba(255, 244, 214, 0.16) 0%, rgba(255, 238, 200, 0.04) 45%, transparent 72%),
-    radial-gradient(ellipse 110% 110% at 50% 50%, transparent 55%, rgba(5, 9, 20, 0.38) 100%);
+    radial-gradient(ellipse 70% 70% at 50% 50%, rgba(255 236 170, 0.18) 0%, rgba(255 224, 140, 0.05) 45%, transparent 72%),
+    radial-gradient(ellipse 110% 110% at 50% 50%, transparent 55%, rgba(8, 7, 14, 0.4) 100%);
   transition: opacity 220ms ease-out;
 }
 
@@ -204,7 +210,7 @@ html.wk-3d.wk-door-flash #root::after {
 }
 
 /*
- * Startseite: weicher dunkler Verlauf hinter der Textspalte (Lesbarkeit über 3D-Szene).
+ * Startseite: dunkler Verlauf hinter der Textspalte (Lesbarkeit über der 3D-Szene).
  * Liegt direkt auf der 3D-Ebene (nicht in #main), weil #main für Übergänge ein Transform-
  * Containing-Block ist und ein fixed-Element sonst auf die Inhaltsbreite beschnitten würde.
  */
@@ -219,14 +225,14 @@ html.wk-3d.wk-landing .wk-world-layer::before {
   background:
     linear-gradient(
       90deg,
-      rgba(20, 17, 13, 0.96) 0%,
-      rgba(20, 17, 13, 0.93) 34%,
-      rgba(20, 17, 13, 0.84) 48%,
-      rgba(20, 17, 13, 0.46) 60%,
-      rgba(20, 17, 13, 0.12) 72%,
-      rgba(20, 17, 13, 0) 84%
+      rgba(23, 18, 13, 0.96) 0%,
+      rgba(23, 18, 13, 0.93) 34%,
+      rgba(23, 18, 13, 0.85) 48%,
+      rgba(23, 18, 13, 0.48) 60%,
+      rgba(23, 18, 13, 0.12) 72%,
+      rgba(23, 18, 13, 0) 84%
     ),
-    linear-gradient(180deg, rgba(20, 17, 13, 0.6) 0%, rgba(20, 17, 13, 0) 30%);
+    linear-gradient(180deg, rgba(23, 18, 13, 0.62) 0%, rgba(23, 18, 13, 0) 30%);
 }
 
 @media (max-width: 1023px) {
@@ -234,11 +240,11 @@ html.wk-3d.wk-landing .wk-world-layer::before {
     background:
       linear-gradient(
         180deg,
-        rgba(20, 17, 13, 0.95) 0%,
-        rgba(20, 17, 13, 0.92) 45%,
-        rgba(20, 17, 13, 0.86) 72%,
-        rgba(20, 17, 13, 0.68) 100%
+        rgba(23, 18, 13, 0.95) 0%,
+        rgba(23, 18, 13, 0.92) 45%,
+        rgba(23, 18, 13, 0.86) 72%,
+        rgba(23, 18, 13, 0.7) 100%
       ),
-      linear-gradient(90deg, rgba(20, 17, 13, 0.5) 0%, rgba(20, 17, 13, 0.1) 70%, rgba(20, 17, 13, 0) 100%);
+      linear-gradient(90deg, rgba(23, 18, 13, 0.5) 0%, rgba(23, 18, 13, 0.1) 70%, rgba(23, 18, 13, 0) 100%);
   }
 }

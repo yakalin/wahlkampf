@@ -25,7 +25,7 @@ export function TopicDoor({
 
   return (
     <motion.div
-      className="relative pt-2"
+      className="relative pt-3"
       style={style}
       initial={reduce ? false : { opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
@@ -38,10 +38,7 @@ export function TopicDoor({
       }}
     >
       {suggested && !completed && (
-        <span
-          className="absolute left-5 top-0 z-20 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-[#0b1020] shadow-lg"
-          style={{ background: 'var(--topic)' }}
-        >
+        <span className="absolute left-4 top-0 z-20 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-pop-yellow px-3 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-pop-ink shadow-[2px_2px_0_0_var(--color-ink)]">
           <span aria-hidden="true">▶</span> Als Nächstes
         </span>
       )}
@@ -53,53 +50,51 @@ export function TopicDoor({
       >
         <motion.div
           className={cx(
-            'relative overflow-hidden rounded-[var(--radius-card)] p-[1.5px] transition-shadow',
-            suggested && !completed ? 'ring-2 ring-[var(--topic)] ring-offset-2 ring-offset-bg' : '',
+            'relative overflow-hidden rounded-[var(--radius-card)] border-[3px] border-ink bg-surface',
+            suggested && !completed && 'ring-4 ring-pop-yellow ring-offset-2 ring-offset-bg',
           )}
           style={{
-            background: suggested
-              ? 'var(--topic)'
-              : 'linear-gradient(150deg, color-mix(in srgb, var(--topic) 42%, transparent), rgb(255 255 255 / 0.08))',
-            boxShadow: completed
-              ? '0 0 38px -10px var(--topic)'
-              : suggested
-                ? '0 0 42px -12px var(--topic)'
-                : undefined,
+            boxShadow:
+              completed && !suggested
+                ? '6px 6px 0 0 var(--color-ink), 10px 10px 0 0 var(--topic)'
+                : '6px 6px 0 0 var(--color-ink)',
           }}
           animate={reduce ? undefined : { y: hovered ? -6 : 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 22 }}
         >
-          <div className="relative flex h-full flex-col rounded-[calc(var(--radius-card)-2px)] bg-bg-2/90 backdrop-blur-md">
+          <div className="relative flex h-full flex-col bg-surface">
             {/* Kopfzeile mit Status */}
             <div className="flex items-center justify-between gap-2 px-4 pt-3.5 text-xs">
-              <span className="font-mono uppercase tracking-[0.18em] text-muted">
+              <span className="font-bold uppercase tracking-[0.2em] text-muted">
                 Raum {String(index + 1).padStart(2, '0')}
               </span>
               {completed ? (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold text-[#0b1020]"
+                  className="inline-flex items-center gap-1 rounded-full border-2 border-ink px-2.5 py-0.5 font-bold text-[#0b1020]"
                   style={{ background: 'var(--topic)' }}
                 >
                   <span aria-hidden="true">✓</span> Abgeschlossen
                 </span>
               ) : (
-                <span className="rounded-full px-2.5 py-0.5 font-semibold text-muted ring-1 ring-line">Offen</span>
+                <span className="rounded-full border-2 border-ink/35 bg-bg px-2.5 py-0.5 font-bold text-muted">
+                  Offen
+                </span>
               )}
             </div>
 
             {/* Tür mit Tiefe */}
             <div className="px-4 pb-1 pt-3">
-              <div className="relative h-44 overflow-hidden rounded-2xl [perspective:900px] sm:h-48">
+              <div className="relative h-44 overflow-hidden rounded-xl border-2 border-ink [perspective:900px] sm:h-48">
                 {/* Licht hinter der Tür */}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-2xl"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-lg"
                   style={{
                     background:
                       'radial-gradient(ellipse 85% 80% at 62% 50%, color-mix(in srgb, var(--topic) 72%, white 8%), color-mix(in srgb, var(--topic) 22%, transparent) 55%, transparent 85%)',
                   }}
                 >
-                  <span className="text-3xl font-semibold text-[#0b1020]/80" aria-hidden="true">
+                  <span className="text-3xl font-bold text-[#0b1020]/80" aria-hidden="true">
                     →
                   </span>
                   <span className="text-xs font-bold uppercase tracking-widest text-[#0b1020]/70">Eintreten</span>
@@ -108,7 +103,7 @@ export function TopicDoor({
                 {/* Türflügel */}
                 <motion.div
                   aria-hidden="true"
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/10"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border-2 border-ink"
                   style={{
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
@@ -133,28 +128,28 @@ export function TopicDoor({
                         'linear-gradient(120deg, transparent 20%, rgb(255 255 255 / 0.22) 42%, transparent 58%)',
                     }}
                   />
-                  <span className="relative text-6xl drop-shadow-[0_8px_18px_rgba(0,0,0,0.4)]">{topicGlyph(topic.icon)}</span>
-                  <span className="relative inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/80 backdrop-blur-sm">
+                  <span className="relative text-6xl drop-shadow-[0_4px_0_rgba(0,0,0,0.45)]">{topicGlyph(topic.icon)}</span>
+                  <span className="relative inline-flex items-center gap-1.5 rounded-full border-2 border-white/60 bg-black/40 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
                     <span
                       className="h-1.5 w-1.5 rounded-full"
-                      style={{ background: 'var(--topic)', boxShadow: '0 0 10px var(--topic)' }}
+                      style={{ background: 'var(--topic)' }}
                     />
                     Themenraum
                   </span>
                   {/* Türgriff */}
-                  <span className="absolute right-2.5 top-1/2 h-9 w-1.5 -translate-y-1/2 rounded-full bg-white/30" />
+                  <span className="absolute right-2.5 top-1/2 h-9 w-2 -translate-y-1/2 rounded-full border border-black/50 bg-white/60" />
                 </motion.div>
 
                 {/* Abschluss-Glow */}
                 {completed && (
                   <motion.div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-2xl"
+                    className="pointer-events-none absolute inset-0 rounded-lg"
                     style={{
-                      boxShadow: 'inset 0 0 30px -6px var(--topic)',
-                      background: 'linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--topic) 18%, transparent))',
+                      boxShadow: 'inset 0 0 0 3px var(--topic)',
+                      background: 'linear-gradient(180deg, transparent 60%, color-mix(in srgb, var(--topic) 24%, transparent))',
                     }}
-                    animate={reduce ? undefined : { opacity: [0.55, 1, 0.55] }}
+                    animate={reduce ? undefined : { opacity: [0.5, 1, 0.5] }}
                     transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
                   />
                 )}
@@ -164,15 +159,14 @@ export function TopicDoor({
             {/* Titel & Untertitel */}
             <div className="flex flex-1 items-end justify-between gap-3 px-4 pb-4 pt-3">
               <div className="min-w-0">
-                <h3 className="font-display text-xl font-semibold leading-tight text-ink transition-colors group-hover:text-[var(--topic)] sm:text-[1.35rem]">
+                <h3 className="font-display text-2xl font-semibold leading-tight tracking-[0.03em] text-ink transition-colors group-hover:text-accent sm:text-[1.5rem]">
                   {topic.title}
                 </h3>
-                <p className="mt-1 line-clamp-2 text-sm text-muted">{topic.subtitle}</p>
+                <p className="mt-1 line-clamp-2 text-sm font-bold text-muted">{topic.subtitle}</p>
               </div>
               <span
                 aria-hidden="true"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-base font-bold text-[#0b1020] transition-transform group-hover:translate-x-0.5"
-                style={{ background: 'var(--topic)' }}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-ink bg-pop-yellow text-lg font-bold text-pop-ink shadow-[2px_2px_0_0_var(--color-ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               >
                 →
               </span>

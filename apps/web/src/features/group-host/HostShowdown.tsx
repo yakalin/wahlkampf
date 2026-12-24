@@ -50,7 +50,7 @@ export function HostShowdown({
   if (!aggregate || gm == null) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col items-center py-12 text-center">
-        <p className="text-lg font-semibold uppercase tracking-[0.2em] text-accent">Finaler Showdown</p>
+        <p className="text-lg font-semibold uppercase tracking-[0.2em] text-accent">Finaler Wahlkampf</p>
         <h2 className="mt-3 text-4xl font-semibold md:text-5xl">Gleich geht es los</h2>
         <Card className="mt-6 w-full text-lg text-muted">Das Gruppenergebnis wird noch berechnet …</Card>
       </div>
@@ -60,14 +60,14 @@ export function HostShowdown({
   if (gm.suppressed) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col items-center py-12 text-center">
-        <p className="text-lg font-semibold uppercase tracking-[0.2em] text-accent">Finaler Showdown</p>
-        <h2 className="mt-3 text-4xl font-semibold md:text-5xl">Showdown nicht möglich</h2>
+        <p className="text-lg font-semibold uppercase tracking-[0.2em] text-accent">Finaler Wahlkampf</p>
+        <h2 className="mt-3 text-4xl font-semibold md:text-5xl">Wahlkampf nicht möglich</h2>
         <Card className="mt-6 w-full space-y-3 border-0 p-8 text-lg ring-1 ring-line">
           <p className="text-2xl font-semibold text-ink">
             Zu wenige Antworten für eine anonyme Anzeige (mind. {k}).
           </p>
           <p className="text-muted">
-            Der Showdown kann nicht berechnet werden. Die Session geht direkt weiter zur Auswertung – dort
+            Der Wahlkampf kann nicht berechnet werden. Die Session geht direkt weiter zur Auswertung – dort
             erscheint ein Hinweis zur Anonymität.
           </p>
         </Card>
@@ -113,9 +113,9 @@ export function HostShowdown({
     return (
       <div className="mx-auto max-w-6xl py-2">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-lg font-semibold uppercase tracking-[0.2em] text-accent">Finaler Showdown</p>
+          <p className="text-lg font-semibold uppercase tracking-[0.2em] text-accent">Finaler Wahlkampf</p>
           <Button variant="ghost" onClick={() => setStage('finished')}>
-            Showdown vorzeitig beenden
+            Wahlkampf vorzeitig beenden
           </Button>
         </div>
         <ShowdownStage
@@ -132,7 +132,7 @@ export function HostShowdown({
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-center py-14 text-center">
-      <p className="text-lg font-semibold uppercase tracking-[0.2em] text-accent">Showdown beendet</p>
+      <p className="text-lg font-semibold uppercase tracking-[0.2em] text-accent">Wahlkampf beendet</p>
       <h2 className="mt-3 text-4xl font-semibold md:text-5xl">Weiter zur Auswertung</h2>
       <p className="mt-4 max-w-xl text-xl text-muted">
         Auf der Anzeigetafel siehst du transparent, wie das Gruppenergebnis zustande kam – getrennt nach

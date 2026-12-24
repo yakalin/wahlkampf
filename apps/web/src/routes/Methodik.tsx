@@ -444,9 +444,9 @@ export default function Methodik() {
       </Card>
 
       <Card className="mt-6">
-        <h2 className="text-2xl">Der Showdown</h2>
+        <h2 className="text-2xl">Der Wahlkampf</h2>
         <p className="mt-2 text-sm text-muted">
-          Der Showdown ist eine <strong className="text-ink">humorvolle Visualisierung</strong> deines Ergebnisses
+          Der Wahlkampf ist eine <strong className="text-ink">humorvolle Visualisierung</strong> deines Ergebnisses
           bzw. der Gruppenübereinstimmung – keine Prognose, keine Empfehlung und keine Aussage über künftige
           Politik. Die Choreografie wird deterministisch aus den berechneten Werten abgeleitet; in jeder Runde
           werden Thema und Prozentwerte eingeblendet. Alle Figuren haben denselben Animationsumfang, es werden

@@ -10,13 +10,15 @@ Arbeitsweise und offenen Stand zusammen. Ausführlicher: `docs/PLAN.md` (Ursprun
 
 **„Wahlkampf – Politik erleben“** (Wortspiel: Wahl-*Kampf*): Web-App zur politischen Bildung für eine **politische Weiterbildungsakademie**.
 Kombination aus Wahl-O-Mat (Thesen → Übereinstimmung mit Parteien), virtuellem Rundgang durch einen stilisierten
-3D-Bundestag und Kahoot-artigem Gruppenmodus. Abschluss: humorvoller 3D-Arcade-Boxkampf der Kandidat:innen
-(„Showdown“) als **Grand Reveal** vor der transparenten Auswertung.
+3D-Bundestag und Kahoot-artigem Gruppenmodus. Abschluss: humorvoller 3D-Arcade-Wahlkampf der Kandidat:innen
+(„Showdown“ ist der interne Code-/Routenname) als **Grand Reveal** vor der transparenten Auswertung.
+Erscheinungsbild seit Runde 5: Comic-/Pop-Art (helle Papierfläche, Ben-Day-Punktraster, dicke Tinte-Konturen,
+harte Versatzschatten, CMYK-Akzente Gelb/Cyan/Magenta; Schriften Bangers + Comic Neue, Arcade Press Start 2P).
 
 Ablauf Solo: Startseite (Vorplatz) → Eingangshalle mit Türen → 6 Themenräume (filmisches Intro → Wissensquiz →
-Thesen) → Einzug in den Plenarsaal → Showdown → Auswertung (Anzeigetafel im Plenarsaal).
+Thesen) → Einzug in den Plenarsaal → Wahlkampf → Auswertung (Anzeigetafel im Plenarsaal).
 Ablauf Gruppe: Host (Beamer) erstellt Session (Code + QR), Teilnehmende antworten am Handy; je Raum Intro → Quiz
-(mit Rangliste) → These → anonyme Verteilung → Diskussion (→ optional Revote) … → Showdown → Gruppenauswertung.
+(mit Rangliste) → These → anonyme Verteilung → Diskussion (→ optional Revote) … → Wahlkampf → Gruppenauswertung.
 
 ### Nicht verhandelbare Grundsätze
 - **Keine Wahlempfehlung**, politisch neutral, Beutelsbacher Konsens (Überwältigungsverbot, Kontroversität).
@@ -24,7 +26,7 @@ Ablauf Gruppe: Host (Beamer) erstellt Session (Code + QR), Teilnehmende antworte
   Faktenangabe und jede Parteiposition braucht eine Quelle.
 - Datenschutz (politische Meinung = Art. 9 DSGVO): Solo nur `localStorage`; Gruppe nur RAM, automatische Löschung,
   **Nicknames nie mit Meinungsantworten verknüpft** an Clients senden, Verteilungen erst ab `minGroupSize` (k-Anonymität).
-- Showdown ist reine Visualisierung: Ausgang/Platzierung kommt **ausschließlich** aus den Übereinstimmungswerten
+- Der Wahlkampf (intern „Showdown“) ist reine Visualisierung: Ausgang/Platzierung kommt **ausschließlich** aus den Übereinstimmungswerten
   (deterministisches Script), Physik/Animation ist nur Optik. Gleiche Behandlung aller Figuren (gleich viele Moves,
   gleich aufwendige Sieger-Animationen). Keine erfundenen Zitate realer Personen, kein Blut, keine Ideologie-Symbole.
 - **Kein Bundesadler/Bundeswappen** (rechtlich geschützt); Reichstag nur „inspiriert von“, kein exakter Nachbau.
@@ -82,7 +84,8 @@ Headless nutzt SwiftShader (langsam, aber WebGL vorhanden). Animationen mit `mot
   TS-Quellen direkt (`main: src/index.ts`), Import per `@wk/<name>`.
 - Web: React 19, Vite 8, Tailwind v4 (Tokens in `apps/web/src/styles.css` → Klassen `bg-surface`, `text-muted`,
   `text-accent`, `ring-line`, `font-display`, `font-arcade` …), React Router 7 (`from 'react-router'`), Zustand 5,
-  `motion` (`motion/react`), selbst gehostete Fonts via `@fontsource` (Inter, Anton als Plakat-Display, Press Start 2P).
+  `motion` (`motion/react`), selbst gehostete Fonts via `@fontsource` (Bangers als Comic-Display, Comic Neue für
+  Fließtext, Inter als Fallback, Press Start 2P für Arcade-Texte; Fraunces bleibt für die Victory-Vorschau).
 - 3D: `three` **~0.187 (gepinnt, wegen Peer-Dep von postprocessing)**, `@react-three/fiber` 9, `drei` 10,
   `@react-three/rapier` 2, `@react-three/postprocessing` 3. PixiJS 8 nur noch für den 2D-Showdown-Fallback.
 - Server: Node 24, Fastify 5, Socket.IO 4, `@fastify/static` 11, Build per esbuild.
@@ -95,8 +98,8 @@ Headless nutzt SwiftShader (langsam, aber WebGL vorhanden). Animationen mit `mot
   `CREDITS.md`) – die @fontsource-WOFF2-Variable-Fonts lassen sich von troika nicht parsen.
 - `#main` bekommt in 3D `will-change: transform` (Overlay-Übergänge) → ist Containing-Block für `position: fixed`.
   Vollflächige Effekte daher an `.wk-world-layer` hängen (z. B. Landing-Scrim via `html.wk-landing`).
-- Showdown-Chunk ist ~945 KB gzip (Rapier-WASM). Wird nur in `/plenarsaal`, `/showdown` und `/host` geladen,
-  nicht auf Teilnehmer-Handys (`/play`).
+- Showdown-Chunk (Wahlkampf) ist ~945 KB gzip (Rapier-WASM). Wird nur in `/plenarsaal`, `/showdown` und `/host`
+  geladen, nicht auf Teilnehmer-Handys (`/play`).
 
 ---
 
@@ -170,7 +173,7 @@ geltende Rechtslage als Forderung, Positiv-/Negativformulierungen mischen.
 (thesis r1 → reveal r1 → discussion → (thesis r2 → reveal r2)?)] → **showdown → summary** → ended.
 Defaults: `thesisSet: 'core'`, `revote: false`, `discussionSeconds: 60`, `minGroupSize: 5`, `quiz: true`.
 
-**Showdown**: `buildShowdownScript` (Ausgang, K.O.-Reihenfolge = Gesamtranking, Gleichstand =
+**Wahlkampf (Showdown)**: `buildShowdownScript` (Ausgang, K.O.-Reihenfolge = Gesamtranking, Gleichstand =
 „KOALITIONSVERHANDLUNGEN!“) → `buildBrawlTimeline` verteilt den Schaden je Runde auf viele Austausche; HUD liest
 ausschließlich `hpAt()`. Invarianten sind getestet (`packages/game-logic/src/timeline.test.ts`). Seed variiert pro
 Abspielen (Solo: `plenum-solo-<timestamp>`, Gruppe: `plenum-group-<code>`) → andere Choreografie, gleicher Ausgang.
@@ -203,7 +206,12 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ---
 
-## 8. Stand (Ende Runde 4) & offene Punkte
+## 8. Stand (Runde 5) & offene Punkte
+
+Runde 5 (in Arbeit): Comic-/Pop-Art-Redesign (Tokens in `apps/web/src/styles.css`, dunkle Scopes für 3D-Overlays
+und Showdown-Arena, `world.css`, 3D-Vorplatz-Plakate in `Entrance.tsx`); sichtbare Texte „Showdown“ → „Wahlkampf“
+(Routen/Dateinamen/Typen unverändert). Weitere Runde-5-Punkte (Sieger-Animationen, Plenarsaal-Reveal, Vollbild-
+Wahlkampf) liegen bei Parallel-Agents.
 
 Erledigt: Solo-Tour (2D + 3D), 6 Themenräume, Intro-Player, Quiz, Thesen, Express/Komplett, Auswertung
 (Programm/Abstimmung, Heatmap, Thesen-Aufschlüsselung), Methodik/Quellen/Datenschutz, Gruppenmodus komplett
@@ -211,7 +219,7 @@ Erledigt: Solo-Tour (2D + 3D), 6 Themenräume, Intro-Player, Quiz, Thesen, Expre
 Kamerafahrten, gemeinsamer realistischer Plenarsaal, 3D-Echtzeit-Showdown mit Ragdolls, Kommentar-Pool,
 5 Sieger-Animationen, CI, Docker, E2E.
 
-Runde 4 (erledigt): Umbenennung + Plakat-Redesign „Wahlkampf“; Showdown mit Schrittzyklus/Fuß-IK (`packages/game-logic/src/gait.ts`),
+Runde 4 (erledigt): Umbenennung + Plakat-Redesign „Wahlkampf“ (in Runde 5 durch Comic-Stil ersetzt); Showdown mit Schrittzyklus/Fuß-IK (`packages/game-logic/src/gait.ts`),
 Hitstop, Kombos, Clash-Events (ohne HP-Einfluss); Abgeordnete auf allen Sitzen + Reveal-Einfärbung nach Übereinstimmung
 (`plenary3d/Delegates.tsx`, `seating.ts`, Auswertung: Umschaltleiste Gesamt/je Raum, `/ergebnis?scope=<topicId>`);
 Themenraum-Requisiten repariert; Satire-Sieger-Animationen je Partei (`showdown3d/victory/`, `fighter.victory.shout` +

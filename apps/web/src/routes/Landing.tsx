@@ -27,8 +27,8 @@ const STEPS = [
     text: 'Kurze filmische Szenen führen ins Thema ein. Danach beantwortest du Fakten- und Schätzfragen (ohne Einfluss auf dein Ergebnis) und positionierst dich zu Thesen auf einer 5er-Skala.',
   },
   {
-    title: 'Auswertung & Showdown',
-    text: 'Du siehst, wie stark deine Antworten mit den Parteien übereinstimmen – getrennt nach Wahlprogramm und Abstimmungsverhalten. Im Plenarsaal tritt der Showdown als humorvoller Höhepunkt an.',
+    title: 'Auswertung & Wahlkampf',
+    text: 'Du siehst, wie stark deine Antworten mit den Parteien übereinstimmen – getrennt nach Wahlprogramm und Abstimmungsverhalten. Im Plenarsaal wartet zum Abschluss der Wahlkampf als humorvoller Höhepunkt.',
   },
 ];
 
@@ -149,10 +149,10 @@ export default function Landing() {
             <motion.p
               {...fadeUp(0)}
               className={cx(
-                'inline-flex items-center gap-2.5 rounded-md border-2 px-3 py-1.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] backdrop-blur-sm',
+                'inline-flex items-center gap-2.5 rounded-full border-2 px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] backdrop-blur-sm',
                 worldOn
-                  ? 'border-accent/70 bg-bg/85 text-accent'
-                  : 'border-ink/25 bg-surface text-accent',
+                  ? 'border-accent/80 bg-bg/85 text-accent'
+                  : 'border-ink bg-surface text-accent shadow-[2px_2px_0_0_var(--color-ink)]',
               )}
             >
               <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
@@ -214,9 +214,9 @@ export default function Landing() {
                   worldOn ? 'wk-poster-panel' : 'wk-card',
                 )}
               >
-                <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-1.5" />
-                <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-accent">Solo-Rundgang</p>
-                <p className="mt-1 font-display text-2xl uppercase leading-none tracking-wide text-ink">
+                <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-2" />
+                <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-accent">Solo-Rundgang</p>
+                <p className="mt-1 font-display text-3xl uppercase leading-none tracking-[0.04em] text-ink">
                   Ring frei.
                 </p>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
@@ -245,8 +245,8 @@ export default function Landing() {
                         className={cx(
                           'rounded-xl border-2 px-3 py-2.5 text-left transition',
                           active
-                            ? 'border-accent-ink bg-accent text-accent-ink shadow-[3px_3px_0_0_var(--color-ink)]'
-                            : 'border-line bg-bg-2/70 hover:border-line-strong hover:bg-surface-2',
+                            ? 'border-ink bg-accent text-accent-ink shadow-[3px_3px_0_0_var(--color-ink)]'
+                            : 'border-ink/30 bg-surface hover:border-ink/70 hover:bg-surface-2',
                         )}
                       >
                         <span
@@ -295,9 +295,9 @@ export default function Landing() {
                   worldOn ? 'wk-poster-panel' : 'wk-card',
                 )}
               >
-                <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-1.5" />
-                <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-sky">Gruppenspiel</p>
-                <p className="mt-1 font-display text-2xl uppercase leading-none tracking-wide text-ink">
+                <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-2" />
+                <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-sky">Gruppenspiel</p>
+                <p className="mt-1 font-display text-3xl uppercase leading-none tracking-[0.04em] text-ink">
                   Alle im Ring.
                 </p>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
@@ -364,7 +364,7 @@ export default function Landing() {
                 {[`${total} Themenräume`, 'Filmische Intros', 'Lokal gespeichert'].map((chip) => (
                   <span
                     key={chip}
-                    className="rounded-md border border-line bg-surface px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted"
+                    className="rounded-full border-2 border-ink bg-surface px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.1em] text-ink shadow-[2px_2px_0_0_var(--color-ink)]"
                   >
                     {chip}
                   </span>
@@ -384,55 +384,65 @@ export default function Landing() {
       >
         {/* In 3 Schritten */}
         <section aria-labelledby="how-title" className={worldOn ? '' : 'mt-20'}>
-          <p className="inline-flex items-center gap-2.5 text-[0.68rem] font-bold uppercase tracking-[0.2em] text-accent">
+          <p className="inline-flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-accent">
             <span aria-hidden="true" className="wk-tape h-3 w-6 rounded-[2px]" />
             So läuft dein Rundgang
           </p>
           <h2
             id="how-title"
-            className="mt-2 font-display text-3xl font-normal uppercase leading-[1.02] tracking-wide text-ink sm:text-4xl"
+            className="mt-2 flex flex-wrap items-center gap-3 font-display text-3xl font-normal uppercase leading-[1.02] tracking-[0.04em] text-ink sm:text-4xl"
           >
             In drei Runden zum Ergebnis.
+            <span aria-hidden="true" className="wk-burst h-16 w-16 -rotate-6 text-xl leading-none sm:h-20 sm:w-20 sm:text-2xl">
+              Zack!
+            </span>
           </h2>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
-            {STEPS.map((step, i) => (
-              <motion.li key={step.title} {...stepMotion(i)} className="h-full">
-                <div
-                  className={cx(
-                    'relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] p-6 pt-7',
-                    worldOn ? 'wk-poster-panel' : 'wk-card',
-                  )}
-                >
-                  <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-1.5" />
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-display text-4xl leading-none text-accent" aria-hidden="true">
-                      0{i + 1}
-                    </span>
-                    <span className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-muted">
-                      Runde {i + 1}
-                    </span>
+          <ol className="mt-6 grid gap-5 md:grid-cols-3">
+            {STEPS.map((step, i) => {
+              const burstColors = ['var(--color-pop-yellow)', 'var(--color-pop-cyan)', 'var(--color-pop-magenta)'];
+              return (
+                <motion.li key={step.title} {...stepMotion(i)} className="h-full">
+                  <div
+                    className={cx(
+                      'relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] p-6 pt-7',
+                      worldOn ? 'wk-poster-panel' : 'wk-card',
+                    )}
+                  >
+                    <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-2" />
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="wk-burst h-12 w-12 shrink-0 text-xl leading-none"
+                        style={{ background: burstColors[i % 3], transform: `rotate(${i % 2 === 0 ? -5 : 4}deg)` }}
+                        aria-hidden="true"
+                      >
+                        0{i + 1}
+                      </span>
+                      <span className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted">
+                        Runde {i + 1}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 font-display text-2xl uppercase leading-tight tracking-[0.03em] text-ink">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{step.text}</p>
                   </div>
-                  <h3 className="mt-3 font-display text-xl uppercase leading-tight tracking-wide text-ink">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{step.text}</p>
-                </div>
-              </motion.li>
-            ))}
+                </motion.li>
+              );
+            })}
           </ol>
         </section>
 
         {/* Keine Wahlempfehlung + Stand der Inhalte */}
         <section className="mt-16 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-          <div role="note" className="wk-sheet relative rounded-[var(--radius-card)] p-6 sm:p-7">
+          <div role="note" className="wk-sheet wk-bubble relative p-6 sm:p-7">
             <span
               aria-hidden="true"
               className="wk-tape absolute -top-2.5 left-7 h-5 w-24 -rotate-2 rounded-[2px]"
             />
-            <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-paper-ink/65">
+            <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-paper-ink/65">
               Fair bleibt fair
             </p>
-            <h2 className="mt-1 font-display text-3xl font-normal uppercase leading-none tracking-wide text-paper-ink">
+            <h2 className="mt-1 font-display text-3xl font-normal uppercase leading-none tracking-[0.04em] text-paper-ink">
               Keine Wahlempfehlung
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-paper-ink/85">{bundle.pack.disclaimer}</p>
@@ -455,9 +465,9 @@ export default function Landing() {
               worldOn ? 'wk-poster-panel' : 'wk-card',
             )}
           >
-            <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-1.5" />
-            <p className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-muted">Stand der Inhalte</p>
-            <p className="mt-1.5 font-display text-2xl uppercase leading-none tracking-wide text-ink">
+            <span aria-hidden="true" className="wk-tape absolute inset-x-0 top-0 h-2" />
+            <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-muted">Stand der Inhalte</p>
+            <p className="mt-1.5 font-display text-2xl uppercase leading-none tracking-[0.04em] text-ink">
               {bundle.pack.title}
             </p>
             <p className="mt-2 text-sm text-muted">
