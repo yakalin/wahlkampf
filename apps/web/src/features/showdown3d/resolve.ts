@@ -8,7 +8,13 @@ import type { ResolvedFighter } from '../showdown/Arena';
 export interface StagedFighter extends ResolvedFighter {
   appearance: Appearance;
   /** Sieger-Animation aus dem Content (`fighter.victory`) */
-  victory: { template: VictoryTemplate; caption: string; shout?: string; satire?: boolean };
+  victory: {
+    template: VictoryTemplate;
+    caption: string;
+    shout?: string;
+    shout_source?: string;
+    satire?: boolean;
+  };
 }
 
 export const FALLBACK_APPEARANCE: Appearance = {

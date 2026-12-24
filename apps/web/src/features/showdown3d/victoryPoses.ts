@@ -106,6 +106,139 @@ export function victoryPose(t: number, template: VictoryTemplate = 'generic_danc
       p.rot.shinL = [0.2, 0, 0];
       return p;
     }
+    case 'deportation_flight': {
+      // Weidel: weist die Gegner freundlich-bestimmt in den Flieger, winkt beim Abflug
+      const p = baseGuardPose();
+      const bob = Math.abs(Math.sin(t * 2.4)) * 0.03;
+      const board = clamp01((t - 1.2) / 0.35) * (1 - clamp01((t - 3.55) / 0.35));
+      const wave = clamp01((t - 3.55) / 0.45);
+      const sweep = Math.sin(t * 7.4);
+      p.offset.y = bob;
+      p.rot.torso = [-0.05, -0.16 + sweep * 0.08 * board, 0];
+      p.rot.head = [-0.1, -0.25 + sweep * 0.05 * board, 0];
+      // Linker Arm zeigt zum Flieger (links), danach Winken
+      p.rot.armL = [
+        lerp(lerp(-1.15, -1.5 + sweep * 0.14, board), -2.35 + sweep * 0.2, wave),
+        -0.18,
+        lerp(lerp(-0.9, -1.15, board), -0.62, wave),
+      ];
+      p.rot.forearmL = [lerp(lerp(-0.75, -0.12, board), -0.35, wave), 0, -0.08];
+      // Rechter Arm lädt ein (wischende Bewegung), danach Winken
+      p.rot.armR = [
+        lerp(lerp(-0.9, -1.25 + sweep * 0.16, board), -2.35 - sweep * 0.2, wave),
+        0.18,
+        lerp(lerp(0.55, 0.85, board), 0.62, wave),
+      ];
+      p.rot.forearmR = [lerp(lerp(-1.45, -0.9 + sweep * 0.2, board), -0.35, wave), 0, 0.08];
+      p.rot.legR = [-0.08, 0.05, 0.12];
+      p.rot.shinR = [0.12, 0, 0];
+      p.rot.legL = [-0.08, -0.05, -0.12];
+      p.rot.shinL = [0.12, 0, 0];
+      return p;
+    }
+    case 'money_rain': {
+      // Merz: breitet die Arme weit aus, fängt den Geldregen auf
+      const p = baseGuardPose();
+      const open = clamp01(t / 0.45);
+      const bounce = Math.abs(Math.sin(t * 3.0));
+      const wave = Math.sin(t * 3.4);
+      p.offset.y = bounce * 0.05;
+      p.offset.x = wave * 0.02;
+      p.rot.torso = [-0.12, wave * 0.08, 0];
+      p.rot.head = [-0.22, wave * 0.12, 0];
+      p.rot.armR = [lerp(-1.0, -0.42, open), 0.05, lerp(0.34, 1.5, open) + wave * 0.05];
+      p.rot.forearmR = [lerp(-1.55, -0.55, open), 0, 0.15];
+      p.rot.armL = [lerp(-1.08, -0.42, open), -0.05, lerp(-0.38, -1.5, open) - wave * 0.05];
+      p.rot.forearmL = [lerp(-1.45, -0.55, open), 0, -0.15];
+      p.rot.legR = [-0.08, 0.05, 0.12];
+      p.rot.shinR = [0.12, 0, 0];
+      p.rot.legL = [-0.08, -0.05, -0.12];
+      p.rot.shinL = [0.12, 0, 0];
+      return p;
+    }
+    case 'memory_gap': {
+      // Scholz: stoisches Achselzucken, Erinnerungslücke, danach trockene Nicksalven
+      const p = baseGuardPose();
+      const pulse = (center: number, width: number): number =>
+        Math.max(0, 1 - Math.abs(t - center) / width);
+      const shrug = Math.max(pulse(1.25, 0.42), pulse(2.8, 0.42), pulse(4.35, 0.42));
+      const nod = (center: number): number => {
+        // kurzer Nicksalven (drei kleine Nicks) um den Wumms-Zeitpunkt
+        if (t < center - 0.14 || t > center + 0.34) return 0;
+        return Math.max(0, Math.sin(((t - (center - 0.14)) / 0.48) * Math.PI * 3)) *
+          (1 - clamp01((t - (center - 0.14)) / 0.48));
+      };
+      p.offset.y = shrug * 0.035;
+      p.rot.torso = [0.01, Math.sin(t * 0.8) * 0.04, 0];
+      p.rot.head = [
+        -0.04 + Math.sin(t * 0.9) * 0.03 + (nod(4.05) + nod(4.55)) * 0.25,
+        Math.sin(t * 1.1) * 0.09,
+        Math.sin(t * 1.3) * 0.1,
+      ];
+      p.rot.armR = [-0.35 - shrug * 0.16, 0.1, 0.58 + shrug * 0.42];
+      p.rot.forearmR = [-1.15 - shrug * 0.18, 0, 0.25];
+      p.rot.armL = [-0.35 - shrug * 0.16, -0.1, -0.58 - shrug * 0.42];
+      p.rot.forearmL = [-1.15 - shrug * 0.18, 0, -0.25];
+      p.rot.legR = [-0.05, 0.05, 0.12];
+      p.rot.shinR = [0.1, 0, 0];
+      p.rot.legL = [-0.05, -0.05, -0.12];
+      p.rot.shinL = [0.1, 0, 0];
+      return p;
+    }
+    case 'heat_pump_rain': {
+      // Habeck: doziert mit offener Hand, die andere Hand nachdenklich am Kinn
+      const p = baseGuardPose();
+      const sway = Math.sin(t * 1.25);
+      const gest = Math.sin(t * 3.0);
+      p.offset.y = Math.sin(t * 1.8) * 0.015;
+      p.rot.torso = [-0.03, sway * 0.1, 0.03];
+      p.rot.head = [-0.08 + Math.sin(t * 2.1) * 0.04, -sway * 0.12, 0.12];
+      p.rot.armR = [-1.85 + gest * 0.12, 0.25, 0.62];
+      p.rot.forearmR = [-1.05 + gest * 0.22, 0, 0.2];
+      p.rot.armL = [-1.05, -0.28, -0.25];
+      p.rot.forearmL = [-2.35, 0.32, -0.15];
+      p.rot.legR = [-0.03, 0.05, 0.12];
+      p.rot.shinR = [0.08, 0, 0];
+      p.rot.legL = [-0.03, -0.05, -0.12];
+      p.rot.shinL = [0.08, 0, 0];
+      return p;
+    }
+    case 'rent_cap_smash': {
+      // Reichinnek: holt aus, schmettert den Mietendeckel drauf, dann TikTok-Tanz
+      const p = baseGuardPose();
+      if (t < 1.75) {
+        const windup = clamp01(t / 0.5);
+        const slam = clamp01((t - 1.42) / 0.33);
+        p.offset.y = lerp(0.02, -0.1, slam);
+        p.rot.torso = [lerp(-0.14, 0.24, slam), 0, 0];
+        p.rot.head = [lerp(-0.1, 0.12, slam), 0, 0];
+        p.rot.armR = [lerp(-2.65, -2.95, windup) + slam * 2.35, 0.12, 0.35];
+        p.rot.forearmR = [lerp(-0.2, -0.1, slam), 0, 0.1];
+        p.rot.armL = [-0.7, -0.2, -0.75];
+        p.rot.forearmL = [-1.5, 0, -0.3];
+        p.rot.legR = [-0.12, 0.05, 0.12];
+        p.rot.shinR = [0.18, 0, 0];
+        p.rot.legL = [-0.12, -0.05, -0.12];
+        p.rot.shinL = [0.18, 0, 0];
+      } else {
+        const t2 = t - 1.75;
+        const beat = Math.sin(t2 * 7.2);
+        const hop = Math.abs(Math.sin(t2 * 3.6));
+        p.offset.y = hop * 0.07;
+        p.offset.x = Math.sin(t2 * 3.6) * 0.035;
+        p.rot.torso = [-0.08, Math.sin(t2 * 2.4) * 0.2, 0];
+        p.rot.head = [-0.14, -Math.sin(t2 * 2.4) * 0.16, 0];
+        p.rot.armR = [-1.6 + beat * 0.45, 0.1, 0.85];
+        p.rot.forearmR = [-1.35 - Math.max(0, beat) * 0.3, 0, 0.15];
+        p.rot.armL = [-1.6 - beat * 0.45, -0.1, -0.85];
+        p.rot.forearmL = [-1.35 - Math.max(0, -beat) * 0.3, 0, -0.15];
+        p.rot.legR = [-0.12 - hop * 0.14, 0.05, 0.14];
+        p.rot.shinR = [0.18 + hop * 0.22, 0, 0];
+        p.rot.legL = [-0.12 - hop * 0.14, -0.05, -0.14];
+        p.rot.shinL = [0.18 + hop * 0.22, 0, 0];
+      }
+      return p;
+    }
     case 'generic_dance':
     default: {
       const p = baseGuardPose();

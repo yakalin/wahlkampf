@@ -3,9 +3,18 @@ import { formatPercent, formatRank } from '@wk/game-logic';
 import type { ResolvedFighter } from './Arena';
 import { Card } from '../../ui';
 
+/** Sieger-Info aus dem Content (fighter.victory), sofern aufgelöst vorhanden. */
+export interface ReducedVictoryInfo {
+  template: string;
+  caption: string;
+  shout?: string;
+  shout_source?: string;
+  satire?: boolean;
+}
+
 interface ReducedSequenceProps {
   script: ShowdownScript;
-  fighters: ResolvedFighter[];
+  fighters: Array<ResolvedFighter & { victory?: ReducedVictoryInfo }>;
 }
 
 function eventToLine(ev: ShowdownEvent, nameOf: (id: string) => string): string | null {
@@ -34,6 +43,13 @@ export function ReducedSequence({ script, fighters }: ReducedSequenceProps) {
   const nameById = new Map(fighters.map((f) => [f.partyId, f.name]));
   const shortById = new Map(fighters.map((f) => [f.partyId, f.short]));
   const nameOf = (id: string) => nameById.get(id) ?? id;
+  const tie = script.winnerIds.length > 1;
+  const winnerFighter =
+    !tie && script.winnerIds.length === 1
+      ? fighters.find((f) => f.partyId === script.winnerIds[0])
+      : undefined;
+  const victory = winnerFighter?.victory;
+  const satire = Boolean(victory && victory.satire !== false);
 
   return (
     <section aria-label="Showdown in statischen Rundenkarten" className="mt-6 space-y-4">
@@ -127,6 +143,53 @@ export function ReducedSequence({ script, fighters }: ReducedSequenceProps) {
             ))}
         </ul>
       </Card>
+
+      {(tie || victory) && (
+        <Card>
+          <h3 className="font-arcade text-xs leading-relaxed text-accent sm:text-sm">
+            SIEGER-ANIMATION
+          </h3>
+          {tie ? (
+            <p className="mt-2 text-sm font-semibold">
+              Gleichstand – KOALITIONSVERHANDLUNGEN! Gemeinsamer Siegertanz.
+            </p>
+          ) : (
+            <>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold">
+                  {script.winnerIds.map(nameOf).join(' & ')}
+                </span>
+                {satire && (
+                  <span className="rounded-md border border-[#0b1020] bg-accent px-1.5 py-0.5 font-arcade text-[0.55rem] leading-none text-[#1a1405]">
+                    ! SATIRE
+                  </span>
+                )}
+              </div>
+              {victory?.caption && (
+                <p className="mt-1 font-arcade text-[0.68rem] leading-relaxed text-accent">
+                  {victory.caption}
+                </p>
+              )}
+              {victory?.shout && (
+                <p className="mt-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm font-semibold">
+                  Ausruf: „{victory.shout}“
+                </p>
+              )}
+              {victory?.shout_source && (
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Beleg: {victory.shout_source}
+                </p>
+              )}
+              {satire && (
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  Satire: überspitzte, rein visuelle Darstellung ohne reale Personen-Zitate; der
+                  tatsächliche Ausgang stammt aus den Übereinstimmungswerten.
+                </p>
+              )}
+            </>
+          )}
+        </Card>
+      )}
     </section>
   );
 }

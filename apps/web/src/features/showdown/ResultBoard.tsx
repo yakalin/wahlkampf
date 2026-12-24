@@ -26,6 +26,16 @@ export function ResultBoard({
   const winnerNames = script.winnerIds.map((id) => fighterById.get(id)?.name ?? id);
   const topPlacement = script.placements.find((p) => p.rank === 1);
   const topPercent = topPlacement?.percent ?? null;
+  const winnerFighter =
+    script.winnerIds.length === 1 ? fighterById.get(script.winnerIds[0] ?? '') : undefined;
+  const winnerVictory = (
+    winnerFighter as
+      | (ResolvedFighter & {
+          victory?: { template?: string; caption?: string; shout?: string; shout_source?: string; satire?: boolean };
+        })
+      | undefined
+  )?.victory;
+  const winnerSatire = Boolean(winnerVictory && winnerVictory.satire !== false);
 
   let subline: string;
   if (winnerNames.length > 1) {
@@ -139,6 +149,28 @@ export function ResultBoard({
             Die Stimme des Volkes hat gesprochen!
           </h2>
           <p className="mt-2 text-sm text-muted sm:text-base">{subline}</p>
+          {script.winnerIds.length === 1 && (winnerVictory?.caption || winnerVictory?.shout) && (
+            <div className="mt-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                {winnerSatire && (
+                  <span className="rounded-md border border-[#0b1020] bg-accent px-1.5 py-0.5 font-arcade text-[0.52rem] leading-none text-[#1a1405]">
+                    ! SATIRE
+                  </span>
+                )}
+                {winnerVictory?.caption && (
+                  <span className="font-semibold text-ink">{winnerVictory.caption}</span>
+                )}
+              </div>
+              {winnerVictory?.shout && (
+                <p className="mt-1 text-ink">Ausruf: „{winnerVictory.shout}“</p>
+              )}
+              {winnerVictory?.shout_source && (
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Beleg: {winnerVictory.shout_source}
+                </p>
+              )}
+            </div>
+          )}
         </div>
         <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent ring-1 ring-accent/40">
           Visualisierung, keine Empfehlung

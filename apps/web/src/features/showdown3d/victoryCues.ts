@@ -11,6 +11,13 @@ export interface VictoryCueContext {
   setPilotGear(on: boolean): void;
 }
 
+/** Landezeitpunkte der Wärmepumpen (auch in HeatPumpRain.tsx verwendet). */
+export const HEAT_PUMP_LANDINGS = [0.9, 1.45, 2.0, 2.55, 3.1] as const;
+/** Einschlagzeitpunkt des Mietendeckels (auch in RentCapSmash.tsx verwendet). */
+export const RENT_CAP_SLAM_AT = 1.72;
+/** Fallzeitpunkte der beiden trockenen „Wumms“-Puffs (auch in MemoryGap.tsx verwendet). */
+export const MEMORY_GAP_POPS = [4.05, 4.6] as const;
+
 export function updateVictoryCues(
   template: VictoryTemplate,
   elapsed: number,
@@ -36,6 +43,30 @@ export function updateVictoryCues(
     cueOnce('shutter-3', elapsed >= 3.2, 'shutter');
   } else if (template === 'kitchen_table') {
     cueOnce('table-pop', elapsed >= 0.12, 'pop');
+  } else if (template === 'deportation_flight') {
+    cueOnce('jet-approach', elapsed >= 0.1, 'jet');
+    cueOnce('cabin-door', elapsed >= 1.15, 'door');
+    [1.78, 2.12, 2.46, 2.8].forEach((bt, i) => cueOnce(`board-${i}`, elapsed >= bt, 'poof'));
+    cueOnce('jet-takeoff', elapsed >= 3.55, 'jet');
+  } else if (template === 'money_rain') {
+    cueOnce('cash-start', elapsed >= 0.2, 'cash');
+    cueOnce('case-thud', elapsed >= 1.25, 'thud');
+    cueOnce('cash-mid', elapsed >= 2.0, 'cash');
+    [2.55, 3.15, 3.75, 4.35].forEach((st, i) => cueOnce(`stamp-${i}`, elapsed >= st, 'stamp'));
+    cueOnce('cash-late', elapsed >= 4.0, 'cash');
+  } else if (template === 'memory_gap') {
+    cueOnce('fog-in', elapsed >= 0.12, 'fog');
+    [0.55, 1.15, 1.8, 2.5].forEach((pt, i) => cueOnce(`paper-${i}`, elapsed >= pt, 'paper'));
+    MEMORY_GAP_POPS.forEach((pt, i) => cueOnce(`drypop-${i}`, elapsed >= pt, 'drypop'));
+  } else if (template === 'heat_pump_rain') {
+    cueOnce('fan-whirr', elapsed >= 0.15, 'fan');
+    HEAT_PUMP_LANDINGS.forEach((lt, i) => cueOnce(`pump-thud-${i}`, elapsed >= lt, 'clank'));
+    cueOnce('fan-whirr-2', elapsed >= 2.2, 'fan');
+  } else if (template === 'rent_cap_smash') {
+    cueOnce('building-rise', elapsed >= 0.15, 'pop');
+    cueOnce('lid-slam', elapsed >= RENT_CAP_SLAM_AT, 'lidSlam');
+    cueOnce('tags-fly', elapsed >= 2.0, 'paper');
+    [2.35, 2.85, 3.35, 3.85, 4.4].forEach((ht, i) => cueOnce(`heart-${i}`, elapsed >= ht, 'heart'));
   } else {
     cueOnce('dance-1', elapsed >= 0.15, 'party');
   }

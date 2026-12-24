@@ -49,8 +49,8 @@ export function useResolvedFighters(
           logoOnly,
           appearance: fighter?.appearance ?? FALLBACK_APPEARANCE,
           victory: logoOnly
-            ? { template: 'generic_dance' as const, caption: 'Siegertanz!' }
-            : fighter?.victory ?? { template: 'generic_dance' as const, caption: 'Siegertanz!' },
+            ? { template: 'generic_dance' as const, caption: 'Siegertanz!', satire: false }
+            : fighter?.victory ?? { template: 'generic_dance' as const, caption: 'Siegertanz!', satire: true },
         };
       }),
     [inputs, bundle.fighters, party, fighterMode],

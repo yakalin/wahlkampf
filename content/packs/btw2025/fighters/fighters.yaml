@@ -22,8 +22,11 @@
     - text: "Das Plenum hat das Wort!"
     - text: "Runde eins: Debatte!"
   victory:
-    template: pilot_flyby
-    caption: "Ehrenrunde im Tiefflug!"
+    template: money_rain
+    caption: "Offene Arme, offener Geldregen!"
+    shout: "Mehr arbeiten!"
+    shout_source: "Sinngemäß: CDU-Wirtschaftstag, 13.05.2025 („Wir müssen in diesem Land wieder mehr arbeiten“) [PRÜFEN]"
+    satire: true
 - id: "weidel"
   party: "afd"
   display_name: "Alice Weidel"
@@ -48,8 +51,11 @@
     - text: "Zwischenruf genehmigt!"
     - text: "Die Uhr für die Rede läuft!"
   victory:
-    template: alphorn
-    caption: "Alphorn über dem Plenarsaal"
+    template: deportation_flight
+    caption: "Remigration Air – bitte einsteigen!"
+    shout: "Dann heißt es eben Remigration!"
+    shout_source: "Rede auf dem AfD-Bundesparteitag in Riesa, 11.01.2025"
+    satire: true
 - id: "scholz"
   party: "spd"
   display_name: "Olaf Scholz"
@@ -74,8 +80,11 @@
     - text: "Das Plenum hat das Wort!"
     - text: "Punktlandung im Plenarsaal!"
   victory:
-    template: deadpan_doppelwumms
-    caption: "Erst Stille, dann Doppel-Wumms!"
+    template: memory_gap
+    caption: "Erst Erinnerungslücke, dann Doppel-Wumms!"
+    shout: "Ich habe daran keine Erinnerung."
+    shout_source: "Aussage vor dem Cum-Ex-Untersuchungsausschuss Hamburg, 2021–2024 [PRÜFEN: genaue Sitzung]"
+    satire: true
 - id: "habeck"
   party: "gruene"
   display_name: "Robert Habeck"
@@ -100,8 +109,11 @@
     - text: "Zwischenruf genehmigt!"
     - text: "Runde eins: Debatte!"
   victory:
-    template: kitchen_table
-    caption: "Küchentisch statt Klimakanzleramt"
+    template: heat_pump_rain
+    caption: "Ein Mensch. Ein Wort. Viele Wärmepumpen."
+    shout: "Ein Mensch. Ein Wort."
+    shout_source: "Grünen-Wahlkampfslogan BTW 2025"
+    satire: true
 - id: "reichinnek"
   party: "linke"
   display_name: "Heidi Reichinnek"
@@ -126,5 +138,8 @@
     - text: "Das Plenum hat das Wort!"
     - text: "Die Uhr für die Rede läuft!"
   victory:
-    template: selfie_viral
-    caption: "Selfie geht viral!"
+    template: rent_cap_smash
+    caption: "Mietendeckel drauf – Mieten runter!"
+    shout: "Mieten runter!"
+    shout_source: "Wahlprogramm Die Linke zur BTW 2025, Abschnitt „Mieten runter!“"
+    satire: true

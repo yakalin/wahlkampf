@@ -4,6 +4,11 @@ import * as THREE from 'three';
 import { useStageGeometries } from './assets';
 import { hashString, seededRandom } from './resolve';
 import { VICTORY_ORBIT_SPEED, VICTORY_ORBIT_START, type ShowdownWorld } from './stage';
+import { DeportationFlight } from './victory/DeportationFlight';
+import { HeatPumpRain } from './victory/HeatPumpRain';
+import { MemoryGap } from './victory/MemoryGap';
+import { MoneyRain } from './victory/MoneyRain';
+import { RentCapSmash } from './victory/RentCapSmash';
 
 const VICTORY_BURST_COLORS = ['#ffd166', '#ff9d6b', '#5cc8ff', '#f5c542'];
 
@@ -961,6 +966,12 @@ export const VictoryStage = memo(function VictoryStage({ world }: { world: Showd
       <AlphornSet world={world} />
       <SelfieViral world={world} />
       <GenericDance world={world} />
+      {/* Runde 4: parteispezifische Satire-Animationen */}
+      <DeportationFlight world={world} />
+      <MoneyRain world={world} />
+      <MemoryGap world={world} />
+      <HeatPumpRain world={world} />
+      <RentCapSmash world={world} />
     </group>
   );
 });
