@@ -167,3 +167,20 @@ Feedback des Auftraggebers nach dem ersten Comic-Redesign:
 
 Hinweis: `plenary3d/*` und `showdown3d/*` bleiben bei den Parallel-Agents; die hellen Panels funktionieren
 dort über die Tokens in `styles.css`/`world.css`.
+
+---
+
+## Runde 6
+
+Feedback des Auftraggebers zu Runde 5:
+1. **Übergänge**: Beim Wechsel zwischen Räumen (Halle ↔ Themenraum, → Plenarsaal) ist es kurz „blank“ – man sieht
+   nur den Himmel. Ursache vermutlich: `World.tsx` mountet Zonen erst bei Stationswechsel (`showKind`/`showRoom`) und
+   blendet Gruppen per Kameraposition aus (Shader-Kompilierung/Leerframes). → aussmoothen.
+2. **Kampf**: Figuren kleben teilweise aneinander → Abstand/Separation.
+3. **Themenraum-Interface** ist noch im alten Design (dunkles Kinopanel, alte Karten) → Comic-Look.
+4. **Immersivere Themenräume**: Jeder Raum „spielt“ sich gleich → je Raum eigene, interessante Interaktion/
+   Inszenierung. Neutralität und Quellenpflicht gelten weiter: keine neuen Faktenbehauptungen ohne Quelle –
+   vorhandene Content-Inhalte (Intro-Szenen, Quiz-Erklärungen, Quellen) wiederverwenden.
+
+Parallelbetrieb wie in Runde 4/5 (kein `pnpm build`/`e2e`/`start`, eigener Vite-Port, nur eigene Dateien,
+nicht committen, Prozesse per PID beenden – nie `pkill -f`/`pgrep -f` mit Mustern, die die eigene Shell treffen).
