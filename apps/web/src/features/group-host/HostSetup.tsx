@@ -65,6 +65,7 @@ export function HostSetup() {
   const [quiz, setQuiz] = useState(true);
   const [revote, setRevote] = useState(false);
   const [discussionSeconds, setDiscussionSeconds] = useState(60);
+  const [discussion, setDiscussion] = useState(true);
   const [minGroupSize, setMinGroupSize] = useState(5);
   const [fighterMode, setFighterMode] = useState<'person' | 'logo'>('person');
 
@@ -76,14 +77,15 @@ export function HostSetup() {
   const previewOptions = useMemo<SessionOptions>(
     () => ({
       minGroupSize,
-      revote,
+      revote: discussion && revote,
       thesisSet,
       quiz,
       fighterMode,
+      discussion,
       discussionSeconds,
       topics: selectedTopicIds,
     }),
-    [minGroupSize, revote, thesisSet, quiz, fighterMode, discussionSeconds, selectedTopicIds],
+    [minGroupSize, revote, thesisSet, quiz, fighterMode, discussion, discussionSeconds, selectedTopicIds],
   );
 
   const estimatedSeconds = useMemo(
@@ -179,7 +181,8 @@ export function HostSetup() {
           <Card
             className={cx(
               'text-center',
-              tooLong && 'bg-kind-demand/15',
+              // deckend (liegt im 3D-Modus über der Welt)
+              tooLong && 'bg-[color-mix(in_srgb,var(--color-kind-demand)_12%,var(--color-surface))]',
             )}
           >
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
@@ -200,7 +203,7 @@ export function HostSetup() {
             {tooLong && (
               <div
                 role="alert"
-                className="mt-4 rounded-xl border-2 border-kind-demand bg-kind-demand/10 p-4 text-left text-sm leading-relaxed text-kind-demand"
+                className="mt-4 rounded-xl border-2 border-kind-demand bg-surface p-4 text-left text-sm leading-relaxed text-kind-demand"
               >
                 <p className="font-semibold">Diese Session dauert voraussichtlich länger als 30 Minuten.</p>
                 <p className="mt-1">
@@ -249,28 +252,42 @@ export function HostSetup() {
               </div>
             </fieldset>
             <ToggleRow
-              label="Quizfragen"
-              hint="Fakten- und Schätzfragen mit Punkten und Rangliste"
+              label="Wissensfragen"
+              hint="Fakten- und Schätzfragen mit Punkten und Rangliste (aus = direkt von der Einführung zu den Thesen)"
               checked={quiz}
               onChange={setQuiz}
             />
             <ToggleRow
               label="Zweitabstimmung (Revote)"
-              hint="Nach der Diskussion noch einmal abstimmen – zeigt Meinungsänderungen"
-              checked={revote}
+              hint={
+                discussion
+                  ? 'Nach der Diskussion noch einmal abstimmen – zeigt Meinungsänderungen'
+                  : 'Nur mit Diskussionsrunden möglich'
+              }
+              checked={discussion && revote}
               onChange={setRevote}
+              disabled={!discussion}
             />
             <div>
               <label htmlFor="discussion-seconds" className="mb-1 block font-semibold">
-                Diskussionszeit
+                Diskussionsrunden
               </label>
               <select
                 id="discussion-seconds"
-                value={discussionSeconds}
-                onChange={(e) => setDiscussionSeconds(Number(e.target.value))}
+                value={discussion ? discussionSeconds : -1}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (v < 0) {
+                    setDiscussion(false);
+                  } else {
+                    setDiscussion(true);
+                    setDiscussionSeconds(v);
+                  }
+                }}
                 className="w-full rounded-xl border-2 border-ink/55 bg-surface px-4 py-3 font-semibold text-ink focus:outline-accent"
               >
-                <option value={0}>Ohne Timer</option>
+                <option value={-1}>Keine Diskussionsrunden</option>
+                <option value={0}>Mit Diskussion, ohne Timer</option>
                 <option value={60}>1 Minute</option>
                 <option value={120}>2 Minuten</option>
                 <option value={180}>3 Minuten</option>

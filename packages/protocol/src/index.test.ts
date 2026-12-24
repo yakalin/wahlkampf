@@ -117,6 +117,24 @@ describe('buildPlan', () => {
     expect(discussions.every((p) => p.type === 'discussion' && p.endsAt === null)).toBe(true);
   });
 
+  it('ohne Diskussionsrunden: weder Diskussion noch Revote, auch wenn revote gesetzt ist', () => {
+    const plan = buildPlan(planBundle, options({ quiz: false, revote: true, discussion: false }));
+    expect(plan.map(label)).toEqual([
+      'lobby',
+      'intro:klima',
+      'thesis:klima-1:1',
+      'reveal:klima-1:1',
+      'thesis:klima-2:1',
+      'reveal:klima-2:1',
+      'intro:sozial',
+      'thesis:sozial-1:1',
+      'reveal:sozial-1:1',
+      'showdown',
+      'summary',
+      'ended',
+    ]);
+  });
+
   it('baut den Ablauf mit Quiz und Revote', () => {
     const plan = buildPlan(
       { topics: [{ id: 'klima', theses: ['a'], quiz: ['q'] }] },

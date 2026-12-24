@@ -37,6 +37,8 @@ export const SessionOptionsSchema = z.object({
   quiz: z.boolean().default(true),
   /** Showdown-Figuren als Personen oder nur Parteilogos */
   fighterMode: z.enum(['person', 'logo']).default('person'),
+  /** Diskussionsrunden nach der Verteilung (aus = direkt zur nächsten These, ohne Revote) */
+  discussion: z.boolean().default(true),
   /** Dauer der Diskussionsphase in Sekunden (0 = ohne Timer) */
   discussionSeconds: z.number().int().min(0).max(1800).default(60),
   /** Optional nur eine Auswahl an Themen (Default: alle in Pack-Reihenfolge) */
@@ -224,6 +226,8 @@ export function buildPlan(bundle: PlanInput, options: SessionOptions): Phase[] {
     for (const th of selectTheses(bundle, t, options.thesisSet)) {
       steps.push({ type: 'thesis', topicId: t.id, thesisId: th, round: 1 });
       steps.push({ type: 'reveal', topicId: t.id, thesisId: th, round: 1 });
+      // Ohne Diskussion entfällt auch die Zweitabstimmung (sie misst Meinungsänderungen durch Diskussion)
+      if (options.discussion === false) continue;
       steps.push({ type: 'discussion', topicId: t.id, thesisId: th, endsAt: null });
       if (options.revote) {
         steps.push({ type: 'thesis', topicId: t.id, thesisId: th, round: 2 });

@@ -316,6 +316,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<S
           'thesisSet',
           'quiz',
           'fighterMode',
+          'discussion',
           'discussionSeconds',
           'topics',
         ] as const;
