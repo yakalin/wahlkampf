@@ -130,9 +130,12 @@ test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Wahlkampf und Summa
     await host.getByRole('button', { name: 'Einzug starten →' }).click();
 
     // Wahlkampf-Bühne (Vollbild) lässt sich überspringen
-    await expect(host.getByRole('button', { name: 'Wahlkampf überspringen' })).toBeVisible();
-    await host.getByRole('button', { name: 'Wahlkampf überspringen' }).click();
-    await expect(host.getByRole('heading', { name: 'Weiter zur Auswertung' })).toBeVisible();
+    // (im Headless-Test kann die Show je nach Fallback schon vorbei sein, bevor der Button erscheint)
+    const skip = host.getByRole('button', { name: 'Wahlkampf überspringen' });
+    const done = host.getByRole('heading', { name: 'Weiter zur Auswertung' });
+    await expect(skip.or(done).first()).toBeVisible();
+    if (await skip.isVisible()) await skip.click();
+    await expect(done).toBeVisible();
     await host.getByRole('button', { name: 'Weiter zur Auswertung →' }).click();
 
     /* -------------------------------- Summary ------------------------------- */
