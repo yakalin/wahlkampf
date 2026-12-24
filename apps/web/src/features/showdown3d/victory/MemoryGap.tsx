@@ -1,5 +1,5 @@
 /**
- * memory_gap – Satire-Requisite: Gedächtnisnebel zieht durch die Arena, ein
+ * pirate_patch – Satire-Requisite: Gedächtnisnebel zieht durch die Arena, ein
  * Gedankenblasen-Fragezeichen schwebt über Scholz, Notizzettel lösen sich in Luft auf
  * und am Ende kommen zwei trockene „WUMMS“-Puffs. Rein visuell.
  */
@@ -157,7 +157,7 @@ export const MemoryGap = memo(function MemoryGap({ world }: { world: ShowdownWor
     const v = world.victory;
     const frame = frameRef.current;
     if (!frame) return;
-    if (!v || v.template !== 'memory_gap') {
+    if (!v || v.template !== 'pirate_patch') {
       frame.visible = false;
       return;
     }

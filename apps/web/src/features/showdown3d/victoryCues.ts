@@ -54,7 +54,7 @@ export function updateVictoryCues(
     cueOnce('cash-mid', elapsed >= 2.0, 'cash');
     [2.55, 3.15, 3.75, 4.35].forEach((st, i) => cueOnce(`stamp-${i}`, elapsed >= st, 'stamp'));
     cueOnce('cash-late', elapsed >= 4.0, 'cash');
-  } else if (template === 'memory_gap') {
+  } else if (template === 'pirate_patch') {
     cueOnce('fog-in', elapsed >= 0.12, 'fog');
     [0.55, 1.15, 1.8, 2.5].forEach((pt, i) => cueOnce(`paper-${i}`, elapsed >= pt, 'paper'));
     MEMORY_GAP_POPS.forEach((pt, i) => cueOnce(`drypop-${i}`, elapsed >= pt, 'drypop'));

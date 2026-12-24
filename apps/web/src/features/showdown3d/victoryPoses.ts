@@ -156,7 +156,7 @@ export function victoryPose(t: number, template: VictoryTemplate = 'generic_danc
       p.rot.shinL = [0.12, 0, 0];
       return p;
     }
-    case 'memory_gap': {
+    case 'pirate_patch': {
       // Scholz: stoisches Achselzucken, Erinnerungslücke, danach trockene Nicksalven
       const p = baseGuardPose();
       const pulse = (center: number, width: number): number =>

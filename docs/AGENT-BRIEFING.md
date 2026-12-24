@@ -126,3 +126,23 @@ Parallelbetrieb (wichtig!): Mehrere Agents arbeiten gleichzeitig im selben Worki
   `node scripts/dev/screenshot.mjs http://localhost:<PORT> /tmp/wk-<agent> 1400 900 …`. Server am Ende beenden.
 - Nur eigene Dateien ändern. Erlaubt: `pnpm typecheck`, `pnpm test`, `pnpm content:validate`.
 - Nicht committen.
+
+---
+
+## Runde 5
+
+Feedback des Auftraggebers zu Runde 4:
+1. **Redesign gefällt nicht → Comic-Style** (Comic-/Pop-Art-Look statt Plakat-Look).
+2. **„Showdown“ heißt in der UI jetzt überall „Wahlkampf“** („Zum Showdown“ → „Zum Wahlkampf“, „Finaler Showdown“ →
+   „Der Wahlkampf“ o. ä.). Nur sichtbare Texte; Routen (`/showdown`), Dateinamen, Typen, Code-Bezeichner bleiben.
+3. **Sieger-Animationen** teils fehlerhaft (v. a. Mietendeckel, Abschiebeflieger). Scholz: statt Erinnerungslücke
+   **„Piraten-Scholz“** (Augenklappe + Piratenhut aufsetzen, Anspielung auf das Augenklappen-Foto nach dem Jogging-Unfall
+   2023), Doppel-Wumms bleibt. Schema: Template `memory_gap` → **`pirate_patch`** (bereits umbenannt).
+4. **Plenarsaal-Reveal**: links fehlen viele Abgeordnete; Kamera besser **über dem Rednerpult** mit Blick auf alle
+   Sitze; Abgeordnete sollen sich beim Umschalten nicht nur umfärben, sondern **umsetzen** (lebhaft: aufstehen,
+   laufen/hüpfen zum neuen Platz, hinsetzen).
+5. **Wahlkampf (Showdown) im Vollbild** statt kleinem Fenster, actionreicher. Karikaturen von **Reichinnek und
+   Weidel verbuggt (v. a. Haare)**. **Am Ende steht der Gewinner allein, alle anderen liegen am Boden**
+   (Gleichstand: alle Sieger stehen).
+
+Parallelbetrieb wie in Runde 4 (kein `pnpm build`/`e2e`/`start`, eigener Vite-Port, nur eigene Dateien, nicht committen).

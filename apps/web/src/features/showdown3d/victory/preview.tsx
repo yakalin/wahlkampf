@@ -2,7 +2,7 @@
  * Eigenständige Dev-Vorschau der Satire-Sieger-Animationen (/victory-preview.html).
  *
  * Query-Parameter:
- *   ?template=deportation_flight|money_rain|memory_gap|heat_pump_rain|rent_cap_smash
+ *   ?template=deportation_flight|money_rain|pirate_patch|heat_pump_rain|rent_cap_smash
  *   &party=afd|cdu-csu|spd|gruene|linke   (alternativ zur Vorlage)
  *   &quality=low|high                     (Standard: low)
  *
@@ -26,7 +26,7 @@ import { SatireBadge, ShoutBubble } from './VictorySpeech';
 const TEMPLATE_TO_PARTY: Record<string, string> = {
   deportation_flight: 'afd',
   money_rain: 'cdu-csu',
-  memory_gap: 'spd',
+  pirate_patch: 'spd',
   heat_pump_rain: 'gruene',
   rent_cap_smash: 'linke',
 };

@@ -129,7 +129,7 @@ export const FighterSchema = z.object({
         // Runde 4: parteispezifische Satire-Animationen (gleich aufwendig für alle)
         'deportation_flight',
         'money_rain',
-        'memory_gap',
+        'pirate_patch',
         'heat_pump_rain',
         'rent_cap_smash',
       ]),
