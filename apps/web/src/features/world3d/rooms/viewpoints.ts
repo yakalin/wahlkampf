@@ -78,61 +78,53 @@ const ROOM_SPECS: Record<string, RoomSpec> = {
   klima: {
     quiz: 'wind',
     hotspots: {
-      wind: { point: [-4.35, 2.05, -35.2], distance: 5.8, inset: 0.38 },
-      solar: { point: [4.35, 0.95, -32.6], distance: 4.8 },
-      grid: { point: [-4.6, 1.95, -32.3], distance: 5.0 },
+      wind: { point: [-4.35, 3.0, -35.2], distance: 8.0, inset: 0.38 },
+      solar: { point: [4.35, 1.15, -32.6], distance: 5.0 },
+      grid: { point: [-4.6, 2.45, -32.3], distance: 7.0 },
     },
   },
   wirtschaft: {
     quiz: 'chart',
     hotspots: {
-      chart: { point: [-4.5, 1.2, -35.2], distance: 5.2 },
-      coins: { point: [3.9, 0.4, -35.0], distance: 4.0 },
-      euro: { point: [4.8, 1.65, -36.9], distance: 5.0 },
+      chart: { point: [-4.5, 1.8, -35.2], distance: 6.5 },
+      coins: { point: [3.9, 1.0, -35.0], distance: 4.8 },
+      euro: { point: [4.8, 1.55, -36.9], distance: 6.0 },
     },
   },
   migration: {
     quiz: 'globe',
     hotspots: {
-      globe: { point: [-4.25, 1.9, -36.2], distance: 5.6 },
-      suitcase: { point: [4.35, 0.85, -35.4], distance: 4.8 },
-      board: { point: [-4.55, 2.1, -32.5], distance: 5.0 },
+      globe: { point: [-4.25, 2.7, -36.2], distance: 8.0 },
+      suitcase: { point: [4.35, 0.9, -35.4], distance: 5.2 },
+      board: { point: [-4.55, 2.4, -32.5], distance: 7.5 },
     },
   },
   rente: {
     quiz: 'clock',
     hotspots: {
-      clock: { point: [-4.25, 2.55, -36.1], distance: 5.5 },
-      stairs: { point: [3.85, 0.95, -35.45], distance: 5.2 },
-      piggy: { point: [-2.55, 0.65, -34.0], distance: 3.8 },
+      clock: { point: [-4.25, 3.05, -36.1], distance: 7.8 },
+      stairs: { point: [3.85, 1.25, -35.45], distance: 6.0 },
+      piggy: { point: [-2.55, 0.7, -34.0], distance: 4.2 },
     },
   },
   digitales: {
     quiz: 'monitor',
     hotspots: {
-      servers: { point: [-4.45, 1.45, -35.7], distance: 5.6 },
-      monitor: { point: [3.75, 1.15, -35.55], distance: 5.0 },
+      servers: { point: [-4.45, 2.1, -35.7], distance: 8.0 },
+      monitor: { point: [3.75, 1.35, -35.55], distance: 5.8 },
       // Kleine Tasse auf dem Schreibtisch: näher heran, leicht von links.
-      coffee: { point: [3.02, 0.98, -35.55], distance: 2.4, inset: 0.22 },
+      coffee: { point: [3.02, 0.98, -35.55], distance: 3.2, inset: 0.22 },
     },
   },
   sicherheit: {
     quiz: 'shield',
     hotspots: {
-      shield: { point: [-4.3, 2.75, -37.0], distance: 5.8 },
-      helm: { point: [4.4, 1.55, -35.5], distance: 4.8 },
-      tower: { point: [4.45, 2.05, -32.7], distance: 5.4 },
+      shield: { point: [-4.3, 3.25, -37.0], distance: 8.0 },
+      helm: { point: [4.4, 1.55, -35.5], distance: 5.5 },
+      tower: { point: [4.45, 2.75, -32.7], distance: 7.8 },
     },
   },
 };
-
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
-
-function lerpVec(a: Vec3, b: Vec3, t: number): Vec3 {
-  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-}
 
 /**
  * Nahaufnahme einer Requisite: Kamera davor, leicht zur Raummitte versetzt, damit
@@ -173,7 +165,7 @@ export function roomHotspotAnchor(topicId: string, prop: string): Vec3 | null {
  * 1. aktiver Hotspot → Fokus auf genau diese Requisite
  * 2. Quiz → Nahaufnahme der Quiz-Requisite
  * 3. Thesen/Gewichtung → Blick Richtung Pult/Leinwand
- * 4. Intro → Totale, bei Szenen mit verknüpftem Hotspot leicht dorthin geneigt
+ * 4. Intro → Blickpunkt der Szenen-Requisite (ohne Requisite: Totale/Leinwand)
  * 5. sonst (idle/done) → Totale
  */
 export function roomViewFor(
@@ -205,26 +197,13 @@ export function roomViewFor(
     const refProp = hotspots.find((h) => h.scene === state.sceneIndex)?.prop;
     const anchor = refProp ? spec.hotspots[refProp] : undefined;
     if (anchor) {
-      if (narrow) {
-        // Schmalformat: statt der seitlich beschnittenen Totale einen etwas weiteren
-        // Blick auf die Requisite der Szene (mit Raumkontext).
-        return hotspotView(anchor, 1.35, true);
-      }
-      const refView = hotspotView(anchor, 1.25, narrow);
-      // Leichter Bezug: Totale bleibt dominant, richtet sich aber sichtbar zur Requisite aus.
-      const targetT = 0.35;
-      const posT = 0.2;
-      return {
-        position: lerpVec(wide.position, refView.position, posT),
-        target: lerpVec(wide.target, refView.target, targetT),
-      };
+      // Automatische Führung: Jede Szene mit verknüpfter Requisite bekommt einen
+      // eigenen Kamera-Blickpunkt – die Kamera fährt sanft zur Requisite, die dann
+      // im oberen Bildbereich über dem Info-Panel steht.
+      return hotspotView(anchor, narrow ? 1.25 : 1.2, narrow);
     }
-    if (narrow) {
-      // Ohne Szenen-Requisite: ruhiger Blick auf eine repräsentative Requisite des Raums,
-      // statt einer leeren Wand (die volle Raumbreite passt nicht in den schmalen Streifen).
-      const quizAnchor = spec.hotspots[spec.quiz] ?? Object.values(spec.hotspots)[0];
-      if (quizAnchor) return hotspotView(quizAnchor, 1.55, true);
-    }
+    // Szenen ohne Requisite: Totale auf Raum/Leinwand.
+    if (narrow) return wide;
   }
 
   if (narrow && spec) {

@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { selectTheses } from '@wk/protocol';
@@ -10,7 +10,9 @@ import { IntroPlayer } from '../features/intro-player/IntroPlayer';
 import { QuizCard } from '../features/questions/QuizCard';
 import { ThesisCard } from '../features/questions/ThesisCard';
 import { TopicComplete } from '../features/room/TopicComplete';
-import { RoomHotspotBubble, RoomImmersion } from '../features/room/immersion/RoomImmersion';
+import { RoomHotspotBubble } from '../features/room/immersion/RoomImmersion';
+import { useRoomImmersionSync } from '../features/room/immersion/useRoomSync';
+import { roomHotspotAnchor } from '../features/world3d/rooms/viewpoints';
 import { getNextOpenFrom, getTourTopics } from '../features/hall/tour';
 import { topicGlyph } from '../features/hall/topicIcon';
 import { useStation, useWorld } from '../features/world3d/store';
@@ -33,12 +35,9 @@ export default function Room() {
   if (!current) return <RoomNotFound />;
   if (worldOn && !arrived) {
     // Route ist bereits gewechselt, Kamera fährt aber noch: Inhalt (inkl. Intro) erst
-    // rendern, wenn der Raum erreicht ist.
-    return (
-      <Page wide className="pb-16">
-        <div aria-hidden="true" />
-      </Page>
-    );
+    // rendern, wenn der Raum erreicht ist. Kein Seitenrahmen mit Kopf-/Fußzeile, damit
+    // während der Fahrt nur die 3D-Szene (mit Papier-Wipe) zu sehen ist.
+    return <div className="wk-overlay-root fixed inset-0" aria-hidden="true" />;
   }
   return <RoomContent key={current.id} topic={current} />;
 }
@@ -94,6 +93,42 @@ function RoomContent({ topic }: { topic: Topic }) {
         .filter((q): q is NonNullable<ReturnType<typeof getQuiz>> => !!q),
     [topic.quiz, getQuiz],
   );
+
+  // Meldet Phase/Szene/Thesenfortschritt an die 3D-Szene (unabhängig von 3D/2D).
+  const { sceneIndex } = useRoomImmersionSync({
+    topic,
+    phase,
+    quizIndex,
+    thesisIndex,
+  });
+
+  // Der globale Entwurfs-Hinweis (DraftBanner) liegt über der 3D-Bühne; seine Höhe
+  // als CSS-Variable bereitstellen, damit Kopfzeile/Panel darunter beginnen.
+  useEffect(() => {
+    const root = document.documentElement;
+    const measure = () => {
+      const banner = document.querySelector<HTMLElement>('#root > [role="note"]');
+      const h = banner ? banner.getBoundingClientRect().height : 0;
+      root.style.setProperty('--wk-room-banner-h', `${Math.max(0, Math.round(h))}px`);
+    };
+    measure();
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener('resize', measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', measure);
+      root.style.removeProperty('--wk-room-banner-h');
+    };
+  }, []);
+
+  // Szenen-Requisite für den kleinen Sprechblasen-Zipfel am Info-Panel.
+  const introSceneHotspot =
+    phase === 'intro' ? topic.hotspots.find((h) => h.scene === sceneIndex) : undefined;
+  // Die Kamera führt die Requisite in die Bildmitte über dem Panel → Zipfel mittig.
+  const bubbleTail = introSceneHotspot && roomHotspotAnchor(topic.id, introSceneHotspot.prop)
+    ? 'center'
+    : 'none';
+  const panelAnchor = phase === 'theses' || phase === 'done' ? 'center' : 'bottom';
 
   const orderedTopics = useMemo(() => getTourTopics(bundle, tourOrder), [bundle, tourOrder]);
 
@@ -193,9 +228,10 @@ function RoomContent({ topic }: { topic: Topic }) {
             )}
             <span
               aria-current={active ? 'step' : undefined}
+              title={step.label}
               className={cx(
                 'inline-flex items-center rounded-lg border-2 font-bold transition',
-                small ? 'gap-1 px-1 py-0.5 text-[0.6rem]' : 'gap-1 px-2 py-1 sm:gap-1.5 sm:px-3',
+                small ? 'gap-1 px-1.5 py-0.5 text-[0.62rem] sm:px-2' : 'gap-1 px-2 py-1 sm:gap-1.5 sm:px-3',
                 active
                   ? 'border-ink bg-pop-yellow text-ink shadow-[2px_2px_0_0_#1a140e]'
                   : passed
@@ -210,7 +246,7 @@ function RoomContent({ topic }: { topic: Topic }) {
                   {i + 1}
                 </span>
               )}
-              {step.label}
+              <span className={cx(small && 'sr-only md:not-sr-only md:inline')}>{step.label}</span>
             </span>
           </li>
         );
@@ -227,6 +263,7 @@ function RoomContent({ topic }: { topic: Topic }) {
             color={topic.color}
             autoplay
             compact={compact}
+            hotspots={topic.hotspots}
             onDone={handleIntroDone}
           />
         </motion.div>
@@ -366,55 +403,53 @@ function RoomContent({ topic }: { topic: Topic }) {
   /* ---------------------------------------------------------------- */
   if (worldOn) {
     return (
-      <div className="wk-overlay-root wk-room-shell fixed inset-0 overflow-hidden" style={style}>
-        <aside
+      <div
+        className="wk-overlay-root wk-room-shell fixed inset-0 overflow-hidden"
+        data-room-phase={phase}
+        style={style}
+      >
+        {/* Kompakte Kopfzeile oben: Zurück, Thema, Fortschritt */}
+        <header
           data-world-block
           aria-label={`Themenraum ${topic.title}`}
+          className="wk-room-top wk-poster-panel"
+        >
+          <TravelLink
+            to="/tour"
+            className="wk-room-back inline-flex shrink-0 items-center gap-1 rounded-lg border-2 border-ink bg-surface px-2 py-1 text-[0.62rem] font-bold uppercase tracking-[0.05em] text-ink shadow-[2px_2px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-[3px_3px_0_0_#1a140e]"
+          >
+            <span aria-hidden="true">←</span>
+            <span className="hidden sm:inline">Eingangshalle</span>
+            <span className="sm:hidden">Halle</span>
+          </TravelLink>
+          <span
+            aria-hidden="true"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-2 border-ink text-base shadow-[2px_2px_0_0_#1a140e]"
+            style={{ background: 'color-mix(in srgb, var(--topic) 28%, var(--color-surface))' }}
+          >
+            {topicGlyph(topic.icon)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-display text-base leading-none tracking-tight text-ink sm:text-xl">
+              {topic.title}
+            </h1>
+            <p className="mt-0.5 hidden truncate text-[0.64rem] font-bold leading-tight text-muted sm:block">
+              {topic.subtitle}
+              {thesisSet === 'core' ? ' · Express (Kernthesen)' : ''}
+            </p>
+          </div>
+          <div className="ml-auto shrink-0">{stepList(true)}</div>
+        </header>
+
+        {/* Hauptinfo zentriert (unten-mittig bzw. mittig), opakes Comic-Panel */}
+        <div
+          data-world-block
+          data-anchor={panelAnchor}
+          data-tail={bubbleTail === 'none' ? undefined : bubbleTail}
           className="wk-room-panel wk-poster-panel"
         >
-          <header className="wk-room-head">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <TravelLink
-                to="/tour"
-                className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-surface px-1.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.06em] text-ink shadow-[2px_2px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-[3px_3px_0_0_#1a140e]"
-              >
-                <span aria-hidden="true">←</span> Eingangshalle
-              </TravelLink>
-              <span className="hidden text-[0.6rem] font-bold uppercase tracking-[0.16em] text-muted xl:inline">
-                Rundgang · Themenraum
-              </span>
-              <div className="ml-auto">{stepList(true)}</div>
-            </div>
-            <div className="mt-1.5 flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border-2 border-ink text-lg shadow-[2px_2px_0_0_#1a140e]"
-                style={{ background: 'color-mix(in srgb, var(--topic) 28%, var(--color-surface))' }}
-              >
-                {topicGlyph(topic.icon)}
-              </span>
-              <div className="min-w-0">
-                <h1 className="font-display text-xl leading-none tracking-tight text-ink">
-                  {topic.title}
-                </h1>
-                <p className="mt-1 text-[0.7rem] font-bold leading-tight text-muted">
-                  {topic.subtitle}
-                  {thesisSet === 'core' ? ' · Express (Kernthesen)' : ''}
-                </p>
-              </div>
-            </div>
-          </header>
-          <div className="wk-room-scroll">
-            <RoomImmersion
-              topic={topic}
-              phase={phase}
-              quizIndex={quizIndex}
-              thesisIndex={thesisIndex}
-              variant="strip"
-            />
-            <div className="mt-3">{phaseContent}</div>
-          </div>
-        </aside>
+          <div className="wk-room-scroll">{phaseContent}</div>
+        </div>
         <RoomHotspotBubble topic={topic} floating />
       </div>
     );
@@ -467,14 +502,6 @@ function RoomContent({ topic }: { topic: Topic }) {
 
         {/* Phasen-Schritte */}
         {stepList(false)}
-
-        <RoomImmersion
-          topic={topic}
-          phase={phase}
-          quizIndex={quizIndex}
-          thesisIndex={thesisIndex}
-          variant="card"
-        />
 
         {phaseContent}
       </div>

@@ -4,7 +4,7 @@
  * - HotspotTarget: klickbare Requisite (Raycast) + schwebender Entdecken-Marker
  */
 import { createContext, useContext, useMemo, useRef, type ReactNode } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Hotspot } from '@wk/content-schema';
 import { useImmersion } from '../../room/immersion/store';
@@ -49,6 +49,8 @@ function HotspotMarker({
   const ringRef = useRef<THREE.Mesh>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const scaleRef = useRef(1);
+  const camera = useThree((s) => s.camera);
+  const worldPos = useMemo(() => new THREE.Vector3(), []);
 
   const materials = useMemo(
     () => ({
@@ -80,7 +82,11 @@ function HotspotMarker({
     if (g) {
       g.position.y = position[1] + Math.sin(t * 2.1 + position[0]) * 0.07;
       g.rotation.y = t * (active ? 2.4 : 1.1);
-      const targetScale = active ? 1.38 : discovered ? 0.86 : 1;
+      // In Nahaufnahmen (z. B. Kaffeetasse) den Marker nicht riesig wirken lassen:
+      // seine Weltgröße an den Kameraabstand koppeln.
+      g.getWorldPosition(worldPos);
+      const proximity = Math.min(1, Math.max(0.35, camera.position.distanceTo(worldPos) / 5.5));
+      const targetScale = (active ? 1.38 : discovered ? 0.86 : 1) * proximity;
       scaleRef.current = THREE.MathUtils.damp(scaleRef.current, targetScale, 8, dt);
       g.scale.setScalar(scaleRef.current);
     }
@@ -145,8 +151,14 @@ export function HotspotTarget({
   const { hotspots, color } = useContext(RoomHotspotContext);
   const hotspot = hotspots.find((h) => h.prop === propKey);
   const active = useImmersion((s) => s.activeHotspot === propKey);
+  const phase = useImmersion((s) => s.phase);
+  const sceneIndex = useImmersion((s) => s.sceneIndex);
   const discovered = useImmersion((s) => s.discovered.includes(propKey));
   const toggleHotspot = useImmersion((s) => s.toggleHotspot);
+  // Automatische Führung: In der Intro-Szene mit verknüpfter Requisite hebt sich
+  // der Marker hervor, ohne dass geklickt werden muss.
+  const guided = phase === 'intro' && hotspot?.scene === sceneIndex;
+  const highlighted = active || guided;
 
   if (!hotspot) {
     return (
@@ -174,7 +186,7 @@ export function HotspotTarget({
     >
       {children}
       {showMarker && (
-        <HotspotMarker position={marker} color={color} active={active} discovered={discovered} />
+        <HotspotMarker position={marker} color={color} active={highlighted} discovered={discovered} />
       )}
     </group>
   );

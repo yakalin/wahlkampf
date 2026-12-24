@@ -9,16 +9,12 @@
  * Sprechblase schwebt dann separat am Rand der 3D-Fläche (`RoomHotspotBubble`) und
  * verdeckt nicht den Hauptinhalt. Im 2D-Fallback bleibt die bisherige Karte erhalten.
  */
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { Topic } from '@wk/content-schema';
-import { selectTheses } from '@wk/protocol';
-import { useContent } from '../../../lib/content';
-import { useSolo } from '../../../lib/soloStore';
 import { cx } from '../../../ui';
 import { useWorld } from '../../world3d/store';
 import { SceneSnippet } from './SceneSnippet';
 import { useImmersion, type RoomPhase } from './store';
-import { useIntroSceneIndex } from './useIntroScene';
 
 /** Schwebende Comic-Sprechblase zu einem geöffneten Hotspot (3D-Ansicht). */
 export function RoomHotspotBubble({ topic, floating = false }: { topic: Topic; floating?: boolean }) {
@@ -83,54 +79,22 @@ export function RoomHotspotBubble({ topic, floating = false }: { topic: Topic; f
 export function RoomImmersion({
   topic,
   phase,
-  quizIndex,
-  thesisIndex,
+  sceneIndex,
+  answeredCount,
+  thesisTotal,
   variant = 'card',
 }: {
   topic: Topic;
   phase: RoomPhase;
-  quizIndex: number;
-  thesisIndex: number;
-  /** 'card' = bisherige Karte (2D-Fallback), 'strip' = kompakte Leiste in der Seitenspalte */
+  sceneIndex: number;
+  answeredCount: number;
+  thesisTotal: number;
+  /** 'card' = bisherige Karte (2D-Fallback), 'strip' = kompakte Leiste */
   variant?: 'card' | 'strip';
 }) {
-  const { bundle } = useContent();
-  const thesisSet = useSolo((s) => s.thesisSet);
-  const answers = useSolo((s) => s.answers);
   const worldOn = useWorld((s) => s.enabled);
   const [open, setOpen] = useState<boolean>(() =>
     typeof window === 'undefined' ? true : window.matchMedia('(min-width: 1024px)').matches,
-  );
-
-  const thesisIds = useMemo(
-    () => selectTheses(bundle, topic, thesisSet),
-    [bundle, topic, thesisSet],
-  );
-  const answeredCount = useMemo(
-    () => thesisIds.filter((id) => answers[id] !== undefined).length,
-    [thesisIds, answers],
-  );
-
-  const sceneIndex = useIntroSceneIndex(phase === 'intro', topic.intro.scenes);
-
-  const sync = useImmersion((s) => s.sync);
-  useEffect(() => {
-    sync({
-      topicId: topic.id,
-      phase,
-      sceneIndex,
-      quizIndex,
-      thesisIndex,
-      thesisTotal: thesisIds.length,
-      answeredCount,
-    });
-  }, [sync, topic.id, phase, sceneIndex, quizIndex, thesisIndex, thesisIds.length, answeredCount]);
-
-  useEffect(
-    () => () => {
-      useImmersion.getState().clear(topic.id);
-    },
-    [topic.id],
   );
 
   const activeHotspot = useImmersion((s) => s.activeHotspot);
@@ -139,7 +103,7 @@ export function RoomImmersion({
 
   const hotspots = topic.hotspots;
   const discoveredCount = hotspots.filter((h) => discovered.includes(h.prop)).length;
-  const total = thesisIds.length;
+  const total = thesisTotal;
 
   if (hotspots.length === 0 && total === 0) return null;
 

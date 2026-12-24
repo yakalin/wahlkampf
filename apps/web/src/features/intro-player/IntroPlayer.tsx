@@ -8,10 +8,12 @@ export interface IntroPlayerProps {
   scenes: Scene[];
   /** Themenfarbe als CSS-Farbe (z. B. #2f8f6b) */
   color: string;
-  /** Automatisches Weiterschalten (wird bei prefers-reduced-motion deaktiviert) */
+  /** Automatisches Weiterschalten (bei prefers-reduced-motion als Schnitt ohne Animation) */
   autoplay?: boolean;
-  /** Kompakte Darstellung für die Seitenspalte im 3D-Themenraum */
+  /** Kompakte Darstellung für das zentrale Panel im 3D-Themenraum */
   compact?: boolean;
+  /** Requisiten-Zuordnung der Szenen (nur Anzeige der Kapitelnamen) */
+  hotspots?: ReadonlyArray<{ prop: string; label: string; scene: number }>;
   onDone: () => void;
 }
 
@@ -314,6 +316,24 @@ function sceneLabel(scene: Scene): string {
   }
 }
 
+/** Kurzer Kapitelname für die Szenen-Chips (Requisite hat Vorrang). */
+function chapterLabel(scene: Scene, index: number, hotspots?: ReadonlyArray<{ label: string; scene: number }>): string {
+  const hotspot = hotspots?.find((h) => h.scene === index);
+  if (hotspot) return hotspot.label;
+  switch (scene.type) {
+    case 'title':
+      return 'Einstieg';
+    case 'text':
+      return scene.heading ?? 'Text';
+    case 'stat':
+      return 'Zahl';
+    case 'chart':
+      return 'Diagramm';
+    case 'positions':
+      return scene.heading ?? 'Positionen';
+  }
+}
+
 function transcriptText(scene: Scene): string {
   switch (scene.type) {
     case 'title':
@@ -343,17 +363,15 @@ export function IntroPlayer({
   color,
   autoplay = true,
   compact = false,
+  hotspots,
   onDone,
 }: IntroPlayerProps) {
   const reduced = useReducedMotion() ?? false;
   const count = scenes.length;
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(() => Boolean(autoplay) && !reduced);
-
-  // Falls prefers-reduced-motion erst nach dem ersten Render erkannt wird: Autoplay stoppen.
-  useEffect(() => {
-    if (reduced) setPlaying(false);
-  }, [reduced]);
+  // Automatische Führung auch bei reduzierter Bewegung: Die Szenen wechseln ohne
+  // Animation (Schnitt statt Fahrt); Pause/Zurück/Weiter/Überspringen bleiben.
+  const [playing, setPlaying] = useState(() => Boolean(autoplay));
 
   const progressMv = useMotionValue(0);
   const progressRef = useRef(0);
@@ -374,8 +392,8 @@ export function IntroPlayer({
     setIndex(0);
     progressRef.current = 0;
     progressMv.set(0);
-    setPlaying(Boolean(autoplay) && !reduced);
-  }, [scenes, autoplay, reduced, progressMv]);
+    setPlaying(Boolean(autoplay));
+  }, [scenes, autoplay, progressMv]);
 
   const finish = useCallback(() => {
     if (finishedRef.current) return;
@@ -395,9 +413,9 @@ export function IntroPlayer({
     lastTsRef.current = null;
   }, [index, progressMv]);
 
-  // Autoplay-Schleife: läuft nur, wenn playing && !reduced.
+  // Autoplay-Schleife: läuft, solange playing (Dauer je Szene aus dem Content).
   useEffect(() => {
-    if (!playing || reduced || count === 0) return;
+    if (!playing || count === 0) return;
     const scene = scenes[index];
     if (!scene) return;
     const durationMs = Math.max(200, scene.duration * 1000);
@@ -407,7 +425,7 @@ export function IntroPlayer({
       const last = lastTsRef.current;
       lastTsRef.current = ts;
       if (last !== null) {
-        const dt = Math.min(250, Math.max(0, ts - last));
+        const dt = Math.min(1000, Math.max(0, ts - last));
         progressRef.current = Math.min(1, progressRef.current + dt / durationMs);
         progressMv.set(progressRef.current);
       }
@@ -427,7 +445,7 @@ export function IntroPlayer({
       cancelAnimationFrame(raf);
       lastTsRef.current = null;
     };
-  }, [playing, reduced, index, count, scenes, finish, progressMv]);
+  }, [playing, index, count, scenes, finish, progressMv]);
 
   const goTo = useCallback(
     (i: number) => {
@@ -498,7 +516,7 @@ export function IntroPlayer({
       className={cx(
         'wk-intro relative flex flex-col overflow-hidden',
         compact
-          ? 'wk-intro-compact min-h-[420px] rounded-[1.35rem]'
+          ? 'wk-intro-compact rounded-[1.15rem]'
           : 'min-h-[500px] rounded-[1.75rem] sm:min-h-[560px]',
       )}
     >
@@ -508,33 +526,54 @@ export function IntroPlayer({
         <div className="wk-halftone absolute -bottom-20 -left-16 h-64 w-64 opacity-50" />
       </div>
 
-      <div className={cx('relative z-10 flex flex-1 flex-col', compact ? 'p-2.5' : 'p-3 sm:p-5')}>
-        {/* Fortschrittssegmente oben wie im Comic-Strip */}
-        <div className="flex items-center gap-1.5" role="group" aria-label="Szenenfortschritt">
-          {scenes.map((s, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => goTo(i)}
-              aria-label={`Szene ${i + 1} von ${count}: ${sceneLabel(s)}`}
-              aria-current={i === index ? 'step' : undefined}
-              className="group flex h-7 min-w-0 flex-1 cursor-pointer items-center rounded-full focus-visible:outline-offset-4"
-            >
-              <span className="block h-2.5 w-full overflow-hidden rounded-full border-2 border-ink bg-surface transition-colors group-hover:bg-surface-2">
-                {i < index ? (
-                  <span className="block h-full w-full rounded-full bg-pop-yellow" />
-                ) : i === index ? (
+      <div className={cx('relative z-10 flex flex-1 flex-col', compact ? 'p-2' : 'p-3 sm:p-5')}>
+        {/* Kapitel-/Szenenfortschritt: Szene anklicken = direkt dorthin springen */}
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Szenenfortschritt">
+          {scenes.map((s, i) => {
+            const current = i === index;
+            const done = i < index;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={`Szene ${i + 1} von ${count}: ${sceneLabel(s)}`}
+                aria-current={current ? 'step' : undefined}
+                data-scene-index={i}
+                className={cx(
+                  'group relative flex min-w-0 max-w-full items-center gap-1 overflow-hidden rounded-full border-2 border-ink px-2 py-1 text-[0.66rem] font-bold leading-none transition focus-visible:outline-offset-2',
+                  current
+                    ? 'bg-ink text-[#fff6e0] shadow-[2px_2px_0_0_var(--color-accent)]'
+                    : done
+                      ? 'bg-pop-yellow text-[#1a140e] hover:bg-[#ffe27a]'
+                      : 'bg-surface/90 text-muted hover:bg-surface-2 hover:text-ink',
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cx(
+                    'inline-grid h-4 w-4 shrink-0 place-items-center rounded-full border border-ink/40 font-display text-[0.62rem]',
+                    current && 'border-[#fff6e05c] text-[#fff6e0]',
+                  )}
+                >
+                  {done ? '✓' : i + 1}
+                </span>
+                <span className="max-w-[7.25rem] truncate sm:max-w-[9.5rem]">
+                  {chapterLabel(s, i, hotspots)}
+                </span>
+                {current && (
                   <motion.span
-                    className="block h-full w-full origin-left rounded-full"
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[3px] origin-left"
                     style={{ scaleX: progressMv, background: 'var(--topic)' }}
                   />
-                ) : null}
-              </span>
-            </button>
-          ))}
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className={cx('flex flex-wrap items-center justify-between gap-2 text-xs', compact ? 'mt-1.5' : 'mt-1.5')}>
           <span aria-live="polite" className="font-bold uppercase tracking-[0.14em] text-muted">
             Szene {index + 1} von {count}
           </span>
@@ -554,7 +593,7 @@ export function IntroPlayer({
               <div
                 className={cx(
                   'wk-comic-panel flex flex-col justify-center rounded-xl',
-                  compact ? 'min-h-[180px] p-3' : 'min-h-[230px] p-4 sm:min-h-[270px] sm:p-6',
+                  compact ? 'min-h-[130px] p-3' : 'min-h-[230px] p-4 sm:min-h-[270px] sm:p-6',
                 )}
               >
                 <SceneBody scene={scene} reduced={reduced} compact={compact} />
@@ -564,7 +603,7 @@ export function IntroPlayer({
         </div>
 
         {/* Erzählbox + Transkript + Steuerung */}
-        <div className={compact ? 'space-y-2' : 'space-y-2.5'}>
+        <div className={compact ? 'space-y-1.5' : 'space-y-2.5'}>
           <div
             aria-live="polite"
             aria-atomic="true"

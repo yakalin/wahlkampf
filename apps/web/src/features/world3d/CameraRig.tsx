@@ -3,10 +3,11 @@
  *
  * - Keine freie Steuerung: die Kamera fährt zwischen festen Station-Presets.
  * - Beim Stationswechsel: physisch sinnvolle Route durch Türen/Gänge,
- *   Bogenlängen-Parametrisierung (getPointAt) mit sanftem easeInOutCubic,
- *   konstante Geschwindigkeit entlang der Kurve, separate Blickrichtungs-Glättung
- *   (Quaternion-Slerp), kurze Vordreh-Phase zur Tür beim Verlassen von Räumen,
- *   dynamischer FOV-Kick beim Passieren von Türen.
+ *   Bogenlängen-Parametrisierung (getPointAt) mit lokalem Geschwindigkeitsprofil
+ *   (langsamer in der Halle, in Kurven und bei Blickrichtungswechseln),
+ *   sanfter Blickführung (vorausschauend entlang der Kurve, beim Verlassen von
+ *   Räumen rückwärts-pull-out mit weichem Zielübergang) und harter Begrenzung der
+ *   Drehgeschwindigkeit (≤ 70°/s), dynamischer FOV-Kick beim Passieren von Türen.
  * - Unterbrechbar: neues Ziel während der Fahrt → neue Kurve ab aktueller Position.
  * - Im Stand: leichtes Idle-Schweben + subtiler Maus-Parallax (nur Desktop/Feinzeiger).
  */
@@ -21,7 +22,8 @@ import { useImmersion } from '../room/immersion/store';
 import {
   buildTravelPath,
   getDoorSlot,
-  pathLength,
+  HALL_CENTER,
+  HALL_DOOR_RADIUS,
   roomLocalToWorld,
   stationKey,
   stationPreset,
@@ -37,6 +39,14 @@ import { notifyCameraArrived, notifyCameraPlayable, pulseDoorFlash } from './tra
 const BASE_FOV = 56;
 const MAX_FOV_KICK = 9;
 
+/* Kamerafahrt: Geschwindigkeit & Blickdrehung (Runde 7) */
+const TRAVEL_SAMPLES = 80;
+const TRAVEL_MAX_SPEED = 17; // Korridor/gerade Strecke (Einheiten/s)
+const TRAVEL_HALL_SPEED = 10; // in der Eingangshalle bewusst langsam
+const MAX_YAW_RATE = (70 * Math.PI) / 180; // harte Obergrenze der Blickdrehung (rad/s)
+const PLAN_YAW_RATE = MAX_YAW_RATE * 0.85; // Planungsreserve für das Geschwindigkeitsprofil
+const PLAN_TANGENT_RATE = 1.8; // rad/s, ab der eine Kurve die Fahrt verlangsamt
+
 /** Ruhe-FOV je Station: die Sitze-Ansicht braucht ein weites Objektiv (abhängig vom Seitenverhältnis). */
 function restFovFor(station: Station, aspect: number): number {
   if (station.kind === 'plenary' && station.view === 'seats') return plenarySeatsFov(aspect);
@@ -51,7 +61,6 @@ interface Travel {
   curve: THREE.CatmullRomCurve3;
   length: number;
   duration: number;
-  turnDuration: number;
   /** Zeitpunkt der Fertigstellung der Zielszene; null = Kamera wartet noch am Startpunkt. */
   startedAt: number | null;
   /** Zeitpunkt der Fahrtvorbereitung (Sicherheitsnetz, falls die Szene nie fertig meldet). */
@@ -63,16 +72,140 @@ interface Travel {
   endPos: THREE.Vector3;
   startTarget: THREE.Vector3;
   endTarget: THREE.Vector3;
+  startQuat: THREE.Quaternion;
+  endQuat: THREE.Quaternion;
   startFov: number;
   endFov: number;
   targetStation: Station;
   targetKey: string;
   gates: TravelGate[];
+  /** kumulierte Sollzeit je Kurven-Sample (Arc-Length-Parameter u = i / N) */
+  timeTable: Float32Array;
+  /** Soll-Blickrichtung je Kurven-Sample */
+  quatTable: THREE.Quaternion[];
   lastE: number;
+  /** Wanduhr-Zeit des letzten Fahrt-Frames (für die Drehgeschwindigkeits-Grenze) */
+  lastFrameAt: number;
 }
 
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+/**
+ * Plant die Kamerafahrt entlang der Kurve (u = Bogenlängenanteil 0..1):
+ * - Blickführung: vorausschauend entlang der Kurve (mit weichem Übergang zum Endziel);
+ *   zeigt die Kurve am Start fast in die Gegenrichtung (Raum verlassen), wird die Kamera
+ *   rückwärts herausgezogen und das Blickziel weich vom alten zum neuen Ziel geführt –
+ *   so entsteht kein 180°-Schwenk in der Halle.
+ * - Geschwindigkeitsprofil: in der Halle, in Kurven und dort, wo sich die Blickrichtung
+ *   dreht, langsamer; sanfte Beschleunigung am Start und Abbremsen am Ziel.
+ */
+function planTravel(params: {
+  curve: THREE.CatmullRomCurve3;
+  length: number;
+  startPos: THREE.Vector3;
+  startTarget: THREE.Vector3;
+  startQuat: THREE.Quaternion;
+  endPos: THREE.Vector3;
+  endTarget: THREE.Vector3;
+  endQuat: THREE.Quaternion;
+}): { duration: number; timeTable: Float32Array; quatTable: THREE.Quaternion[] } {
+  const { curve, length, startPos, startTarget, startQuat, endPos, endTarget, endQuat } = params;
+  const N = TRAVEL_SAMPLES;
+  const ds = Math.max(0.001, length / N);
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const mat = new THREE.Matrix4();
+  const pos = new THREE.Vector3();
+  const look = new THREE.Vector3();
+  const targetPoint = new THREE.Vector3();
+  const tangent = new THREE.Vector3();
+
+  // Startet die Kurve gegenüber der aktuellen Blickrichtung? → rückwärts herausziehen.
+  const aheadStartU = Math.min(1, 4 / Math.max(1, length));
+  curve.getPointAt(aheadStartU, look);
+  const pathDir = look.clone().sub(startPos).normalize();
+  const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(startQuat);
+  const startAngle = Math.acos(Math.max(-1, Math.min(1, forward.dot(pathDir))));
+  const pullOut = startAngle > Math.PI * 0.55;
+
+  const positions: THREE.Vector3[] = [];
+  const tangents: THREE.Vector3[] = [];
+  const quatTable: THREE.Quaternion[] = [];
+
+  const aheadDist = Math.min(5.5, length * 0.25);
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    curve.getPointAt(u, pos);
+    curve.getTangentAt(u, tangent);
+    positions.push(pos.clone());
+    tangents.push(tangent.clone().normalize());
+
+    if (i === 0) {
+      quatTable.push(startQuat.clone());
+      continue;
+    }
+    if (i === N) {
+      quatTable.push(endQuat.clone());
+      continue;
+    }
+
+    let q: THREE.Quaternion;
+    if (pullOut) {
+      const s = smoothstep(0.03, 0.94, u);
+      targetPoint.copy(startTarget).lerp(endTarget, s);
+      mat.lookAt(positions[i]!, targetPoint, worldUp);
+      q = new THREE.Quaternion().setFromRotationMatrix(mat);
+    } else {
+      const aheadU = Math.min(1, u + aheadDist / Math.max(1, length));
+      curve.getPointAt(aheadU, look);
+      const endBlend = smoothstep(0.68, 0.96, u);
+      look.lerp(endTarget, endBlend);
+      mat.lookAt(positions[i]!, look, worldUp);
+      q = new THREE.Quaternion().setFromRotationMatrix(mat);
+      // Anfangsrichtung weich in die Kurvenblickrichtung überführen.
+      const inBlend = smoothstep(0, 0.12, u);
+      if (inBlend < 1) q = startQuat.clone().slerp(q, inBlend);
+    }
+    quatTable.push(q);
+  }
+  // Exakte Start-/Endwerte.
+  quatTable[0] = startQuat.clone();
+  mat.lookAt(endPos, endTarget, worldUp);
+  quatTable[N] = endQuat.clone();
+
+  // Lokale Geschwindigkeitsgrenzen je Sample.
+  const speeds = new Float32Array(N + 1);
+  const rampU = Math.min(0.22, 3.5 / Math.max(1, length));
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const p = positions[i]!;
+    const dx = p.x - HALL_CENTER[0];
+    const dz = p.z - HALL_CENTER[2];
+    const inHall = Math.hypot(dx, dz) < HALL_DOOR_RADIUS + 2.5;
+    let v = inHall ? TRAVEL_HALL_SPEED : TRAVEL_MAX_SPEED;
+
+    if (i > 0) {
+      const dTheta = quatTable[i - 1]!.angleTo(quatTable[i]!);
+      if (dTheta > 1e-5) v = Math.min(v, (ds * PLAN_YAW_RATE) / dTheta);
+      const dTan = tangents[i - 1]!.angleTo(tangents[i]!);
+      if (dTan > 1e-5) v = Math.min(v, (ds * PLAN_TANGENT_RATE) / dTan);
+    }
+    // Sanftes Anfahren/Abbremsen an den Enden.
+    const ramp = 0.22 + 0.78 * Math.min(smoothstep(0, rampU, u), smoothstep(0, rampU, 1 - u));
+    speeds[i] = Math.max(1.5, v * ramp);
+  }
+
+  const timeTable = new Float32Array(N + 1);
+  timeTable[0] = 0;
+  for (let i = 1; i <= N; i++) {
+    const vAvg = Math.max(1, (speeds[i - 1]! + speeds[i]!) / 2);
+    timeTable[i] = timeTable[i - 1]! + ds / vAvg;
+  }
+  let duration = timeTable[N]!;
+  if (duration < 1.25) {
+    // Sehr kurze Fahrten (z. B. Ansichtswechsel im Plenarsaal) nicht abrupt.
+    const scale = 1.25 / Math.max(0.001, duration);
+    for (let i = 1; i <= N; i++) timeTable[i] = timeTable[i]! * scale;
+    duration = 1.25;
+  }
+  return { duration, timeTable, quatTable };
 }
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -113,14 +246,22 @@ function detectGateUs(curve: THREE.CatmullRomCurve3, gates: Vec3[]): TravelGate[
   return found;
 }
 
-/** Rechteck der Raum-Seitenspalte bzw. des unteren Sheets (für die Bildkomposition). */
-function readRoomPanelRect(): { left: number; top: number; width: number; height: number } | null {
+/** Rechteck des zentralen Raumpanels + Unterkante der Kopfzeile (für die Bildkomposition). */
+function readRoomPanelRect(): {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  headerBottom: number;
+} | null {
   if (typeof document === 'undefined') return null;
   const el = document.querySelector<HTMLElement>('.wk-room-panel');
   if (!el) return null;
   const rect = el.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
-  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+  const header = document.querySelector<HTMLElement>('.wk-room-top');
+  const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height, headerBottom };
 }
 
 export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
@@ -152,6 +293,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
 
   const pointerRef = useRef({ x: 0, y: 0 });
   const smoothRef = useRef({ x: 0, y: 0 });
+  const lastWallFrameRef = useRef(0);
 
   // Phasenkamera im Themenraum: gedämpfte Fahrt zwischen lokalen Blickpunkten,
   // erst nach der Ankunftsfahrt aktiv (während Travel/Ankunft bleibt die Schiene).
@@ -179,8 +321,8 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       lookObj: new THREE.Object3D(),
       mat: new THREE.Matrix4(),
       quat: new THREE.Quaternion(),
+      quat2: new THREE.Quaternion(),
       dir: new THREE.Vector3(),
-      camDir: new THREE.Vector3(),
       framedTarget: new THREE.Vector3(),
       viewDir: new THREE.Vector3(),
       viewRight: new THREE.Vector3(),
@@ -222,7 +364,6 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
     return {
       pose,
       fov: pose.fov + portraitBoost,
-      hotspotOpen: Boolean(activeHotspot),
     };
   };
 
@@ -316,18 +457,23 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
 
     const curve = new THREE.CatmullRomCurve3(vectors, false, 'centripetal', 0.5);
     const length = Math.max(0.01, curve.getLength());
-    const nominal = Math.max(1.2, Math.min(3.4, 1.05 + length * 0.058));
 
-    // Vordreh-Phase, wenn die Kamera zunächst deutlich in eine andere Richtung schaut
-    // (z. B. beim Verlassen eines Raums: erst zur Tür drehen, dann fahren).
-    camera.getWorldDirection(tmp.camDir);
-    const aheadU = Math.min(1, 5 / Math.max(1, length));
-    curve.getPointAt(aheadU, tmp.look);
-    tmp.dir.copy(tmp.look).sub(camera.position).normalize();
-    const angle = Math.acos(Math.max(-1, Math.min(1, tmp.camDir.dot(tmp.dir))));
-    const turnDuration =
-      angle > 0.32 ? Math.min(0.62, nominal * 0.42, (angle / Math.PI) * 0.75) : 0;
-    const duration = Math.max(nominal, turnDuration + 0.8);
+    // Start-/Endblickrichtung und geplante Fahrt (Geschwindigkeitsprofil + Blickführung).
+    const startQuat = camera.quaternion.clone();
+    const endQuat = new THREE.Quaternion();
+    const lookMat = new THREE.Matrix4();
+    lookMat.lookAt(endPos, endTarget, tmp.worldUp);
+    endQuat.setFromRotationMatrix(lookMat);
+    const plan = planTravel({
+      curve,
+      length,
+      startPos: camera.position.clone(),
+      startTarget: currentTarget.current.clone(),
+      startQuat,
+      endPos,
+      endTarget,
+      endQuat,
+    });
 
     // Türen öffnen (vorherige offene Türen für Durchfahrten behalten)
     const newDoors = travelDoorIds(from, station, ids);
@@ -341,8 +487,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
     travelRef.current = {
       curve,
       length,
-      duration,
-      turnDuration,
+      duration: plan.duration,
       startedAt: null,
       createdAt: now,
       warmedUp: false,
@@ -351,12 +496,17 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       endPos,
       startTarget: currentTarget.current.clone(),
       endTarget,
+      startQuat,
+      endQuat,
       startFov: camera.fov,
       endFov: restFovFor(station, camera.aspect),
       targetStation: station,
       targetKey: key,
       gates,
+      timeTable: plan.timeTable,
+      quatTable: plan.quatTable,
       lastE: 0,
+      lastFrameAt: now,
     };
     setTravelling(true);
     invalidate();
@@ -382,9 +532,15 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(0.06, Math.max(0.001, rawDelta));
-    // Für die Kamerafahrt zählt echte Wanduhr-Zeit (auch bei niedriger Bildrate), damit sie
-    // nicht auf langsamen/softwaregerenderten Geräten in die Länge gezogen wird.
-    const travelDelta = Math.min(1, Math.max(0.001, rawDelta));
+    // Kamerafahrt und Phasen-Führung laufen nach Wanduhr-Zeit (auch bei niedriger Bildrate),
+    // damit sie auf langsamen/softwaregerenderten Geräten nicht in die Länge gezogen werden.
+    const wallNow = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const wallDelta =
+      lastWallFrameRef.current > 0
+        ? (wallNow - lastWallFrameRef.current) / 1000
+        : rawDelta;
+    lastWallFrameRef.current = wallNow;
+    const camDelta = Math.min(0.5, Math.max(0.001, wallDelta));
     const t = state.clock.elapsedTime;
     const reduced = prefersReducedMotion();
 
@@ -413,59 +569,86 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
           return;
         }
         travel.startedAt = now;
+        travel.lastFrameAt = now;
         notifyCameraPlayable();
       }
       travel.elapsed = Math.max(0, (now - travel.startedAt) / 1000);
-      const moveElapsed = Math.max(0, travel.elapsed - travel.turnDuration);
-      const moveDuration = Math.max(0.05, travel.duration - travel.turnDuration);
-      const moveRaw = Math.min(1, moveElapsed / moveDuration);
-      const e = easeInOutCubic(moveRaw);
+      // Echte Wanduhr-Zeit zwischen zwei Frames (unabhängig von R3F-Clock-Deltas).
+      const rotDt = Math.min(1, Math.max(0.001, (now - travel.lastFrameAt) / 1000));
+      travel.lastFrameAt = now;
+
+      // Fortschritt aus dem geplanten Zeitprofil (u = Bogenlängenanteil) und
+      // interpolierte Soll-Blickrichtung.
+      let u: number;
+      if (travel.elapsed >= travel.duration) {
+        u = 1;
+        tmp.quat.copy(travel.endQuat);
+      } else {
+        const tt = travel.timeTable;
+        let lo = 0;
+        let hi = tt.length - 1;
+        while (lo + 1 < hi) {
+          const mid = (lo + hi) >> 1;
+          if ((tt[mid] ?? 0) <= travel.elapsed) lo = mid;
+          else hi = mid;
+        }
+        const t0 = tt[lo] ?? 0;
+        const t1 = tt[hi] ?? t0;
+        const f = t1 > t0 ? Math.max(0, Math.min(1, (travel.elapsed - t0) / (t1 - t0))) : 1;
+        const lastIdx = tt.length - 1;
+        u = (lo + f) / lastIdx;
+        tmp.quat.copy(travel.quatTable[lo] ?? travel.startQuat).slerp(
+          travel.quatTable[hi] ?? travel.endQuat,
+          f,
+        );
+      }
 
       // Position entlang der Bogenlänge (keine Ruckler an Wegpunkten).
-      travel.curve.getPointAt(e, tmp.pos);
-
-      // Blickziel: vorausschauend entlang der Kurve, gegen Ende weich zum Endziel.
-      const aheadU = Math.min(1, e + 5.5 / Math.max(1, travel.length));
-      travel.curve.getPointAt(aheadU, tmp.look);
-      const endBlend = smoothstep(0.66, 0.95, e);
-      tmp.look.lerp(travel.endTarget, endBlend);
-
-      // Separate Blickrichtungs-Glättung per Quaternion-Slerp.
-      tmp.mat.lookAt(tmp.pos, tmp.look, tmp.worldUp);
-      tmp.quat.setFromRotationMatrix(tmp.mat);
-      const inTurn = travel.turnDuration > 0 && travel.elapsed < travel.turnDuration;
-      const rate = inTurn ? 6.0 : 3.0 + 3.5 * smoothstep(0.78, 1, moveRaw);
-      const alpha = 1 - Math.exp(-travelDelta * rate);
-      camera.quaternion.slerp(tmp.quat, alpha);
+      travel.curve.getPointAt(u, tmp.pos);
       camera.position.copy(tmp.pos);
+
+      // Blickdrehung mit harter Winkelgeschwindigkeits-Grenze (≤ 70°/s).
+      const angleDiff = camera.quaternion.angleTo(tmp.quat);
+      if (angleDiff > 1e-4) {
+        const maxStep = MAX_YAW_RATE * rotDt;
+        if (angleDiff <= maxStep) {
+          camera.quaternion.copy(tmp.quat);
+        } else {
+          tmp.quat2.copy(camera.quaternion).slerp(tmp.quat, maxStep / angleDiff);
+          camera.quaternion.copy(tmp.quat2);
+        }
+      }
 
       // Dynamischer FOV-Kick beim Passieren von Türen + kurzer Lichtblitz.
       let kick = 0;
       for (const gate of travel.gates) {
-        const d = (e - gate.u) / 0.075;
+        const d = (u - gate.u) / 0.075;
         if (Math.abs(d) < 3) kick += MAX_FOV_KICK * Math.exp(-d * d);
-        if (travel.lastE < gate.u && e >= gate.u && e > 0.001) {
+        if (travel.lastE < gate.u && u >= gate.u && u > 0.001) {
           pulseDoorFlash();
         }
       }
-      travel.lastE = Math.max(travel.lastE, e);
+      travel.lastE = Math.max(travel.lastE, u);
       const fov =
         travel.startFov +
-        (travel.endFov - travel.startFov) * smoothstep(0.08, 0.88, e) +
+        (travel.endFov - travel.startFov) * smoothstep(0.08, 0.88, u) +
         Math.min(MAX_FOV_KICK * 1.4, kick);
       if (Math.abs(camera.fov - fov) > 0.01) {
         camera.fov = fov;
         camera.updateProjectionMatrix();
       }
 
-      currentTarget.current.copy(tmp.look);
+      camera.getWorldDirection(tmp.dir);
+      currentTarget.current.copy(camera.position).addScaledVector(tmp.dir, 10);
 
-      if (moveRaw >= 1) {
+      const atEnd =
+        travel.elapsed >= travel.duration && camera.quaternion.angleTo(travel.endQuat) < 0.012;
+      if (atEnd) {
         travelRef.current = null;
         camera.position.copy(travel.endPos);
         camera.fov = restFovFor(travel.targetStation, camera.aspect);
         camera.updateProjectionMatrix();
-        camera.lookAt(travel.endTarget);
+        camera.quaternion.copy(travel.endQuat);
         camera.updateMatrixWorld();
         basePos.current.copy(travel.endPos);
         baseTarget.current.copy(travel.endTarget);
@@ -477,13 +660,13 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       return;
     }
 
-    // Themenraum: Phasenkamera (nach Ankunft, nicht bei prefers-reduced-motion).
-    // Sie liest Phase/Szene/Hotspot aus dem Immersions-Store und dampft zu den
+    // Themenraum: Phasenkamera (nach Ankunft; bei reduzierter Bewegung als Schnitt).
+    // Sie liest Phase/Szene/Hotspot aus dem Immersions-Store und fährt gedämpft zu den
     // lokalen Blickpunkten; die Ankunftsfahrt oben bleibt davon unberührt.
     const currentStation = stationRef.current;
     let roomPhaseFov: number | null = null;
-    if (currentStation.kind === 'room' && !reduced) {
-      const { pose, fov, hotspotOpen } = getRoomPose(currentStation.topicId, camera.aspect);
+    if (currentStation.kind === 'room') {
+      const { pose, fov } = getRoomPose(currentStation.topicId, camera.aspect);
       const cam = phaseCamRef.current;
       if (!cam.active) {
         cam.active = true;
@@ -492,8 +675,8 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
         cam.fov = camera.fov;
       }
 
-      // Bildkomposition: Requisite nicht hinter der Seitenspalte (Desktop) bzw.
-      // dem unteren Sheet (Mobil) verstecken.
+      // Bildkomposition: Hauptinfo liegt zentriert unten bzw. mittig; die relevante
+      // Requisite/Leinwand rückt in den freien Streifen zwischen Kopfzeile und Panel.
       tmp.framedTarget.copy(pose.target);
       const W = typeof window !== 'undefined' ? window.innerWidth : 0;
       const H = typeof window !== 'undefined' ? window.innerHeight : 0;
@@ -506,39 +689,41 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
           tmp.viewRight.crossVectors(tmp.viewDir, tmp.worldUp).normalize();
           tmp.viewUp.crossVectors(tmp.viewRight, tmp.viewDir).normalize();
           const tanHalf = Math.tan((fov * Math.PI) / 360);
-          if (rect.left > W * 0.35 && rect.left < W * 0.95) {
-            // Seitenspalte rechts: Blickziel nach rechts versetzen → Requisite rückt
-            // in die sichtbare linke Bildfläche.
-            const shift = (W - rect.left) / W;
-            tmp.framedTarget.addScaledVector(
-              tmp.viewRight,
-              dist * tanHalf * camera.aspect * shift,
-            );
-          } else if (rect.top > H * 0.12 && rect.top < H * 0.85 && rect.width > W * 0.6) {
-            // Unteres Sheet (Mobil): Blickziel nach unten → Requisite rückt in den
-            // sichtbaren oberen Streifen. Ist die Sprechblase offen (unteres Ende des
-            // Streifens), rückt die Requisite noch etwas höher, damit beides sichtbar bleibt.
-            const centerFactor = hotspotOpen ? 0.34 : 0.5;
-            const shift = (H - 2 * centerFactor * rect.top) / H;
-            tmp.framedTarget.addScaledVector(tmp.viewUp, -dist * tanHalf * shift);
+          const freeTop = Math.max(0, rect.headerBottom + 6);
+          const freeBottom = rect.top - 6;
+          const yPx =
+            freeBottom - freeTop >= 34 ? (freeTop + freeBottom) / 2 : Math.max(28, rect.top * 0.45);
+          const ndcY = 1 - (2 * yPx) / H;
+          if (Math.abs(ndcY) > 0.01) {
+            tmp.framedTarget.addScaledVector(tmp.viewUp, -dist * tanHalf * ndcY);
           }
         }
       }
 
-      const k = 1 - Math.exp(-delta * 2.6);
-      cam.pos.lerp(pose.position, k);
-      cam.target.lerp(tmp.framedTarget, k);
-      cam.fov += (fov - cam.fov) * k;
-      basePos.current.copy(cam.pos);
-      baseTarget.current.copy(cam.target);
-      roomPhaseFov = cam.fov;
-      if (
-        cam.pos.distanceToSquared(pose.position) > 1e-5 ||
-        cam.target.distanceToSquared(tmp.framedTarget) > 1e-5 ||
-        Math.abs(cam.fov - fov) > 0.01
-      ) {
-        // Während der gedämpften Fahrt flüssig weiterrendern (frameloop = demand).
-        invalidate();
+      if (reduced) {
+        // Reduzierte Bewegung: Schnitt statt gedämpfter Fahrt.
+        cam.pos.copy(pose.position);
+        cam.target.copy(tmp.framedTarget);
+        cam.fov = fov;
+        basePos.current.copy(cam.pos);
+        baseTarget.current.copy(cam.target);
+        roomPhaseFov = cam.fov;
+      } else {
+        const k = 1 - Math.exp(-camDelta * 2.3);
+        cam.pos.lerp(pose.position, k);
+        cam.target.lerp(tmp.framedTarget, k);
+        cam.fov += (fov - cam.fov) * k;
+        basePos.current.copy(cam.pos);
+        baseTarget.current.copy(cam.target);
+        roomPhaseFov = cam.fov;
+        if (
+          cam.pos.distanceToSquared(pose.position) > 1e-5 ||
+          cam.target.distanceToSquared(tmp.framedTarget) > 1e-5 ||
+          Math.abs(cam.fov - fov) > 0.01
+        ) {
+          // Während der gedämpften Fahrt flüssig weiterrendern (frameloop = demand).
+          invalidate();
+        }
       }
     } else if (phaseCamRef.current.active) {
       phaseCamRef.current.active = false;
