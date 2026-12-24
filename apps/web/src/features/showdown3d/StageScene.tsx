@@ -27,8 +27,12 @@ import {
   standingColliderDims,
 } from './rig';
 import {
+  KO_CAMERA_SAFE_RADIUS,
   VICTORY_ORBIT_SPEED,
   VICTORY_ORBIT_START,
+  koCameraDistance,
+  koCameraFovDeg,
+  koCameraHeight,
   type FighterRuntime,
   type ShowdownWorld,
 } from './stage';
@@ -103,10 +107,20 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
   const koAngleRef = useRef(0);
   const koActiveRef = useRef(false);
 
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as unknown as { __wkShowdownCamera?: THREE.PerspectiveCamera };
+    w.__wkShowdownCamera = camera;
+    return () => {
+      if (w.__wkShowdownCamera === camera) delete w.__wkShowdownCamera;
+    };
+  }, [camera]);
+
   useFrame((state, delta) => {
     const t = world.time;
     const v = world.victory;
     const aspect = state.size.width / Math.max(1, state.size.height);
+    world.viewAspect = aspect;
     // Hochformat (Handy): Kamera weiter zurück, damit die Action im Bild bleibt.
     const portrait = aspect < 1 ? Math.min(2.15, 1 / Math.max(0.42, aspect)) : 1;
     let snap = false;
@@ -135,8 +149,39 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
       const wideZ = 10.15 + Math.sin(t * 0.15) * 0.32;
       const shot = cam.shotKind;
       const isKo = shot === 'ko';
+      if (isKo) {
+        // K.O.-Kamera: weiter, leicht erhöht, seitlich zur Angriffsachse.
+        // Fokus = Mitte aus Angreifer, Opfer und vorausberechneter Landezone;
+        // Winkel/Abstand kommen aus der K.O.-Regie in stage.ts.
+        const dx = Math.sin(cam.koAzimuth);
+        const dz = Math.cos(cam.koAzimuth);
+        const D = koCameraDistance(aspect);
+        const H = koCameraHeight(aspect);
+        let cx = f.x + dx * D;
+        let cz = f.z + dz * D;
+        const rr = Math.hypot(cx, cz);
+        if (rr > KO_CAMERA_SAFE_RADIUS && rr > 1e-4) {
+          const k = KO_CAMERA_SAFE_RADIUS / rr;
+          cx *= k;
+          cz *= k;
+        }
+        desiredPos.current.set(cx, H, cz);
+        // Blick leicht über das Ziel: Figuren sitzen etwas tiefer im Bild,
+        // damit obere HUD-/Banner-Einblendungen die Aktion nicht verdecken.
+        const rightX = dz;
+        const rightZ = -dx;
+        desiredLook.current.set(
+          f.x - rightX * 0.14,
+          cam.targetY + 0.18,
+          f.z - rightZ * 0.14,
+        );
+        if (cam.cutToken !== lastCutToken.current) {
+          lastCutToken.current = cam.cutToken;
+          snap = true;
+        }
+      } else {
       const isKd = shot === 'knockdown';
-      const koOrbit = isKo || isKd;
+      const koOrbit = isKd;
       const low = cam.lowAngle;
       const followRt = cam.followId ? world.fighters.get(cam.followId) : undefined;
       const followPelvis = koOrbit && followRt?.ragdoll ? followRt.ragdollPelvis : null;
@@ -149,7 +194,7 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
       let closeZ: number;
       let closeY: number;
       if (koOrbit) {
-        // K.O./Knockdown: Echtzeit-Orbit INNERHALB des Rings (keine Seile vor
+        // Knockdown: Echtzeit-Orbit INNERHALB des Rings (keine Seile vor
         // der Linse), mit Mindestabstand zum Ziel und freier Sichtlinie.
         const minDist = 2.35;
         const baseAng = cam.side * 0.55 + cam.orbitAngle;
@@ -218,7 +263,7 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
         koActiveRef.current = true;
         closeX = Math.sin(theta) * camRadius;
         closeZ = Math.cos(theta) * camRadius;
-        closeY = isKo ? 1.95 : 2.05;
+        closeY = 2.05;
         for (const b of blockers) {
           const d = Math.hypot(b.x - closeX, b.z - closeZ);
           if (d < b.r + 0.75) closeY = Math.max(closeY, b.topY + 0.22);
@@ -247,7 +292,7 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
         lookCloseZ * wMix,
       );
       // Weitwinkel-/Aktionskamera knapp außerhalb der Seile halten (nicht
-      // beim K.O.-Orbit, der bewusst im Ring bleibt).
+      // beim Knockdown-Orbit, der bewusst im Ring bleibt).
       const rad = Math.hypot(desiredPos.current.x, desiredPos.current.z);
       if (!koOrbit && rad < 5.0 && rad > 1e-4) {
         const k = 5.0 / rad;
@@ -258,6 +303,7 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
         lastCutToken.current = cam.cutToken;
         snap = true;
       }
+      }
     }
 
     if (snap) {
@@ -265,7 +311,7 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
       lookRef.current.copy(desiredLook.current);
     } else {
       const shot = world.camera.shotKind;
-      const shotKick = !v && shot === 'ko' ? 4.6 : !v && shot === 'knockdown' ? 5.6 : 3.3;
+      const shotKick = !v && shot === 'ko' ? 4.2 : !v && shot === 'knockdown' ? 5.6 : 3.3;
       const k = 1 - Math.exp(-delta * (v ? 2.1 : shotKick));
       posRef.current.lerp(desiredPos.current, k);
       lookRef.current.lerp(desiredLook.current, k);
@@ -290,11 +336,14 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
     camera.rotateZ(roll);
 
     const strength = Math.min(1.2, Math.max(0, world.camera.focusStrength));
+    const koFov = koCameraFovDeg(aspect);
     const targetFov = v
       ? world.triumphStarted
         ? 40
         : 42
-      : Math.max(32, Math.min(46, 42 - strength * 3.4 - world.camera.punch * 2.6));
+      : world.camera.shotKind === 'ko'
+        ? koFov - world.camera.punch * 1.0
+        : Math.max(32, Math.min(46, 42 - strength * 3.4 - world.camera.punch * 2.6));
     if (Math.abs(camera.fov - targetFov) > 0.02) {
       camera.fov += (targetFov - camera.fov) * Math.min(1, delta * (snap ? 14 : 3.2));
       camera.updateProjectionMatrix();

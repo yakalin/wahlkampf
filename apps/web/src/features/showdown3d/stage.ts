@@ -30,6 +30,10 @@ import { updateVictoryCues } from './victoryCues';
 import {
   BUILD_WIDTH,
   RIG_DIMS,
+  RING_POST_HEIGHT,
+  RING_POST_POSITIONS,
+  RING_POST_RADIUS,
+  RING_ROPE_HALF,
   clashDistance,
   clamp01,
   fighterMetrics,
@@ -39,6 +43,7 @@ import {
   ragdollClearance,
   ringBoundaryDistance,
   ringPostObstacles,
+  standingColliderDims,
   strikeDistance,
   type AnimAction,
   type FighterMetrics,
@@ -235,6 +240,51 @@ export interface CameraState {
   lowAngle: boolean;
   /** Figur, der die Kamera bei Knockdown/K.O. folgt */
   followId: string | null;
+  /** K.O.-Regie: Angreifer, der bei der K.O.-Einstellung mit gerahmt wird */
+  koAttackerId: string | null;
+  /** K.O.-Regie: geplanter Beginn / Treffer / Ende der Einstellung (Weltzeit) */
+  koStartAt: number;
+  koHitAt: number;
+  koEndAt: number;
+  /** K.O.-Regie: Kamerawinkel um das Ziel (Welt-Azimut) */
+  koAzimuth: number;
+  /** K.O.-Regie: vorausberechnete Landezone + seitliche Achse */
+  koLandX: number;
+  koLandZ: number;
+  koLandPX: number;
+  koLandPZ: number;
+  /** K.O.-Regie: Angriffsachse (Angreifer → Opfer) + Wurfrichtung */
+  koAxisX: number;
+  koAxisZ: number;
+  koLaunchX: number;
+  koLaunchZ: number;
+}
+
+/** K.O.-Kamera: Vorlauf vor dem Treffer, Rahmen für Paar + Flug-/Landezone. */
+export const KO_PREROLL_SEC = 1.3;
+export const KO_CAMERA_SAFE_RADIUS = 6.85;
+const KO_END_HOLD_SEC = 2.35;
+const KO_FOV_LANDSCAPE = 43;
+const KO_DIST_LANDSCAPE = 5.5;
+const KO_DIST_PORTRAIT = 6.4;
+const KO_HEIGHT = 3.15;
+
+/** Abstand/Höhe/Blickwinkel der K.O.-Kamera (Hochformat weiter + weiteres Objektiv). */
+export function koCameraDistance(aspect: number): number {
+  const a = Number.isFinite(aspect) && aspect > 0.2 ? aspect : 16 / 9;
+  const t = clamp01((4 / 3 - a) / (4 / 3 - 0.45));
+  return KO_DIST_LANDSCAPE + (KO_DIST_PORTRAIT - KO_DIST_LANDSCAPE) * t;
+}
+
+export function koCameraHeight(_aspect: number): number {
+  return KO_HEIGHT;
+}
+
+export function koCameraFovDeg(aspect: number): number {
+  const a = Number.isFinite(aspect) && aspect > 0.2 ? aspect : 16 / 9;
+  if (a >= 16 / 9) return KO_FOV_LANDSCAPE;
+  const tanV = Math.tan((KO_FOV_LANDSCAPE * Math.PI) / 360) * ((16 / 9) / Math.max(0.35, a));
+  return Math.min(96, (2 * Math.atan(tanV) * 180) / Math.PI);
 }
 
 export interface ImpactBurst {
@@ -368,6 +418,240 @@ const wrapAngle = (a: number): number => {
   return x;
 };
 
+const smooth01 = (u: number): number => {
+  const c = clamp01(u);
+  return c * c * (3 - 2 * c);
+};
+
+interface KoObstacle {
+  x: number;
+  z: number;
+  y0: number;
+  y1: number;
+  radius: number;
+}
+
+/** Kürzester Abstand zweier 3D-Strecken (Ericson, Real-Time Collision Detection). */
+function segmentSegmentDistance3D(
+  ax: number,
+  ay: number,
+  az: number,
+  bx: number,
+  by: number,
+  bz: number,
+  cx: number,
+  cy: number,
+  cz: number,
+  dx: number,
+  dy: number,
+  dz: number,
+): number {
+  const ux = bx - ax;
+  const uy = by - ay;
+  const uz = bz - az;
+  const vx = dx - cx;
+  const vy = dy - cy;
+  const vz = dz - cz;
+  const wx = ax - cx;
+  const wy = ay - cy;
+  const wz = az - cz;
+  const a = ux * ux + uy * uy + uz * uz;
+  const b = ux * vx + uy * vy + uz * vz;
+  const c = vx * vx + vy * vy + vz * vz;
+  const d = ux * wx + uy * wy + uz * wz;
+  const e = vx * wx + vy * wy + vz * wz;
+  const D = a * c - b * b;
+  let sN: number;
+  let sD = D;
+  let tN: number;
+  let tD = D;
+  if (D < 1e-8) {
+    sN = 0;
+    sD = 1;
+    tN = e;
+    tD = c;
+  } else {
+    sN = b * e - c * d;
+    tN = a * e - b * d;
+    if (sN < 0) {
+      sN = 0;
+      tN = e;
+      tD = c;
+    } else if (sN > sD) {
+      sN = sD;
+      tN = e + b;
+      tD = c;
+    }
+  }
+  if (tN < 0) {
+    tN = 0;
+    if (-d < 0) {
+      sN = 0;
+    } else if (-d > a) {
+      sN = sD;
+    } else {
+      sN = -d;
+      sD = a;
+    }
+  } else if (tN > tD) {
+    tN = tD;
+    if (-d + b < 0) {
+      sN = 0;
+    } else if (-d + b > a) {
+      sN = sD;
+    } else {
+      sN = -d + b;
+      sD = a;
+    }
+  }
+  const sc = Math.abs(sN) < 1e-9 ? 0 : sN / (sD || 1);
+  const tc = Math.abs(tN) < 1e-9 ? 0 : tN / (tD || 1);
+  const px = ax + ux * sc;
+  const py = ay + uy * sc;
+  const pz = az + uz * sc;
+  const qx = cx + vx * tc;
+  const qy = cy + vy * tc;
+  const qz = cz + vz * tc;
+  return Math.hypot(px - qx, py - qy, pz - qz);
+}
+
+function koSegmentHitsObstacle(
+  cam: { x: number; y: number; z: number },
+  target: { x: number; y: number; z: number },
+  obs: KoObstacle,
+  extra = 0,
+): boolean {
+  const dist = segmentSegmentDistance3D(
+    cam.x,
+    cam.y,
+    cam.z,
+    target.x,
+    target.y,
+    target.z,
+    obs.x,
+    obs.y0,
+    obs.z,
+    obs.x,
+    obs.y1,
+    obs.z,
+  );
+  return dist < obs.radius + extra;
+}
+
+/**
+ * Prüft, ob die Sichtlinie beim Verlassen/Übertreten des Ringrahmens unterhalb
+ * der Seile/Pfosten durchläuft (dann steht ein Seil/Pfosten im Weg).
+ */
+function koRopeLineClear(
+  cam: { x: number; y: number; z: number },
+  target: { x: number; y: number; z: number },
+): boolean {
+  const H = RING_ROPE_HALF;
+  const minY = RING_POST_HEIGHT + 0.35;
+  const check = (axis: 'x' | 'z', plane: number): boolean => {
+    const a = axis === 'x' ? cam.x - plane : cam.z - plane;
+    const b = axis === 'x' ? target.x - plane : target.z - plane;
+    if (a * b >= 0) return true;
+    const t = a / (a - b);
+    if (t < 0 || t > 1) return true;
+    const y = cam.y + (target.y - cam.y) * t;
+    const other = axis === 'x' ? cam.z + (target.z - cam.z) * t : cam.x + (target.x - cam.x) * t;
+    if (Math.abs(other) > H + 0.08) return true;
+    return y >= minY;
+  };
+  return (
+    check('x', H) &&
+    check('x', -H) &&
+    check('z', H) &&
+    check('z', -H)
+  );
+}
+
+/** Projektion eines Weltpunkts in NDC der K.O.-Kamera (Blick auf target). */
+function koProjectNdc(
+  cam: { x: number; y: number; z: number },
+  target: { x: number; y: number; z: number },
+  p: { x: number; y: number; z: number },
+  aspect: number,
+  fovDeg: number,
+): { x: number; y: number } {
+  let fx = target.x - cam.x;
+  let fy = target.y - cam.y;
+  let fz = target.z - cam.z;
+  const fl = Math.hypot(fx, fy, fz) || 1;
+  fx /= fl;
+  fy /= fl;
+  fz /= fl;
+  const rl = Math.hypot(fz, fx) || 1;
+  const rx = -fz / rl;
+  const ry = 0;
+  const rz = fx / rl;
+  const ux = ry * fz - rz * fy;
+  const uy = rz * fx - rx * fz;
+  const uz = rx * fy - ry * fx;
+  const vx = p.x - cam.x;
+  const vy = p.y - cam.y;
+  const vz = p.z - cam.z;
+  const depth = vx * fx + vy * fy + vz * fz;
+  const tanV = Math.tan((fovDeg * Math.PI) / 360);
+  const tanH = tanV * aspect;
+  if (depth <= 0.15) return { x: Math.sign(vx * rx + vy * ry + vz * rz) * 4, y: 4 };
+  return {
+    x: (vx * rx + vy * ry + vz * rz) / (depth * tanH),
+    y: (vx * ux + vy * uy + vz * uz) / (depth * tanV),
+  };
+}
+
+/** Grobe Vordergrund-Bewertung: andere Figuren groß/zentral zwischen Kamera und Aktion. */
+function koObstacleForegroundPenalty(
+  cam: { x: number; y: number; z: number },
+  look: { x: number; y: number; z: number },
+  obs: KoObstacle,
+  aspect: number,
+  fovDeg: number,
+  D: number,
+): number {
+  let fx = look.x - cam.x;
+  let fy = look.y - cam.y;
+  let fz = look.z - cam.z;
+  const fl = Math.hypot(fx, fy, fz) || 1;
+  fx /= fl;
+  fy /= fl;
+  fz /= fl;
+  const cy = (obs.y0 + obs.y1) / 2;
+  const depth = (obs.x - cam.x) * fx + (cy - cam.y) * fy + (obs.z - cam.z) * fz;
+  if (depth <= 0.35 || depth >= D * 0.93) return 0;
+  const ndc = koProjectNdc(cam, look, { x: obs.x, y: cy, z: obs.z }, aspect, fovDeg);
+  const tanV = Math.tan((fovDeg * Math.PI) / 360);
+  const tanH = tanV * aspect;
+  const rx = obs.radius / (depth * tanH);
+  const ry = ((obs.y1 - obs.y0) / 2) / (depth * tanV);
+  if (Math.abs(ndc.x) > 1 + rx * 0.8 || Math.abs(ndc.y) > 1 + ry * 0.8) return 0;
+  const prox = obs.radius / depth;
+  const cover = Math.max(0, 1 - Math.max(Math.abs(ndc.x), Math.abs(ndc.y)));
+  let pen = 2.0 + 16 * prox + 7 * cover * cover;
+  if (depth < 1.8) pen += (1.8 - depth) * 25;
+  return pen;
+}
+
+interface KoFrame {
+  aspect: number;
+  D: number;
+  H: number;
+  fov: number;
+  focusX: number;
+  focusZ: number;
+  lookY: number;
+  projPts: Array<{ x: number; y: number; z: number }>;
+  keyTargets: Array<{ x: number; y: number; z: number; mid: boolean }>;
+  figureObs: KoObstacle[];
+  allObs: KoObstacle[];
+  axisX: number;
+  axisZ: number;
+  launchX: number;
+  launchZ: number;
+}
+
 const hitClipHit = (move: ShowdownMove): number => CLIPS[move]?.hit ?? 0.2;
 const hitClipDuration = (move: ShowdownMove): number => CLIPS[move]?.duration ?? 0.6;
 
@@ -381,6 +665,8 @@ export class ShowdownWorld {
   time = 0;
   /** Benutzer-Tempo (1 oder 2) */
   speed = 1;
+  /** Aktuelles Kamera-Seitenverhältnis (von der Szene gesetzt, für Rahmung) */
+  viewAspect = 16 / 9;
   fighters = new Map<string, FighterRuntime>();
   order: string[] = [];
   camera: CameraState = {
@@ -400,6 +686,19 @@ export class ShowdownWorld {
     targetY: 1.2,
     lowAngle: false,
     followId: null,
+    koAttackerId: null,
+    koStartAt: 0,
+    koHitAt: 0,
+    koEndAt: 0,
+    koAzimuth: 0,
+    koLandX: 0,
+    koLandZ: 0,
+    koLandPX: 1,
+    koLandPZ: 0,
+    koAxisX: 0,
+    koAxisZ: 1,
+    koLaunchX: 0,
+    koLaunchZ: 1,
   };
   bursts: ImpactBurst[] = [];
   paperBursts: PaperBurst[] = [];
@@ -435,6 +734,7 @@ export class ShowdownWorld {
   private dustSeq = 0;
   private ragdollPushes = new Map<string, RagdollPush>();
   private nextWideCutAt = 9;
+  private pendingKoPlans: Array<{ hitAt: number; attackerId: string | null; victimId: string }> = [];
 
   constructor(fighters: StagedFighter[], seed: string, timeline: BrawlTimeline) {
     this.seed = seed;
@@ -898,14 +1198,21 @@ export class ShowdownWorld {
     } else if (ev.type === 'block' || ev.type === 'dodge') {
       this.cueStrike(ev.attackerId, ev.defenderId, timeSec, ev.type, ev.move);
       this.queueDefense(ev.defenderId, ev.attackerId, ev.type, timeSec);
-    } else if (ev.type === 'ko' && ev.attackerId) {
-      this.cueStrike(
-        ev.attackerId,
-        ev.fighterId,
-        timeSec,
-        'ko',
-        ev.move ?? 'body_slam',
-      );
+    } else if (ev.type === 'ko') {
+      this.pendingKoPlans.push({
+        hitAt: Math.max(timeSec, this.time + 0.05),
+        attackerId: ev.attackerId ?? null,
+        victimId: ev.fighterId,
+      });
+      if (ev.attackerId) {
+        this.cueStrike(
+          ev.attackerId,
+          ev.fighterId,
+          timeSec,
+          'ko',
+          ev.move ?? 'body_slam',
+        );
+      }
     } else if (ev.type === 'clash') {
       this.cueClash(ev, timeSec);
     }
@@ -1145,6 +1452,20 @@ export class ShowdownWorld {
     this.camera.targetY = 1.2;
     this.camera.lowAngle = false;
     this.camera.followId = null;
+    this.camera.koAttackerId = null;
+    this.camera.koStartAt = 0;
+    this.camera.koHitAt = 0;
+    this.camera.koEndAt = 0;
+    this.camera.koAzimuth = 0;
+    this.camera.koLandX = 0;
+    this.camera.koLandZ = 0;
+    this.camera.koLandPX = 1;
+    this.camera.koLandPZ = 0;
+    this.camera.koAxisX = 0;
+    this.camera.koAxisZ = 1;
+    this.camera.koLaunchX = 0;
+    this.camera.koLaunchZ = 1;
+    this.pendingKoPlans = [];
     this.ballotRainStart = -1;
     this.confettiStart = -1;
     this.ragdollPushes.clear();
@@ -1490,6 +1811,420 @@ export class ShowdownWorld {
     this.setCameraFocus(0, 0, 0.48, 0.9, 1.6, 0, 'action');
   }
 
+  /** Vorausberechnete Landezone eines K.O.-Ragdoolls (Flugrichtung + Seilgrenze). */
+  private predictKoLanding(
+    vx: number,
+    vz: number,
+    ldx: number,
+    ldz: number,
+  ): { x: number; z: number; px: number; pz: number } {
+    const R = 3.6;
+    const b = vx * ldx + vz * ldz;
+    const c = vx * vx + vz * vz - R * R;
+    const disc = b * b - c;
+    let t = 4.1;
+    if (disc > 0) {
+      const t1 = -b + Math.sqrt(disc);
+      t = t1 > 0.25 ? Math.min(4.1, t1) : 0.85;
+    } else {
+      t = Math.min(4.1, Math.max(0.85, R - Math.hypot(vx, vz)));
+    }
+    let lx = vx + ldx * t;
+    let lz = vz + ldz * t;
+    const lr = Math.hypot(lx, lz);
+    if (lr > 3.85) {
+      lx = (lx / lr) * 3.85;
+      lz = (lz / lr) * 3.85;
+    }
+    return { x: lx, z: lz, px: -ldz, pz: ldx };
+  }
+
+  /** Baut die K.O.-Rahmung aus Angreifer, Opfer, Flug- und Landezone. */
+  private buildKoFrame(
+    cam: CameraState,
+    victim: FighterRuntime,
+    attacker: FighterRuntime | undefined,
+    overrideA?: { x: number; z: number },
+  ): KoFrame {
+    const aspect = this.viewAspect;
+    const D = koCameraDistance(aspect);
+    const H = koCameraHeight(aspect);
+    const fov = koCameraFovDeg(aspect);
+    const after = this.time - cam.koHitAt;
+    let vx = victim.pos.x;
+    let vz = victim.pos.z;
+    let vy = 0.92 * victim.data.appearance.height;
+    if (victim.ragdoll) {
+      vx = victim.ragdollPelvis[0];
+      vy = victim.ragdollPelvis[1];
+      vz = victim.ragdollPelvis[2];
+    }
+    const attackerAlive =
+      Boolean(attacker) &&
+      !attacker!.ragdoll &&
+      !attacker!.ko &&
+      attacker!.action.type !== 'hidden' &&
+      attacker!.action.type !== 'down';
+    const includeA = overrideA !== undefined || (attackerAlive && after < 0.45);
+    const ax = includeA ? overrideA?.x ?? attacker!.pos.x : null;
+    const az = includeA ? overrideA?.z ?? attacker!.pos.z : null;
+
+    const pts2: Array<[number, number]> = [];
+    const add2 = (x: number, z: number): void => {
+      pts2.push([x, z]);
+    };
+    add2(vx, vz);
+    add2(cam.koLandX, cam.koLandZ);
+    for (const s of [1.15, -1.15]) {
+      add2(cam.koLandX + cam.koLandPX * s, cam.koLandZ + cam.koLandPZ * s);
+    }
+    add2(
+      cam.koLandX - cam.koLaunchX * 0.8,
+      cam.koLandZ - cam.koLaunchZ * 0.8,
+    );
+    if (includeA && ax !== null && az !== null) add2(ax, az);
+    let minX = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let minZ = Number.POSITIVE_INFINITY;
+    let maxZ = Number.NEGATIVE_INFINITY;
+    for (const [x, z] of pts2) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+    const focusX = (minX + maxX) / 2;
+    const focusZ = (minZ + maxZ) / 2;
+    let topY = 1.15;
+    if (includeA) topY = Math.max(topY, 1.95);
+    topY = Math.max(topY, vy + 0.55);
+    const lookY = Math.max(1.25, Math.min(1.85, topY * 0.55 + 0.18));
+
+    const projPts: Array<{ x: number; y: number; z: number }> = [];
+    const addProj = (x: number, y: number, z: number): void => {
+      projPts.push({ x, y, z });
+    };
+    const victimTop = Math.max(1.15, vy + 0.7);
+    addProj(vx, 0.12, vz);
+    addProj(vx, victimTop, vz);
+    for (const [x, z] of [
+      [cam.koLandX, cam.koLandZ],
+      [cam.koLandX + cam.koLandPX * 1.15, cam.koLandZ + cam.koLandPZ * 1.15],
+      [cam.koLandX - cam.koLandPX * 1.15, cam.koLandZ - cam.koLandPZ * 1.15],
+      [cam.koLandX - cam.koLaunchX * 0.8, cam.koLandZ - cam.koLaunchZ * 0.8],
+    ] as Array<[number, number]>) {
+      addProj(x, 0.12, z);
+      addProj(x, 0.95, z);
+    }
+    if (includeA && ax !== null && az !== null) {
+      addProj(ax, 0.12, az);
+      addProj(ax, 2.0, az);
+    }
+
+    const lineA =
+      overrideA ??
+      (attackerAlive && attacker
+        ? { x: attacker.pos.x, z: attacker.pos.z }
+        : null);
+    const keyTargets: Array<{ x: number; y: number; z: number; mid: boolean }> = [];
+    if (lineA && this.time < cam.koHitAt + 0.8) {
+      keyTargets.push({
+        x: (vx + lineA.x) / 2,
+        y: 1.02,
+        z: (vz + lineA.z) / 2,
+        mid: true,
+      });
+    } else {
+      keyTargets.push({ x: vx, y: Math.max(0.55, vy + 0.15), z: vz, mid: true });
+    }
+    keyTargets.push({ x: vx, y: Math.max(0.45, Math.min(2.7, vy + 0.15)), z: vz, mid: false });
+    keyTargets.push({ x: cam.koLandX, y: 0.55, z: cam.koLandZ, mid: false });
+    if (includeA && ax !== null && az !== null) {
+      keyTargets.push({ x: ax, y: 1.0, z: az, mid: false });
+    }
+
+    const figureObs: KoObstacle[] = [];
+    for (const rt of this.fighters.values()) {
+      if (rt === victim || rt === attacker) continue;
+      if (rt.ragdoll) {
+        const scale = metricsOf(rt).scale;
+        const px = rt.ragdollPelvis[0];
+        const py = rt.ragdollPelvis[1];
+        const pz = rt.ragdollPelvis[2];
+        figureObs.push({
+          x: px,
+          z: pz,
+          y0: py - 0.28,
+          y1: py + 0.28,
+          radius: Math.max(0.5, 0.78 * scale),
+        });
+      } else if (
+        !rt.ko &&
+        rt.action.type !== 'hidden' &&
+        rt.action.type !== 'down'
+      ) {
+        const dims = standingColliderDims(rt.data.appearance);
+        figureObs.push({
+          x: rt.pos.x,
+          z: rt.pos.z,
+          y0: 0,
+          y1: dims.topY,
+          radius: dims.radius + 0.24,
+        });
+      }
+    }
+    const allObs = [...figureObs];
+    for (const [px, pz] of RING_POST_POSITIONS) {
+      allObs.push({
+        x: px,
+        z: pz,
+        y0: 0,
+        y1: RING_POST_HEIGHT + 0.25,
+        radius: RING_POST_RADIUS + 0.28,
+      });
+    }
+
+    return {
+      aspect,
+      D,
+      H,
+      fov,
+      focusX,
+      focusZ,
+      lookY,
+      projPts,
+      keyTargets,
+      figureObs,
+      allObs,
+      axisX: cam.koAxisX,
+      axisZ: cam.koAxisZ,
+      launchX: cam.koLaunchX,
+      launchZ: cam.koLaunchZ,
+    };
+  }
+
+  /** Bewertung eines K.O.-Kamerawinkels: seitlich, frei, Rahmen enthält Zone. */
+  private koPosePenalty(frame: KoFrame, theta: number): number {
+    const dx = Math.sin(theta);
+    const dz = Math.cos(theta);
+    const cam = {
+      x: frame.focusX + dx * frame.D,
+      y: frame.H,
+      z: frame.focusZ + dz * frame.D,
+    };
+    let pen = 0;
+    const rad = Math.hypot(cam.x, cam.z);
+    if (rad > KO_CAMERA_SAFE_RADIUS) {
+      pen += 900 + (rad - KO_CAMERA_SAFE_RADIUS) * 90;
+    }
+    // Grob senkrecht zur Achse Angreifer→Getroffener (Seitenansicht, nicht von hinten).
+    const dotAxis = dx * frame.axisX + dz * frame.axisZ;
+    pen += Math.abs(dotAxis) * 14;
+    // Nicht in Flugrichtung vor der Landezone stehen.
+    const dotLaunch = dx * frame.launchX + dz * frame.launchZ;
+    if (dotLaunch > 0) pen += dotLaunch * 3.2;
+
+    const look = { x: frame.focusX, y: frame.lookY + 0.18, z: frame.focusZ };
+    // Kamera nicht in/zu nah an einer Figur; keine große Figur im Vordergrund.
+    for (const obs of frame.figureObs) {
+      const hd = Math.hypot(cam.x - obs.x, cam.z - obs.z);
+      const minD = obs.radius + 0.6;
+      if (hd < minD) pen += 260 + (minD - hd) * 90;
+      pen += koObstacleForegroundPenalty(cam, look, obs, frame.aspect, frame.fov, frame.D);
+    }
+    // Sichtlinien zu Mittelpunkt/Figuren/Landezone: Segment-Kapsel-Test
+    // gegen alle Figuren, Ragdolls und Pfosten + Seilhöhenprüfung.
+    for (const target of frame.keyTargets) {
+      let blocked = !koRopeLineClear(cam, target);
+      if (!blocked) {
+        for (const obs of frame.allObs) {
+          if (koSegmentHitsObstacle(cam, target, obs)) {
+            blocked = true;
+            break;
+          }
+        }
+      }
+      if (blocked) pen += target.mid ? 700 : 190;
+    }
+    // Rahmung: Angreifer, Opfer und erwartete Flug-/Landezone mit Luft im Bild.
+    for (const p of frame.projPts) {
+      const ndc = koProjectNdc(cam, look, p, frame.aspect, frame.fov);
+      const ox = Math.max(0, Math.abs(ndc.x) - 0.8);
+      const oy = Math.max(0, Math.abs(ndc.y) - 0.8);
+      pen += (ox * ox + oy * oy) * 260 + (ox + oy) * 40;
+    }
+    return pen;
+  }
+
+  private beginKoShot(plan: {
+    hitAt: number;
+    attackerId: string | null;
+    victimId: string;
+  }): void {
+    const victim = this.fighters.get(plan.victimId);
+    if (!victim) return;
+    const attacker = plan.attackerId ? this.fighters.get(plan.attackerId) ?? null : null;
+    const cam = this.camera;
+    const vx = victim.pos.x;
+    const vz = victim.pos.z;
+    const hasA = Boolean(attacker) && !attacker!.ragdoll && !attacker!.ko;
+    let predAx = vx;
+    let predAz = vz;
+    if (hasA && attacker) {
+      predAx = attacker.pos.x;
+      predAz = attacker.pos.z;
+      const goal = attacker.goal;
+      if (goal && goal.targetId === victim.data.partyId) {
+        const ang =
+          goal.standAngle ??
+          Math.atan2(attacker.pos.x - vx, attacker.pos.z - vz) +
+            (goal.side ?? 0) * (Math.PI / 9);
+        const stand =
+          goal.standDist ?? minFighterSeparation(metricsOf(attacker), metricsOf(victim)) + 0.5;
+        predAx = vx + Math.sin(ang) * stand;
+        predAz = vz + Math.cos(ang) * stand;
+      } else if (Math.hypot(attacker.pos.x - vx, attacker.pos.z - vz) < 0.05) {
+        predAx = vx;
+        predAz = vz + 0.9;
+      }
+      const pr = Math.hypot(predAx, predAz);
+      if (pr > 4.1) {
+        predAx = (predAx / pr) * 4.1;
+        predAz = (predAz / pr) * 4.1;
+      }
+    }
+    let ldx = 0;
+    let ldz = 1;
+    if (hasA) {
+      const dx = vx - predAx;
+      const dz = vz - predAz;
+      const d = Math.hypot(dx, dz) || 1;
+      const rl = Math.hypot(vx, vz);
+      const rx = rl > 0.4 ? vx / rl : 0;
+      const rz = rl > 0.4 ? vz / rl : 1;
+      const lx = (dx / d) * 0.45 + rx * 0.78;
+      const lz = (dz / d) * 0.45 + rz * 0.78;
+      const ll = Math.hypot(lx, lz) || 1;
+      ldx = lx / ll;
+      ldz = lz / ll;
+    } else {
+      const rl = Math.hypot(vx, vz);
+      if (rl > 0.3) {
+        ldx = vx / rl;
+        ldz = vz / rl;
+      }
+    }
+    const axisDx = vx - predAx;
+    const axisDz = vz - predAz;
+    const axisLen = Math.hypot(axisDx, axisDz);
+    cam.koAxisX = axisLen > 0.06 ? axisDx / axisLen : ldx;
+    cam.koAxisZ = axisLen > 0.06 ? axisDz / axisLen : ldz;
+    cam.koLaunchX = ldx;
+    cam.koLaunchZ = ldz;
+    const landing = this.predictKoLanding(vx, vz, ldx, ldz);
+    cam.koLandX = landing.x;
+    cam.koLandZ = landing.z;
+    cam.koLandPX = landing.px;
+    cam.koLandPZ = landing.pz;
+
+    cam.shotKind = 'ko';
+    cam.followId = victim.data.partyId;
+    cam.koAttackerId = attacker ? attacker.data.partyId : null;
+    cam.koStartAt = this.time;
+    cam.koHitAt = plan.hitAt;
+    cam.koEndAt = plan.hitAt + KO_END_HOLD_SEC;
+    cam.focusPriority = 6;
+    cam.focusStrength = 0.95;
+    cam.focusUntil = cam.koEndAt;
+    cam.shotUntil = cam.koEndAt;
+    cam.lowAngle = false;
+    cam.orbitAngle = 0;
+
+    // Besten seitlichen Blickwinkel rund um die Zone suchen.
+    const frame = this.buildKoFrame(
+      cam,
+      victim,
+      attacker ?? undefined,
+      hasA ? { x: predAx, z: predAz } : undefined,
+    );
+    let bestPen = Number.POSITIVE_INFINITY;
+    let bestTheta = 0;
+    for (let k = 0; k < 72; k++) {
+      const theta = (k / 72) * Math.PI * 2;
+      const pen = this.koPosePenalty(frame, theta);
+      if (pen < bestPen) {
+        bestPen = pen;
+        bestTheta = theta;
+      }
+    }
+    cam.koAzimuth = bestTheta;
+    cam.focus.x = frame.focusX;
+    cam.focus.z = frame.focusZ;
+    cam.targetY = frame.lookY;
+  }
+
+  /** Aktiviert anstehende K.O.-Einstellungen (mit Vorlauf) und führt die Kamera nach. */
+  private updateKoShot(real: number): void {
+    const cam = this.camera;
+    for (;;) {
+      const next = this.pendingKoPlans[0];
+      if (!next || this.time < next.hitAt - KO_PREROLL_SEC) break;
+      this.pendingKoPlans.shift();
+      if (this.victory || this.time > next.hitAt + 0.4) continue;
+      this.beginKoShot(next);
+      break;
+    }
+    if (cam.shotKind !== 'ko') return;
+    if (this.time > cam.koEndAt) {
+      cam.shotKind = 'none';
+      cam.shotUntil = 0;
+      cam.koAttackerId = null;
+      cam.followId = null;
+      cam.lowAngle = false;
+      return;
+    }
+    const victim = cam.followId ? this.fighters.get(cam.followId) : undefined;
+    if (!victim) {
+      cam.shotKind = 'none';
+      cam.shotUntil = 0;
+      cam.koAttackerId = null;
+      cam.followId = null;
+      return;
+    }
+    const attacker = cam.koAttackerId ? this.fighters.get(cam.koAttackerId) : undefined;
+    const frame = this.buildKoFrame(cam, victim, attacker);
+    cam.focus.x = frame.focusX;
+    cam.focus.z = frame.focusZ;
+    cam.targetY = frame.lookY;
+
+    const curPen = this.koPosePenalty(frame, cam.koAzimuth);
+    let target = cam.koAzimuth;
+    if (curPen > 0.35) {
+      let bestScore = curPen;
+      let bestTheta = cam.koAzimuth;
+      for (let step = 1; step <= 36; step++) {
+        for (const sign of [1, -1]) {
+          const delta = sign * step * 0.075;
+          const cand = wrapAngle(cam.koAzimuth + delta);
+          const pen = this.koPosePenalty(frame, cand);
+          const sc = pen + step * 0.075 * 2.0;
+          if (sc < bestScore - 0.5) {
+            bestScore = sc;
+            bestTheta = cand;
+          }
+        }
+      }
+      target = bestTheta;
+    }
+    const diff = wrapAngle(target - cam.koAzimuth);
+    if (Math.abs(diff) > 0.004) {
+      const rate = curPen > 400 ? 1.8 : 1.0;
+      const maxStep = Math.max(0, real) * rate;
+      const step = Math.min(Math.abs(diff), maxStep);
+      cam.koAzimuth = wrapAngle(cam.koAzimuth + Math.sign(diff) * step);
+    }
+  }
+
   private fireKo(ev: BrawlKoEvent): void {
     const victim = this.fighters.get(ev.fighterId);
     if (!victim) return;
@@ -1540,21 +2275,17 @@ export class ShowdownWorld {
 
     this.camera.shake = Math.max(this.camera.shake, 1.55);
     this.camera.punch = 1;
-    const fx = attacker ? (attacker.pos.x + victim.pos.x) / 2 : victim.pos.x;
-    const fz = attacker ? (attacker.pos.z + victim.pos.z) / 2 : victim.pos.z;
-    this.camera.focus = { x: fx, z: fz };
-    this.camera.focusStrength = 1.12;
-    this.camera.focusPriority = 5;
-    this.camera.focusUntil = this.time + 2.2;
-    this.camera.shotKind = 'ko';
-    this.camera.shotUntil = this.time + 2.2;
-    this.camera.orbitAngle = 0;
-    this.camera.targetY = 1.2;
-    this.camera.lowAngle = true;
-    this.camera.followId = victim.data.partyId;
-    const side = ((victim.index % 2 === 0 ? 1 : -1) * 0.65 + clamp01((victim.pos.x + 4) / 8) * 0.4 - 0.2) * 1.2;
-    this.camera.sideTarget = Math.max(-1, Math.min(1, side));
-    this.camera.cutToken++;
+    if (
+      this.camera.shotKind !== 'ko' ||
+      this.camera.followId !== victim.data.partyId
+    ) {
+      // Sicherheitsnetz, falls der Vorlauf (noch) nicht aktiv war.
+      this.beginKoShot({
+        hitAt: this.time,
+        attackerId: attacker ? attacker.data.partyId : null,
+        victimId: victim.data.partyId,
+      });
+    }
     this.enterSlowmo('ko', 1.7, 0.17);
     this.hitStop = Math.max(this.hitStop, 0.12);
     this.spawnBurst(
@@ -1641,6 +2372,10 @@ export class ShowdownWorld {
     this.camera.shotUntil = 0;
     this.camera.lowAngle = false;
     this.camera.followId = null;
+    this.camera.koAttackerId = null;
+    this.camera.koStartAt = 0;
+    this.camera.koHitAt = 0;
+    this.camera.koEndAt = 0;
     this.camera.orbitAngle = 0;
     this.camera.targetY = 1.2;
     // Sieger-Animation läuft immer in Normaltempo
@@ -1935,15 +2670,20 @@ export class ShowdownWorld {
         this.camera.shotKind = 'none';
       }
     }
-    if (this.camera.shotKind !== 'none' && this.time > this.camera.shotUntil) {
+    if (
+      this.camera.shotKind !== 'none' &&
+      this.camera.shotKind !== 'ko' &&
+      this.time > this.camera.shotUntil
+    ) {
       this.camera.shotKind = 'none';
       this.camera.lowAngle = false;
       this.camera.followId = null;
     }
-    // Kamera verfolgt fliegende/liegende Figuren und orbitet in Echtzeit
-    if (this.camera.shotKind === 'ko' || this.camera.shotKind === 'knockdown') {
-      this.camera.orbitAngle +=
-        real * (this.camera.shotKind === 'ko' ? 0.95 : 0.55) * (this.victory ? 0 : 1);
+    // K.O.-Regie: Vorlauf, gemeinsame Rahmung und Flugverfolgung
+    this.updateKoShot(real);
+    // Knockdown-Kamera verfolgt das fliegende Ragdoll (Orbit)
+    if (this.camera.shotKind === 'knockdown') {
+      this.camera.orbitAngle += real * 0.55 * (this.victory ? 0 : 1);
       if (this.camera.followId) {
         const v = this.fighters.get(this.camera.followId);
         if (v?.ragdoll) {

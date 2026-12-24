@@ -41,9 +41,10 @@ const move: PreviewMove = (SHOWDOWN_MOVES as readonly string[]).includes(rawMove
 const koMode = params.get('ko') === '1';
 /** Zusatz-Szenarien für K.O.-Durchdringungen: post|rope|fighter|lying */
 const rawScene = params.get('scene') ?? '';
-const scene: '' | 'post' | 'rope' | 'fighter' | 'lying' = (
-  ['post', 'rope', 'fighter', 'lying'] as const
+const scene: '' | 'post' | 'rope' | 'fighter' | 'lying' | 'finale' = (
+  ['post', 'rope', 'fighter', 'lying', 'finale'] as const
 ).find((s) => s === rawScene) ?? '';
+const finaleMode = scene === 'finale';
 /** Nicht-K.O. mit kräftigem Rückstoß/Tumble-Bogen (statt Stagger). */
 const knockMode = params.get('knock') === '1';
 const speedParam = Number(params.get('speed') ?? '1');
@@ -53,9 +54,11 @@ const loopEnabled = params.get('loop') !== '0';
 const defaultLoopAt = koMode
   ? scene === 'lying'
     ? 8.4
-    : scene === 'fighter' || scene === 'post' || scene === 'rope'
-      ? 7.0
-      : 6.2
+    : scene === 'finale'
+      ? 17.4
+      : scene === 'fighter' || scene === 'post' || scene === 'rope'
+        ? 7.0
+        : 6.2
   : knockMode
     ? 5.6
     : 5.1;
@@ -132,9 +135,56 @@ const EXTRA_FIGHTER: StagedFighter = {
   victory: { template: 'generic_dance', caption: 'Sieg!' },
 };
 
+const FOURTH_FIGHTER: StagedFighter = {
+  partyId: 'd',
+  name: 'Vierte D',
+  short: 'D',
+  partyName: 'Team D',
+  color: '#6a5acd',
+  textColor: '#ffffff',
+  catchphrases: [],
+  logoOnly: false,
+  appearance: {
+    ...FALLBACK_APPEARANCE,
+    height: 0.97,
+    build: 'average',
+    outfit: 'suit',
+    outfit_color: '#4b3f8f',
+    hair_color: '#5b4636',
+    hair_style: 'bob',
+  },
+  victory: { template: 'generic_dance', caption: 'Sieg!' },
+};
+
+const FIFTH_FIGHTER: StagedFighter = {
+  partyId: 'e',
+  name: 'Fünfte E',
+  short: 'E',
+  partyName: 'Team E',
+  color: '#e88a3f',
+  textColor: '#1a1405',
+  catchphrases: [],
+  logoOnly: false,
+  appearance: {
+    ...FALLBACK_APPEARANCE,
+    height: 1.02,
+    build: 'broad',
+    outfit: 'blazer',
+    outfit_color: '#8a4a22',
+    hair_color: '#2a211a',
+    hair_style: 'short',
+    glasses: 'round',
+  },
+  victory: { template: 'generic_dance', caption: 'Sieg!' },
+};
+
 const hasThird = scene === 'fighter' || scene === 'lying';
 const sceneFighters = (): StagedFighter[] =>
-  hasThird ? [...FIGHTERS, EXTRA_FIGHTER] : FIGHTERS;
+  finaleMode
+    ? [...FIGHTERS, EXTRA_FIGHTER, FOURTH_FIGHTER, FIFTH_FIGHTER]
+    : hasThird
+      ? [...FIGHTERS, EXTRA_FIGHTER]
+      : FIGHTERS;
 
 function placeFighter(world: ShowdownWorld, id: string, x: number, z: number): void {
   const rt = world.fighters.get(id);
@@ -172,17 +222,76 @@ function applyScene(world: ShowdownWorld): void {
       placeFighter(world, 'b', 0.7, 1.0);
       placeFighter(world, 'c', 2.0, 2.4);
       break;
+    case 'finale':
+      // Komplettes Finale: Sieger A knockt B, C, D, E nacheinander aus.
+      placeFighter(world, 'a', -1.7, -1.0);
+      placeFighter(world, 'b', 1.6, 1.1);
+      placeFighter(world, 'c', -2.1, 1.9);
+      placeFighter(world, 'd', 2.3, -1.6);
+      placeFighter(world, 'e', 0.1, 2.8);
+      break;
     default:
       break;
   }
 }
 
 function buildPreviewTimeline(): BrawlTimeline {
-  const orderIds = hasThird ? ['a', 'b', 'c'] : ['a', 'b'];
+  const orderIds = finaleMode
+    ? ['a', 'b', 'c', 'd', 'e']
+    : hasThird
+      ? ['a', 'b', 'c']
+      : ['a', 'b'];
   const hitTime = hasThird ? 2600 : 2200;
   const events: BrawlTimelineEvent[] = [
     { type: 'intro', time: 0, order: orderIds, text: 'Vorschau' },
   ];
+  if (finaleMode) {
+    const koTargets = ['e', 'd', 'c', 'b'];
+    const ranks: Record<string, number> = { e: 5, d: 4, c: 3, b: 2 };
+    const hpAfter: Record<string, number> = { a: 66, b: 48, c: 52, d: 39, e: 29 };
+    events.push({ type: 'finale', time: 3200, hpAfter: { ...hpAfter }, text: 'Die Glocke läutet!' });
+    let lastKoTime = 0;
+    koTargets.forEach((id, i) => {
+      const time = 4800 + i * 2500;
+      lastKoTime = time;
+      hpAfter[id] = 0;
+      events.push({
+        type: 'ko',
+        time,
+        fighterId: id,
+        attackerId: 'a',
+        rank: ranks[id]!,
+        percent: id === 'e' ? 29 : id === 'd' ? 39 : id === 'c' ? 52 : 48,
+        koStyle: i % 2 === 0 ? 'ko_launch' : 'ko_crumple',
+        move: 'suplex',
+        hpAfter: { ...hpAfter },
+        text: 'Ausgezählt!',
+      });
+    });
+    const victoryTime = lastKoTime + 1800;
+    events.push({
+      type: 'victory',
+      time: victoryTime,
+      winnerIds: ['a'],
+      rank: 1,
+      percent: 66,
+      text: 'Sieg!',
+    });
+    return {
+      seed: SEED,
+      introOrder: orderIds,
+      introMs: 1400,
+      roundMs: 0,
+      roundsEndMs: 0,
+      finaleAt: 3200,
+      victoryAt: victoryTime,
+      durationMs: victoryTime + 7200,
+      events,
+      hpTracks: Object.fromEntries(
+        orderIds.map((id) => [id, [{ time: 0, hp: 100 }, { time: 3200, hp: hpAfter[id] ?? 0 }]]),
+      ),
+    };
+  }
   if (koMode) {
     const koStyle = params.get('crumple') === '1' ? 'ko_crumple' : 'ko_launch';
     const koMove = move === 'taunt' || move === 'dodge' ? 'roundhouse' : move;
@@ -363,7 +472,7 @@ function App() {
     };
   }, [world]);
 
-  const label = `${koMode ? 'K.O.' : knockMode ? 'Rückstoß' : move}${scene ? ` · ${scene}` : ''}${speed !== 1 ? ` · ×${speed}` : ''}`;
+  const label = `${finaleMode ? 'Finale' : koMode ? 'K.O.' : knockMode ? 'Rückstoß' : move}${scene && !finaleMode ? ` · ${scene}` : ''}${speed !== 1 ? ` · ×${speed}` : ''}`;
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#070d1f' }}>

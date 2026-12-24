@@ -315,6 +315,8 @@ export function Showdown3DPlayer({
   const [koOverlay, setKoOverlay] = useState<KoOverlayState | null>(null);
   const [victoryUi, setVictoryUi] = useState<VictoryUiState | null>(null);
   const [showIntro, setShowIntro] = useState(true);
+  // Nach der letzten Runde zeigt das HUD die exakten Prozente der Auswertung
+  const [afterRounds, setAfterRounds] = useState(false);
   const [commentaryLine, setCommentaryLine] = useState<string | null>(null);
   const [finishedVisual, setFinishedVisual] = useState(false);
   const finishedRef = useRef(false);
@@ -722,6 +724,7 @@ export function Showdown3DPlayer({
     let lastKoKey = '__none__';
     let lastVictorySig = '';
     let lastIntro = true;
+    let lastAfterRounds = false;
     let lastComicKey = '__none__';
     let lastSlow = false;
     let lastSlowKind: 'none' | 'bounce' | 'counter' | 'knockdown' | 'ko' = 'none';
@@ -793,6 +796,12 @@ export function Showdown3DPlayer({
       if (vSig !== lastVictorySig) {
         lastVictorySig = vSig;
         setVictoryUi(vUi);
+      }
+
+      const afterNow = tMs >= timeline.roundsEndMs;
+      if (afterNow !== lastAfterRounds) {
+        lastAfterRounds = afterNow;
+        setAfterRounds(afterNow);
       }
 
       const introNow = tMs < Math.min(timeline.introMs, 4300);
@@ -937,11 +946,13 @@ export function Showdown3DPlayer({
         )}
       </AnimatePresence>
 
-      {/* Lebensbalken-HUD – ausschließlich aus der Timeline (hpAt) */}
+      {/* Lebensbalken-HUD – ausschließlich aus der Timeline (hpAt).
+          Lebensbalken = Übereinstimmung: nach der letzten Runde steht jeder Balken
+          exakt auf der Gesamtübereinstimmung der Auswertung. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-center px-1.5 pt-1.5 sm:px-3 sm:pt-2.5">
         <div
           role="group"
-          aria-label="Lebensbalken"
+          aria-label="Lebensbalken (Übereinstimmung in Prozent)"
           className="flex w-full max-w-[82rem] items-stretch gap-1 sm:gap-2"
         >
           {ids.map((id) => {
@@ -953,6 +964,8 @@ export function Showdown3DPlayer({
             const barColor = isDark ? '#cfd6e6' : rawColor;
             const rounded = Math.round(pct);
             const ko = rounded <= 0;
+            const exact = afterRounds ? (valueById.get(id) ?? null) : null;
+            const label = exact !== null ? formatPercent(exact) : `${rounded} %`;
             return (
               <div
                 key={id}
@@ -961,7 +974,7 @@ export function Showdown3DPlayer({
                   ko && 'opacity-60',
                 )}
                 style={{ boxShadow: `0 0 12px -6px ${rawColor}` }}
-                aria-label={`${f?.logoOnly ? f.partyName : f?.name ?? id}: ${ko ? 'K.O.' : `${rounded} Prozent`}`}
+                aria-label={`${f?.logoOnly ? f.partyName : f?.name ?? id}: ${ko ? 'K.O.' : `${label} Übereinstimmung`}`}
               >
                 <div className="flex items-center justify-between gap-1 sm:gap-1.5">
                   <span
@@ -980,7 +993,7 @@ export function Showdown3DPlayer({
                       ko ? 'text-red-300' : 'text-muted',
                     )}
                   >
-                    {ko ? 'K.O.' : `${rounded}`}
+                    {ko ? 'K.O.' : label}
                   </span>
                 </div>
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-black/55 ring-1 ring-white/10 sm:h-2">
@@ -1086,6 +1099,9 @@ export function Showdown3DPlayer({
                 <>
                   <div className="font-arcade text-[clamp(0.55rem,1.5vw,1rem)] leading-relaxed text-accent">
                     FINALE – AUSZÄHLUNG!
+                  </div>
+                  <div className="mt-0.5 text-[0.62rem] font-semibold text-muted sm:text-xs">
+                    Balken = Gesamtübereinstimmung – wie in der Auswertung
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
                     {ids.map((id) => {
@@ -1195,6 +1211,25 @@ export function Showdown3DPlayer({
       </AnimatePresence>
 
       {/* Intro-Namenskarten */}
+      {showIntro && !victoryUi && (
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4, duration: 0.3 }}
+          role="note"
+          className="pointer-events-none absolute inset-x-0 top-[3.4rem] z-20 flex justify-center px-3 sm:top-[4.1rem]"
+        >
+          <div className="max-w-[min(92%,34rem)] rounded-lg border border-accent/45 bg-[#060b1b]/85 px-3 py-1.5 text-center backdrop-blur-sm">
+            <div className="font-arcade text-[0.46rem] leading-relaxed text-accent sm:text-[0.56rem]">
+              LEBENSBALKEN = ÜBEREINSTIMMUNG
+            </div>
+            <div className="mt-0.5 text-[0.62rem] leading-snug text-ink/90 sm:text-xs">
+              Jede Themenrunde kostet so viel, wie dort an Übereinstimmung fehlt. Am Ende zeigt
+              jeder Balken genau die Prozente der Auswertung.
+            </div>
+          </div>
+        </motion.div>
+      )}
       {showIntro && !victoryUi && (
         <div className="pointer-events-none absolute left-2 top-[3.5rem] z-20 flex w-[min(46%,15rem)] flex-col gap-1.5 sm:left-3 sm:top-[4.4rem] sm:gap-2">
           {timeline.introOrder.map((id, i) => {
