@@ -206,7 +206,15 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ---
 
-## 8. Stand (Runde 5) & offene Punkte
+## 8. Stand (Runde 6) & offene Punkte
+
+Runde 6 (erledigt): Raumübergänge ohne Himmel-Blank (Halle als Brückenzone, `compileAsync` + `readyStationKey`,
+Warmlauf-Frame, Comic-Wipe `.wk-travel-cover`); Kampf-Separation aus Körpermaßen (`fighterMetrics`,
+`fightSeparation.test.ts`); Raum-Interface im Comic-Look (Intro-Comic-Strip, Quiz/Thesen-Panels); immersive Räume
+(`features/room/immersion/*` Store/Hotspots, `world3d/rooms/*` Ambiente/Fortschritt, Schema `topic.hotspots`
+→ verweist nur auf vorhandene Intro-Szenen); Raum-Layout mit 3D-Fläche (Seitenspalte ≥1024 px, Sheet mobil) und
+phasenabhängiger Raumkamera (`rooms/viewpoints.ts`). Offen: Migration-Intro widersprüchliche Zahlen (187.581 vs.
+236.000, beide [PRÜFEN]); Hardware-Test; Wipe ggf. abschwächen.
 
 Runde 5 (erledigt): Comic-/Pop-Art-Redesign inkl. 3D (Tageshimmel `Sky.tsx`, helle Comic-Panels über der Welt;
 dunkle Token-Palette nur in Elementen mit `data-dark-scope` – Wahlkampf-Arena, Intro-Kinopanel); sichtbare Texte
