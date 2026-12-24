@@ -206,7 +206,17 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ---
 
-## 8. Stand (Runde 8) & offene Punkte
+## 8. Stand (Runde 9) & offene Punkte
+
+Runde 9 (erledigt): **Lebensbalken = Übereinstimmung** (`buildShowdownScript`): feste Paarungen je Themenrunde
+(Kreismethode), getroffen wird man vom Gegenüber, wenn es beim Thema besser ist; Verlust je Figur = 100 − gerundete
+Gesamtübereinstimmung, verteilt gewichtet nach 100 − Themenwert → nach der letzten Runde stehen alle Balken exakt auf dem
+Ergebnis (kein Sprung im Finale; `round.hits` mit mehreren Trefferpaaren). Timeline plant Laufwege (1,3 s), Knockdowns
+nur bei freier Erholungszeit, weiche „Hit-Lane“ gegen Gedränge; Stresstest mit Zufallsdaten. HUD-Hinweis + exakte
+Prozente nach der letzten Runde. K.O.-Kamera im Finale: weite Rahmung inkl. vorausberechneter Landezone,
+Verdeckungsprüfung (Vorschau `/move-preview.html?scene=finale&ko=1`). Plenarsaal-Eingang in freiem Gang
+(`PLENARY_ENTRANCE_BAY_DEG`, Einzug bei 67°), Hallenportal bündig in der Wand.
+Offen: Hardware-Test des Finales (nur headless geprüft), im Hochformat ist die K.O.-Aktion recht klein.
 
 Runde 8 (erledigt): K.O.-Flüge ohne Durchdringung (kinematische Kapseln `FighterBodyCollider`, Pfosten-/Seil-Collider
 an sichtbarer Geometrie, `planKnockback`/`keepKnockPathClear`, Ragdolls schlafen erst am Boden,
