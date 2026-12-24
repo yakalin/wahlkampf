@@ -17,15 +17,20 @@ import type { ContentBundle } from '@wk/content-schema';
 import { useSolo } from '../../lib/soloStore';
 import { getTourTopics } from '../hall/tour';
 import { plenarySeatsFov } from '../plenary3d/layout';
+import { useImmersion } from '../room/immersion/store';
 import {
   buildTravelPath,
+  getDoorSlot,
   pathLength,
+  roomLocalToWorld,
   stationKey,
   stationPreset,
+  topicSlotIndex,
   travelDoorIds,
   travelGates,
   type Vec3,
 } from './layout';
+import { roomViewFor } from './rooms/viewpoints';
 import { useWorld, type Station } from './store';
 import { notifyCameraArrived, notifyCameraPlayable, pulseDoorFlash } from './transition';
 
@@ -108,6 +113,16 @@ function detectGateUs(curve: THREE.CatmullRomCurve3, gates: Vec3[]): TravelGate[
   return found;
 }
 
+/** Rechteck der Raum-Seitenspalte bzw. des unteren Sheets (für die Bildkomposition). */
+function readRoomPanelRect(): { left: number; top: number; width: number; height: number } | null {
+  if (typeof document === 'undefined') return null;
+  const el = document.querySelector<HTMLElement>('.wk-room-panel');
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+}
+
 export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
   const { camera: rawCamera, invalidate } = useThree();
   const camera = rawCamera as THREE.PerspectiveCamera;
@@ -138,6 +153,21 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
   const pointerRef = useRef({ x: 0, y: 0 });
   const smoothRef = useRef({ x: 0, y: 0 });
 
+  // Phasenkamera im Themenraum: gedämpfte Fahrt zwischen lokalen Blickpunkten,
+  // erst nach der Ankunftsfahrt aktiv (während Travel/Ankunft bleibt die Schiene).
+  const phaseCamRef = useRef({
+    active: false,
+    pos: new THREE.Vector3(),
+    target: new THREE.Vector3(),
+    fov: BASE_FOV,
+  });
+  const roomPoseRef = useRef<{
+    key: string;
+    position: THREE.Vector3;
+    target: THREE.Vector3;
+    fov: number;
+  } | null>(null);
+
   const tmp = useMemo(
     () => ({
       pos: new THREE.Vector3(),
@@ -151,9 +181,50 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       quat: new THREE.Quaternion(),
       dir: new THREE.Vector3(),
       camDir: new THREE.Vector3(),
+      framedTarget: new THREE.Vector3(),
+      viewDir: new THREE.Vector3(),
+      viewRight: new THREE.Vector3(),
+      viewUp: new THREE.Vector3(),
     }),
     [],
   );
+
+  const getRoomPose = (topicId: string, aspect: number) => {
+    const imm = useImmersion.getState();
+    const synced = imm.topicId === topicId;
+    const phase = synced ? imm.phase : 'idle';
+    const sceneIndex = synced ? imm.sceneIndex : 0;
+    const activeHotspot = synced ? imm.activeHotspot : null;
+    const narrow = aspect > 0 && aspect < 0.85;
+    const orderedIds = orderedTopicIdsRef.current;
+    const key = `${topicId}|${phase}|${sceneIndex}|${activeHotspot ?? ''}|${narrow ? 1 : 0}|${orderedIds.join(',')}`;
+    let pose = roomPoseRef.current;
+    if (!pose || pose.key !== key) {
+      const total = Math.max(1, orderedIds.length);
+      const slot = getDoorSlot(topicSlotIndex(topicId, orderedIds), total);
+      const topic = bundle.topics.find((t) => t.id === topicId);
+      const local = roomViewFor(
+        topicId,
+        { phase, sceneIndex, activeHotspot },
+        topic?.hotspots ?? [],
+        { narrow },
+      );
+      pose = {
+        key,
+        position: toVec(roomLocalToWorld(slot, local.position)),
+        target: toVec(roomLocalToWorld(slot, local.target)),
+        fov: local.fov ?? BASE_FOV,
+      };
+      roomPoseRef.current = pose;
+    }
+    const portraitBoost =
+      aspect > 0 && aspect < 0.85 ? Math.min(14, (0.85 - aspect) * 32) : 0;
+    return {
+      pose,
+      fov: pose.fov + portraitBoost,
+      hotspotOpen: Boolean(activeHotspot),
+    };
+  };
 
   // Maus-Parallax (nur Feinzeiger/Desktop)
   useEffect(() => {
@@ -198,6 +269,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       camera.lookAt(endTarget);
       camera.updateMatrixWorld();
       travelRef.current = null;
+      phaseCamRef.current.active = false;
       prevStationRef.current = station;
       currentKeyRef.current = key;
     };
@@ -325,6 +397,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
 
     const travel = travelRef.current;
     if (travel) {
+      phaseCamRef.current.active = false;
       const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
       if (travel.startedAt === null) {
         // Erst losfahren, wenn die Zielszene (und ggf. Hallen-Brücke) fertig kompiliert ist –
@@ -397,10 +470,78 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
         basePos.current.copy(travel.endPos);
         baseTarget.current.copy(travel.endTarget);
         currentTarget.current.copy(travel.endTarget);
+        phaseCamRef.current.active = false;
         notifyCameraArrived();
         invalidate();
       }
       return;
+    }
+
+    // Themenraum: Phasenkamera (nach Ankunft, nicht bei prefers-reduced-motion).
+    // Sie liest Phase/Szene/Hotspot aus dem Immersions-Store und dampft zu den
+    // lokalen Blickpunkten; die Ankunftsfahrt oben bleibt davon unberührt.
+    const currentStation = stationRef.current;
+    let roomPhaseFov: number | null = null;
+    if (currentStation.kind === 'room' && !reduced) {
+      const { pose, fov, hotspotOpen } = getRoomPose(currentStation.topicId, camera.aspect);
+      const cam = phaseCamRef.current;
+      if (!cam.active) {
+        cam.active = true;
+        cam.pos.copy(basePos.current);
+        cam.target.copy(baseTarget.current);
+        cam.fov = camera.fov;
+      }
+
+      // Bildkomposition: Requisite nicht hinter der Seitenspalte (Desktop) bzw.
+      // dem unteren Sheet (Mobil) verstecken.
+      tmp.framedTarget.copy(pose.target);
+      const W = typeof window !== 'undefined' ? window.innerWidth : 0;
+      const H = typeof window !== 'undefined' ? window.innerHeight : 0;
+      const rect = readRoomPanelRect();
+      if (rect && W > 0 && H > 0) {
+        tmp.viewDir.copy(pose.target).sub(pose.position);
+        const dist = tmp.viewDir.length();
+        if (dist > 0.001) {
+          tmp.viewDir.multiplyScalar(1 / dist);
+          tmp.viewRight.crossVectors(tmp.viewDir, tmp.worldUp).normalize();
+          tmp.viewUp.crossVectors(tmp.viewRight, tmp.viewDir).normalize();
+          const tanHalf = Math.tan((fov * Math.PI) / 360);
+          if (rect.left > W * 0.35 && rect.left < W * 0.95) {
+            // Seitenspalte rechts: Blickziel nach rechts versetzen → Requisite rückt
+            // in die sichtbare linke Bildfläche.
+            const shift = (W - rect.left) / W;
+            tmp.framedTarget.addScaledVector(
+              tmp.viewRight,
+              dist * tanHalf * camera.aspect * shift,
+            );
+          } else if (rect.top > H * 0.12 && rect.top < H * 0.85 && rect.width > W * 0.6) {
+            // Unteres Sheet (Mobil): Blickziel nach unten → Requisite rückt in den
+            // sichtbaren oberen Streifen. Ist die Sprechblase offen (unteres Ende des
+            // Streifens), rückt die Requisite noch etwas höher, damit beides sichtbar bleibt.
+            const centerFactor = hotspotOpen ? 0.34 : 0.5;
+            const shift = (H - 2 * centerFactor * rect.top) / H;
+            tmp.framedTarget.addScaledVector(tmp.viewUp, -dist * tanHalf * shift);
+          }
+        }
+      }
+
+      const k = 1 - Math.exp(-delta * 2.6);
+      cam.pos.lerp(pose.position, k);
+      cam.target.lerp(tmp.framedTarget, k);
+      cam.fov += (fov - cam.fov) * k;
+      basePos.current.copy(cam.pos);
+      baseTarget.current.copy(cam.target);
+      roomPhaseFov = cam.fov;
+      if (
+        cam.pos.distanceToSquared(pose.position) > 1e-5 ||
+        cam.target.distanceToSquared(tmp.framedTarget) > 1e-5 ||
+        Math.abs(cam.fov - fov) > 0.01
+      ) {
+        // Während der gedämpften Fahrt flüssig weiterrendern (frameloop = demand).
+        invalidate();
+      }
+    } else if (phaseCamRef.current.active) {
+      phaseCamRef.current.active = false;
     }
 
     // Stand: leichtes Idle-Schweben + Maus-Parallax
@@ -426,7 +567,8 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
     camera.position.copy(tmp.pos);
     camera.lookAt(tmp.look);
     // Ruhe-FOV der aktuellen Station (auch nach Resize/Seitenverhältnis-Wechsel) weich nachführen.
-    const restFov = restFovFor(stationRef.current, camera.aspect);
+    // Im Raum gilt zusätzlich der Phasen-FOV (inkl. Hochformat-Ausgleich).
+    const restFov = roomPhaseFov ?? restFovFor(stationRef.current, camera.aspect);
     if (Math.abs(camera.fov - restFov) > 0.01) {
       const nextFov = reduced
         ? restFov

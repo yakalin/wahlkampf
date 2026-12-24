@@ -10,6 +10,8 @@ export interface IntroPlayerProps {
   color: string;
   /** Automatisches Weiterschalten (wird bei prefers-reduced-motion deaktiviert) */
   autoplay?: boolean;
+  /** Kompakte Darstellung für die Seitenspalte im 3D-Themenraum */
+  compact?: boolean;
   onDone: () => void;
 }
 
@@ -105,7 +107,15 @@ const POSITION_MARKERS = [
   'var(--color-pop-magenta)',
 ];
 
-function StatSceneView({ scene, reduced }: { scene: Extract<Scene, { type: 'stat' }>; reduced: boolean }) {
+function StatSceneView({
+  scene,
+  reduced,
+  compact,
+}: {
+  scene: Extract<Scene, { type: 'stat' }>;
+  reduced: boolean;
+  compact: boolean;
+}) {
   const parsed = useMemo(() => parseFirstNumber(scene.value), [scene.value]);
   const count = useCountUp(parsed, reduced);
   const shown = parsed && count !== null ? `${parsed.prefix}${count}${parsed.suffix}` : scene.value;
@@ -113,14 +123,24 @@ function StatSceneView({ scene, reduced }: { scene: Extract<Scene, { type: 'stat
     <div className="text-center">
       <KindBadge kind={scene.kind} />
       <div className="wk-starburst mx-auto mt-4 -rotate-1">
-        <p className="font-display text-4xl leading-none tracking-wide tabular-nums text-[#1a140e] sm:text-6xl lg:text-7xl">
+        <p
+          className={cx(
+            'font-display leading-none tracking-wide tabular-nums text-[#1a140e]',
+            compact ? 'text-3xl' : 'text-4xl sm:text-6xl lg:text-7xl',
+          )}
+        >
           {shown}
         </p>
       </div>
-      <p className="mx-auto mt-4 max-w-xl text-base font-bold leading-snug text-ink sm:text-lg">
+      <p
+        className={cx(
+          'mx-auto mt-4 max-w-xl font-bold leading-snug text-ink',
+          compact ? 'text-sm' : 'text-base sm:text-lg',
+        )}
+      >
         {scene.label}
       </p>
-      <SourceRef id={scene.source} className="mt-3" />
+      <SourceRef id={scene.source} className={compact ? 'mt-2.5' : 'mt-3'} />
     </div>
   );
 }
@@ -129,7 +149,15 @@ function StatSceneView({ scene, reduced }: { scene: Extract<Scene, { type: 'stat
 /* Szenen-Darstellung                                                   */
 /* ------------------------------------------------------------------ */
 
-function SceneBody({ scene, reduced }: { scene: Scene; reduced: boolean }) {
+function SceneBody({
+  scene,
+  reduced,
+  compact,
+}: {
+  scene: Scene;
+  reduced: boolean;
+  compact: boolean;
+}) {
   switch (scene.type) {
     case 'title':
       return (
@@ -142,11 +170,21 @@ function SceneBody({ scene, reduced }: { scene: Scene; reduced: boolean }) {
             />
             Themenraum
           </p>
-          <h2 className="mt-4 font-display text-4xl leading-[1.02] text-ink sm:text-5xl lg:text-6xl">
+          <h2
+            className={cx(
+              'font-display leading-[1.02] text-ink',
+              compact ? 'mt-3 text-2xl' : 'mt-4 text-4xl sm:text-5xl lg:text-6xl',
+            )}
+          >
             {scene.title}
           </h2>
           {scene.subtitle && (
-            <p className="mx-auto mt-3 max-w-xl text-lg font-bold text-muted sm:text-xl">
+            <p
+              className={cx(
+                'mx-auto max-w-xl font-bold text-muted',
+                compact ? 'mt-2 text-sm' : 'mt-3 text-lg sm:text-xl',
+              )}
+            >
               {scene.subtitle}
             </p>
           )}
@@ -157,46 +195,82 @@ function SceneBody({ scene, reduced }: { scene: Scene; reduced: boolean }) {
       return (
         <div>
           <KindBadge kind={scene.kind} />
-          <div className="mt-3 space-y-2.5">
+          <div className={compact ? 'mt-2 space-y-1.5' : 'mt-3 space-y-2.5'}>
             {scene.heading && (
-              <h2 className="font-display text-2xl leading-tight text-ink sm:text-3xl">
+              <h2
+                className={cx(
+                  'font-display leading-tight text-ink',
+                  compact ? 'text-xl' : 'text-2xl sm:text-3xl',
+                )}
+              >
                 {scene.heading}
               </h2>
             )}
-            <p className="text-base font-medium leading-relaxed text-ink sm:text-lg">{scene.text}</p>
+            <p
+              className={cx(
+                'font-medium leading-relaxed text-ink',
+                compact ? 'text-sm' : 'text-base sm:text-lg',
+              )}
+            >
+              {scene.text}
+            </p>
           </div>
-          {scene.source && <SourceRef id={scene.source} className="mt-4" />}
+          {scene.source && <SourceRef id={scene.source} className={compact ? 'mt-2.5' : 'mt-4'} />}
         </div>
       );
 
     case 'stat':
-      return <StatSceneView scene={scene} reduced={reduced} />;
+      return <StatSceneView scene={scene} reduced={reduced} compact={compact} />;
 
     case 'chart':
       return (
         <div>
-          <h2 className="font-display text-2xl leading-tight text-ink sm:text-3xl">{scene.title}</h2>
+          <h2
+            className={cx(
+              'font-display leading-tight text-ink',
+              compact ? 'text-xl' : 'text-2xl sm:text-3xl',
+            )}
+          >
+            {scene.title}
+          </h2>
           {scene.unit && (
             <p className="mt-1 inline-block rounded-md border-2 border-ink/40 bg-surface px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted">
               {scene.unit}
             </p>
           )}
-          <div className="mt-3 rounded-xl border-[2.5px] border-ink bg-[#fff7e0] p-3 shadow-[3px_3px_0_0_#1a140e] sm:p-4">
+          <div
+            className={cx(
+              'mt-3 rounded-xl border-[2.5px] border-ink bg-[#fff7e0] shadow-[3px_3px_0_0_#1a140e]',
+              compact ? 'p-2.5' : 'p-3 sm:p-4',
+            )}
+          >
             <ChartView scene={scene} reduced={reduced} />
           </div>
-          <SourceRef id={scene.source} className="mt-3" />
+          <SourceRef id={scene.source} className={compact ? 'mt-2.5' : 'mt-3'} />
         </div>
       );
 
     case 'positions': {
-      const cols = scene.items.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
+      const cols = compact ? 'grid-cols-1 gap-2' : scene.items.length >= 3 ? 'sm:grid-cols-3 gap-3' : 'sm:grid-cols-2 gap-3';
       return (
         <div>
-          <h2 className="font-display text-2xl leading-tight text-ink sm:text-3xl">{scene.heading}</h2>
-          <ul className={`mt-4 grid gap-3 ${cols}`}>
+          <h2
+            className={cx(
+              'font-display leading-tight text-ink',
+              compact ? 'text-xl' : 'text-2xl sm:text-3xl',
+            )}
+          >
+            {scene.heading}
+          </h2>
+          <ul className={cx('grid', compact ? 'mt-3' : 'mt-4', cols)}>
             {scene.items.map((item, i) => (
-              <li key={`${item.label}-${i}`} className="wk-bubble flex h-full flex-col p-4">
-                <p className="flex items-center gap-2 font-display text-xl leading-tight text-ink">
+              <li key={`${item.label}-${i}`} className={cx('wk-bubble flex h-full flex-col', compact ? 'p-3' : 'p-4')}>
+                <p
+                  className={cx(
+                    'flex items-center gap-2 font-display leading-tight text-ink',
+                    compact ? 'text-base' : 'text-xl',
+                  )}
+                >
                   <span
                     aria-hidden="true"
                     className="inline-block h-3.5 w-3.5 shrink-0 rotate-6 rounded-[3px] border-2 border-ink"
@@ -204,7 +278,12 @@ function SceneBody({ scene, reduced }: { scene: Scene; reduced: boolean }) {
                   />
                   {item.label}
                 </p>
-                <p className="mt-1.5 text-sm font-medium leading-snug text-ink/90 sm:text-base">
+                <p
+                  className={cx(
+                    'mt-1.5 font-medium leading-snug text-ink/90',
+                    compact ? 'text-xs' : 'text-sm sm:text-base',
+                  )}
+                >
                   {item.text}
                 </p>
               </li>
@@ -259,7 +338,13 @@ function transcriptText(scene: Scene): string {
 /* Intro-Player                                                         */
 /* ------------------------------------------------------------------ */
 
-export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPlayerProps) {
+export function IntroPlayer({
+  scenes,
+  color,
+  autoplay = true,
+  compact = false,
+  onDone,
+}: IntroPlayerProps) {
   const reduced = useReducedMotion() ?? false;
   const count = scenes.length;
   const [index, setIndex] = useState(0);
@@ -410,7 +495,12 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
       role="region"
       aria-label="Filmische Einführung"
       style={style}
-      className="wk-intro relative flex min-h-[500px] flex-col overflow-hidden rounded-[1.75rem] sm:min-h-[560px]"
+      className={cx(
+        'wk-intro relative flex flex-col overflow-hidden',
+        compact
+          ? 'wk-intro-compact min-h-[420px] rounded-[1.35rem]'
+          : 'min-h-[500px] rounded-[1.75rem] sm:min-h-[560px]',
+      )}
     >
       {/* Hintergrund-Deko: Punktraster + Comic-Strahlen (reine Optik) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -418,7 +508,7 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
         <div className="wk-halftone absolute -bottom-20 -left-16 h-64 w-64 opacity-50" />
       </div>
 
-      <div className="relative z-10 flex flex-1 flex-col p-3 sm:p-5">
+      <div className={cx('relative z-10 flex flex-1 flex-col', compact ? 'p-2.5' : 'p-3 sm:p-5')}>
         {/* Fortschrittssegmente oben wie im Comic-Strip */}
         <div className="flex items-center gap-1.5" role="group" aria-label="Szenenfortschritt">
           {scenes.map((s, i) => (
@@ -458,28 +548,43 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
         </div>
 
         {/* Bühne: Comic-Panel */}
-        <div className="flex flex-1 items-center justify-center py-3">
+        <div className={cx('flex flex-1 items-center justify-center', compact ? 'py-2' : 'py-3')}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={index} {...sceneMotion} className="w-full max-w-3xl">
-              <div className="wk-comic-panel flex min-h-[230px] flex-col justify-center rounded-xl p-4 sm:min-h-[270px] sm:p-6">
-                <SceneBody scene={scene} reduced={reduced} />
+              <div
+                className={cx(
+                  'wk-comic-panel flex flex-col justify-center rounded-xl',
+                  compact ? 'min-h-[180px] p-3' : 'min-h-[230px] p-4 sm:min-h-[270px] sm:p-6',
+                )}
+              >
+                <SceneBody scene={scene} reduced={reduced} compact={compact} />
               </div>
             </motion.div>
           </AnimatePresence>
         </div>
 
         {/* Erzählbox + Transkript + Steuerung */}
-        <div className="space-y-2.5">
+        <div className={compact ? 'space-y-2' : 'space-y-2.5'}>
           <div
             aria-live="polite"
             aria-atomic="true"
-            className="wk-caption flex min-h-[3.2rem] items-center justify-center rounded-lg px-3 py-2 text-center text-[0.95rem] font-bold leading-snug sm:px-4 sm:text-base"
+            className={cx(
+              'wk-caption flex items-center justify-center rounded-lg text-center font-bold leading-snug',
+              compact
+                ? 'min-h-[2.8rem] px-2.5 py-1.5 text-[0.85rem]'
+                : 'min-h-[3.2rem] px-3 py-2 text-[0.95rem] sm:px-4 sm:text-base',
+            )}
           >
             {scene.narration ? <p>{scene.narration}</p> : null}
           </div>
 
           <details className="group rounded-lg border-[2.5px] border-ink bg-surface text-sm shadow-[3px_3px_0_0_#1a140e]">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-4 py-2.5 font-bold text-ink transition hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
+            <summary
+              className={cx(
+                'flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg font-bold text-ink transition hover:bg-surface-2 [&::-webkit-details-marker]:hidden',
+                compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5',
+              )}
+            >
               <span>Transkript</span>
               <span aria-hidden="true" className="text-xs text-muted transition group-open:rotate-180">
                 ▾
@@ -502,7 +607,10 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
               type="button"
               onClick={goPrev}
               disabled={index === 0}
-              className="wk-btn wk-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-35"
+              className={cx(
+                'wk-btn wk-btn-secondary inline-flex items-center gap-1.5 rounded-xl disabled:cursor-not-allowed disabled:opacity-35',
+                compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm',
+              )}
             >
               <span aria-hidden="true">←</span> Zurück
             </button>
@@ -510,7 +618,10 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
             <button
               type="button"
               onClick={togglePlay}
-              className="wk-btn wk-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm"
+              className={cx(
+                'wk-btn wk-btn-primary inline-flex items-center gap-2 rounded-xl',
+                compact ? 'px-3.5 py-2 text-xs' : 'px-5 py-2.5 text-sm',
+              )}
             >
               <span aria-hidden="true">{playing ? '❚❚' : '▶'}</span>
               {playing ? 'Pause' : 'Abspielen'}
@@ -519,7 +630,10 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
             <button
               type="button"
               onClick={goNext}
-              className="wk-btn wk-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm"
+              className={cx(
+                'wk-btn wk-btn-secondary inline-flex items-center gap-1.5 rounded-xl',
+                compact ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm',
+              )}
             >
               Weiter <span aria-hidden="true">→</span>
             </button>

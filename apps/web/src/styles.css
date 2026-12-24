@@ -719,3 +719,129 @@ section[aria-labelledby^='thesis-statement'] {
 .sr-only-focusable:not(:focus) {
   @apply sr-only;
 }
+
+/* ------------------------------------------------------------------ */
+/* Themenraum in 3D: Seitenspalte (Desktop) / unteres Sheet (Mobil)     */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --wk-room-panel-w: clamp(420px, 34vw, 480px);
+  --wk-room-stage-h: clamp(240px, 38dvh, 420px);
+}
+
+.wk-room-shell {
+  pointer-events: none;
+}
+
+.wk-room-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: var(--wk-room-stage-h);
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.25rem 1.25rem 0 0;
+  border-left-width: 0;
+  border-right-width: 0;
+  border-bottom-width: 0;
+  box-shadow: 0 -4px 0 0 rgba(26, 20, 14, 0.22);
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.wk-room-head {
+  flex: 0 0 auto;
+  padding: 0.6rem 0.75rem 0.55rem;
+  border-bottom: 2px solid rgb(26 20 14 / 0.16);
+}
+
+.wk-room-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.65rem 0.75rem 1.25rem;
+}
+
+/* Schwebende Sprechblase am Rand der 3D-Fläche (nicht über dem Inhalt) */
+.wk-room-bubble {
+  position: fixed;
+  left: 0.6rem;
+  right: 0.6rem;
+  bottom: calc(100dvh - var(--wk-room-stage-h) + 0.5rem);
+  z-index: 30;
+  max-height: calc(var(--wk-room-stage-h) * 0.42);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.65rem;
+  font-size: 0.8rem;
+  background-color: rgb(255 253 246 / 0.97);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+@media (max-width: 1023px) {
+  /* Der globale 3D-Schalter sitzt im Raum oben links auf der Bühne statt über dem Sheet. */
+  html.wk-3d:has(.wk-room-shell) .wk-3d-toggle {
+    top: 3.3rem;
+    bottom: auto;
+    left: 0.6rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wk-room-panel {
+    left: auto;
+    right: 0.75rem;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    width: var(--wk-room-panel-w);
+    border-radius: 1.25rem;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    box-shadow: 6px 6px 0 0 #1a140e;
+  }
+
+  .wk-room-scroll {
+    padding: 0.7rem 0.85rem 1.25rem;
+  }
+
+  .wk-room-bubble {
+    left: auto;
+    right: calc(var(--wk-room-panel-w) + 1.6rem);
+    top: auto;
+    bottom: 4.5rem;
+    width: min(340px, calc(100vw - var(--wk-room-panel-w) - 3rem));
+    max-height: min(54vh, 440px);
+  }
+}
+
+/* Kompakte Bausteine in der schmalen Spalte */
+.wk-room-panel .wk-card {
+  padding: 1rem;
+}
+
+.wk-intro-compact .wk-starburst {
+  padding: 1rem 1.4rem;
+}
+
+.wk-room-panel [role='radiogroup'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.wk-room-panel [role='radiogroup'] > :last-child {
+  grid-column: 1 / -1;
+}
+
+.wk-room-panel .wk-scale-btn {
+  min-height: 3rem;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.78rem;
+  line-height: 1.15;
+}

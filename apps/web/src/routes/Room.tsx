@@ -10,7 +10,7 @@ import { IntroPlayer } from '../features/intro-player/IntroPlayer';
 import { QuizCard } from '../features/questions/QuizCard';
 import { ThesisCard } from '../features/questions/ThesisCard';
 import { TopicComplete } from '../features/room/TopicComplete';
-import { RoomImmersion } from '../features/room/immersion/RoomImmersion';
+import { RoomHotspotBubble, RoomImmersion } from '../features/room/immersion/RoomImmersion';
 import { getNextOpenFrom, getTourTopics } from '../features/hall/tour';
 import { topicGlyph } from '../features/hall/topicIcon';
 import { useStation, useWorld } from '../features/world3d/store';
@@ -170,6 +170,259 @@ function RoomContent({ topic }: { topic: Topic }) {
         transition: { duration: 0.28, ease: 'easeOut' as const },
       };
 
+  const compact = worldOn;
+
+  const stepList = (small: boolean) => (
+    <ol
+      aria-label="Fortschritt im Raum"
+      className={cx(
+        'flex max-w-full flex-wrap items-center rounded-xl border-[3px] border-ink bg-[#fffbf0] text-[0.68rem] shadow-[4px_4px_0_0_#1a140e]',
+        small ? 'w-fit gap-0.5 px-1 py-1' : 'mb-5 w-fit gap-1 px-2 py-2 sm:mb-6 sm:gap-2 sm:px-3 sm:text-xs',
+      )}
+    >
+      {steps.map((step, i) => {
+        const active = phaseRank === step.rank;
+        const passed = phaseRank > step.rank || phase === 'done';
+        return (
+          <li key={step.label} className={cx('flex items-center', small ? 'gap-0.5' : 'gap-1 sm:gap-2')}>
+            {i > 0 && (
+              <span
+                aria-hidden="true"
+                className={cx('h-0.5 rounded-full bg-ink/40', small ? 'w-1.5' : 'w-2 sm:w-5')}
+              />
+            )}
+            <span
+              aria-current={active ? 'step' : undefined}
+              className={cx(
+                'inline-flex items-center rounded-lg border-2 font-bold transition',
+                small ? 'gap-1 px-1 py-0.5 text-[0.6rem]' : 'gap-1 px-2 py-1 sm:gap-1.5 sm:px-3',
+                active
+                  ? 'border-ink bg-pop-yellow text-ink shadow-[2px_2px_0_0_#1a140e]'
+                  : passed
+                    ? 'border-ink bg-surface text-ink shadow-[2px_2px_0_0_rgba(26,20,14,0.35)]'
+                    : 'border-ink/35 bg-surface/70 text-muted',
+              )}
+            >
+              {passed ? (
+                <span aria-hidden="true">✓</span>
+              ) : (
+                <span aria-hidden="true" className="font-display leading-none">
+                  {i + 1}
+                </span>
+              )}
+              {step.label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+
+  const phaseContent = (
+    <AnimatePresence mode="wait" initial={false}>
+      {phase === 'intro' && (
+        <motion.div key="intro" {...phaseMotion}>
+          <IntroPlayer
+            scenes={topic.intro.scenes}
+            color={topic.color}
+            autoplay
+            compact={compact}
+            onDone={handleIntroDone}
+          />
+        </motion.div>
+      )}
+
+      {phase === 'quiz' && currentQuiz && (
+        <motion.div key={`quiz-${currentQuiz.id}`} {...phaseMotion}>
+          {quizzes.length > 1 && (
+            <p className="mb-3 inline-block rounded-md border-2 border-ink bg-pop-yellow px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-ink shadow-[2px_2px_0_0_#1a140e]">
+              Wissensfrage {quizIndex + 1} von {quizzes.length}
+            </p>
+          )}
+          <QuizCard quiz={currentQuiz} color={topic.color} compact={compact} onDone={handleQuizDone} />
+        </motion.div>
+      )}
+
+      {phase === 'theses' && currentThesis && (
+        <motion.div key={`thesis-${currentThesis.id}`} {...phaseMotion}>
+          <ThesisCard
+            thesis={currentThesis}
+            index={thesisIndex}
+            total={theses.length}
+            value={answers[currentThesis.id]}
+            onChange={(v) => setAnswer(currentThesis.id, v)}
+            onNext={handleThesisNext}
+            onPrev={thesisIndex > 0 ? handleThesisPrev : undefined}
+            nextLabel={thesisIndex + 1 >= theses.length ? 'Zur Gewichtung' : 'Nächste These'}
+            compact={compact}
+          />
+        </motion.div>
+      )}
+
+      {phase === 'weight' && (
+        <motion.div key="weight" {...phaseMotion}>
+          <section
+            className={cx(
+              'wk-card relative',
+              compact ? 'rounded-[1.25rem] p-4' : 'rounded-[1.4rem] p-5 sm:p-7',
+            )}
+          >
+            <div
+              aria-hidden="true"
+              className="wk-tape pointer-events-none absolute -top-3 left-6 h-5 w-16 -rotate-3 rounded-[2px] border-2 border-ink"
+            />
+            <p className="wk-sticker inline-flex items-center rounded-md px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em]">
+              Fast geschafft
+            </p>
+            <h2
+              className={cx(
+                'mt-3 font-display text-ink',
+                compact ? 'text-xl' : 'text-2xl sm:text-3xl',
+              )}
+            >
+              Themengewichtung
+            </h2>
+            <p className="mt-2 font-medium leading-relaxed text-muted">
+              Du hast alle Thesen zu „{topic.title}“ beantwortet. Optional kannst du dieses Thema
+              für deine Auswertung stärker gewichten.
+            </p>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={weighted}
+              onClick={() => toggleWeight(topic.id)}
+              className={cx(
+                'mt-6 flex w-full items-center justify-between gap-4 rounded-xl border-[2.5px] border-ink bg-surface text-left shadow-[4px_4px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#1a140e]',
+                compact ? 'px-3.5 py-3' : 'px-5 py-4',
+              )}
+              style={
+                weighted
+                  ? {
+                      background: 'color-mix(in srgb, var(--topic) 18%, var(--color-surface))',
+                      boxShadow: '5px 5px 0 0 #1a140e',
+                    }
+                  : undefined
+              }
+            >
+              <span>
+                <span className="block font-bold text-ink">
+                  Dieses Thema ist mir besonders wichtig
+                </span>
+                <span className="mt-1 block text-xs font-bold text-muted">
+                  Zählt bei der Auswertung doppelt.
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="relative h-7 w-12 shrink-0 rounded-full border-2 border-ink transition-colors"
+                style={{ background: weighted ? 'var(--topic)' : 'var(--color-bg-2)' }}
+              >
+                <span
+                  className={cx(
+                    'absolute top-0.5 h-5 w-5 rounded-full border-2 border-ink bg-surface shadow-[1.5px_1.5px_0_0_#1a140e] transition-all',
+                    weighted ? 'left-6' : 'left-0.5',
+                  )}
+                />
+              </span>
+            </button>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setThesisIndex(Math.max(0, theses.length - 1));
+                  setPhase('theses');
+                }}
+                className="rounded-xl"
+              >
+                <span aria-hidden="true">←</span> Zurück zu den Thesen
+              </Button>
+              <Button
+                type="button"
+                size={compact ? 'md' : 'lg'}
+                onClick={finishRoom}
+                className="rounded-xl"
+              >
+                Raum abschließen <span aria-hidden="true">→</span>
+              </Button>
+            </div>
+          </section>
+        </motion.div>
+      )}
+
+      {phase === 'done' && (
+        <motion.div key="done" {...phaseMotion}>
+          <TopicComplete topic={topic} nextTopic={nextTopic} allDone={allDone} />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
+  /* ---------------------------------------------------------------- */
+  /* 3D-Modus: 3D-Raum sichtbar, Inhalte in rechter Seitenspalte bzw.  */
+  /* unterem Sheet (Mobil). Die 3D-Ansicht bleibt links/oben frei.     */
+  /* ---------------------------------------------------------------- */
+  if (worldOn) {
+    return (
+      <div className="wk-overlay-root wk-room-shell fixed inset-0 overflow-hidden" style={style}>
+        <aside
+          data-world-block
+          aria-label={`Themenraum ${topic.title}`}
+          className="wk-room-panel wk-poster-panel"
+        >
+          <header className="wk-room-head">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <TravelLink
+                to="/tour"
+                className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-surface px-1.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.06em] text-ink shadow-[2px_2px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-[3px_3px_0_0_#1a140e]"
+              >
+                <span aria-hidden="true">←</span> Eingangshalle
+              </TravelLink>
+              <span className="hidden text-[0.6rem] font-bold uppercase tracking-[0.16em] text-muted xl:inline">
+                Rundgang · Themenraum
+              </span>
+              <div className="ml-auto">{stepList(true)}</div>
+            </div>
+            <div className="mt-1.5 flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border-2 border-ink text-lg shadow-[2px_2px_0_0_#1a140e]"
+                style={{ background: 'color-mix(in srgb, var(--topic) 28%, var(--color-surface))' }}
+              >
+                {topicGlyph(topic.icon)}
+              </span>
+              <div className="min-w-0">
+                <h1 className="font-display text-xl leading-none tracking-tight text-ink">
+                  {topic.title}
+                </h1>
+                <p className="mt-1 text-[0.7rem] font-bold leading-tight text-muted">
+                  {topic.subtitle}
+                  {thesisSet === 'core' ? ' · Express (Kernthesen)' : ''}
+                </p>
+              </div>
+            </div>
+          </header>
+          <div className="wk-room-scroll">
+            <RoomImmersion
+              topic={topic}
+              phase={phase}
+              quizIndex={quizIndex}
+              thesisIndex={thesisIndex}
+              variant="strip"
+            />
+            <div className="mt-3">{phaseContent}</div>
+          </div>
+        </aside>
+        <RoomHotspotBubble topic={topic} floating />
+      </div>
+    );
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 2D-Fallback: einspaltiges Layout wie bisher                       */
+  /* ---------------------------------------------------------------- */
   return (
     <Page wide className="pb-16">
       <div
@@ -213,167 +466,17 @@ function RoomContent({ topic }: { topic: Topic }) {
         </div>
 
         {/* Phasen-Schritte */}
-        <ol
-          className="mb-5 flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl border-[3px] border-ink bg-[#fffbf0] px-2 py-2 text-[0.68rem] shadow-[4px_4px_0_0_#1a140e] sm:mb-6 sm:gap-2 sm:px-3 sm:text-xs"
-          aria-label="Fortschritt im Raum"
-        >
-          {steps.map((step, i) => {
-            const active = phaseRank === step.rank;
-            const passed = phaseRank > step.rank || phase === 'done';
-            return (
-              <li key={step.label} className="flex items-center gap-1 sm:gap-2">
-                {i > 0 && <span aria-hidden="true" className="h-0.5 w-2 rounded-full bg-ink/40 sm:w-5" />}
-                <span
-                  aria-current={active ? 'step' : undefined}
-                  className={cx(
-                    'inline-flex items-center gap-1 rounded-lg border-2 px-2 py-1 font-bold transition sm:gap-1.5 sm:px-3',
-                    active
-                      ? 'border-ink bg-pop-yellow text-ink shadow-[2px_2px_0_0_#1a140e]'
-                      : passed
-                        ? 'border-ink bg-surface text-ink shadow-[2px_2px_0_0_rgba(26,20,14,0.35)]'
-                        : 'border-ink/35 bg-surface/70 text-muted',
-                  )}
-                >
-                  {passed ? (
-                    <span aria-hidden="true">✓</span>
-                  ) : (
-                    <span aria-hidden="true" className="font-display leading-none">
-                      {i + 1}
-                    </span>
-                  )}
-                  {step.label}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+        {stepList(false)}
 
-        <RoomImmersion topic={topic} phase={phase} quizIndex={quizIndex} thesisIndex={thesisIndex} />
+        <RoomImmersion
+          topic={topic}
+          phase={phase}
+          quizIndex={quizIndex}
+          thesisIndex={thesisIndex}
+          variant="card"
+        />
 
-        <AnimatePresence mode="wait" initial={false}>
-          {phase === 'intro' && (
-            <motion.div key="intro" {...phaseMotion}>
-              <IntroPlayer
-                scenes={topic.intro.scenes}
-                color={topic.color}
-                autoplay
-                onDone={handleIntroDone}
-              />
-            </motion.div>
-          )}
-
-          {phase === 'quiz' && currentQuiz && (
-            <motion.div key={`quiz-${currentQuiz.id}`} {...phaseMotion}>
-              {quizzes.length > 1 && (
-                <p className="mb-3 inline-block rounded-md border-2 border-ink bg-pop-yellow px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-ink shadow-[2px_2px_0_0_#1a140e]">
-                  Wissensfrage {quizIndex + 1} von {quizzes.length}
-                </p>
-              )}
-              <QuizCard quiz={currentQuiz} color={topic.color} onDone={handleQuizDone} />
-            </motion.div>
-          )}
-
-          {phase === 'theses' && currentThesis && (
-            <motion.div key={`thesis-${currentThesis.id}`} {...phaseMotion}>
-              <ThesisCard
-                thesis={currentThesis}
-                index={thesisIndex}
-                total={theses.length}
-                value={answers[currentThesis.id]}
-                onChange={(v) => setAnswer(currentThesis.id, v)}
-                onNext={handleThesisNext}
-                onPrev={thesisIndex > 0 ? handleThesisPrev : undefined}
-                nextLabel={thesisIndex + 1 >= theses.length ? 'Zur Gewichtung' : 'Nächste These'}
-              />
-            </motion.div>
-          )}
-
-          {phase === 'weight' && (
-            <motion.div key="weight" {...phaseMotion}>
-              <section className="wk-card relative rounded-[1.4rem] p-5 sm:p-7">
-                <div
-                  aria-hidden="true"
-                  className="wk-tape pointer-events-none absolute -top-3 left-6 h-5 w-16 -rotate-3 rounded-[2px] border-2 border-ink"
-                />
-                <p className="wk-sticker inline-flex items-center rounded-md px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em]">
-                  Fast geschafft
-                </p>
-                <h2 className="mt-3 font-display text-2xl text-ink sm:text-3xl">
-                  Themengewichtung
-                </h2>
-                <p className="mt-2 font-medium leading-relaxed text-muted">
-                  Du hast alle Thesen zu „{topic.title}“ beantwortet. Optional kannst du dieses Thema
-                  für deine Auswertung stärker gewichten.
-                </p>
-
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={weighted}
-                  onClick={() => toggleWeight(topic.id)}
-                  className="mt-6 flex w-full items-center justify-between gap-4 rounded-xl border-[2.5px] border-ink bg-surface px-5 py-4 text-left shadow-[4px_4px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#1a140e]"
-                  style={
-                    weighted
-                      ? {
-                          background: 'color-mix(in srgb, var(--topic) 18%, var(--color-surface))',
-                          boxShadow: '5px 5px 0 0 #1a140e',
-                        }
-                      : undefined
-                  }
-                >
-                  <span>
-                    <span className="block font-bold text-ink">
-                      Dieses Thema ist mir besonders wichtig
-                    </span>
-                    <span className="mt-1 block text-xs font-bold text-muted">
-                      Zählt bei der Auswertung doppelt.
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="relative h-7 w-12 shrink-0 rounded-full border-2 border-ink transition-colors"
-                    style={{ background: weighted ? 'var(--topic)' : 'var(--color-bg-2)' }}
-                  >
-                    <span
-                      className={cx(
-                        'absolute top-0.5 h-5 w-5 rounded-full border-2 border-ink bg-surface shadow-[1.5px_1.5px_0_0_#1a140e] transition-all',
-                        weighted ? 'left-6' : 'left-0.5',
-                      )}
-                    />
-                  </span>
-                </button>
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => {
-                      setThesisIndex(Math.max(0, theses.length - 1));
-                      setPhase('theses');
-                    }}
-                    className="rounded-xl"
-                  >
-                    <span aria-hidden="true">←</span> Zurück zu den Thesen
-                  </Button>
-                  <Button
-                    type="button"
-                    size="lg"
-                    onClick={finishRoom}
-                    className="rounded-xl"
-                  >
-                    Raum abschließen <span aria-hidden="true">→</span>
-                  </Button>
-                </div>
-              </section>
-            </motion.div>
-          )}
-
-          {phase === 'done' && (
-            <motion.div key="done" {...phaseMotion}>
-              <TopicComplete topic={topic} nextTopic={nextTopic} allDone={allDone} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {phaseContent}
       </div>
     </Page>
   );
