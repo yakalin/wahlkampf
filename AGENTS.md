@@ -206,7 +206,18 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ---
 
-## 8. Stand (Runde 9) & offene Punkte
+## 8. Stand (Runde 10) & offene Punkte
+
+Runde 10 (erledigt): **3D-Welt im Gruppen-Host** (`/host`). Station kommt aus der Session-Phase statt aus der URL
+(`group-host/useHostWorld.ts`: Setup/Lobby → Vorplatz, Themenphasen → Raum inkl. Immersions-Sync, Wahlkampf →
+Plenarsaal-Arena, Auswertung → Sitzansicht mit Färbung nach Gruppenergebnis). Welt-Store: `tourOverride` (Session-
+Themen statt soloStore, `useWorldTour`), `interactive` (Host: keine Klicks), `crowd` (nur Lobby – Datenschutz).
+Lobby: Teilnehmende ploppen als Figuren mit Namensschild auf (`world3d/LobbyCrowd.tsx`, `world3d/lobby/*`), Panels
+am Rand. Räume: `group-host/world/HostWorldStage.tsx` (Raum-Panels per Portal an `<body>`, Host-Leiste außerhalb
+`#main`). Saal: `group-host/plenary/*` (Einzug, Wahlkampf über der Leiste, kompakte Auswertungsspalte, Scope-Auswahl
+`hostSummaryScope.ts` steuert auch die Sitzfärbung). 2D-Fallback über „3D aus“. Dev-Hilfe:
+`node scripts/dev/fake-players.mjs <CODE> [n] [server] [abstandMs]`.
+Offen: Hardware-Test am echten Beamer (Performance mit Figuren/Räumen), sehr lange Nicknames in der Lobby prüfen.
 
 Runde 9 (erledigt): **Lebensbalken = Übereinstimmung** (`buildShowdownScript`): feste Paarungen je Themenrunde
 (Kreismethode), getroffen wird man vom Gegenüber, wenn es beim Thema besser ist; Verlust je Figur = 100 − gerundete
