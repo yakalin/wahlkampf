@@ -206,7 +206,16 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ---
 
-## 8. Stand (Runde 7) & offene Punkte
+## 8. Stand (Runde 8) & offene Punkte
+
+Runde 8 (erledigt): K.O.-Flüge ohne Durchdringung (kinematische Kapseln `FighterBodyCollider`, Pfosten-/Seil-Collider
+an sichtbarer Geometrie, `planKnockback`/`keepKnockPathClear`, Ragdolls schlafen erst am Boden,
+`VICTORY_PROP_ZONES`, K.O.-Kamera im Ring, K.O.-Burst am Bildrand); Themenraum adaptiv (großer zentraler Modus mit
+großer Schrift / Fokus-Modus zur Gegenseite der Requisite, `data-mode`/`data-side` → CameraRig); Hotspot-Zuordnungen
+inhaltlich korrigiert; Karikaturen ähnlicher (neue optionale `appearance`-Felder `face_shape`, `chin`, `nose`,
+`brows`, `eyes`, `expression`, `hair_front`; Weidel bewusst dunkelbraun). Vorschau-Szenarien:
+`/move-preview.html?ko=1&scene=post|rope|fighter|lying`. Offen: mobile Fokus-Sheets bei langen Szenen scrollen;
+Karikaturen weiterhin im Kugelkopf-Stil (stärkere Ähnlichkeit bräuchte anderen Kopfstil); Hardware-Test.
 
 Runde 7 (erledigt): Geführter Themenraum (Kamera fährt je Intro-Szene zur Requisite, Hauptinfo unten-mittig mit
 Zipfel, Kapitel-Chips statt Entdecken-Leiste, `useRoomSync.ts`); Hallenfahrt mit Geschwindigkeitsprofil + max.
