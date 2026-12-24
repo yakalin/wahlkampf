@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
-import { useWorld, type Station } from './store';
+import { useSetStation } from './transition';
+import type { Station } from './store';
 
-/** Setzt die Kamera-Station der 3D-Welt, solange die aufrufende Route gemountet ist. */
+/**
+ * Setzt die Kamera-Station der 3D-Welt, solange die aufrufende Route gemountet ist.
+ * Bei einem Wechsel startet die Station eine choreografierte Kamerafahrt (sofern 3D aktiv);
+ * im 2D-Fallback wird sie sofort gesetzt.
+ */
 export function useStation(station: Station) {
-  const setStation = useWorld((s) => s.setStation);
-  const key = JSON.stringify(station);
-  useEffect(() => {
-    setStation(JSON.parse(key) as Station);
-  }, [key, setStation]);
+  useSetStation(station);
 }

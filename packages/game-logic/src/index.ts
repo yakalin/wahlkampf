@@ -610,3 +610,916 @@ export function formatRank(placement: Pick<ShowdownPlacement, 'rank' | 'tie'>): 
   if (placement.rank === null) return 'ohne Wertung';
   return `${placement.rank}.${placement.tie ? ' (geteilt)' : ''}`;
 }
+
+/* ------------------------------------------------------------------ */
+/* Echtzeit-Rauferei-Timeline                                          */
+/* ------------------------------------------------------------------ */
+
+export interface BrawlTimelineOptions {
+  seed?: number | string;
+  /** Einzug (ms), Standard 5200 */
+  introMs?: number;
+  /** Dauer eines Themen-Abschnitts (ms), Standard 8400 */
+  roundMs?: number;
+  /** Auszählungs-/Finale-Übergang (ms), Standard 2400 */
+  finaleLeadMs?: number;
+  /** Vorlauf bis zum ersten K.O. im Finale (ms), Standard 1600 */
+  koLeadMs?: number;
+  /** Abstand zwischen den K.O.s (ms), Standard 2500 */
+  koGapMs?: number;
+  /** Dauer der Sieger-Animation (ms), Standard 6400 */
+  victoryMs?: number;
+  /** Dauer des triumphierenden Schlussbilds (ms), Standard 4600 */
+  outroMs?: number;
+}
+
+export interface BrawlHpPoint {
+  time: number;
+  hp: number;
+}
+
+export interface BrawlintroEvent {
+  type: 'intro';
+  time: number;
+  order: string[];
+  text: string;
+}
+
+export interface BrawlRoundStartEvent {
+  type: 'round_start';
+  time: number;
+  round: number;
+  topicId: string;
+  topicTitle: string;
+  topicValues: Record<string, number | null>;
+  overall: Record<string, number | null>;
+  text: string;
+}
+
+export interface BrawlHitEvent {
+  type: 'hit';
+  time: number;
+  /** 1-basierte Runde oder null im Finale/Show-Ende */
+  round: number | null;
+  topicId: string | null;
+  topicTitle: string | null;
+  attackerId: string;
+  defenderId: string;
+  move: ShowdownMove;
+  damage: number;
+  reaction: ShowdownReaction;
+  /** Schwerer Treffer (knockback/knockdown) */
+  big: boolean;
+  /** Konter nach Ausweichen/Blocken */
+  counter: boolean;
+  comboId: number;
+  comboIndex: number;
+  comboLength: number;
+  hpAfter: Record<string, number>;
+  text: string;
+}
+
+export interface BrawlStrikeEvent {
+  type: 'block' | 'dodge';
+  time: number;
+  round: number | null;
+  topicId: string | null;
+  topicTitle: string | null;
+  /** Wer den Schlag versucht */
+  attackerId: string;
+  /** Wer blockt bzw. ausweicht */
+  defenderId: string;
+  move: ShowdownMove;
+}
+
+export interface BrawlTieEvent {
+  type: 'tie';
+  time: number;
+  round?: number;
+  fighterIds: string[];
+  rank?: number;
+  percent?: number | null;
+  text: string;
+}
+
+export interface BrawlFinaleEvent {
+  type: 'finale';
+  time: number;
+  hpAfter: Record<string, number>;
+  text: string;
+}
+
+export interface BrawlKoEvent {
+  type: 'ko';
+  time: number;
+  fighterId: string;
+  /** Wer den finalen Treffer setzt (null, wenn niemand mehr da ist) */
+  attackerId: string | null;
+  rank: number | null;
+  percent: number | null;
+  koStyle: ShowdownKoStyle;
+  move: ShowdownMove | null;
+  hpAfter: Record<string, number>;
+  text: string;
+}
+
+export interface BrawlVictoryEvent {
+  type: 'victory';
+  time: number;
+  winnerIds: string[];
+  rank: number;
+  percent: number | null;
+  text: string;
+}
+
+export interface BrawlEndEvent {
+  type: 'end';
+  time: number;
+  durationMs: number;
+  text: string;
+}
+
+export type BrawlTimelineEvent =
+  | BrawlintroEvent
+  | BrawlRoundStartEvent
+  | BrawlHitEvent
+  | BrawlStrikeEvent
+  | BrawlTieEvent
+  | BrawlFinaleEvent
+  | BrawlKoEvent
+  | BrawlVictoryEvent
+  | BrawlEndEvent;
+
+export interface BrawlTimeline {
+  seed: string;
+  introOrder: string[];
+  introMs: number;
+  roundMs: number;
+  roundsEndMs: number;
+  /** Beginn des Finale-Events (HP-Korrektur abgeschlossen) */
+  finaleAt: number;
+  /** Beginn der Sieger-Animation (null, wenn es keinen Sieger gibt) */
+  victoryAt: number | null;
+  /** Gesamtdauer (ms) bei Tempo ×1 */
+  durationMs: number;
+  events: BrawlTimelineEvent[];
+  /** HP-Verlauf je Figur (aufsteigend nach Zeit) für `hpAt` */
+  hpTracks: Record<string, BrawlHpPoint[]>;
+}
+
+const BRAWL_DEFAULTS = {
+  introMs: 5200,
+  roundMs: 8400,
+  finaleLeadMs: 2400,
+  koLeadMs: 1600,
+  koGapMs: 2500,
+  victoryMs: 6400,
+  outroMs: 4600,
+} as const;
+
+/** Abstand der Schläge innerhalb einer Kombo (ms). */
+export const BRAWL_COMBO_GAP_MS = 360;
+
+/** HP einer Figur zum Zeitpunkt `tMs` laut Timeline (0–100). */
+export function hpAt(timeline: BrawlTimeline, partyId: string, tMs: number): number {
+  const track = timeline.hpTracks[partyId];
+  if (!track || track.length === 0) return 100;
+  if (tMs <= (track[0]?.time ?? 0)) return Math.max(0, Math.min(100, track[0]?.hp ?? 100));
+  let lo = 0;
+  let hi = track.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    const point = track[mid]!;
+    if (point.time <= tMs) lo = mid;
+    else hi = mid - 1;
+  }
+  return Math.max(0, Math.min(100, track[lo]?.hp ?? 100));
+}
+
+interface BusyWindow {
+  from: number;
+  to: number;
+}
+
+class Occupancy {
+  private readonly map = new Map<string, BusyWindow[]>();
+
+  constructor(ids: readonly string[]) {
+    for (const id of ids) this.map.set(id, []);
+  }
+
+  isFree(id: string, from: number, to: number): boolean {
+    const arr = this.map.get(id);
+    if (!arr) return true;
+    for (const w of arr) {
+      if (from < w.to && to > w.from) return false;
+    }
+    return true;
+  }
+
+  nextFree(id: string, from: number): number {
+    const arr = this.map.get(id);
+    if (!arr) return from;
+    let t = from;
+    let moved = true;
+    while (moved) {
+      moved = false;
+      for (const w of arr) {
+        if (t >= w.from && t < w.to) {
+          t = w.to;
+          moved = true;
+        }
+      }
+    }
+    return t;
+  }
+
+  occupy(id: string, from: number, to: number): void {
+    const arr = this.map.get(id);
+    if (!arr) return;
+    arr.push({ from, to });
+  }
+}
+
+interface PlannedHit {
+  time: number;
+  damage: number;
+  move: ShowdownMove;
+  big: boolean;
+  reaction: ShowdownReaction;
+  counter: boolean;
+  comboId: number;
+  comboIndex: number;
+  comboLength: number;
+}
+
+function splitDamageParts(total: number, count: number, rng: () => number): number[] {
+  const parts = new Array<number>(count).fill(1);
+  const remaining = total - count;
+  if (remaining <= 0 || count === 0) return parts;
+  const weights = Array.from({ length: count }, (_, i) => (i === count - 1 ? 1.9 : 0.7) + rng() * 0.6);
+  const sum = weights.reduce((a, b) => a + b, 0);
+  let left = remaining;
+  for (let i = 0; i < count - 1; i++) {
+    const add = Math.floor((remaining * (weights[i] ?? 1)) / sum);
+    parts[i] = (parts[i] ?? 1) + add;
+    left -= add;
+  }
+  parts[count - 1] = (parts[count - 1] ?? 1) + left;
+  return parts;
+}
+
+function partitionCombos(hitCount: number, rng: () => number): number[] {
+  if (hitCount <= 4) return [hitCount];
+  if (hitCount <= 8) {
+    if (hitCount === 5) return [3, 2];
+    if (hitCount === 6) return rng() < 0.5 ? [3, 3] : [4, 2];
+    if (hitCount === 7) return [4, 3];
+    return [4, 4];
+  }
+  if (hitCount === 9) return rng() < 0.5 ? [4, 3, 2] : [3, 3, 3];
+  // Fallback für unerwartet große Werte
+  const out: number[] = [];
+  let rem = hitCount;
+  while (rem > 0) {
+    const size = Math.min(4, rem);
+    out.push(size);
+    rem -= size;
+  }
+  return out;
+}
+
+function topicScore(value: number | null | undefined): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
+/**
+ * Baut aus dem deterministischen `ShowdownScript` eine echte Echtzeit-Timeline
+ * für eine ~60–90 s lange Rauferei (Tempo ×1).
+ *
+ * Das Skript bleibt die einzige Wahrheit:
+ *  - Der Schaden je Figur und Runde entspricht exakt der HP-Differenz des Skripts
+ *    (inkl. der 10-Punkte-Untergrenze des Skripts).
+ *  - Nur der im Skript bestimmte Angreifer (höhere Themenübereinstimmung) landet
+ *    wirksame Treffer; die Trefferzahl verhält sich zu den geblockten/ausgewichenen
+ *    Versuchen des Verteidigers proportional zu den Themenwerten.
+ *  - Zusätzliche Paarungen liefern Block-/Ausweich-Austausche ohne Schaden, damit
+ *    alle Figuren gleichzeitig aktiv sind und niemand zu Unrecht HP verliert.
+ *  - K.O.s folgen exakt Reihenfolge und Stil aus `script.finale.events`; nach dem
+ *    K.O. taucht die Figur in keiner Aktion mehr auf.
+ *  - Die HP-Korrektur auf die Gesamtprozente passiert im Finale-Übergang; die
+ *    HP-Kurve (`hpTracks`) ist die einzige Quelle für `hpAt`.
+ */
+export function buildBrawlTimeline(
+  script: ShowdownScript,
+  options: BrawlTimelineOptions = {},
+): BrawlTimeline {
+  const seed = String(options.seed ?? script.seed);
+  const rng = mulberry32(hashSeed(`${seed}:brawl-timeline`));
+  const introMs = options.introMs ?? BRAWL_DEFAULTS.introMs;
+  const roundMs = options.roundMs ?? BRAWL_DEFAULTS.roundMs;
+  const finaleLeadMs = options.finaleLeadMs ?? BRAWL_DEFAULTS.finaleLeadMs;
+  const koLeadMs = options.koLeadMs ?? BRAWL_DEFAULTS.koLeadMs;
+  const koGapMs = options.koGapMs ?? BRAWL_DEFAULTS.koGapMs;
+  const victoryMs = options.victoryMs ?? BRAWL_DEFAULTS.victoryMs;
+  const outroMs = options.outroMs ?? BRAWL_DEFAULTS.outroMs;
+
+  const ids = [...script.introOrder];
+  const introIndex = new Map(ids.map((id, i) => [id, i]));
+  const n = ids.length;
+  const busy = new Occupancy(ids);
+  const events: BrawlTimelineEvent[] = [];
+
+  const moveDecks = new Map<string, ShowdownMove[]>();
+  const moveCounter = new Map<string, number>();
+  for (const id of ids) moveDecks.set(id, shuffle(SHOWDOWN_MOVES, rng));
+  const nextMove = (id: string): ShowdownMove => {
+    const deck = moveDecks.get(id) ?? [...SHOWDOWN_MOVES];
+    const used = moveCounter.get(id) ?? 0;
+    moveCounter.set(id, used + 1);
+    return deck[used % deck.length] ?? 'jab';
+  };
+
+  const initialHp: Record<string, number> = {};
+  for (const id of ids) initialHp[id] = 100;
+  const liveHp: Record<string, number> = { ...initialHp };
+  let comboSeq = 0;
+
+  events.push({
+    type: 'intro',
+    time: 0,
+    order: [...ids],
+    text: SHOWDOWN_TEXTS.intro,
+  });
+
+  /* ---------------- Themen-Runden: viele kleine Austausche ---------------- */
+
+  const roundsEndMs = introMs + script.rounds.length * roundMs;
+
+  for (const round of script.rounds) {
+    const roundStart = introMs + (round.round - 1) * roundMs;
+    const roundEnd = roundStart + roundMs;
+    events.push({
+      type: 'round_start',
+      time: roundStart,
+      round: round.round,
+      topicId: round.topicId,
+      topicTitle: round.topicTitle,
+      topicValues: { ...round.topicValues },
+      overall: { ...round.overall },
+      text: `Runde ${round.round} – ${round.topicTitle}`,
+    });
+
+    const winStart = roundStart + Math.round(roundMs * 0.07);
+    const winEnd = roundEnd - Math.round(roundMs * 0.08);
+
+    const attackerId = round.attackerId;
+    const defenderId = round.defenderId;
+    const isAttack = attackerId !== null && defenderId !== null && attackerId !== defenderId;
+    const va = isAttack ? topicScore(round.topicValues[attackerId]) : 0;
+    const vb = isAttack ? topicScore(round.topicValues[defenderId]) : 0;
+    const hpBefore = liveHp[defenderId ?? ''] ?? 0;
+    const hpTarget = isAttack ? (round.hpAfter[defenderId] ?? hpBefore) : hpBefore;
+    const effectiveDamage = isAttack ? Math.max(0, Math.round(hpBefore - hpTarget)) : 0;
+    const { round: roundNo } = round;
+
+    /* --- 1) Wirksame Treffer des Skript-Angreifers --- */
+
+    const plannedHits: PlannedHit[] = [];
+    let defenderAttemptsScheduled = 0;
+    const hitCount = Math.max(
+      1,
+      Math.min(effectiveDamage, Math.max(2, Math.min(9, Math.round(1.5 + effectiveDamage / 2.4)))),
+    );
+    const plannedAttempts =
+      isAttack && vb > 0 && effectiveDamage > 0
+        ? Math.max(1, Math.round((hitCount * vb) / Math.max(1, va)))
+        : 0;
+
+    if (isAttack && effectiveDamage > 0) {
+      const parts = splitDamageParts(effectiveDamage, hitCount, rng);
+      const comboPlan = partitionCombos(hitCount, rng);
+      // Großtreffer-Reaktion wechselt je Runde zwischen knockdown und knockback
+      const bigReaction: ShowdownReaction = roundNo % 2 === 0 ? 'knockback' : 'knockdown';
+      const comboCount = comboPlan.length;
+      const slotLen = Math.max(900, (winEnd - winStart) / Math.max(1, comboCount));
+      // Freiraum am Ende jedes Slots für Block-/Ausweich-Austausche der Paare
+      const reserveMs = Math.min(1250, Math.max(520, slotLen - 1080));
+      let hitIdx = 0;
+
+      for (let ci = 0; ci < comboCount; ci++) {
+        const size = comboPlan[ci] ?? 2;
+        const dur = (size - 1) * BRAWL_COMBO_GAP_MS;
+        const slotStart = winStart + ci * slotLen;
+        const maxOffset = Math.max(0, slotLen - dur - reserveMs);
+        let startT = Math.round(slotStart + rng() * maxOffset);
+        const isLastCombo = ci === comboCount - 1;
+        const recoverAtk = 220;
+        const recoverDef = isLastCombo && bigReaction === 'knockdown' ? 1650 : 180;
+        const wantPreludeRoll = ci === 0 ? rng() : 1;
+        const wantPreludeKind = rng();
+        const maxStart = Math.max(winEnd - dur, roundEnd - 200 - dur);
+        const minStart = winStart + 120;
+
+        let placed = false;
+        let usePrelude = false;
+        let startFinal = startT;
+        for (let tries = 0; tries < 24; tries++) {
+          if (startFinal > maxStart) startFinal = maxStart;
+          const preT = startFinal - 540;
+          usePrelude =
+            wantPreludeRoll < 0.55 &&
+            preT - 100 >= roundStart + 160 &&
+            busy.isFree(attackerId, preT - 40, preT + 220) &&
+            busy.isFree(defenderId, preT - 100, preT + 220);
+          const atkFrom = usePrelude ? preT - 40 : startFinal - 260;
+          const atkTo = startFinal + dur + recoverAtk;
+          const defFrom = usePrelude ? preT - 100 : startFinal - 80;
+          const defTo = startFinal + dur + recoverDef;
+          if (busy.isFree(attackerId, atkFrom, atkTo) && busy.isFree(defenderId, defFrom, defTo)) {
+            busy.occupy(attackerId, atkFrom, atkTo);
+            busy.occupy(defenderId, defFrom, defTo);
+            placed = true;
+            break;
+          }
+          const shiftA = Math.max(0, busy.nextFree(attackerId, atkFrom) - atkFrom);
+          const shiftD = Math.max(0, busy.nextFree(defenderId, defFrom) - defFrom);
+          const step = Math.max(shiftA, shiftD, 160);
+          startFinal = Math.max(minStart + Math.round(rng() * 120), startFinal + step);
+        }
+        if (!placed) {
+          // Notfall: kollisionsfrei hinter das Ende der laufenden Belegung schieben
+          startFinal = Math.max(
+            busy.nextFree(attackerId, startFinal - 260) + 260,
+            busy.nextFree(defenderId, startFinal - 80) + 80,
+          );
+          usePrelude = false;
+          busy.occupy(attackerId, startFinal - 260, startFinal + dur + recoverAtk);
+          busy.occupy(defenderId, startFinal - 80, startFinal + dur + recoverDef);
+        }
+        startT = startFinal;
+
+        const comboId = comboSeq++;
+        let prelude: BrawlStrikeEvent | null = null;
+        if (usePrelude) {
+          prelude = {
+            type: wantPreludeKind < 0.5 ? 'dodge' : 'block',
+            time: startT - 540,
+            round: roundNo,
+            topicId: round.topicId,
+            topicTitle: round.topicTitle,
+            attackerId: defenderId,
+            defenderId: attackerId,
+            move: nextMove(defenderId),
+          };
+          events.push(prelude);
+          defenderAttemptsScheduled++;
+        }
+        for (let k = 0; k < size; k++) {
+          const idx = hitIdx++;
+          const isBig = idx === hitCount - 1;
+          plannedHits.push({
+            time: startT + k * BRAWL_COMBO_GAP_MS,
+            damage: parts[idx] ?? 1,
+            move: nextMove(attackerId),
+            big: isBig,
+            reaction: isBig ? bigReaction : 'stagger',
+            counter: Boolean(prelude) && k === 0,
+            comboId,
+            comboIndex: k,
+            comboLength: size,
+          });
+        }
+      }
+    }
+
+    // Wirksame Treffer in die Timeline schreiben (HP exakt nach Skript)
+    for (const hit of plannedHits) {
+      const def = defenderId as string;
+      const atk = attackerId as string;
+      const before = liveHp[def] ?? 0;
+      const after = Math.max(0, before - hit.damage);
+      liveHp[def] = after;
+      events.push({
+        type: 'hit',
+        time: hit.time,
+        round: roundNo,
+        topicId: round.topicId,
+        topicTitle: round.topicTitle,
+        attackerId: atk,
+        defenderId: def,
+        move: hit.move,
+        damage: hit.damage,
+        reaction: hit.reaction,
+        big: hit.big,
+        counter: hit.counter,
+        comboId: hit.comboId,
+        comboIndex: hit.comboIndex,
+        comboLength: hit.comboLength,
+        hpAfter: { ...liveHp },
+        text: SHOWDOWN_TEXTS.hit(round.topicTitle),
+      });
+    }
+
+    // Deterministischer, kollisionsfreier Slot-Sucher (Paar) für schadenfreie Aktionen
+    const scheduleFreeStrike = (
+      attacker: string,
+      defender: string,
+      kind: 'block' | 'dodge' | 'random',
+      nearTimes: number[] = [],
+    ): boolean => {
+      const tryTime = (rawT: number): boolean => {
+        const t = Math.round(rawT);
+        if (t < winStart || t > winEnd) return false;
+        if (!busy.isFree(attacker, t - 100, t + 220)) return false;
+        if (!busy.isFree(defender, t - 40, t + 220)) return false;
+        busy.occupy(attacker, t - 100, t + 220);
+        busy.occupy(defender, t - 40, t + 220);
+        events.push({
+          type: kind === 'random' ? (rng() < 0.5 ? 'block' : 'dodge') : kind,
+          time: t,
+          round: roundNo,
+          topicId: round.topicId,
+          topicTitle: round.topicTitle,
+          attackerId: attacker,
+          defenderId: defender,
+          move: nextMove(attacker),
+        });
+        return true;
+      };
+      const candidates: number[] = [];
+      for (const near of nearTimes) {
+        candidates.push(near + 90 + rng() * 480, near - 480 - rng() * 260);
+      }
+      const span = Math.max(1, winEnd - winStart);
+      const step = 40;
+      const offset = Math.floor(rng() * step);
+      for (let x = offset; x < span; x += step) candidates.push(winStart + x);
+      for (const c of candidates) {
+        if (tryTime(c)) return true;
+      }
+      return false;
+    };
+
+    /* --- 2) Geblockte/ausgewichene Versuche des Skript-Verteidigers --- */
+
+    if (isAttack && plannedAttempts > 0) {
+      const remainingAttempts = Math.max(0, plannedAttempts - defenderAttemptsScheduled);
+      for (let a = 0; a < remainingAttempts; a++) {
+        scheduleFreeStrike(defenderId, attackerId, 'random');
+      }
+    }
+
+    /* --- 3) Weitere Paarungen gleichzeitig (schadenfrei) --- */
+
+    const mainPair = new Set<string>();
+    if (isAttack) {
+      mainPair.add(attackerId);
+      mainPair.add(defenderId);
+    } else if (n >= 2) {
+      // Tie/Runde ohne Wertung: das Script-Paar der Runde rekonstruieren
+      const a = ids[(round.round - 1) % n];
+      const b = ids[round.round % n];
+      if (a && b && a !== b) {
+        mainPair.add(a);
+        mainPair.add(b);
+      }
+    }
+    const others = ids.filter((id) => !mainPair.has(id));
+
+    const scheduleSecondaryPair = (
+      first: string,
+      second: string,
+      totalEvents: number,
+      nearTimes: number[],
+    ): void => {
+      const v1 = topicScore(round.topicValues[first]);
+      const v2 = topicScore(round.topicValues[second]);
+      const sum = v1 + v2;
+      let firstCount: number;
+      if (sum > 0) firstCount = Math.max(0, Math.min(totalEvents, Math.round((totalEvents * v1) / sum)));
+      else firstCount = Math.floor(totalEvents / 2) + (rng() < 0.5 ? 1 : 0);
+      const plan: string[] = [];
+      for (let i = 0; i < totalEvents; i++) plan.push(i < firstCount ? first : second);
+      // Reihenfolge mischen (deterministisch), damit die Initiatoren abwechseln
+      for (let i = plan.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = plan[i]!;
+        plan[i] = plan[j]!;
+        plan[j] = tmp;
+      }
+      for (const initiator of plan) {
+        const target = initiator === first ? second : first;
+        scheduleFreeStrike(initiator, target, 'random', nearTimes);
+      }
+    };
+
+    const nearTimes = plannedHits.filter((h) => h.big || h.comboIndex === 0).map((h) => h.time);
+
+    // Hauptpaar bei Gleichstand/ohne Wertung (schadenfreie Austausche)
+    if (mainPair.size === 2) {
+      const [a, b] = [...mainPair] as [string, string];
+      if (!isAttack || effectiveDamage === 0) {
+        const total = 3;
+        const v1 = topicScore(round.topicValues[a]);
+        const v2 = topicScore(round.topicValues[b]);
+        const sum = v1 + v2;
+        let aCount = sum > 0 ? Math.round((total * v1) / sum) : Math.round(total / 2);
+        aCount = Math.max(0, Math.min(total, aCount));
+        for (let i = 0; i < total; i++) {
+          const initiator = i < aCount ? a : b;
+          const target = initiator === a ? b : a;
+          scheduleFreeStrike(initiator, target, 'random', nearTimes);
+        }
+      }
+    }
+
+    // Weitere Figuren paarweise rotieren lassen
+    if (others.length >= 2) {
+      const rot = (round.round - 1) % others.length;
+      const pairCount = Math.min(others.length, 3);
+      for (let p = 0; p < pairCount; p++) {
+        const a = others[(rot + p) % others.length]!;
+        const b = others[(rot + p + 1) % others.length]!;
+        if (a === b) continue;
+        scheduleSecondaryPair(a, b, 2, nearTimes);
+      }
+    }
+
+    // Gleichstands-Event der Runde (falls im Skript vorhanden)
+    const scriptTie = round.events.find((e) => e.type === 'tie');
+    if (scriptTie && scriptTie.type === 'tie') {
+      events.push({
+        type: 'tie',
+        time: roundStart + Math.round(roundMs * 0.5),
+        round: roundNo,
+        fighterIds: [...scriptTie.fighterIds],
+        text: scriptTie.text,
+      });
+    }
+  }
+
+  // Nach den Runden muss der HP-Stand exakt dem Skript entsprechen
+  if (script.rounds.length > 0) {
+    const lastRound = script.rounds[script.rounds.length - 1]!;
+    for (const id of ids) {
+      const scriptHp = lastRound.hpAfter[id] ?? liveHp[id] ?? 0;
+      liveHp[id] = scriptHp;
+    }
+  }
+
+  /* ---------------- Finale: HP-Korrektur, K.O.s, Sieger ---------------- */
+
+  const finaleAt = roundsEndMs + finaleLeadMs;
+  const finaleHp: Record<string, number> = { ...initialHp };
+  for (const id of ids) {
+    const v = script.finale.hp[id];
+    finaleHp[id] = typeof v === 'number' ? Math.max(0, Math.min(100, Math.round(v))) : 0;
+  }
+
+  events.push({
+    type: 'finale',
+    time: finaleAt,
+    hpAfter: { ...finaleHp },
+    text: SHOWDOWN_TEXTS.bell,
+  });
+
+  const scriptKos = script.finale.events.filter(
+    (e): e is Extract<ShowdownEvent, { type: 'ko' }> => e.type === 'ko',
+  );
+  const koInfo = scriptKos.map((ko, i) => ({
+    ...ko,
+    time: finaleAt + koLeadMs + i * koGapMs,
+  }));
+
+  const placementRank = new Map<string, number | null>();
+  for (const p of script.placements) placementRank.set(p.partyId, p.rank);
+  const alive = new Set(ids);
+  const koTimeById = new Map<string, number>();
+  const koLiveHp: Record<string, number> = { ...finaleHp };
+
+  const sortedAliveByRank = (excludeId: string): string | null => {
+    const candidates = [...alive].filter((id) => id !== excludeId);
+    candidates.sort((a, b) => {
+      const ra = placementRank.get(a);
+      const rb = placementRank.get(b);
+      const va = ra === null || ra === undefined ? Number.POSITIVE_INFINITY : ra;
+      const vb = rb === null || rb === undefined ? Number.POSITIVE_INFINITY : rb;
+      if (va !== vb) return va - vb;
+      return (introIndex.get(a) ?? 0) - (introIndex.get(b) ?? 0);
+    });
+    return candidates[0] ?? null;
+  };
+
+  for (const ko of koInfo) {
+    const attacker = sortedAliveByRank(ko.fighterId);
+    const move = attacker
+      ? (SHOWDOWN_MOVES[Math.floor(rng() * SHOWDOWN_MOVES.length)] ?? 'body_slam')
+      : null;
+    koTimeById.set(ko.fighterId, ko.time);
+    if (attacker) {
+      busy.occupy(attacker, ko.time - 520, ko.time + 620);
+    }
+    busy.occupy(ko.fighterId, ko.time - 680, ko.time + 900);
+    koLiveHp[ko.fighterId] = 0;
+    events.push({
+      type: 'ko',
+      time: ko.time,
+      fighterId: ko.fighterId,
+      attackerId: attacker,
+      rank: ko.rank,
+      percent: ko.percent,
+      koStyle: ko.koStyle,
+      move,
+      hpAfter: { ...koLiveHp },
+      text: ko.text,
+    });
+    alive.delete(ko.fighterId);
+  }
+
+  const lastKoAt = koInfo.length > 0 ? koInfo[koInfo.length - 1]!.time : null;
+  const scriptVictory = script.events.find(
+    (e): e is Extract<ShowdownEvent, { type: 'victory' }> => e.type === 'victory',
+  );
+  const victoryAt = scriptVictory
+    ? lastKoAt !== null
+      ? lastKoAt + 1800
+      : finaleAt + 2200
+    : null;
+
+  // Schadenfreie Finale-Austausche zwischen den noch lebenden Figuren
+  const finaleRanges: Array<[number, number]> = [];
+  let cursorT = finaleAt + 180;
+  for (const ko of koInfo) {
+    const end = ko.time - 760;
+    if (end > cursorT + 250) finaleRanges.push([cursorT, end]);
+    cursorT = ko.time + 720;
+  }
+  const finaleEnd = victoryAt !== null ? victoryAt - 500 : lastKoAt !== null ? lastKoAt + 1200 : finaleAt + 2400;
+  if (finaleEnd > cursorT + 200) finaleRanges.push([cursorT, finaleEnd]);
+
+  const aliveAt = (id: string, t: number): boolean => {
+    const kt = koTimeById.get(id);
+    return kt === undefined || t < kt - 120;
+  };
+
+  for (const [from, to] of finaleRanges) {
+    const count = Math.max(1, Math.min(4, Math.round((to - from) / 1100)));
+    for (let e = 0; e < count; e++) {
+      let scheduled = false;
+      for (let attempt = 0; attempt < 40 && !scheduled; attempt++) {
+        const t = Math.round(from + rng() * Math.max(1, to - from));
+        const aliveIds = ids.filter((id) => aliveAt(id, t));
+        if (aliveIds.length < 2) break;
+        const i = Math.floor(rng() * aliveIds.length);
+        let j = Math.floor(rng() * (aliveIds.length - 1));
+        if (j >= i) j++;
+        const a = aliveIds[i]!;
+        const b = aliveIds[j]!;
+        if (a === b) continue;
+        if (
+          busy.isFree(a, t - 320, t + 430) &&
+          busy.isFree(b, t - 120, t + 470)
+        ) {
+          busy.occupy(a, t - 320, t + 430);
+          busy.occupy(b, t - 120, t + 470);
+          events.push({
+            type: rng() < 0.5 ? 'block' : 'dodge',
+            time: t,
+            round: null,
+            topicId: null,
+            topicTitle: null,
+            attackerId: a,
+            defenderId: b,
+            move: nextMove(a),
+          });
+          scheduled = true;
+        }
+      }
+    }
+  }
+
+  // Gleichstands-Events aus dem Finale (inkl. Koalitions-Gleichstand an der Spitze)
+  const scriptFinaleTies = script.finale.events.filter(
+    (e): e is Extract<ShowdownEvent, { type: 'tie' }> => e.type === 'tie',
+  );
+  for (const tie of scriptFinaleTies) {
+    let time: number;
+    if (tie.rank === 1) {
+      time = victoryAt ?? finaleAt + 1200;
+    } else {
+      const times = tie.fighterIds
+        .map((id) => koTimeById.get(id))
+        .filter((x): x is number => typeof x === 'number');
+      time = times.length > 0 ? Math.min(...times) - 420 : finaleAt + 600;
+      time = Math.max(finaleAt + 100, time);
+    }
+    events.push({
+      type: 'tie',
+      time,
+      fighterIds: [...tie.fighterIds],
+      rank: tie.rank,
+      percent: tie.percent,
+      text: tie.text,
+    });
+  }
+
+  if (scriptVictory && victoryAt !== null) {
+    events.push({
+      type: 'victory',
+      time: victoryAt,
+      winnerIds: [...scriptVictory.winnerIds],
+      rank: scriptVictory.rank,
+      percent: scriptVictory.percent,
+      text: scriptVictory.text,
+    });
+  }
+
+  const durationMs =
+    victoryAt !== null
+      ? victoryAt + victoryMs + outroMs
+      : lastKoAt !== null
+        ? lastKoAt + 5200
+        : finaleAt + 4200;
+  events.push({
+    type: 'end',
+    time: durationMs,
+    durationMs,
+    text: SHOWDOWN_TEXTS.finished,
+  });
+
+  events.sort((a, b) => a.time - b.time);
+
+  /* ---------------- HP-Kurven (einzige Quelle für HUD) ---------------- */
+
+  const tracks = new Map<string, BrawlHpPoint[]>();
+  const pushPoint = (id: string, time: number, hp: number): void => {
+    let track = tracks.get(id);
+    if (!track) {
+      track = [{ time: 0, hp: 100 }];
+      tracks.set(id, track);
+    }
+    const clamped = Math.max(0, Math.min(100, Math.round(hp)));
+    const last = track[track.length - 1];
+    if (last && last.time === time) last.hp = clamped;
+    else if (!last || last.hp !== clamped) track.push({ time, hp: clamped });
+  };
+
+  for (const id of ids) tracks.set(id, [{ time: 0, hp: 100 }]);
+
+  // Treffer-Schritte aus den Timeline-Events
+  for (const ev of events) {
+    if (ev.type === 'hit') {
+      for (const id of ids) {
+        const hp = ev.hpAfter[id];
+        if (typeof hp === 'number') pushPoint(id, ev.time, hp);
+      }
+    }
+  }
+
+  // Finale-Korrektur (weicher Übergang von letzter Runde auf Gesamtprozente)
+  const STEPS = 20;
+  for (const id of ids) {
+    const startHp = liveHp[id] ?? 100;
+    const endHp = finaleHp[id] ?? 0;
+    if (startHp === endHp) continue;
+    for (let k = 1; k <= STEPS; k++) {
+      const t = roundsEndMs + Math.round((finaleLeadMs * k) / STEPS);
+      const hp = parseFloat((startHp + ((endHp - startHp) * k) / STEPS).toFixed(2));
+      let track = tracks.get(id);
+      if (!track) {
+        track = [{ time: 0, hp: 100 }];
+        tracks.set(id, track);
+      }
+      const last = track[track.length - 1];
+      if (last && last.time === t) last.hp = hp;
+      else if (!last || last.hp !== hp) track.push({ time: t, hp });
+    }
+  }
+
+  // K.O.-Schritte
+  for (const ko of koInfo) {
+    pushPoint(ko.fighterId, ko.time, 0);
+  }
+
+  const hpTracks: Record<string, BrawlHpPoint[]> = {};
+  for (const id of ids) {
+    const track = tracks.get(id) ?? [{ time: 0, hp: 100 }];
+    track.sort((a, b) => a.time - b.time);
+    hpTracks[id] = track;
+  }
+
+  return {
+    seed,
+    introOrder: ids,
+    introMs,
+    roundMs,
+    roundsEndMs,
+    finaleAt,
+    victoryAt,
+    durationMs,
+    events,
+    hpTracks,
+  };
+}
+

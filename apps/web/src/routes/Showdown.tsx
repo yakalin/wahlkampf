@@ -116,7 +116,8 @@ export default function Showdown() {
     });
   }, [inputs, topicInputs, mode]);
 
-  const stageSeed = mode === 'group' ? 'plenum-group-showdown' : 'plenum-solo-showdown';
+  // Variiert Choreografie/Kommentar bei jedem Abspielen; der Ausgang hängt nicht vom Seed ab.
+  const stageSeed = useMemo(() => `plenum-${mode}-${Date.now()}-${replayKey}`, [mode, replayKey]);
 
   const resolvedFighters = useMemo<ResolvedFighter[]>(
     () =>

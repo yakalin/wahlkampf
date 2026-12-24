@@ -25,11 +25,17 @@ export interface WorldState {
   quality: WorldQuality;
   /** true, solange die Kamera zu einer neuen Station fährt (HTML-Overlays können darauf warten) */
   travelling: boolean;
+  /** true, sobald die Kamera-Rig die Anfangsposition gesetzt hat (Steuerung für Übergänge) */
+  cameraReady: boolean;
+  /** aktuell geöffnete Türen/Portale (Schlüssel: `door:<topicId>` | `plenary`) */
+  openDoors: string[];
   setStation(s: Station): void;
   setEnabled(v: boolean): void;
   setUserPreference(v: boolean | null): void;
   setQuality(q: WorldQuality): void;
   setTravelling(v: boolean): void;
+  setCameraReady(v: boolean): void;
+  setOpenDoors(doors: string[]): void;
 }
 
 export const useWorld = create<WorldState>()((set) => ({
@@ -38,11 +44,15 @@ export const useWorld = create<WorldState>()((set) => ({
   userPreference: null,
   quality: 'high',
   travelling: false,
+  cameraReady: false,
+  openDoors: [],
   setStation: (station) => set({ station }),
   setEnabled: (enabled) => set({ enabled }),
   setUserPreference: (userPreference) => set({ userPreference }),
   setQuality: (quality) => set({ quality }),
   setTravelling: (travelling) => set({ travelling }),
+  setCameraReady: (cameraReady) => set({ cameraReady }),
+  setOpenDoors: (openDoors) => set({ openDoors }),
 }));
 
 /** Hook für Routen: setzt beim Mount die Station. */

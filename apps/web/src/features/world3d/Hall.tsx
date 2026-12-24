@@ -1,6 +1,7 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Text } from '@react-three/drei';
-import type { ThreeEvent } from '@react-three/fiber';
+import * as THREE from 'three';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import type { Topic } from '@wk/content-schema';
 import {
   HALL_CENTER,
@@ -15,6 +16,7 @@ import {
   plenaryPortalPosition,
 } from './layout';
 import { FONT_FRAUNCES, FONT_INTER } from './Sky';
+import { useWorld } from './store';
 
 const DOOR_WIDTH = 3.2;
 const DOOR_HEIGHT = 4.9;
@@ -99,6 +101,77 @@ function WallSegment({ seg, alt }: { seg: Segment; alt: boolean }) {
   );
 }
 
+export function DoorLeaf({
+  open,
+  color,
+  x,
+  side,
+  width,
+  height,
+}: {
+  open: boolean;
+  color: string;
+  /** Scharnier-x (lokal) */
+  x: number;
+  /** -1 = linkes Blatt (öffnet nach +Y), +1 = rechtes Blatt (öffnet nach -Y) */
+  side: -1 | 1;
+  width: number;
+  height: number;
+}) {
+  const pivotRef = useRef<THREE.Group>(null);
+  const progress = useRef(0);
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(0.25, Math.max(0.001, rawDelta));
+    const target = open ? 1 : 0;
+    const k = 1 - Math.exp(-delta * 7.5);
+    progress.current += (target - progress.current) * k;
+    const g = pivotRef.current;
+    if (g) {
+      // sanftes Öffnen nach innen (Richtung Gang, lokales -z)
+      const angle = progress.current * 1.48;
+      g.rotation.y = side === -1 ? angle : -angle;
+    }
+  });
+  return (
+    <group ref={pivotRef} position={[x, 0, 0.035]}>
+      <group position={[side === -1 ? width / 2 : -width / 2, height / 2, 0]}>
+        <mesh>
+          <boxGeometry args={[width, height, 0.1]} />
+          <meshStandardMaterial
+            color="#141b2e"
+            emissive={color}
+            emissiveIntensity={0.32}
+            metalness={0.35}
+            roughness={0.4}
+          />
+        </mesh>
+        {/* Glaseinsatz / Lichtschlitz */}
+        <mesh position={[0, 0.35, 0.056]}>
+          <planeGeometry args={[width * 0.66, height * 0.62]} />
+          <meshStandardMaterial
+            color="#0a1426"
+            emissive={color}
+            emissiveIntensity={0.5}
+            roughness={0.25}
+            metalness={0.3}
+            transparent
+            opacity={0.85}
+          />
+        </mesh>
+        <mesh position={[0, 0.35, 0.06]}>
+          <boxGeometry args={[0.06, height * 0.62, 0.02]} />
+          <meshStandardMaterial color="#1f2a44" metalness={0.6} roughness={0.35} />
+        </mesh>
+        {/* Griff */}
+        <mesh position={[side === -1 ? width * 0.38 : -width * 0.38, -0.1, 0.1]}>
+          <boxGeometry args={[0.07, 0.62, 0.08]} />
+          <meshStandardMaterial color="#e2c275" metalness={0.75} roughness={0.28} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 function HallDoor({
   topic,
   index,
@@ -106,6 +179,7 @@ function HallDoor({
   completed,
   suggested,
   hovered,
+  open,
   onHover,
   onSelect,
 }: {
@@ -115,6 +189,7 @@ function HallDoor({
   completed: boolean;
   suggested: boolean;
   hovered: boolean;
+  open: boolean;
   onHover: (index: number | null) => void;
   onSelect: (topicId: string) => void;
 }) {
@@ -169,22 +244,22 @@ function HallDoor({
       </mesh>
 
       {/* Leuchtendes Portal / offener Durchgang */}
-      <mesh position={[0, DOOR_HEIGHT / 2, 0.01]}>
+      <mesh position={[0, DOOR_HEIGHT / 2, -0.02]}>
         <planeGeometry args={[DOOR_WIDTH, DOOR_HEIGHT]} />
         <meshBasicMaterial color="#070c18" transparent opacity={0.82} depthWrite={false} side={2} />
       </mesh>
-      <mesh position={[0, DOOR_HEIGHT / 2, 0.02]}>
+      <mesh position={[0, DOOR_HEIGHT / 2, -0.01]}>
         <planeGeometry args={[DOOR_WIDTH, DOOR_HEIGHT]} />
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={completed ? (hovered ? 0.85 : 0.62) : hovered ? 0.55 : 0.36}
+          opacity={open ? 0.55 : completed ? (hovered ? 0.85 : 0.62) : hovered ? 0.55 : 0.36}
           depthWrite={false}
           side={2}
           toneMapped={false}
         />
       </mesh>
-      <mesh position={[0, DOOR_HEIGHT / 2, 0.03]}>
+      <mesh position={[0, DOOR_HEIGHT / 2, 0]}>
         <planeGeometry args={[DOOR_WIDTH * 0.92, DOOR_HEIGHT * 0.94]} />
         <meshBasicMaterial
           color={color}
@@ -197,7 +272,7 @@ function HallDoor({
         />
       </mesh>
       {/* Helle Lichtkante im Portal */}
-      <mesh position={[0, DOOR_HEIGHT / 2, 0.045]}>
+      <mesh position={[0, DOOR_HEIGHT / 2, 0.012]}>
         <planeGeometry args={[DOOR_WIDTH * 0.26, DOOR_HEIGHT * 0.72]} />
         <meshBasicMaterial
           color="#ffffff"
@@ -208,6 +283,9 @@ function HallDoor({
           toneMapped={false}
         />
       </mesh>
+      {/* Animierte Türflügel: öffnen sich vor der Durchfahrt */}
+      <DoorLeaf open={open} color={color} x={-DOOR_WIDTH / 2} side={-1} width={DOOR_WIDTH / 2 - 0.03} height={DOOR_HEIGHT - 0.04} />
+      <DoorLeaf open={open} color={color} x={DOOR_WIDTH / 2} side={1} width={DOOR_WIDTH / 2 - 0.03} height={DOOR_HEIGHT - 0.04} />
 
       {/* Schild mit Titel */}
       <mesh position={[0, 5.78, 0.28]}>
@@ -262,7 +340,7 @@ function HallDoor({
   );
 }
 
-function PlenaryPortal({ onNavigate }: { onNavigate: (to: string) => void }) {
+function PlenaryPortal({ onNavigate, open }: { onNavigate: (to: string) => void; open: boolean }) {
   const pos = useMemo(() => plenaryPortalPosition(), []);
   const rotation = (-PLENARY_PORTAL_ANGLE_DEG * Math.PI) / 180;
   return (
@@ -285,6 +363,8 @@ function PlenaryPortal({ onNavigate }: { onNavigate: (to: string) => void }) {
         <planeGeometry args={[PLENARY_PORTAL_WIDTH * 0.8, PLENARY_PORTAL_HEIGHT * 0.9]} />
         <meshBasicMaterial color="#fff0c8" transparent opacity={0.22} blending={2} depthWrite={false} toneMapped={false} />
       </mesh>
+      <DoorLeaf open={open} color="#f5c542" x={-PLENARY_PORTAL_WIDTH / 2} side={-1} width={PLENARY_PORTAL_WIDTH / 2 - 0.03} height={PLENARY_PORTAL_HEIGHT - 0.04} />
+      <DoorLeaf open={open} color="#f5c542" x={PLENARY_PORTAL_WIDTH / 2} side={1} width={PLENARY_PORTAL_WIDTH / 2 - 0.03} height={PLENARY_PORTAL_HEIGHT - 0.04} />
       <mesh position={[0, 6.25, 0.3]}>
         <boxGeometry args={[4.4, 1.0, 0.18]} />
         <meshStandardMaterial color="#0c1322" roughness={0.5} metalness={0.3} />
@@ -335,6 +415,7 @@ export const Hall = memo(function Hall({
   onNavigate: (to: string) => void;
 }) {
   const [hovered, setHovered] = useState<number | null>(null);
+  const openDoors = useWorld((s) => s.openDoors);
 
   const openings = useMemo(() => buildOpenings(topics.length), [topics.length]);
   const segments = useMemo(() => buildWallSegments(openings), [openings]);
@@ -480,13 +561,14 @@ export const Hall = memo(function Hall({
           completed={completed.has(topic.id)}
           suggested={suggestedId === topic.id}
           hovered={hovered === i}
+          open={openDoors.includes(`door:${topic.id}`)}
           onHover={setHovered}
           onSelect={(id) => onNavigate(`/raum/${id}`)}
         />
       ))}
 
       {/* Seitenportal zum Plenarsaal */}
-      <PlenaryPortal onNavigate={onNavigate} />
+      <PlenaryPortal onNavigate={onNavigate} open={openDoors.includes('plenary')} />
 
       {/* Licht */}
       <pointLight position={[0, 7.3, -8]} color="#ffe3bd" intensity={26} distance={36} decay={2} />

@@ -178,7 +178,12 @@ export const Entrance = memo(function Entrance({ shadows }: { shadows: boolean }
                 </mesh>
                 <mesh position={[0, 0, 0.12]}>
                   <planeGeometry args={[0.96, 2.36]} />
-                  <meshStandardMaterial color="#ffd596" emissive="#ffb35c" emissiveIntensity={0.95} roughness={0.25} />
+                  <meshStandardMaterial
+                    color="#ffd596"
+                    emissive="#ffb35c"
+                    emissiveIntensity={wx < 0 ? 0.42 : 0.82}
+                    roughness={0.25}
+                  />
                 </mesh>
                 <mesh position={[0, 0, 0.14]}>
                   <boxGeometry args={[0.07, 2.4, 0.05]} />
@@ -233,9 +238,9 @@ export const Entrance = memo(function Entrance({ shadows }: { shadows: boolean }
       ))}
 
       {/* Licht vor dem Portal + warme Fassadenfluter */}
-      <pointLight position={[0, 4.2, 8.5]} color="#ffbe73" intensity={140} distance={42} decay={2} />
-      <pointLight position={[7.5, 6.2, 4.2]} color="#ffd39c" intensity={55} distance={26} decay={2} />
-      <pointLight position={[-7.5, 6.2, 4.2]} color="#ffd39c" intensity={55} distance={26} decay={2} />
+      <pointLight position={[0, 4.2, 8.5]} color="#ffbe73" intensity={96} distance={42} decay={2} />
+      <pointLight position={[7.5, 6.2, 4.2]} color="#ffd39c" intensity={52} distance={26} decay={2} />
+      <pointLight position={[-7.5, 6.2, 4.2]} color="#ffd39c" intensity={24} distance={24} decay={2} />
     </group>
   );
 });

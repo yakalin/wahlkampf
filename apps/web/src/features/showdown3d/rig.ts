@@ -1,3 +1,4 @@
+import type { VictoryTemplate } from '@wk/content-schema';
 import type { ShowdownMove, ShowdownReaction } from '@wk/game-logic';
 
 export type V3 = [number, number, number];
@@ -230,11 +231,13 @@ export type ActionType =
   | 'move'
   | 'hit'
   | 'guard'
+  | 'dodge'
   | 'down'
   | 'getup'
   | 'tie'
   | 'cheer'
-  | 'victory';
+  | 'victory'
+  | 'triumph';
 
 export interface AnimAction {
   type: ActionType;
@@ -242,6 +245,10 @@ export interface AnimAction {
   start: number;
   move?: ShowdownMove;
   reaction?: ShowdownReaction;
+  /** Sieger-Template (bei type === 'victory') */
+  template?: VictoryTemplate;
+  /** Gleichstand: beide tanzen synchron */
+  tie?: boolean;
   /** optionale Gesamtdauer, danach automatisch zurück zu idle */
   duration?: number;
   /** Startverzögerung (z. B. Intro-Staffelung) */

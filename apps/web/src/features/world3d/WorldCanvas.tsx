@@ -17,8 +17,10 @@ import {
 import * as THREE from 'three';
 import { useWorld, type WorldQuality } from './store';
 import { useContent } from '../../lib/content';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { HALL_CAMERA } from './layout';
+import { cancelTravelAndArrive, forceRevealOverlay, notifyLocationCommitted, setTravelNavigator, syncOverlayClass, useTravelNavigate } from './transition';
+import { stationForPath } from './TravelLink';
 import { World } from './World';
 import './world.css';
 
@@ -212,11 +214,6 @@ function WorldHost({
     );
   }, [quality, bundle]);
 
-  // frameloop „always“ nur während Kamerafahrten, sonst „demand“
-  useEffect(() => {
-    rootRef.current?.configure({ frameloop }).catch(() => {});
-  }, [frameloop]);
-
   return (
     <div ref={wrapRef} className="wk-r3f-host" aria-hidden="true">
       <canvas ref={canvasRef} tabIndex={-1} />
@@ -237,6 +234,20 @@ export default function WorldCanvas() {
   const caps = useCapabilities();
   const { bundle } = useContent();
   const navigate = useNavigate();
+  const location = useLocation();
+  const travelTo = useTravelNavigate();
+
+  // Route ist nach der Ankunft tatsächlich gemountet → Overlay jetzt erst einblenden.
+  useEffect(() => {
+    notifyLocationCommitted();
+  }, [location.key]);
+
+  // Übergangs-Manager kann global navigieren (Route wechselt erst NACH Ankunft).
+  useEffect(() => {
+    setTravelNavigator(navigate);
+    syncOverlayClass();
+    return () => setTravelNavigator(null);
+  }, [navigate]);
 
   // 3D-Entscheidung + Qualitätsstufe in den Store spiegeln
   useEffect(() => {
@@ -250,7 +261,13 @@ export default function WorldCanvas() {
   // HTML-Overlays / Pointer-Pass-Through nur bei aktiver 3D-Szene
   useEffect(() => {
     document.documentElement.classList.toggle('wk-3d', sceneActive);
-    return () => document.documentElement.classList.remove('wk-3d');
+    if (!sceneActive) {
+      cancelTravelAndArrive();
+      forceRevealOverlay();
+    }
+    return () => {
+      document.documentElement.classList.remove('wk-3d');
+    };
   }, [sceneActive]);
 
   const showToggle = caps.supported && station.kind !== 'none';
@@ -263,7 +280,11 @@ export default function WorldCanvas() {
             quality={effectiveQuality}
             frameloop={travelling ? 'always' : 'demand'}
             bundle={bundle}
-            onNavigate={(to) => navigate(to)}
+            onNavigate={(to) => {
+              const target = stationForPath(to);
+              if (target) travelTo(to, target);
+              else navigate(to);
+            }}
           />
         </div>
       )}

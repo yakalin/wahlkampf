@@ -210,8 +210,11 @@ function routeFromHallToStation(station: Station, orderedTopicIds: string[]): Ve
     case 'entrance':
       return [
         hub,
-        [0, 3.15, 1.2],
-        [0, 3.4, 8.5],
+        [0, 3.15, 1.6],
+        [0, 3.1, 3.8],
+        [0, 2.7, 6.5],
+        [0, 2.3, 12.5],
+        [0.6, 2.75, 22],
         ENTRANCE_CAMERA.position,
       ];
     case 'hall':
@@ -236,13 +239,17 @@ function routeFromHallToStation(station: Station, orderedTopicIds: string[]): Ve
         [19.5, 3.15, PLENARY_CORRIDOR_Z],
         [27, 3.15, PLENARY_CORRIDOR_Z],
         [PLENARY_CORRIDOR_END_X, 3.15, PLENARY_CORRIDOR_Z],
-        PLENARY_CAMERA_PRESETS.arrival.position,
       ];
-      if (station.view === 'arrival') return base;
+      if (station.view === 'arrival') return [...base, PLENARY_CAMERA_PRESETS.arrival.position];
       if (station.view === 'arena') {
-        return [...base, [42.6, 4.3, -7.5], PLENARY_CAMERA_PRESETS.arena.position];
+        return [...base, PLENARY_CAMERA_PRESETS.arrival.position, PLENARY_CAMERA_PRESETS.arena.position];
       }
-      return [...base, [42.6, 4.2, -7.5], [45.5, 5.0, -7.5], PLENARY_CAMERA_PRESETS.board.position];
+      return [
+        ...base,
+        PLENARY_CAMERA_PRESETS.arrival.position,
+        [PLENARY_CAMERA_PRESETS.arena.position[0], PLENARY_CAMERA_PRESETS.arena.position[1], PLENARY_CAMERA_PRESETS.arena.position[2]],
+        PLENARY_CAMERA_PRESETS.board.position,
+      ];
     }
     case 'none':
     default:
@@ -265,8 +272,10 @@ function buildPath(points: Vec3[]): Vec3[] {
 }
 
 /**
- * Wegpunkte für die Kamerafahrt von `from` (aktuelle Kameraposition als Startpunkt)
- * nach `to`. Führt über die Hallenmitte, außer bei Ansichtswechseln im Plenarsaal.
+ * Wegpunkte für die Kamerafahrt von `from` nach `to` (Start = aktuelle Kameraposition).
+ * Die Route wird physisch sinnvoll aus der aktuellen Region (Vorplatz, Halle, Raumkorridor,
+ * Plenarsaalkorridor) über die Halle zur Zielstation gebaut – so bleiben auch
+ * Fahrtunterbrechungen (neues Ziel während der Fahrt) sauber durch Türen und Gänge.
  */
 export function buildTravelPath(
   from: Station,
@@ -281,21 +290,144 @@ export function buildTravelPath(
   // Ansichtswechsel innerhalb des Plenarsaals: kurze lokale Fahrt.
   if (from.kind === 'plenary' && to.kind === 'plenary') {
     if (from.view === to.view) return [toPreset.position];
-    const mid: Vec3 =
-      to.view === 'arena'
-        ? [46.5, 5.0, -7.5]
-        : to.view === 'board'
-          ? [44.6, 4.9, -7.5]
-          : [43.5, 4.2, -7.5];
-    return buildPath([currentPosition, mid, toPreset.position]);
+    const end = toPreset.position;
+    const mid: Vec3 = [
+      (currentPosition[0] + end[0]) / 2,
+      Math.max(currentPosition[1], end[1]) + 0.35,
+      (currentPosition[2] + end[2]) / 2,
+    ];
+    return buildPath([currentPosition, mid, end]);
   }
 
+  const total = Math.max(1, orderedTopicIds.length);
+  const hub = HALL_CAMERA.position;
   const toRoute = routeFromHallToStation(to, orderedTopicIds);
-  const fromRoute = routeFromHallToStation(from, orderedTopicIds);
-  const exit = [...fromRoute].reverse();
 
-  const points: Vec3[] = [currentPosition, ...exit, ...toRoute.slice(1)];
-  return buildPath(points);
+  // 1) In einem Raum / Raumkorridor? → zurück durch die eigene Tür in die Halle.
+  const slot = findRoomSlotForPosition(currentPosition, total);
+  if (slot) {
+    const door = slot.doorPosition;
+    const out = slot.outward;
+    const inside: Vec3 = [door[0] + out[0] * 7.0, 3.05, door[2] + out[2] * 7.0];
+    const doorPoint: Vec3 = [door[0], 3.05, door[2]];
+    const front: Vec3 = [door[0] - out[0] * 3.4, 3.1, door[2] - out[2] * 3.4];
+    return buildPath([currentPosition, inside, doorPoint, front, hub, ...toRoute.slice(1)]);
+  }
+
+  // 2) Im Plenarsaalkorridor / Plenarsaal? → zurück durch das Seitenportal in die Halle.
+  if (isInPlenaryRegion(currentPosition)) {
+    const portal = plenaryPortalPosition();
+    const base: Vec3[] = [
+      currentPosition,
+      [PLENARY_CORRIDOR_END_X, 3.15, PLENARY_CORRIDOR_Z],
+      [27, 3.15, PLENARY_CORRIDOR_Z],
+      [19.5, 3.15, PLENARY_CORRIDOR_Z],
+      [portal[0], 3.15, portal[2]],
+      [portal[0] * 0.55, 3.15, -5.4],
+      hub,
+      ...toRoute.slice(1),
+    ];
+    return buildPath(base);
+  }
+
+  // 3) In der Eingangshalle? → über die Hallenmitte zum Ziel.
+  if (isInHall(currentPosition)) {
+    return buildPath([currentPosition, hub, ...toRoute.slice(1)]);
+  }
+
+  // 4) Draußen (Vorplatz): durch das Portal, die Treppe hinauf in die Halle.
+  const approach: Vec3[] = [
+    currentPosition,
+    [0.6, 2.75, 22],
+    [0, 2.3, 12.5],
+    [0, 2.7, 6.5],
+    [0, 3.1, 3.8],
+    [0, 3.15, 1.6],
+    hub,
+    ...toRoute.slice(1),
+  ];
+  return buildPath(approach);
+}
+
+function findRoomSlotForPosition(pos: Vec3, total: number): DoorSlot | null {
+  let best: { slot: DoorSlot; score: number } | null = null;
+  for (let i = 0; i < total; i++) {
+    const slot = getDoorSlot(i, total);
+    const dx = pos[0] - slot.doorPosition[0];
+    const dz = pos[2] - slot.doorPosition[2];
+    const along = dx * slot.outward[0] + dz * slot.outward[2];
+    const lateral = Math.abs(dx * slot.outward[2] - dz * slot.outward[0]);
+    const inCorridor = along > -0.5 && along <= ROOM_CORRIDOR_LENGTH + 0.5 && lateral < 2.2;
+    const inRoom =
+      along > ROOM_CORRIDOR_LENGTH - 0.5 &&
+      along < ROOM_CORRIDOR_LENGTH + ROOM_DEPTH + 2 &&
+      lateral < ROOM_HALF_WIDTH + 1.2;
+    if (!inCorridor && !inRoom) continue;
+    if (!best || along > best.score) best = { slot, score: along };
+  }
+  return best?.slot ?? null;
+}
+
+function isInPlenaryRegion(pos: Vec3): boolean {
+  if (pos[0] >= PLENARY_CORRIDOR_END_X - 0.5) {
+    return Math.abs(pos[2] - PLENARY_CORRIDOR_Z) < 26;
+  }
+  return (
+    pos[0] > PLENARY_CORRIDOR_START_X &&
+    pos[0] < PLENARY_CORRIDOR_END_X &&
+    Math.abs(pos[2] - PLENARY_CORRIDOR_Z) < 3.4
+  );
+}
+
+function isInHall(pos: Vec3): boolean {
+  const dx = pos[0] - HALL_CENTER[0];
+  const dz = pos[2] - HALL_CENTER[2];
+  return dx * dx + dz * dz <= 16.1 * 16.1 && pos[2] < 1.5;
+}
+
+/** Tür-/Portal-IDs, die beim Wechsel zwischen zwei Stationen geöffnet werden sollen. */
+export function travelDoorIds(from: Station, to: Station, orderedTopicIds: string[]): string[] {
+  const ids = new Set<string>();
+  const add = (s: Station) => {
+    if (s.kind === 'room') ids.add(`room:${s.topicId}`);
+    if (s.kind === 'plenary') ids.add('plenary');
+  };
+  add(from);
+  add(to);
+  // Raum-IDs auf Gültigkeit prüfen und in echte Tür-Schlüssel auflösen.
+  const total = Math.max(1, orderedTopicIds.length);
+  const out: string[] = [];
+  for (const id of ids) {
+    if (id.startsWith('room:')) {
+      const topicId = id.slice(5);
+      const idx = orderedTopicIds.indexOf(topicId);
+      if (idx >= 0) out.push(`door:${topicId}`);
+      else if (total > 0) out.push(`door:${topicId}`);
+    } else out.push(id);
+  }
+  return out;
+}
+
+/** Weltpositionen der Türen/Portale, die eine Fahrt passiert (für FOV-Kick/Flash). */
+export function travelGates(from: Station, to: Station, orderedTopicIds: string[]): Vec3[] {
+  const gates: Vec3[] = [];
+  const total = Math.max(1, orderedTopicIds.length);
+  const add = (s: Station) => {
+    if (s.kind === 'room') {
+      const idx = orderedTopicIds.indexOf(s.topicId);
+      const slot = getDoorSlot(idx >= 0 ? idx : 0, total);
+      gates.push([slot.doorPosition[0], 3.05, slot.doorPosition[2]]);
+    } else if (s.kind === 'plenary') {
+      const p = plenaryPortalPosition();
+      gates.push([p[0], 3.0, p[2]]);
+      gates.push([PLENARY_CORRIDOR_END_X, 3.15, PLENARY_CORRIDOR_Z]);
+    } else if (s.kind === 'entrance') {
+      gates.push([0, 3.2, 0.2]);
+    }
+  };
+  add(from);
+  add(to);
+  return gates;
 }
 
 export function pathLength(points: Vec3[]): number {

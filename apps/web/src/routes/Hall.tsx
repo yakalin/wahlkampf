@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { useContent } from '../lib/content';
 import { useSolo } from '../lib/soloStore';
-import { Button, ButtonLink, Page, ProgressBar, cx } from '../ui';
+import { Button, Page, ProgressBar, cx } from '../ui';
 import { PlenaryDome } from '../features/hall/PlenaryDome';
 import { TopicDoor } from '../features/hall/TopicDoor';
 import {
@@ -14,6 +14,7 @@ import {
 } from '../features/hall/tour';
 import { topicGlyph } from '../features/hall/topicIcon';
 import { useStation, useWorld } from '../features/world3d/store';
+import { TravelButtonLink, TravelLink } from '../features/world3d/TravelLink';
 
 export default function Hall() {
   useStation({ kind: 'hall' });
@@ -134,9 +135,9 @@ export default function Hall() {
         >
           <div className="wk-glass rounded-2xl px-4 py-3 ring-1 ring-white/10">
             <div className="flex items-center gap-3">
-              <Link to="/" className="font-display text-lg font-semibold tracking-tight text-ink">
+              <TravelLink to="/" className="font-display text-lg font-semibold tracking-tight text-ink">
                 Plenum<span className="text-accent">.</span>
-              </Link>
+              </TravelLink>
               <span className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
                 Eingangshalle
               </span>
@@ -205,12 +206,12 @@ export default function Hall() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <ButtonLink to="/plenarsaal" size="lg">
+                <TravelButtonLink to="/plenarsaal" size="lg">
                   Weiter in den Plenarsaal <span aria-hidden="true">→</span>
-                </ButtonLink>
-                <ButtonLink to="/ergebnis" variant="secondary">
+                </TravelButtonLink>
+                <TravelButtonLink to="/ergebnis" variant="secondary">
                   Zur Auswertung
-                </ButtonLink>
+                </TravelButtonLink>
               </div>
             </div>
           </div>
@@ -230,7 +231,7 @@ export default function Hall() {
                 const statusLabel = done ? 'abgeschlossen' : isSuggested ? 'als Nächstes vorgeschlagen' : 'offen';
                 return (
                   <li key={t.id}>
-                    <Link
+                    <TravelLink
                       to={`/raum/${t.id}`}
                       aria-label={`${t.title} – ${statusLabel}`}
                       className={cx(
@@ -260,7 +261,7 @@ export default function Hall() {
                           {String(i + 1).padStart(2, '0')}
                         </span>
                       )}
-                    </Link>
+                    </TravelLink>
                   </li>
                 );
               })}
@@ -347,12 +348,12 @@ export default function Hall() {
               </p>
             </div>
             <div className="mt-4 flex shrink-0 flex-wrap gap-3 sm:mt-0">
-              <ButtonLink to="/plenarsaal" size="lg">
+              <TravelButtonLink to="/plenarsaal" size="lg">
                 Weiter in den Plenarsaal <span aria-hidden="true">→</span>
-              </ButtonLink>
-              <ButtonLink to="/ergebnis" variant="secondary" size="lg">
+              </TravelButtonLink>
+              <TravelButtonLink to="/ergebnis" variant="secondary" size="lg">
                 Zur Auswertung
-              </ButtonLink>
+              </TravelButtonLink>
             </div>
           </div>
         )}

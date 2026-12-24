@@ -2,8 +2,12 @@
  * Geführte Kamera-Schiene der 3D-Welt.
  *
  * - Keine freie Steuerung: die Kamera fährt zwischen festen Station-Presets.
- * - Beim Stationswechsel: weiche Fahrt entlang einer Catmull-Rom-Kurve über die
- *   Routen-Wegpunkte (durch Türen/Korridore), ca. 1.5–3 s, cubic ease-in-out.
+ * - Beim Stationswechsel: physisch sinnvolle Route durch Türen/Gänge,
+ *   Bogenlängen-Parametrisierung (getPointAt) mit sanftem easeInOutCubic,
+ *   konstante Geschwindigkeit entlang der Kurve, separate Blickrichtungs-Glättung
+ *   (Quaternion-Slerp), kurze Vordreh-Phase zur Tür beim Verlassen von Räumen,
+ *   dynamischer FOV-Kick beim Passieren von Türen.
+ * - Unterbrechbar: neues Ziel während der Fahrt → neue Kurve ab aktueller Position.
  * - Im Stand: leichtes Idle-Schweben + subtiler Maus-Parallax (nur Desktop/Feinzeiger).
  */
 import { useEffect, useMemo, useRef } from 'react';
@@ -17,17 +21,35 @@ import {
   pathLength,
   stationKey,
   stationPreset,
+  travelDoorIds,
+  travelGates,
   type Vec3,
 } from './layout';
 import { useWorld, type Station } from './store';
+import { notifyCameraArrived, pulseDoorFlash } from './transition';
+
+const BASE_FOV = 56;
+const MAX_FOV_KICK = 9;
+
+interface TravelGate {
+  u: number;
+}
 
 interface Travel {
   curve: THREE.CatmullRomCurve3;
+  length: number;
   duration: number;
+  turnDuration: number;
+  startedAt: number;
   elapsed: number;
+  startPos: THREE.Vector3;
+  endPos: THREE.Vector3;
   startTarget: THREE.Vector3;
   endTarget: THREE.Vector3;
-  endPos: THREE.Vector3;
+  targetStation: Station;
+  targetKey: string;
+  gates: TravelGate[];
+  lastE: number;
 }
 
 function easeInOutCubic(t: number): number {
@@ -45,10 +67,40 @@ function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function detectGateUs(curve: THREE.CatmullRomCurve3, gates: Vec3[]): TravelGate[] {
+  if (gates.length === 0) return [];
+  const samples = 140;
+  const point = new THREE.Vector3();
+  const found: TravelGate[] = [];
+  for (const gate of gates) {
+    const target = toVec(gate);
+    let bestU = -1;
+    let bestDist = Infinity;
+    for (let i = 0; i <= samples; i++) {
+      const u = i / samples;
+      curve.getPointAt(u, point);
+      const dx = point.x - target.x;
+      const dz = point.z - target.z;
+      const d = Math.hypot(dx, dz);
+      if (d < bestDist) {
+        bestDist = d;
+        bestU = u;
+      }
+    }
+    if (bestU >= 0.02 && bestU <= 0.985 && bestDist < 4.2) {
+      found.push({ u: bestU });
+    }
+  }
+  return found;
+}
+
 export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
-  const { camera, invalidate } = useThree();
+  const { camera: rawCamera, invalidate } = useThree();
+  const camera = rawCamera as THREE.PerspectiveCamera;
   const station = useWorld((s) => s.station);
   const setTravelling = useWorld((s) => s.setTravelling);
+  const setCameraReady = useWorld((s) => s.setCameraReady);
+  const setOpenDoors = useWorld((s) => s.setOpenDoors);
   const tourOrder = useSolo((s) => s.tourOrder);
 
   const orderedTopicIds = useMemo(
@@ -80,6 +132,11 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       up: new THREE.Vector3(),
       forward: new THREE.Vector3(),
       worldUp: new THREE.Vector3(0, 1, 0),
+      lookObj: new THREE.Object3D(),
+      mat: new THREE.Matrix4(),
+      quat: new THREE.Quaternion(),
+      dir: new THREE.Vector3(),
+      camDir: new THREE.Vector3(),
     }),
     [],
   );
@@ -117,37 +174,43 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
     const endTarget = toVec(preset.target);
     const key = stationKey(station);
 
-    if (!initializedRef.current) {
-      initializedRef.current = true;
-      currentKeyRef.current = key;
-      prevStationRef.current = station;
+    const snapToStation = () => {
       basePos.current.copy(endPos);
       baseTarget.current.copy(endTarget);
       currentTarget.current.copy(endTarget);
       camera.position.copy(endPos);
+      camera.fov = BASE_FOV;
+      camera.updateProjectionMatrix();
       camera.lookAt(endTarget);
       camera.updateMatrixWorld();
+      travelRef.current = null;
+      prevStationRef.current = station;
+      currentKeyRef.current = key;
+    };
+
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      snapToStation();
+      setCameraReady(true);
+      setTravelling(false);
       invalidate();
       return;
     }
 
     if (key === currentKeyRef.current) {
+      // Kein echter Stationswechsel (z. B. Re-Render mit gleicher Station).
       prevStationRef.current = station;
       return;
     }
 
     const from = prevStationRef.current;
-    prevStationRef.current = station;
     currentKeyRef.current = key;
+    prevStationRef.current = station;
 
     const reduced = prefersReducedMotion();
     if (station.kind === 'none' || from.kind === 'none' || reduced) {
-      basePos.current.copy(endPos);
-      baseTarget.current.copy(endTarget);
-      currentTarget.current.copy(endTarget);
-      camera.position.copy(endPos);
-      camera.lookAt(endTarget);
-      travelRef.current = null;
+      snapToStation();
+      if (useWorld.getState().travelling) notifyCameraArrived();
       setTravelling(false);
       invalidate();
       return;
@@ -157,45 +220,76 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
     const waypoints = buildTravelPath(from, station, startPos, ids);
     const vectors = waypoints.map(toVec);
     if (vectors.length < 2) {
-      basePos.current.copy(endPos);
-      baseTarget.current.copy(endTarget);
-      currentTarget.current.copy(endTarget);
-      camera.position.copy(endPos);
-      camera.lookAt(endTarget);
-      setTravelling(false);
+      snapToStation();
+      if (useWorld.getState().travelling) notifyCameraArrived();
       invalidate();
       return;
     }
 
     const curve = new THREE.CatmullRomCurve3(vectors, false, 'centripetal', 0.5);
-    const length = pathLength(waypoints);
-    const duration = Math.max(1.45, Math.min(3.0, 1.25 + length * 0.035));
+    const length = Math.max(0.01, curve.getLength());
+    const nominal = Math.max(1.2, Math.min(3.4, 1.05 + length * 0.058));
+
+    // Vordreh-Phase, wenn die Kamera zunächst deutlich in eine andere Richtung schaut
+    // (z. B. beim Verlassen eines Raums: erst zur Tür drehen, dann fahren).
+    camera.getWorldDirection(tmp.camDir);
+    const aheadU = Math.min(1, 5 / Math.max(1, length));
+    curve.getPointAt(aheadU, tmp.look);
+    tmp.dir.copy(tmp.look).sub(camera.position).normalize();
+    const angle = Math.acos(Math.max(-1, Math.min(1, tmp.camDir.dot(tmp.dir))));
+    const turnDuration =
+      angle > 0.32 ? Math.min(0.62, nominal * 0.42, (angle / Math.PI) * 0.75) : 0;
+    const duration = Math.max(nominal, turnDuration + 0.8);
+
+    // Türen öffnen (vorherige offene Türen für Durchfahrten behalten)
+    const newDoors = travelDoorIds(from, station, ids);
+    const openDoors = Array.from(new Set([...useWorld.getState().openDoors, ...newDoors]));
+    setOpenDoors(openDoors);
+
+    // Tore für FOV-Kick / Lichtblitz
+    const gates = detectGateUs(curve, travelGates(from, station, ids));
 
     travelRef.current = {
       curve,
+      length,
       duration,
+      turnDuration,
+      startedAt: typeof performance !== 'undefined' ? performance.now() : Date.now(),
       elapsed: 0,
+      startPos: camera.position.clone(),
+      endPos,
       startTarget: currentTarget.current.clone(),
       endTarget,
-      endPos,
+      targetStation: station,
+      targetKey: key,
+      gates,
+      lastE: 0,
     };
     setTravelling(true);
     invalidate();
-  }, [station, camera, invalidate, setTravelling]);
+  }, [station, camera, invalidate, setTravelling, setCameraReady, setOpenDoors]);
 
-  // Aufräumen beim Unmount
+  // Aufräumen nur beim echten Unmount (nicht bei jedem Stationswechsel)
   useEffect(
     () => () => {
-      travelRef.current = null;
-      setTravelling(false);
+      if (initializedRef.current) {
+        initializedRef.current = false;
+        travelRef.current = null;
+        useWorld.getState().setCameraReady(false);
+        if (useWorld.getState().travelling) {
+          notifyCameraArrived();
+        } else {
+          useWorld.getState().setTravelling(false);
+        }
+      }
     },
-    [setTravelling],
+    [],
   );
 
   useFrame((state, rawDelta) => {
-    const delta = Math.min(0.05, Math.max(0.001, rawDelta));
-    // Für die Kamerafahrt zählt echte Zeit (auch bei niedriger Bildrate), damit sie nicht
-    // auf langsamen/softwaregerenderten Geräten in die Länge gezogen wird.
+    const delta = Math.min(0.06, Math.max(0.001, rawDelta));
+    // Für die Kamerafahrt zählt echte Wanduhr-Zeit (auch bei niedriger Bildrate), damit sie
+    // nicht auf langsamen/softwaregerenderten Geräten in die Länge gezogen wird.
     const travelDelta = Math.min(1, Math.max(0.001, rawDelta));
     const t = state.clock.elapsedTime;
     const reduced = prefersReducedMotion();
@@ -209,32 +303,60 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
 
     const travel = travelRef.current;
     if (travel) {
-      travel.elapsed += travelDelta;
-      const u = Math.min(1, travel.elapsed / travel.duration);
-      const e = easeInOutCubic(u);
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      travel.elapsed = (now - travel.startedAt) / 1000;
+      const moveElapsed = Math.max(0, travel.elapsed - travel.turnDuration);
+      const moveDuration = Math.max(0.05, travel.duration - travel.turnDuration);
+      const moveRaw = Math.min(1, moveElapsed / moveDuration);
+      const e = easeInOutCubic(moveRaw);
 
-      travel.curve.getPoint(e, tmp.pos);
+      // Position entlang der Bogenlänge (keine Ruckler an Wegpunkten).
+      travel.curve.getPointAt(e, tmp.pos);
 
-      // Blickziel: zunächst dem Kurvenverlauf voraus, dann weich zum Endziel.
-      const aheadU = Math.min(1, e + 0.14);
-      travel.curve.getPoint(aheadU, tmp.look);
-      const endBlend = smoothstep(0.55, 1, e);
+      // Blickziel: vorausschauend entlang der Kurve, gegen Ende weich zum Endziel.
+      const aheadU = Math.min(1, e + 5.5 / Math.max(1, travel.length));
+      travel.curve.getPointAt(aheadU, tmp.look);
+      const endBlend = smoothstep(0.66, 0.95, e);
       tmp.look.lerp(travel.endTarget, endBlend);
-      const startBlend = smoothstep(0, 0.16, e);
-      tmp.look.lerpVectors(travel.startTarget, tmp.look, startBlend);
 
+      // Separate Blickrichtungs-Glättung per Quaternion-Slerp.
+      tmp.mat.lookAt(tmp.pos, tmp.look, tmp.worldUp);
+      tmp.quat.setFromRotationMatrix(tmp.mat);
+      const inTurn = travel.turnDuration > 0 && travel.elapsed < travel.turnDuration;
+      const rate = inTurn ? 6.0 : 3.0 + 3.5 * smoothstep(0.78, 1, moveRaw);
+      const alpha = 1 - Math.exp(-travelDelta * rate);
+      camera.quaternion.slerp(tmp.quat, alpha);
       camera.position.copy(tmp.pos);
-      camera.lookAt(tmp.look);
+
+      // Dynamischer FOV-Kick beim Passieren von Türen + kurzer Lichtblitz.
+      let kick = 0;
+      for (const gate of travel.gates) {
+        const d = (e - gate.u) / 0.075;
+        if (Math.abs(d) < 3) kick += MAX_FOV_KICK * Math.exp(-d * d);
+        if (travel.lastE < gate.u && e >= gate.u && e > 0.001) {
+          pulseDoorFlash();
+        }
+      }
+      travel.lastE = Math.max(travel.lastE, e);
+      const fov = BASE_FOV + Math.min(MAX_FOV_KICK * 1.4, kick);
+      if (Math.abs(camera.fov - fov) > 0.01) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+
       currentTarget.current.copy(tmp.look);
 
-      if (u >= 1) {
+      if (moveRaw >= 1) {
         travelRef.current = null;
+        camera.position.copy(travel.endPos);
+        camera.fov = BASE_FOV;
+        camera.updateProjectionMatrix();
+        camera.lookAt(travel.endTarget);
+        camera.updateMatrixWorld();
         basePos.current.copy(travel.endPos);
         baseTarget.current.copy(travel.endTarget);
         currentTarget.current.copy(travel.endTarget);
-        camera.position.copy(travel.endPos);
-        camera.lookAt(travel.endTarget);
-        setTravelling(false);
+        notifyCameraArrived();
         invalidate();
       }
       return;
@@ -262,8 +384,13 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
 
     camera.position.copy(tmp.pos);
     camera.lookAt(tmp.look);
+    if (Math.abs(camera.fov - BASE_FOV) > 0.01) {
+      camera.fov = BASE_FOV;
+      camera.updateProjectionMatrix();
+    }
     currentTarget.current.copy(tmp.look);
   });
 
   return null;
 }
+

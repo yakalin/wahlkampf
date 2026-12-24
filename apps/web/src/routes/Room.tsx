@@ -5,7 +5,7 @@ import { selectTheses } from '@wk/protocol';
 import type { Topic } from '@wk/content-schema';
 import { useContent } from '../lib/content';
 import { useSolo } from '../lib/soloStore';
-import { Button, ButtonLink, Page, cx } from '../ui';
+import { Button, Page, cx } from '../ui';
 import { IntroPlayer } from '../features/intro-player/IntroPlayer';
 import { QuizCard } from '../features/questions/QuizCard';
 import { ThesisCard } from '../features/questions/ThesisCard';
@@ -13,6 +13,8 @@ import { TopicComplete } from '../features/room/TopicComplete';
 import { getNextOpenFrom, getTourTopics } from '../features/hall/tour';
 import { topicGlyph } from '../features/hall/topicIcon';
 import { useStation, useWorld } from '../features/world3d/store';
+import { useArrived } from '../features/world3d/transition';
+import { TravelButtonLink, TravelLink } from '../features/world3d/TravelLink';
 
 type Phase = 'intro' | 'quiz' | 'theses' | 'weight' | 'done';
 
@@ -20,8 +22,23 @@ export default function Room() {
   const { topicId } = useParams();
   const { topic } = useContent();
   const current = topicId ? topic(topicId) : undefined;
-  useStation(current ? { kind: 'room', topicId: current.id } : { kind: 'none' });
+  const station = useMemo(
+    () => (current ? ({ kind: 'room', topicId: current.id } as const) : ({ kind: 'none' } as const)),
+    [current],
+  );
+  useStation(station);
+  const worldOn = useWorld((s) => s.enabled);
+  const arrived = useArrived(station);
   if (!current) return <RoomNotFound />;
+  if (worldOn && !arrived) {
+    // Route ist bereits gewechselt, Kamera fährt aber noch: Inhalt (inkl. Intro) erst
+    // rendern, wenn der Raum erreicht ist.
+    return (
+      <Page wide className="pb-16">
+        <div aria-hidden="true" />
+      </Page>
+    );
+  }
   return <RoomContent key={current.id} topic={current} />;
 }
 
@@ -36,9 +53,9 @@ function RoomNotFound() {
         <p className="mt-2 text-muted">
           Vielleicht wurde der Themenraum umbenannt oder es hat sich ein Tippfehler eingeschlichen.
         </p>
-        <ButtonLink to="/tour" className="mt-6">
+        <TravelButtonLink to="/tour" className="mt-6">
           Zur Eingangshalle
-        </ButtonLink>
+        </TravelButtonLink>
       </div>
     </Page>
   );
@@ -170,12 +187,12 @@ function RoomContent({ topic }: { topic: Topic }) {
               'rounded-2xl bg-bg-2/65 px-4 py-2.5 ring-1 ring-white/10 backdrop-blur-md',
           )}
         >
-          <Link
+          <TravelLink
             to="/tour"
             className="inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-ink"
           >
             <span aria-hidden="true">←</span> Eingangshalle
-          </Link>
+          </TravelLink>
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
             Rundgang · Themenraum
           </span>

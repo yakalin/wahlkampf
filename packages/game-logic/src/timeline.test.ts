@@ -1,0 +1,466 @@
+import { describe, expect, it } from 'vitest';
+import {
+  BRAWL_COMBO_GAP_MS,
+  SHOWDOWN_MOVES,
+  buildBrawlTimeline,
+  buildShowdownScript,
+  hpAt,
+  type BrawlHitEvent,
+  type BrawlStrikeEvent,
+  type BrawlTimeline,
+  type BrawlTimelineEvent,
+  type ShowdownFighterInput,
+  type ShowdownTopicInput,
+} from './index';
+
+const topics: ShowdownTopicInput[] = [
+  { id: 'klima', title: 'Klima & Energie' },
+  { id: 'wirtschaft', title: 'Wirtschaft' },
+  { id: 'soziales', title: 'Soziales' },
+  { id: 'bildung', title: 'Bildung' },
+  { id: 'digital', title: 'Digitales' },
+  { id: 'migration', title: 'Migration' },
+];
+
+const five: ShowdownFighterInput[] = [
+  {
+    partyId: 'p1',
+    percent: 78.5,
+    byTopic: { klima: 90, wirtschaft: 70, soziales: 60, bildung: 80, digital: 85, migration: 55 },
+  },
+  {
+    partyId: 'p2',
+    percent: 66,
+    byTopic: { klima: 55, wirtschaft: 80, soziales: 70, bildung: 65, digital: 60, migration: 75 },
+  },
+  {
+    partyId: 'p3',
+    percent: 52.5,
+    byTopic: { klima: 45, wirtschaft: 50, soziales: 80, bildung: 40, digital: 55, migration: 45 },
+  },
+  {
+    partyId: 'p4',
+    percent: 41,
+    byTopic: { klima: 30, wirtschaft: 35, soziales: 25, bildung: 70, digital: 45, migration: 35 },
+  },
+  {
+    partyId: 'p5',
+    percent: 29,
+    byTopic: { klima: 20, wirtschaft: 25, soziales: 15, bildung: 10, digital: 50, migration: 20 },
+  },
+];
+
+const two: ShowdownFighterInput[] = [
+  {
+    partyId: 'a',
+    percent: 62.5,
+    byTopic: { klima: 80, wirtschaft: 40, soziales: 70, bildung: 55, digital: 90, migration: 65 },
+  },
+  {
+    partyId: 'b',
+    percent: 48,
+    byTopic: { klima: 50, wirtschaft: 65, soziales: 30, bildung: 50, digital: 20, migration: 35 },
+  },
+];
+
+function scriptFor(fighters: ShowdownFighterInput[], seed: string | number = 'demo-42', t = topics) {
+  return buildShowdownScript(fighters, t, { seed });
+}
+
+function timelineFor(fighters: ShowdownFighterInput[], seed: string | number = 'demo-42', t = topics) {
+  const script = scriptFor(fighters, seed, t);
+  return { script, timeline: buildBrawlTimeline(script, { seed }) };
+}
+
+const hitsOf = (tl: BrawlTimeline): BrawlHitEvent[] =>
+  tl.events.filter((e): e is BrawlHitEvent => e.type === 'hit');
+const strikesOf = (tl: BrawlTimeline): Array<BrawlHitEvent | BrawlStrikeEvent> =>
+  tl.events.filter(
+    (e): e is BrawlHitEvent | BrawlStrikeEvent =>
+      e.type === 'hit' || e.type === 'block' || e.type === 'dodge',
+  );
+
+function hpAtEndOfRound(tl: BrawlTimeline, round: number): number {
+  return tl.introMs + round * tl.roundMs;
+}
+
+describe('buildBrawlTimeline', () => {
+  it('ist mit demselben Seed deterministisch und variiert mit dem Seed', () => {
+    const script = scriptFor(five, 'seed-a');
+    const a = buildBrawlTimeline(script, { seed: 'seed-a' });
+    const b = buildBrawlTimeline(script, { seed: 'seed-a' });
+    const c = buildBrawlTimeline(script, { seed: 'seed-a' });
+    expect(b).toEqual(a);
+    expect(c).toEqual(a);
+    const other = buildBrawlTimeline(script, { seed: 'seed-b' });
+    expect(other.events.length).toBeGreaterThan(0);
+    expect(other.events).not.toEqual(a.events);
+  });
+
+  it('hat eine angemessene Gesamtdauer (~60–90 s bei Tempo ×1)', () => {
+    const { timeline } = timelineFor(five);
+    expect(timeline.durationMs).toBeGreaterThanOrEqual(60_000);
+    expect(timeline.durationMs).toBeLessThanOrEqual(90_000);
+    const t2 = timelineFor(two).timeline;
+    expect(t2.durationMs).toBeGreaterThanOrEqual(60_000);
+    expect(t2.durationMs).toBeLessThanOrEqual(90_000);
+    // roundMs-Option wird respektiert
+    const script = scriptFor(five);
+    const short = buildBrawlTimeline(script, { seed: 's', roundMs: 4000 });
+    expect(short.roundsEndMs).toBe(short.introMs + script.rounds.length * 4000);
+    expect(short.durationMs).toBeLessThan(timeline.durationMs);
+  });
+
+  it('Events sind chronologisch sortiert und haben gültige Typen/IDs', () => {
+    const { script, timeline } = timelineFor(five);
+    for (let i = 1; i < timeline.events.length; i++) {
+      expect(timeline.events[i]!.time).toBeGreaterThanOrEqual(timeline.events[i - 1]!.time);
+    }
+    const ids = new Set(script.introOrder);
+    for (const ev of timeline.events) {
+      if (ev.type === 'hit' || ev.type === 'block' || ev.type === 'dodge') {
+        expect(ids.has(ev.attackerId)).toBe(true);
+        expect(ids.has(ev.defenderId)).toBe(true);
+        expect(ev.attackerId).not.toBe(ev.defenderId);
+        expect(SHOWDOWN_MOVES).toContain(ev.move);
+      }
+      if (ev.type === 'ko') {
+        expect(ids.has(ev.fighterId)).toBe(true);
+        if (ev.attackerId) {
+          expect(ids.has(ev.attackerId)).toBe(true);
+          expect(ev.attackerId).not.toBe(ev.fighterId);
+        }
+      }
+    }
+  });
+
+  it('verteilt den Schaden je Figur und Runde exakt wie das Skript', () => {
+    for (const seed of ['demo-42', 0, 7, 'x']) {
+      const { script, timeline } = timelineFor(five, seed);
+      let prevHp: Record<string, number> = Object.fromEntries(script.introOrder.map((id) => [id, 100]));
+      for (const round of script.rounds) {
+        const hits = hitsOf(timeline).filter((h) => h.round === round.round);
+        for (const id of script.introOrder) {
+          const received = hits.filter((h) => h.defenderId === id).reduce((s, h) => s + h.damage, 0);
+          const expected = Math.max(0, (prevHp[id] ?? 0) - (round.hpAfter[id] ?? 0));
+          expect(received).toBe(expected);
+          if (round.attackerId && round.defenderId) {
+            if (id === round.defenderId) expect(received).toBeGreaterThan(0);
+            else expect(received).toBe(0);
+          } else {
+            expect(received).toBe(0);
+          }
+        }
+        const boundary = hpAtEndOfRound(timeline, round.round);
+        for (const id of script.introOrder) {
+          expect(hpAt(timeline, id, boundary)).toBe(round.hpAfter[id]);
+        }
+        prevHp = { ...round.hpAfter };
+      }
+    }
+  });
+
+  it('hält HP nie unter 0 und nie über 100; hpAt passt zu allen Treffern', () => {
+    const { script, timeline } = timelineFor(five);
+    for (const id of script.introOrder) {
+      for (const p of timeline.hpTracks[id] ?? []) {
+        expect(p.hp).toBeGreaterThanOrEqual(0);
+        expect(p.hp).toBeLessThanOrEqual(100);
+      }
+    }
+    for (const t of [0, timeline.introMs, timeline.finaleAt, timeline.durationMs]) {
+      for (const id of script.introOrder) {
+        const v = hpAt(timeline, id, t);
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(v).toBeLessThanOrEqual(100);
+      }
+    }
+    // Während der Runden entspricht hpAt exakt 100 minus kumulierte Treffer
+    const hits = hitsOf(timeline);
+    let cumulative: Record<string, number> = Object.fromEntries(script.introOrder.map((id) => [id, 0]));
+    for (const hit of hits) {
+      cumulative = { ...cumulative, [hit.defenderId]: (cumulative[hit.defenderId] ?? 0) + hit.damage };
+      for (const id of script.introOrder) {
+        expect(hpAt(timeline, id, hit.time)).toBe(100 - (cumulative[id] ?? 0));
+      }
+    }
+  });
+
+  it('Finale-Korrektur und HP an Rundengrenzen entsprechen dem Skript', () => {
+    const { script, timeline } = timelineFor(five);
+    for (const id of script.introOrder) {
+      const lastRound = script.rounds[script.rounds.length - 1]!;
+      expect(hpAt(timeline, id, timeline.roundsEndMs)).toBe(lastRound.hpAfter[id]);
+      expect(hpAt(timeline, id, timeline.finaleAt)).toBe(script.finale.hp[id]);
+    }
+    const finaleEvent = timeline.events.find((e) => e.type === 'finale');
+    expect(finaleEvent?.type).toBe('finale');
+    if (finaleEvent?.type === 'finale') {
+      expect(finaleEvent.hpAfter).toEqual(script.finale.hp);
+    }
+  });
+
+  it('K.O.s folgen exakt Reihenfolge, Stil und Zeitpunkt des Skripts', () => {
+    const { script, timeline } = timelineFor(five);
+    const scriptKos = script.finale.events.filter((e) => e.type === 'ko');
+    const kos = timeline.events.filter((e) => e.type === 'ko');
+    expect(kos.length).toBe(scriptKos.length);
+    kos.forEach((ko, i) => {
+      const expected = scriptKos[i]!;
+      if (ko.type !== 'ko' || expected.type !== 'ko') throw new Error('Typfehler');
+      expect(ko.fighterId).toBe(expected.fighterId);
+      expect(ko.rank).toBe(expected.rank);
+      expect(ko.percent).toBe(expected.percent);
+      expect(ko.koStyle).toBe(expected.koStyle);
+      expect(ko.hpAfter).toEqual(expected.hpAfter);
+      expect(ko.time).toBeGreaterThan(timeline.finaleAt);
+      expect(hpAt(timeline, ko.fighterId, ko.time)).toBe(0);
+      expect(hpAt(timeline, ko.fighterId, ko.time + 5000)).toBe(0);
+      // K.O.-Zeitpunkte strikt aufsteigend
+      if (i > 0) expect(ko.time).toBeGreaterThan(kos[i - 1]!.time);
+    });
+    // Vor dem Finale gibt es keine K.O.s
+    for (const ev of timeline.events) {
+      if (ev.type === 'ko') expect(ev.time).toBeGreaterThan(timeline.finaleAt);
+    }
+  });
+
+  it('nach dem K.O. gibt es keine Treffer/Aktionen mehr von oder auf die Figur', () => {
+    for (const seed of [0, 1, 2, 3, 4]) {
+      const { timeline } = timelineFor(five, seed);
+      const koTime = new Map<string, number>();
+      for (const ev of timeline.events) {
+        if (ev.type === 'ko') koTime.set(ev.fighterId, ev.time);
+      }
+      for (const ev of timeline.events) {
+        if (ev.type === 'hit' || ev.type === 'block' || ev.type === 'dodge') {
+          for (const id of [ev.attackerId, ev.defenderId]) {
+            const kt = koTime.get(id);
+            if (kt !== undefined) expect(ev.time).toBeLessThan(kt);
+          }
+        }
+        if (ev.type === 'ko' && ev.attackerId) {
+          const attackerKo = koTime.get(ev.attackerId);
+          if (attackerKo !== undefined) expect(ev.time).toBeLessThan(attackerKo);
+        }
+      }
+    }
+  });
+
+  it('Kombos bestehen aus 2–4 Schlägen; Großtreffer haben knockback/knockdown', () => {
+    const { timeline } = timelineFor(five);
+    const hits = hitsOf(timeline);
+    const combos = new Map<number, BrawlHitEvent[]>();
+    for (const h of hits) {
+      expect(h.comboLength).toBeGreaterThanOrEqual(2);
+      expect(h.comboLength).toBeLessThanOrEqual(4);
+      expect(h.comboIndex).toBeGreaterThanOrEqual(0);
+      expect(h.comboIndex).toBeLessThan(h.comboLength);
+      expect(h.damage).toBeGreaterThanOrEqual(1);
+      const group = combos.get(h.comboId) ?? [];
+      group.push(h);
+      combos.set(h.comboId, group);
+    }
+    for (const group of combos.values()) {
+      const sorted = group.slice().sort((a, b) => a.time - b.time);
+      expect(sorted.length).toBe(sorted[0]!.comboLength);
+      expect(sorted.every((h) => h.attackerId === sorted[0]!.attackerId)).toBe(true);
+      expect(sorted.every((h) => h.defenderId === sorted[0]!.defenderId)).toBe(true);
+      for (let i = 1; i < sorted.length; i++) {
+        expect(sorted[i]!.time - sorted[i - 1]!.time).toBe(BRAWL_COMBO_GAP_MS);
+      }
+      sorted.forEach((h, i) => expect(h.comboIndex).toBe(i));
+    }
+    const bigHits = hits.filter((h) => h.big);
+    expect(bigHits.length).toBeGreaterThanOrEqual(4);
+    for (const big of bigHits) {
+      expect(['knockback', 'knockdown']).toContain(big.reaction);
+    }
+    const reactions = new Set(bigHits.map((h) => h.reaction));
+    expect(reactions.has('knockback')).toBe(true);
+    expect(reactions.has('knockdown')).toBe(true);
+    expect(hits.some((h) => !h.big && h.reaction === 'stagger')).toBe(true);
+    expect(hits.some((h) => h.counter)).toBe(true);
+    expect(timeline.events.some((e) => e.type === 'block')).toBe(true);
+    expect(timeline.events.some((e) => e.type === 'dodge')).toBe(true);
+  });
+
+  it('mehrere Paarungen sind gleichzeitig aktiv und alle Figuren beteiligt', () => {
+    const { script, timeline } = timelineFor(five);
+    const strikes = strikesOf(timeline);
+    const pairOf = (e: BrawlHitEvent | BrawlStrikeEvent) =>
+      [e.attackerId, e.defenderId].sort().join('-');
+    const involved = new Set<string>();
+    for (const s of strikes) {
+      involved.add(s.attackerId);
+      involved.add(s.defenderId);
+    }
+    expect([...involved].sort()).toEqual([...script.introOrder].sort());
+
+    // Mindestens ein 1,5-s-Fenster mit Treffern/Aktionen aus ≥2 verschiedenen Paarungen
+    let overlappingWindows = 0;
+    for (let t = 0; t < timeline.roundsEndMs; t += 500) {
+      const inWindow = strikes.filter((s) => s.time >= t && s.time <= t + 1500);
+      const pairs = new Set(inWindow.map(pairOf));
+      if (pairs.size >= 2) overlappingWindows++;
+    }
+    expect(overlappingWindows).toBeGreaterThanOrEqual(4);
+
+    // In jedem Angriffs-Rundenthema gibt es mehrere Schläge statt eines einzelnen Events
+    for (const round of script.rounds) {
+      const roundStrikes = strikes.filter((s) => s.round === round.round);
+      expect(roundStrikes.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('Moves sind pro Figur gleichmäßig verteilt', () => {
+    const { script, timeline } = timelineFor(five);
+    const counts = new Map<string, Map<string, number>>();
+    for (const s of strikesOf(timeline)) {
+      const c = counts.get(s.attackerId) ?? new Map<string, number>();
+      c.set(s.move, (c.get(s.move) ?? 0) + 1);
+      counts.set(s.attackerId, c);
+    }
+    const globalMoves = new Set<string>();
+    for (const id of script.introOrder) {
+      const c = counts.get(id);
+      expect(c).toBeDefined();
+      const values = SHOWDOWN_MOVES.map((m) => c?.get(m) ?? 0);
+      expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(1);
+      for (const m of SHOWDOWN_MOVES) {
+        if ((c?.get(m) ?? 0) > 0) globalMoves.add(m);
+      }
+    }
+    expect(globalMoves.size).toBe(SHOWDOWN_MOVES.length);
+  });
+
+  it('höhere Themenübereinstimmung landet die Treffer; Schlaganteile sind proportional', () => {
+    for (const seed of ['demo-42', 0, 5, 11]) {
+      const { script, timeline } = timelineFor(five, seed);
+      const hits = hitsOf(timeline);
+      const strikes = strikesOf(timeline);
+      let roundHp: Record<string, number> = Object.fromEntries(script.introOrder.map((id) => [id, 100]));
+      for (const round of script.rounds) {
+        const roundHits = hits.filter((h) => h.round === round.round);
+        if (round.attackerId && round.defenderId) {
+          // Alle wirksamen Treffer kommen vom Angreifer (höhere Themenwerte)
+          expect(roundHits.length).toBeGreaterThan(0);
+          for (const h of roundHits) {
+            expect(h.attackerId).toBe(round.attackerId);
+            expect(h.defenderId).toBe(round.defenderId);
+          }
+          const last = roundHits.slice().sort((a, b) => a.time - b.time).at(-1)!;
+          expect(last.big).toBe(true);
+          expect(roundHits.filter((h) => h.big).length).toBe(1);
+          const totalDamage = roundHits.reduce((s, h) => s + h.damage, 0);
+          const expectedDamage = Math.max(
+            0,
+            (roundHp[round.defenderId] ?? 0) - (round.hpAfter[round.defenderId] ?? 0),
+          );
+          expect(totalDamage).toBe(expectedDamage);
+          // Einzelne Schläge sind kleiner als der Rundenschaden (Rauferei statt Einzelschlag)
+          if (roundHits.length > 1) {
+            expect(Math.max(...roundHits.map((h) => h.damage))).toBeLessThan(totalDamage);
+          }
+        } else {
+          expect(roundHits.length).toBe(0);
+        }
+        roundHp = { ...round.hpAfter };
+
+        // Initiierte Schläge je Paar verhalten sich proportional zu den Themenwerten
+        const roundStrikes = strikes.filter((s) => s.round === round.round);
+        const byPair = new Map<string, { ids: [string, string]; init: Record<string, number> }>();
+        for (const s of roundStrikes) {
+          const key = [s.attackerId, s.defenderId].sort().join('|');
+          const entry = byPair.get(key) ?? {
+            ids: [s.attackerId, s.defenderId].sort() as [string, string],
+            init: {},
+          };
+          entry.init[s.attackerId] = (entry.init[s.attackerId] ?? 0) + 1;
+          byPair.set(key, entry);
+        }
+        for (const { ids, init } of byPair.values()) {
+          const [x, y] = ids;
+          const vx = round.topicValues[x];
+          const vy = round.topicValues[y];
+          if (typeof vx !== 'number' || typeof vy !== 'number' || vx <= 0 || vy <= 0) continue;
+          const ix = init[x] ?? 0;
+          const iy = init[y] ?? 0;
+          const total = ix + iy;
+          expect(total).toBeGreaterThan(0);
+          const expected = (total * vx) / (vx + vy);
+          expect(Math.abs(ix - expected)).toBeLessThanOrEqual(0.76);
+        }
+      }
+    }
+  });
+
+  it('Gleichstandsrunden haben keine Treffer aber Aktionen und ein Tie-Event', () => {
+    const tieInputs: ShowdownFighterInput[] = [
+      { partyId: 'a', percent: 70, byTopic: { klima: 50, wirtschaft: 90, soziales: 50, bildung: 50, digital: 50, migration: 50 } },
+      { partyId: 'b', percent: 55, byTopic: { klima: 50, wirtschaft: 40, soziales: 70, bildung: 80, digital: 30, migration: 60 } },
+      { partyId: 'c', percent: 40, byTopic: { klima: 30, wirtschaft: 20, soziales: 40, bildung: 40, digital: 20, migration: 30 } },
+    ];
+    const script = scriptFor(tieInputs, 'tie-seed');
+    const tieRounds = script.rounds.filter((r) => r.damage === 0 && r.events.some((e) => e.type === 'tie'));
+    expect(tieRounds.length).toBeGreaterThan(0);
+    const timeline = buildBrawlTimeline(script, { seed: 'tie-seed' });
+    for (const round of tieRounds) {
+      expect(hitsOf(timeline).filter((h) => h.round === round.round).length).toBe(0);
+      expect(
+        timeline.events.some((e) => e.type === 'tie' && e.round === round.round),
+      ).toBe(true);
+      expect(
+        strikesOf(timeline).filter((s) => s.round === round.round).length,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it('alle Parteien ohne Wertung → Timeline ohne Sieger, alle werden K.O. gespielt', () => {
+    const unranked: ShowdownFighterInput[] = [
+      { partyId: 'a', percent: null, byTopic: { klima: null } },
+      { partyId: 'b', percent: null, byTopic: { klima: null } },
+    ];
+    const script = buildShowdownScript(unranked, [{ id: 'klima', title: 'Klima' }], { seed: 3 });
+    const timeline = buildBrawlTimeline(script, { seed: 3 });
+    expect(timeline.victoryAt).toBeNull();
+    expect(timeline.events.some((e) => e.type === 'victory')).toBe(false);
+    expect(timeline.events.some((e) => e.type === 'end')).toBe(true);
+    const kos = timeline.events.filter((e) => e.type === 'ko');
+    expect(kos.length).toBe(2);
+    for (const id of ['a', 'b']) {
+      expect(hpAt(timeline, id, timeline.durationMs)).toBe(0);
+    }
+  });
+
+  it('Gleichstand an der Spitze → gemeinsames Victory mit Koalitions-Tie', () => {
+    const inputs: ShowdownFighterInput[] = [
+      { partyId: 'a', percent: 61.5, byTopic: { klima: 70, wirtschaft: 40, soziales: 50, bildung: 50, digital: 50, migration: 50 } },
+      { partyId: 'b', percent: 61.5, byTopic: { klima: 50, wirtschaft: 80, soziales: 60, bildung: 60, digital: 60, migration: 50 } },
+      { partyId: 'c', percent: 30, byTopic: { klima: 30, wirtschaft: 30, soziales: 30, bildung: 30, digital: 30, migration: 30 } },
+    ];
+    const script = buildShowdownScript(inputs, topics, { seed: 'tie-top' });
+    const timeline = buildBrawlTimeline(script, { seed: 'tie-top' });
+    const victory = timeline.events.find((e) => e.type === 'victory');
+    expect(victory?.type).toBe('victory');
+    if (victory?.type === 'victory') {
+      expect(victory.winnerIds.slice().sort()).toEqual(['a', 'b']);
+      expect(victory.text).toBe('KOALITIONSVERHANDLUNGEN!');
+      expect(victory.time).toBe(timeline.victoryAt);
+    }
+    const topTie = timeline.events.find(
+      (e): e is Extract<BrawlTimelineEvent, { type: 'tie' }> =>
+        e.type === 'tie' && e.rank === 1,
+    );
+    expect(topTie).toBeDefined();
+    expect(topTie?.fighterIds.slice().sort()).toEqual(['a', 'b']);
+  });
+
+  it('hpAt ist defensiv für unbekannte Figuren und Zeitpunkte vor 0', () => {
+    const { timeline } = timelineFor(five);
+    expect(hpAt(timeline, 'unbekannt', 1000)).toBe(100);
+    expect(hpAt(timeline, 'p1', -500)).toBe(100);
+    expect(hpAt(timeline, 'p1', timeline.durationMs + 10_000)).toBeGreaterThanOrEqual(0);
+    expect(hpAt(timeline, 'p1', timeline.durationMs + 10_000)).toBeLessThanOrEqual(100);
+  });
+});

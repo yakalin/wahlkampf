@@ -1,4 +1,4 @@
-import type { Appearance } from '@wk/content-schema';
+import type { Appearance, VictoryTemplate } from '@wk/content-schema';
 import type { ResolvedFighter } from '../showdown/Arena';
 
 /**
@@ -7,6 +7,8 @@ import type { ResolvedFighter } from '../showdown/Arena';
  */
 export interface StagedFighter extends ResolvedFighter {
   appearance: Appearance;
+  /** Sieger-Animation aus dem Content (`fighter.victory`) */
+  victory: { template: VictoryTemplate; caption: string };
 }
 
 export const FALLBACK_APPEARANCE: Appearance = {

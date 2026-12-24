@@ -21,6 +21,9 @@
     - text: "Zur Geschäftsordnung!"
     - text: "Das Plenum hat das Wort!"
     - text: "Runde eins: Debatte!"
+  victory:
+    template: pilot_flyby
+    caption: "Ehrenrunde im Tiefflug!"
 - id: "weidel"
   party: "afd"
   display_name: "Alice Weidel"
@@ -44,6 +47,9 @@
     - text: "Zur Geschäftsordnung!"
     - text: "Zwischenruf genehmigt!"
     - text: "Die Uhr für die Rede läuft!"
+  victory:
+    template: alphorn
+    caption: "Alphorn über dem Plenarsaal"
 - id: "scholz"
   party: "spd"
   display_name: "Olaf Scholz"
@@ -67,6 +73,9 @@
     - text: "Zur Geschäftsordnung!"
     - text: "Das Plenum hat das Wort!"
     - text: "Punktlandung im Plenarsaal!"
+  victory:
+    template: deadpan_doppelwumms
+    caption: "Erst Stille, dann Doppel-Wumms!"
 - id: "habeck"
   party: "gruene"
   display_name: "Robert Habeck"
@@ -90,6 +99,9 @@
     - text: "Zur Geschäftsordnung!"
     - text: "Zwischenruf genehmigt!"
     - text: "Runde eins: Debatte!"
+  victory:
+    template: kitchen_table
+    caption: "Küchentisch statt Klimakanzleramt"
 - id: "reichinnek"
   party: "linke"
   display_name: "Heidi Reichinnek"
@@ -113,3 +125,6 @@
     - text: "Zur Geschäftsordnung!"
     - text: "Das Plenum hat das Wort!"
     - text: "Die Uhr für die Rede läuft!"
+  victory:
+    template: selfie_viral
+    caption: "Selfie geht viral!"

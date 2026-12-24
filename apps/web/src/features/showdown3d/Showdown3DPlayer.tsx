@@ -2,16 +2,26 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { AnimatePresence, motion } from 'motion/react';
 import * as THREE from 'three';
+import type { Commentary, CommentaryCategory, VictoryTemplate } from '@wk/content-schema';
 import {
+  buildBrawlTimeline,
   formatPercent,
-  type ShowdownEvent,
+  hpAt,
+  type BrawlHitEvent,
+  type BrawlTimelineEvent,
   type ShowdownScript,
 } from '@wk/game-logic';
+import {
+  CommentaryPicker,
+  isCloseRace,
+  topGapPercent,
+  type CommentaryContext,
+} from '../showdown/commentary';
 import { ShowdownSfx } from '../showdown/sfx';
 import { Button, cx } from '../../ui';
 import type { StageQuality } from './resolve';
 import { hashString, type StagedFighter } from './resolve';
-import { ShowdownWorld } from './stage';
+import { ShowdownWorld, VICTORY_ANIM_SEC } from './stage';
 import { StageScene } from './StageScene';
 
 export interface Showdown3DPlayerProps {
@@ -21,18 +31,35 @@ export interface Showdown3DPlayerProps {
   quality: StageQuality;
   sound: boolean;
   controls: boolean;
+  commentary?: Commentary | null;
   className?: string;
   onFinished: () => void;
 }
 
 interface BannerState {
-  round: number | null;
-  topicTitle: string;
+  key: string;
+  kind: 'round' | 'finale' | 'tie';
+  round?: number;
+  topicTitle?: string;
   topicValues?: Record<string, number | null>;
 }
 
-const ATTACK_DURATION = 2.15;
-const ATTACK_DURATION_HEAVY = 2.4;
+interface KoOverlayState {
+  key: string;
+  name: string;
+}
+
+interface VictoryUiState {
+  key: string;
+  template: VictoryTemplate;
+  tie: boolean;
+  caption: string;
+  winnerIds: string[];
+  winnerNames: string;
+  elapsed: number;
+  triumph: boolean;
+  views: number | null;
+}
 
 function isDarkColor(hex: string): boolean {
   const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
@@ -44,29 +71,48 @@ function isDarkColor(hex: string): boolean {
   return 0.299 * r + 0.587 * g + 0.114 * b < 70;
 }
 
-function durationForEvent(ev: ShowdownEvent, index: number, script: ShowdownScript): number {
-  switch (ev.type) {
-    case 'intro':
-      return 2.0 + script.introOrder.length * 0.32;
-    case 'round':
-      return 1.75;
-    case 'attack':
-      return ev.move === 'body_slam' || ev.move === 'spin_kick'
-        ? ATTACK_DURATION_HEAVY
-        : ATTACK_DURATION;
-    case 'tie':
-      return 1.85;
-    case 'finale':
-      return 1.7;
-    case 'ko':
-      return 1.8;
-    case 'victory':
-      return 3.4;
-    case 'commentary':
-      return index === script.events.length - 1 ? 1.05 : 1.15;
-    default:
-      return 1.4;
+function bannerAt(
+  timeline: ShowdownWorld['timeline'],
+  tMs: number,
+): BannerState | null {
+  let active: BannerState | null = null;
+  for (const ev of timeline.events) {
+    if (ev.type === 'round_start') {
+      if (tMs >= ev.time && tMs < ev.time + 2900) {
+        active = {
+          key: `round:${ev.round}`,
+          kind: 'round',
+          round: ev.round,
+          topicTitle: ev.topicTitle,
+          topicValues: ev.topicValues,
+        };
+      }
+    } else if (ev.type === 'finale') {
+      if (tMs >= ev.time && tMs < ev.time + 2700) {
+        active = { key: 'finale', kind: 'finale' };
+      }
+    } else if (ev.type === 'tie' && ev.round !== undefined) {
+      if (tMs >= ev.time && tMs < ev.time + 2300) {
+        active = { key: `tie:${ev.round}`, kind: 'tie', round: ev.round };
+      }
+    }
   }
+  return active;
+}
+
+function koOverlayAt(
+  timeline: ShowdownWorld['timeline'],
+  tMs: number,
+  nameOf: (id: string) => string,
+): KoOverlayState | null {
+  let active: KoOverlayState | null = null;
+  for (const ev of timeline.events) {
+    if (ev.type !== 'ko') continue;
+    if (tMs >= ev.time && tMs < ev.time + 1900) {
+      active = { key: `ko:${ev.time}:${ev.fighterId}`, name: nameOf(ev.fighterId) };
+    }
+  }
+  return active;
 }
 
 export function Showdown3DPlayer({
@@ -76,12 +122,15 @@ export function Showdown3DPlayer({
   quality,
   sound,
   controls,
+  commentary,
   className,
   onFinished,
 }: Showdown3DPlayerProps) {
   const fighterById = useMemo(() => new Map(fighters.map((f) => [f.partyId, f])), [fighters]);
-  const world = useMemo(() => new ShowdownWorld(fighters, seed), [fighters, seed]);
+  const timeline = useMemo(() => buildBrawlTimeline(script, { seed }), [script, seed]);
+  const world = useMemo(() => new ShowdownWorld(fighters, seed, timeline), [fighters, seed, timeline]);
   const worldSeed = useMemo(() => hashString(seed), [seed]);
+  const ids = timeline.introOrder;
 
   const sfxRef = useRef<ShowdownSfx | null>(null);
   if (!sfxRef.current) sfxRef.current = new ShowdownSfx(sound);
@@ -89,21 +138,39 @@ export function Showdown3DPlayer({
   const [canvasReady, setCanvasReady] = useState(false);
   const [soundOn, setSoundOn] = useState(sound);
   const [speed, setSpeed] = useState(1);
-  const speedRef = useRef(1);
   const [hp, setHp] = useState<Record<string, number>>(() =>
-    Object.fromEntries(script.introOrder.map((id) => [id, 100])),
+    Object.fromEntries(ids.map((id) => [id, 100])),
   );
   const [banner, setBanner] = useState<BannerState | null>(null);
-  const [commentary, setCommentary] = useState<string | null>(null);
-  const [introCards, setIntroCards] = useState<string[] | null>(null);
-  const [champion, setChampion] = useState<string[] | null>(null);
-  const [koName, setKoName] = useState<string | null>(null);
+  const [koOverlay, setKoOverlay] = useState<KoOverlayState | null>(null);
+  const [victoryUi, setVictoryUi] = useState<VictoryUiState | null>(null);
+  const [showIntro, setShowIntro] = useState(true);
+  const [commentaryLine, setCommentaryLine] = useState<string | null>(null);
   const [finishedVisual, setFinishedVisual] = useState(false);
   const finishedRef = useRef(false);
   const onFinishedRef = useRef(onFinished);
   useEffect(() => {
     onFinishedRef.current = onFinished;
   }, [onFinished]);
+
+  const closeRace = useMemo(() => isCloseRace(script), [script]);
+  const valueById = useMemo(() => {
+    const m = new Map<string, number | null>();
+    for (const p of script.placements) m.set(p.partyId, p.percent);
+    return m;
+  }, [script]);
+  const shortOf = useCallback(
+    (id: string) => fighterById.get(id)?.short ?? id,
+    [fighterById],
+  );
+  const nameOf = useCallback(
+    (id: string) => {
+      const f = fighterById.get(id);
+      if (!f) return id;
+      return f.logoOnly ? f.partyName : f.name;
+    },
+    [fighterById],
+  );
 
   /* ---------------- Audio ---------------- */
 
@@ -133,171 +200,289 @@ export function Showdown3DPlayer({
   }, []);
 
   useEffect(() => {
-    world.onImpact = (info) => {
-      const s = sfxRef.current;
-      if (!s) return;
-      if (info.kind === 'ko') {
-        s.ko();
-        s.rustle(1.1);
-        return;
-      }
-      const strength = Math.min(1.4, 0.8 + (info.damage ?? 0) / 30);
-      if (info.move === 'kick' || info.move === 'spin_kick') {
-        s.kick(strength);
-        s.whoosh();
-      } else if (info.move === 'body_slam') {
-        s.slam();
-      } else {
-        s.hit(strength);
-        s.whoosh();
-      }
-      if (info.reaction === 'knockdown') s.rustle(0.5);
-    };
-    return () => {
-      world.onImpact = null;
-    };
-  }, [world]);
-
-  useEffect(() => {
-    speedRef.current = speed;
     world.setSpeed(speed);
   }, [speed, world]);
 
-  /* ---------------- Timeline (rAF, geschwindigkeitsfest) ---------------- */
+  /* ---------------- Kommentator / Events / Cues ---------------- */
 
   useEffect(() => {
-    if (!canvasReady) return;
-    let cancelled = false;
-    let raf = 0;
-    let last = performance.now();
-    let showTime = 0;
-    let nextAt = 0;
-    let eventIndex = 0;
-    const events = script.events;
-    const initialHp = Object.fromEntries(script.introOrder.map((id) => [id, 100])) as Record<
-      string,
-      number
-    >;
+    const picker = new CommentaryPicker({
+      seed: `${seed}:${timeline.durationMs}`,
+      commentary: commentary ?? null,
+      minIntervalMs: 2500,
+    });
+    let lastTopic = '';
+    const s = sfxRef.current;
 
-    const finishOnce = () => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      setFinishedVisual(true);
-      onFinishedRef.current();
+    const contextFor = (
+      ev: BrawlTimelineEvent,
+      overrides: Partial<CommentaryContext> = {},
+    ): CommentaryContext => {
+      const ctx: CommentaryContext = {
+        topic: lastTopic || undefined,
+        percent: undefined,
+        ...overrides,
+      };
+      if (ev.type === 'intro') ctx.topic = undefined;
+      return ctx;
     };
 
-    const applyEvent = (ev: ShowdownEvent, index: number, startAt: number): number => {
-      const duration = durationForEvent(ev, index, script);
-      const s = sfxRef.current;
+    const say = (
+      ev: BrawlTimelineEvent,
+      category: CommentaryCategory,
+      overrides: Partial<CommentaryContext>,
+      speak: boolean,
+    ): void => {
+      const line = picker.pick(category, ev.time, contextFor(ev, overrides));
+      if (!line) return;
+      setCommentaryLine(line);
+      if (speak) s?.speak(line);
+    };
 
-      if (ev.type !== 'ko') setKoName(null);
-      if (ev.type !== 'victory') setChampion(null);
-      if (ev.type !== 'round' && ev.type !== 'finale') setBanner(null);
-      if (ev.type !== 'intro') setIntroCards(null);
+    const comebackFor = (ev: BrawlHitEvent): boolean => {
+      const a = valueById.get(ev.attackerId);
+      const d = valueById.get(ev.defenderId);
+      return typeof a === 'number' && typeof d === 'number' && a < d;
+    };
 
+    world.onCue = (cue) => {
+      const sfx = sfxRef.current;
+      if (!sfx) return;
+      switch (cue) {
+        case 'plane':
+          sfx.planeFlyby();
+          break;
+        case 'wumms':
+          sfx.wumms();
+          break;
+        case 'alphorn':
+          sfx.alphorn();
+          break;
+        case 'cowbell':
+          sfx.cowbell();
+          break;
+        case 'shutter':
+          sfx.shutter();
+          break;
+        case 'party':
+          sfx.cheer();
+          break;
+        case 'pop':
+          sfx.tick();
+          break;
+        case 'triumph':
+          sfx.cheer();
+          sfx.rustle(1.0);
+          break;
+        default:
+          break;
+      }
+    };
+
+    world.onEvent = (ev) => {
+      const sfx = sfxRef.current;
       switch (ev.type) {
         case 'intro': {
-          world.setHp(initialHp);
-          setHp(initialHp);
-          world.playIntro(ev.order);
-          setIntroCards(ev.order);
-          s?.bell();
-          setCommentary(ev.text);
-          s?.speak(ev.text);
+          sfx?.bell();
+          say(ev, 'intro', {}, true);
           break;
         }
-        case 'round': {
-          world.playRound();
-          setBanner({
-            round: ev.round,
-            topicTitle: ev.topicTitle,
-            topicValues: ev.topicValues,
-          });
-          s?.tick();
-          setCommentary(ev.text);
-          s?.speak(`Runde ${ev.round}. ${ev.topicTitle}.`);
+        case 'round_start': {
+          lastTopic = ev.topicTitle;
+          sfx?.tick();
+          const closeNow = closeRace && (ev.round === 1 || ev.round % 2 === 1);
+          if (closeNow) {
+            const gap = topGapPercent(script);
+            const gapText =
+              gap !== null ? `${gap.toLocaleString('de-DE')} Prozentpunkte` : 'wenige Prozentpunkte';
+            say(ev, 'close_race', { topic: ev.topicTitle, percent: gapText }, true);
+          } else {
+            say(ev, 'round_start', { topic: ev.topicTitle }, true);
+          }
           break;
         }
-        case 'attack': {
-          world.startAttack(ev.attackerId, ev.defenderId, ev.move, ev.reaction, ev.damage);
-          setHp(ev.hpAfter);
-          setCommentary(ev.text);
-          s?.speak(ev.text);
+        case 'hit': {
+          if (sfx) {
+            const strength = Math.min(1.35, 0.78 + ev.damage * 0.07 + (ev.big ? 0.22 : 0));
+            if (ev.move === 'body_slam') sfx.slam();
+            else if (ev.move === 'kick' || ev.move === 'spin_kick') sfx.kick(strength);
+            else sfx.hit(strength);
+            if (ev.big) sfx.whoosh();
+          }
+          const attacker = shortOf(ev.attackerId);
+          const defender = shortOf(ev.defenderId);
+          const topic = ev.topicTitle ?? lastTopic;
+          const comeback = comebackFor(ev);
+          if (ev.big) {
+            if (comeback) {
+              say(ev, 'comeback', { topic, attacker, defender }, true);
+            } else if (ev.reaction === 'knockdown') {
+              say(ev, 'knockdown', { topic, attacker, defender }, false);
+            } else {
+              say(ev, 'big_hit', { topic, attacker, defender }, false);
+            }
+          } else if (ev.comboLength >= 2 && ev.comboIndex === 0) {
+            say(ev, 'combo', { topic, attacker, defender }, false);
+          } else if (comeback && ev.counter) {
+            say(ev, 'comeback', { topic, attacker, defender }, false);
+          } else {
+            say(ev, 'hit', { topic, attacker, defender }, false);
+          }
+          break;
+        }
+        case 'block': {
+          sfx?.block();
+          say(ev, 'dodge', { topic: ev.topicTitle ?? lastTopic, attacker: shortOf(ev.attackerId), defender: shortOf(ev.defenderId) }, false);
+          break;
+        }
+        case 'dodge': {
+          sfx?.whoosh();
+          say(ev, 'dodge', { topic: ev.topicTitle ?? lastTopic, attacker: shortOf(ev.attackerId), defender: shortOf(ev.defenderId) }, false);
           break;
         }
         case 'tie': {
-          world.triggerTie(ev.fighterIds);
-          s?.tick();
-          setCommentary(ev.text);
-          s?.speak(ev.text);
+          sfx?.tick();
+          say(ev, 'tie', {}, false);
           break;
         }
         case 'finale': {
-          world.triggerFinale();
-          world.setHp(ev.hpAfter);
-          setHp(ev.hpAfter);
-          setBanner({ round: null, topicTitle: 'FINALE' });
-          s?.bell();
-          setCommentary(ev.text);
-          s?.speak(ev.text);
+          sfx?.bell();
+          say(ev, 'finale', {}, true);
           break;
         }
         case 'ko': {
-          world.triggerKo(ev.fighterId, ev.koStyle);
-          setHp(ev.hpAfter);
-          setKoName(fighterById.get(ev.fighterId)?.short ?? ev.fighterId);
-          setCommentary(ev.text);
-          s?.speak(ev.text);
+          sfx?.ko();
+          sfx?.rustle(0.65);
+          if (timeline.victoryAt === null || ev.time <= timeline.victoryAt - 2700) {
+            say(
+              ev,
+              'ko',
+              {
+                attacker: ev.attackerId ? shortOf(ev.attackerId) : undefined,
+                defender: shortOf(ev.fighterId),
+              },
+              true,
+            );
+          }
           break;
         }
         case 'victory': {
-          world.triggerVictory(ev.winnerIds);
-          setChampion(ev.winnerIds);
-          s?.cheer();
-          s?.rustle(1.3);
-          setCommentary(ev.text);
-          s?.speak(ev.text);
+          sfx?.cheer();
+          sfx?.rustle(1.2);
+          const winner = ev.winnerIds.map(shortOf).join(' & ');
+          const pct = ev.percent !== null ? formatPercent(ev.percent) : undefined;
+          say(ev, 'victory', { winner, percent: pct }, true);
           break;
         }
-        case 'commentary': {
-          setCommentary(ev.text);
-          if (ev.text === 'Wahlkampf beendet!') {
-            world.triggerEnding();
-            s?.speak(ev.text);
+        case 'end': {
+          if (timeline.victoryAt === null) {
+            say(ev, 'no_result', {}, true);
           }
           break;
         }
       }
-      void startAt;
-      return duration;
     };
-
-    const tick = (now: number) => {
-      if (cancelled) return;
-      const dt = Math.min(0.12, Math.max(0, (now - last) / 1000));
-      last = now;
-      showTime += dt * speedRef.current;
-      while (!finishedRef.current && showTime >= nextAt) {
-        const ev = events[eventIndex];
-        if (!ev) {
-          finishOnce();
-          break;
-        }
-        const duration = applyEvent(ev, eventIndex, nextAt);
-        nextAt += duration;
-        eventIndex++;
-      }
-      if (!finishedRef.current) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
 
     return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf);
-      sfxRef.current?.stopSpeech();
+      world.onEvent = null;
+      world.onCue = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvasReady, world, script]);
+  }, [world, timeline, seed, commentary, closeRace, script, valueById, shortOf]);
+
+  /* ---------------- UI-Polling aus der Timeline ---------------- */
+
+  const finishOnce = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    setFinishedVisual(true);
+    onFinishedRef.current();
+  }, []);
+
+  useEffect(() => {
+    let raf = 0;
+    let lastHpSig = '';
+    let lastBannerKey = '__none__';
+    let lastKoKey = '__none__';
+    let lastVictorySig = '';
+    let lastIntro = true;
+    let localFinished = false;
+
+    const tick = () => {
+      const tMs = world.getTimeMs();
+      const hpSig = ids.map((id) => hpAt(timeline, id, tMs).toFixed(1)).join('|');
+      if (hpSig !== lastHpSig) {
+        lastHpSig = hpSig;
+        const next: Record<string, number> = {};
+        for (const id of ids) next[id] = hpAt(timeline, id, tMs);
+        setHp(next);
+      }
+
+      const b = bannerAt(timeline, tMs);
+      const bKey = b?.key ?? '__none__';
+      if (bKey !== lastBannerKey) {
+        lastBannerKey = bKey;
+        setBanner(b);
+      }
+
+      const k = koOverlayAt(timeline, tMs, nameOf);
+      const kKey = k?.key ?? '__none__';
+      if (kKey !== lastKoKey) {
+        lastKoKey = kKey;
+        setKoOverlay(k);
+      }
+
+      let vUi: VictoryUiState | null = null;
+      if (timeline.victoryAt !== null && tMs >= timeline.victoryAt) {
+        const victoryEv = timeline.events.find((e) => e.type === 'victory');
+        const winnerIds = victoryEv?.type === 'victory' ? victoryEv.winnerIds : script.winnerIds;
+        const tie = winnerIds.length > 1;
+        const first = fighterById.get(winnerIds[0] ?? '');
+        const template: VictoryTemplate = tie
+          ? 'generic_dance'
+          : first?.victory.template ?? 'generic_dance';
+        const caption = tie ? 'KOALITIONSVERHANDLUNGEN!' : first?.victory.caption ?? 'Siegertanz!';
+        const elapsed = (tMs - timeline.victoryAt) / 1000;
+        const triumph = elapsed >= VICTORY_ANIM_SEC;
+        const views =
+          template === 'selfie_viral'
+            ? Math.round(1240 + Math.pow(Math.max(0, elapsed), 2.1) * 3150)
+            : null;
+        vUi = {
+          key: `${timeline.victoryAt}:${template}`,
+          template,
+          tie,
+          caption,
+          winnerIds,
+          winnerNames: winnerIds.map(nameOf).join(' & '),
+          elapsed,
+          triumph,
+          views,
+        };
+      }
+      const vSig = vUi
+        ? `${vUi.key}:${vUi.triumph}:${Math.floor(vUi.elapsed * 10)}`
+        : '__none__';
+      if (vSig !== lastVictorySig) {
+        lastVictorySig = vSig;
+        setVictoryUi(vUi);
+      }
+
+      const introNow = tMs < Math.min(timeline.introMs, 4300);
+      if (introNow !== lastIntro) {
+        lastIntro = introNow;
+        setShowIntro(introNow);
+      }
+
+      if (!localFinished && tMs >= timeline.durationMs) {
+        localFinished = true;
+        setFinishedVisual(true);
+        finishOnce();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [world, timeline, ids, fighterById, nameOf, script, finishOnce]);
 
   const skip = useCallback(() => {
     if (finishedRef.current) return;
@@ -317,15 +502,7 @@ export function Showdown3DPlayer({
     }
   };
 
-  const winnerNames = champion
-    ? champion
-        .map((id) => {
-          const f = fighterById.get(id);
-          if (!f) return id;
-          return f.logoOnly ? f.partyName : f.name;
-        })
-        .join(' & ')
-    : '';
+  const winnerNames = victoryUi ? victoryUi.winnerNames : '';
 
   return (
     <div className={cx('space-y-3', className)}>
@@ -351,19 +528,24 @@ export function Showdown3DPlayer({
           </Canvas>
         </div>
 
-        {/* Lebensbalken-HUD */}
+        {/* Lebensbalken-HUD – ausschließlich aus der Timeline (hpAt) */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-1.5 p-2 sm:gap-2 sm:p-3">
-          {script.introOrder.map((id) => {
+          {ids.map((id) => {
             const f = fighterById.get(id);
             const value = hp[id] ?? 100;
             const pct = Math.max(0, Math.min(100, value));
             const rawColor = f?.color ?? '#f5c542';
             const isDark = isDarkColor(rawColor);
             const barColor = isDark ? '#cfd6e6' : rawColor;
+            const rounded = Math.round(pct);
+            const ko = rounded <= 0;
             return (
               <div
                 key={id}
-                className="min-w-[5.5rem] flex-1 rounded-lg border border-white/15 bg-[#070b18]/80 px-1.5 py-1 backdrop-blur-sm sm:px-2"
+                className={cx(
+                  'min-w-[5.5rem] flex-1 rounded-lg border border-white/15 bg-[#070b18]/80 px-1.5 py-1 backdrop-blur-sm sm:px-2',
+                  ko && 'opacity-60',
+                )}
                 style={{ boxShadow: `0 0 12px -6px ${rawColor}` }}
               >
                 <div className="flex items-center justify-between gap-1.5">
@@ -376,13 +558,18 @@ export function Showdown3DPlayer({
                   <span className="hidden truncate text-[0.62rem] font-semibold text-ink/90 sm:inline">
                     {(f?.logoOnly ? f.partyName : f?.name) ?? id}
                   </span>
-                  <span className="font-arcade text-[0.45rem] text-muted tabular-nums sm:text-[0.5rem]">
-                    {Math.round(pct)}
+                  <span
+                    className={cx(
+                      'font-arcade text-[0.45rem] tabular-nums sm:text-[0.5rem]',
+                      ko ? 'text-red-300' : 'text-muted',
+                    )}
+                  >
+                    {ko ? 'K.O.' : `${rounded}`}
                   </span>
                 </div>
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-black/55 ring-1 ring-white/10 sm:h-2">
                   <div
-                    className="h-full rounded-full transition-[width] duration-300 ease-out"
+                    className="h-full rounded-full transition-[width] duration-150 ease-out"
                     style={{
                       width: `${pct}%`,
                       background: `linear-gradient(90deg, ${barColor}, #ffffffdd)`,
@@ -394,45 +581,84 @@ export function Showdown3DPlayer({
           })}
         </div>
 
-        {/* Runden-Banner */}
+        {/* Runden-Banner (pausiert den Kampf NICHT) */}
         <AnimatePresence>
           {banner && (
             <motion.div
-              key={`${banner.round ?? 'f'}-${banner.topicTitle}`}
-              initial={{ opacity: 0, scale: 0.86, y: -8 }}
+              key={banner.key}
+              initial={{ opacity: 0, scale: 0.9, y: -8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.22 }}
-              className="pointer-events-none absolute inset-x-0 top-[22%] z-20 flex justify-center px-3 sm:top-[20%]"
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.25 }}
+              className="pointer-events-none absolute inset-x-0 top-[20%] z-20 flex justify-center px-3"
             >
-              <div className="rounded-xl border border-accent/45 bg-[#060b1b]/80 px-4 py-2 text-center shadow-[0_0_34px_-8px_var(--color-accent)] backdrop-blur-sm">
-                <div className="font-arcade text-[clamp(0.55rem,1.5vw,1rem)] leading-relaxed text-accent">
-                  {banner.round === null
-                    ? `${banner.topicTitle} – DIE GLOCKE LÄUTET!`
-                    : `ROUND ${banner.round} – ${banner.topicTitle.toUpperCase()}`}
-                </div>
-                {banner.topicValues && (
-                  <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-                    {script.introOrder.map((id) => {
-                      const f = fighterById.get(id);
-                      const val = banner.topicValues?.[id] ?? null;
-                      return (
-                        <span
-                          key={id}
-                          className="inline-flex items-center gap-1 text-[0.62rem] font-semibold text-ink/90 sm:text-xs"
-                        >
+              <div className="rounded-xl border border-accent/45 bg-[#060b1b]/78 px-4 py-2 text-center shadow-[0_0_34px_-8px_var(--color-accent)] backdrop-blur-sm">
+                {banner.kind === 'round' && (
+                  <>
+                    <div className="font-arcade text-[clamp(0.5rem,1.35vw,0.9rem)] leading-relaxed text-accent">
+                      THEMA: {(banner.topicTitle ?? '').toUpperCase()}
+                    </div>
+                    <div className="mt-0.5 font-arcade text-[0.42rem] text-muted sm:text-[0.48rem]">
+                      RUNDE {banner.round}
+                    </div>
+                    {banner.topicValues && (
+                      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                        {ids.map((id) => {
+                          const f = fighterById.get(id);
+                          const val = banner.topicValues?.[id] ?? null;
+                          return (
+                            <span
+                              key={id}
+                              className="inline-flex items-center gap-1 text-[0.62rem] font-semibold text-ink/90 sm:text-xs"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="inline-block size-2 rounded-sm ring-1 ring-white/30"
+                                style={{ background: f?.color ?? '#f5c542' }}
+                              />
+                              <span className="font-arcade text-[0.48rem] text-muted">
+                                {f?.short ?? id}
+                              </span>
+                              <span className="tabular-nums">{formatPercent(val)}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
+                )}
+                {banner.kind === 'finale' && (
+                  <>
+                    <div className="font-arcade text-[clamp(0.55rem,1.5vw,1rem)] leading-relaxed text-accent">
+                      FINALE – AUSZÄHLUNG!
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                      {ids.map((id) => {
+                        const f = fighterById.get(id);
+                        const val = script.finale.hp[id] ?? null;
+                        return (
                           <span
-                            aria-hidden="true"
-                            className="inline-block size-2 rounded-sm ring-1 ring-white/30"
-                            style={{ background: f?.color ?? '#f5c542' }}
-                          />
-                          <span className="font-arcade text-[0.48rem] text-muted">
-                            {f?.short ?? id}
+                            key={id}
+                            className="inline-flex items-center gap-1 text-[0.62rem] font-semibold text-ink/90 sm:text-xs"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="inline-block size-2 rounded-sm ring-1 ring-white/30"
+                              style={{ background: f?.color ?? '#f5c542' }}
+                            />
+                            <span className="font-arcade text-[0.48rem] text-muted">
+                              {f?.short ?? id}
+                            </span>
+                            <span className="tabular-nums">{formatPercent(val)}</span>
                           </span>
-                          <span className="tabular-nums">{formatPercent(val)}</span>
-                        </span>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+                {banner.kind === 'tie' && (
+                  <div className="font-arcade text-[clamp(0.5rem,1.3vw,0.85rem)] leading-relaxed text-accent">
+                    GLEICHSTAND – KOALITIONSVERHANDLUNGEN!
                   </div>
                 )}
               </div>
@@ -441,9 +667,9 @@ export function Showdown3DPlayer({
         </AnimatePresence>
 
         {/* Intro-Namenskarten */}
-        {introCards && (
+        {showIntro && !victoryUi && (
           <div className="pointer-events-none absolute left-2 top-16 z-20 flex w-[min(46%,15rem)] flex-col gap-1.5 sm:left-3 sm:top-[4.6rem] sm:gap-2">
-            {introCards.map((id, i) => {
+            {timeline.introOrder.map((id, i) => {
               const f = fighterById.get(id);
               const color = f?.color ?? '#f5c542';
               return (
@@ -451,12 +677,9 @@ export function Showdown3DPlayer({
                   key={id}
                   initial={{ opacity: 0, x: -36, scale: 0.92 }}
                   animate={{ opacity: 1, x: 0, scale: 1 }}
-                  transition={{ delay: 0.18 + i * 0.32, type: 'spring', stiffness: 320, damping: 22 }}
-                  className="flex items-center gap-2 rounded-lg border-2 bg-[#070b18]/88 px-2 py-1.5 backdrop-blur-sm sm:px-2.5"
-                  style={{
-                    borderColor: color,
-                    boxShadow: `0 0 18px -8px ${color}`,
-                  }}
+                  transition={{ delay: 0.12 + i * 0.22, type: 'spring', stiffness: 320, damping: 22 }}
+                  className="flex items-center gap-2 rounded-lg border-2 bg-[#070b18]/85 px-2 py-1.5 backdrop-blur-sm sm:px-2.5"
+                  style={{ borderColor: color, boxShadow: `0 0 18px -8px ${color}` }}
                 >
                   <span
                     className="shrink-0 rounded px-1.5 py-1 font-arcade text-[0.48rem] leading-none sm:text-[0.55rem]"
@@ -480,12 +703,12 @@ export function Showdown3DPlayer({
 
         {/* K.O.-Einblendung */}
         <AnimatePresence>
-          {koName && (
+          {koOverlay && (
             <motion.div
-              key={koName}
+              key={koOverlay.key}
               initial={{ opacity: 0, scale: 0.5, rotate: -6 }}
               animate={{ opacity: 1, scale: 1, rotate: -4 }}
-              exit={{ opacity: 0, scale: 0.8 }}
+              exit={{ opacity: 0, scale: 0.85 }}
               transition={{ type: 'spring', stiffness: 380, damping: 18 }}
               className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
             >
@@ -494,28 +717,70 @@ export function Showdown3DPlayer({
                   K.O.!
                 </div>
                 <div className="mt-1 font-arcade text-[clamp(0.5rem,1.2vw,0.85rem)] text-ink/90">
-                  {koName} AUSGEZÄHLT
+                  {koOverlay.name} AUSGEZÄHLT
                 </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Sieger-Einblendung */}
+        {/* Sieger-Animation: Caption + Selfie-Views */}
         <AnimatePresence>
-          {champion && (
+          {victoryUi && !victoryUi.triumph && (
             <motion.div
-              initial={{ opacity: 0, y: -16, scale: 0.9 }}
+              key={`victory-cap-${victoryUi.key}`}
+              initial={{ opacity: 0, y: -14, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 240, damping: 20 }}
-              className="pointer-events-none absolute inset-x-0 top-[20%] z-20 flex justify-center px-3"
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+              className="pointer-events-none absolute inset-x-0 top-[14%] z-20 flex justify-center px-3"
             >
-              <div className="rounded-2xl border border-accent/50 bg-[#060b1b]/82 px-5 py-3 text-center shadow-[0_0_44px_-10px_var(--color-accent)] backdrop-blur-sm">
-                <div className="font-arcade text-[clamp(0.65rem,1.8vw,1.15rem)] leading-relaxed text-accent">
-                  {champion.length > 1 ? 'KOALITIONSVERHANDLUNGEN!' : 'SIEGER!'}
+              <div className="max-w-[92%] rounded-2xl border border-accent/50 bg-[#060b1b]/85 px-5 py-2.5 text-center shadow-[0_0_42px_-10px_var(--color-accent)] backdrop-blur-sm">
+                <div className="text-sm font-semibold text-ink sm:text-lg">{winnerNames}</div>
+                <div className="mt-0.5 font-arcade text-[clamp(0.55rem,1.5vw,1rem)] leading-relaxed text-accent">
+                  {victoryUi.caption}
                 </div>
-                <div className="mt-1.5 text-sm font-semibold text-ink sm:text-lg">{winnerNames}</div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {victoryUi && !victoryUi.triumph && victoryUi.template === 'selfie_viral' && victoryUi.views !== null && (
+          <motion.div
+            key={`views-${victoryUi.key}`}
+            initial={{ opacity: 0, scale: 0.8, x: 20 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            className="pointer-events-none absolute right-3 top-[27%] z-20 rounded-xl border border-pink-300/50 bg-[#1b0a19]/85 px-3 py-2 text-right shadow-[0_0_26px_-8px_#ff5d8f] backdrop-blur-sm sm:right-4 sm:top-20"
+          >
+            <div className="font-arcade text-[0.45rem] uppercase tracking-widest text-pink-200 sm:text-[0.52rem]">
+              Views
+            </div>
+            <div className="font-arcade text-base tabular-nums text-pink-100 sm:text-2xl">
+              {victoryUi.views.toLocaleString('de-DE')}
+            </div>
+            <div className="mt-0.5 text-[0.6rem] font-semibold text-pink-200/90">
+              ♥ viral im Plenarsaal
+            </div>
+          </motion.div>
+        )}
+
+        {/* Triumphierendes Schlussbild */}
+        <AnimatePresence>
+          {victoryUi && victoryUi.triumph && (
+            <motion.div
+              key={`triumph-${victoryUi.key}`}
+              initial={{ opacity: 0, y: -12, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 240, damping: 20 }}
+              className="pointer-events-none absolute inset-x-0 top-[15%] z-20 flex justify-center px-3 sm:top-[13%]"
+            >
+              <div className="rounded-2xl border border-accent/55 bg-[#060b1b]/82 px-6 py-3 text-center shadow-[0_0_50px_-10px_var(--color-accent)] backdrop-blur-sm">
+                <div className="font-arcade text-[clamp(0.7rem,2vw,1.25rem)] leading-relaxed text-accent">
+                  {victoryUi.tie ? 'KOALITIONSVERHANDLUNGEN!' : 'SIEGER!'}
+                </div>
+                <div className="mt-1 text-sm font-semibold text-ink sm:text-lg">
+                  {victoryUi.winnerNames}
+                </div>
               </div>
             </motion.div>
           )}
@@ -528,7 +793,7 @@ export function Showdown3DPlayer({
         )}
 
         {/* Kommentator-Sprechblase */}
-        {commentary && (
+        {commentaryLine && (
           <div
             className="pointer-events-none absolute inset-x-0 bottom-[3%] z-20 flex justify-center px-3"
             role="status"
@@ -538,7 +803,7 @@ export function Showdown3DPlayer({
               <span className="mr-2 font-arcade text-[0.55rem] tracking-wide text-accent sm:text-[0.6rem]">
                 KOMMENTATOR
               </span>
-              {commentary}
+              {commentaryLine}
             </div>
           </div>
         )}

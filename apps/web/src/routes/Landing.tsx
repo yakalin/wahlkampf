@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 import { motion, useReducedMotion } from 'motion/react';
 import { selectTheses } from '@wk/protocol';
 import { useContent } from '../lib/content';
 import { useSolo } from '../lib/soloStore';
-import { ButtonLink, Page, cx } from '../ui';
+import { Page, cx } from '../ui';
 import { PlenaryDome } from '../features/hall/PlenaryDome';
 import {
   completedCount,
@@ -15,6 +15,7 @@ import {
   hasSoloProgress,
 } from '../features/hall/tour';
 import { useStation, useWorld } from '../features/world3d/store';
+import { TravelButtonLink } from '../features/world3d/TravelLink';
 
 const STEPS = [
   {
@@ -36,6 +37,12 @@ export default function Landing() {
 
   const { bundle } = useContent();
   const reduced = useReducedMotion() ?? false;
+
+  // Lesbarkeits-Verlauf auf der 3D-Ebene nur auf der Startseite (siehe world.css)
+  useEffect(() => {
+    document.documentElement.classList.add('wk-landing');
+    return () => document.documentElement.classList.remove('wk-landing');
+  }, []);
   const worldOn = useWorld((s) => s.enabled);
 
   const answers = useSolo((s) => s.answers);
@@ -111,15 +118,7 @@ export default function Landing() {
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 bg-bg/60 sm:hidden"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 -left-5 -right-5 -top-4 -z-10 bg-[linear-gradient(90deg,rgba(6,10,22,0.94)_0%,rgba(6,10,22,0.86)_30%,rgba(6,10,22,0.5)_50%,rgba(6,10,22,0)_72%)]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-bg to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-24 bg-gradient-to-t from-bg/85 to-transparent"
             />
           </>
         )}
@@ -138,7 +137,7 @@ export default function Landing() {
 
         <div
           className={cx(
-            'grid items-center gap-10',
+            'relative z-10 grid items-center gap-10',
             worldOn ? 'lg:grid-cols-[minmax(0,42rem)_1fr]' : 'lg:grid-cols-[1.05fr_0.95fr] lg:gap-12',
           )}
         >
@@ -157,7 +156,7 @@ export default function Landing() {
             <motion.h1
               {...fadeUp(0.06)}
               className="mt-5 font-display text-[2.6rem] font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl"
-              style={worldOn ? { textShadow: '0 6px 34px rgba(0,0,0,0.55)' } : undefined}
+              style={worldOn ? { textShadow: '0 2px 6px rgba(0,0,0,0.8), 0 10px 38px rgba(0,0,0,0.7)' } : undefined}
             >
               Politik nicht nur lesen.
               <br />
@@ -170,7 +169,7 @@ export default function Landing() {
                 'mt-5 max-w-xl text-lg leading-relaxed',
                 worldOn ? 'text-ink/85' : 'text-muted',
               )}
-              style={worldOn ? { textShadow: '0 2px 16px rgba(0,0,0,0.6)' } : undefined}
+              style={worldOn ? { textShadow: '0 1px 3px rgba(0,0,0,0.9), 0 5px 22px rgba(0,0,0,0.75)' } : undefined}
             >
               Ein virtueller Rundgang durch den Bundestag: In {total} Themenräumen schaust du dir
               kurze Einführungen an, beantwortest Wissensfragen und positionierst dich zu Thesen.
@@ -183,9 +182,9 @@ export default function Landing() {
                 {...fadeUp(0.18)}
                 className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] bg-accent/10 p-4 ring-1 ring-accent/30 backdrop-blur-md"
               >
-                <ButtonLink to={resumePath} size="lg">
+                <TravelButtonLink to={resumePath} size="lg">
                   Weitermachen <span aria-hidden="true">→</span>
-                </ButtonLink>
+                </TravelButtonLink>
                 <p className="text-sm text-ink/80">
                   {allDone
                     ? 'Dein Rundgang ist vollständig – zur Auswertung.'
@@ -202,7 +201,7 @@ export default function Landing() {
               <div
                 className={cx(
                   'flex h-full flex-col rounded-[var(--radius-card)] p-5 ring-1 backdrop-blur-md transition hover:ring-white/25',
-                  worldOn ? 'bg-bg-2/75 ring-white/12' : 'bg-surface ring-line',
+                  worldOn ? 'bg-bg-2/85 ring-white/12' : 'bg-surface ring-line',
                 )}
               >
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
@@ -258,20 +257,20 @@ export default function Landing() {
                   })}
                 </div>
 
-                <ButtonLink
+                <TravelButtonLink
                   to="/tour"
                   size="lg"
                   variant={hasProgress ? 'secondary' : 'primary'}
                   className="mt-4 w-full"
                 >
                   Rundgang starten <span aria-hidden="true">→</span>
-                </ButtonLink>
+                </TravelButtonLink>
               </div>
 
               <div
                 className={cx(
                   'flex h-full flex-col rounded-[var(--radius-card)] p-5 ring-1 backdrop-blur-md transition hover:ring-white/25',
-                  worldOn ? 'bg-bg-2/75 ring-white/12' : 'bg-surface ring-line',
+                  worldOn ? 'bg-bg-2/85 ring-white/12' : 'bg-surface ring-line',
                 )}
               >
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky">Gruppenspiel</p>
@@ -280,12 +279,12 @@ export default function Landing() {
                   Smartphone ab.
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <ButtonLink to="/host" variant="secondary" className="w-full">
+                  <TravelButtonLink to="/host" variant="secondary" className="w-full">
                     Host werden
-                  </ButtonLink>
-                  <ButtonLink to="/join" variant="secondary" className="w-full">
+                  </TravelButtonLink>
+                  <TravelButtonLink to="/join" variant="secondary" className="w-full">
                     Beitreten
-                  </ButtonLink>
+                  </TravelButtonLink>
                 </div>
               </div>
             </motion.div>

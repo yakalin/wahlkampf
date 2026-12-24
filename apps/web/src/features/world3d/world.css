@@ -67,7 +67,9 @@ html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) [data-world-block] {
 
 /* Kopf-/Fußzeile über der Szene lesbar halten */
 html.wk-3d header {
-  background: linear-gradient(180deg, rgba(6, 10, 22, 0.72) 0%, rgba(6, 10, 22, 0.25) 70%, transparent 100%);
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.94) 0%, rgba(6, 10, 22, 0.84) 72%, rgba(6, 10, 22, 0.42) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 html.wk-3d footer {
@@ -151,4 +153,89 @@ html.wk-3d .wk-glass-strong {
 .wk-3d-toggle[aria-pressed='false'] .wk-3d-toggle-dot {
   background: #6c7690;
   box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Choreografierte Overlay-Übergänge (transition.ts)                    */
+/* ------------------------------------------------------------------ */
+
+html.wk-3d #main,
+html.wk-3d .wk-overlay-root {
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+html.wk-3d.wk-overlay-hidden #main,
+html.wk-3d.wk-overlay-hidden .wk-overlay-root {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 240ms ease,
+    transform 240ms ease;
+}
+
+html.wk-3d.wk-overlay-hidden #main *,
+html.wk-3d.wk-overlay-hidden .wk-overlay-root * {
+  pointer-events: none !important;
+}
+
+/* Kurzer Lichtimpuls beim Durchqueren einer Tür */
+html.wk-3d #root::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 70% 70% at 50% 50%, rgba(255, 244, 214, 0.16) 0%, rgba(255, 238, 200, 0.04) 45%, transparent 72%),
+    radial-gradient(ellipse 110% 110% at 50% 50%, transparent 55%, rgba(5, 9, 20, 0.38) 100%);
+  transition: opacity 220ms ease-out;
+}
+
+html.wk-3d.wk-door-flash #root::after {
+  opacity: 1;
+  transition: opacity 80ms ease-in;
+}
+
+/*
+ * Startseite: weicher dunkler Verlauf hinter der Textspalte (Lesbarkeit über 3D-Szene).
+ * Liegt direkt auf der 3D-Ebene (nicht in #main), weil #main für Übergänge ein Transform-
+ * Containing-Block ist und ein fixed-Element sonst auf die Inhaltsbreite beschnitten würde.
+ */
+html.wk-3d.wk-landing .wk-world-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+html.wk-3d.wk-landing .wk-world-layer::before {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 11, 24, 0.96) 0%,
+      rgba(7, 11, 24, 0.93) 34%,
+      rgba(7, 11, 24, 0.84) 48%,
+      rgba(7, 11, 24, 0.46) 60%,
+      rgba(7, 11, 24, 0.12) 72%,
+      rgba(7, 11, 24, 0) 84%
+    ),
+    linear-gradient(180deg, rgba(7, 11, 24, 0.6) 0%, rgba(7, 11, 24, 0) 30%);
+}
+
+@media (max-width: 1023px) {
+  html.wk-3d.wk-landing .wk-world-layer::before {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(7, 11, 24, 0.95) 0%,
+        rgba(7, 11, 24, 0.92) 45%,
+        rgba(7, 11, 24, 0.86) 72%,
+        rgba(7, 11, 24, 0.68) 100%
+      ),
+      linear-gradient(90deg, rgba(7, 11, 24, 0.5) 0%, rgba(7, 11, 24, 0.1) 70%, rgba(7, 11, 24, 0) 100%);
+  }
 }

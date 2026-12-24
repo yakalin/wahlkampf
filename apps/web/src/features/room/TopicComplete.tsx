@@ -1,9 +1,9 @@
 import { useMemo, type CSSProperties } from 'react';
-import { Link } from 'react-router';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Topic } from '@wk/content-schema';
-import { ButtonLink, cx } from '../../ui';
+import { cx } from '../../ui';
 import { topicGlyph } from '../hall/topicIcon';
+import { TravelButtonLink, TravelLink } from '../world3d/TravelLink';
 
 interface Ballot {
   left: number;
@@ -115,13 +115,13 @@ export function TopicComplete({
               </span>
               {nextTopic.title}
             </p>
-            <Link
+            <TravelLink
               to={`/raum/${nextTopic.id}`}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-base font-bold text-[#0b1020] shadow-[0_0_30px_-8px_var(--topic)] transition hover:brightness-110 active:scale-[0.98]"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-base font-bold text-[#0b1020] shadow-[0_0_30px_-8px_var(--topic)] transition hover:brightness-110 active:scale-[0.98]"
               style={{ background: 'var(--topic)' }}
             >
               Weiter zu „{nextTopic.title}“ <span aria-hidden="true">→</span>
-            </Link>
+            </TravelLink>
           </div>
         )}
 
@@ -134,24 +134,24 @@ export function TopicComplete({
               Dein Rundgang ist vollständig.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
-              <ButtonLink to="/plenarsaal" size="lg">
+              <TravelButtonLink to="/plenarsaal" size="lg">
                 Auf in den Plenarsaal <span aria-hidden="true">→</span>
-              </ButtonLink>
-              <ButtonLink to="/ergebnis" variant="secondary" size="lg">
+              </TravelButtonLink>
+              <TravelButtonLink to="/ergebnis" variant="secondary" size="lg">
                 Zur Auswertung
-              </ButtonLink>
+              </TravelButtonLink>
             </div>
           </div>
         )}
 
         <div className={cx('mt-6 flex flex-wrap items-center justify-center gap-3')}>
-          <ButtonLink
+          <TravelButtonLink
             to="/tour"
             variant={nextTopic || allDone ? 'secondary' : 'primary'}
             size="lg"
           >
             <span aria-hidden="true">←</span> Zurück in die Halle
-          </ButtonLink>
+          </TravelButtonLink>
         </div>
       </div>
     </section>

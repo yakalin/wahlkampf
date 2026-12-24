@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { computeMatches } from '@wk/matching';
 import { fromPartyMatches } from '@wk/game-logic';
 import { useContent } from '../lib/content';
 import { useSolo } from '../lib/soloStore';
-import { Button, ButtonLink, Page, cx } from '../ui';
+import { Button, Page, cx } from '../ui';
 import { ShowdownStage } from '../features/showdown3d';
 import { useStation, useWorld } from '../features/world3d/store';
+import { useArrived, useTravelNavigate } from '../features/world3d/transition';
+import { TravelButtonLink, TravelLink } from '../features/world3d/TravelLink';
 
 const MIN_ANSWERED = 3;
 
 export default function Plenary() {
   const [searchParams] = useSearchParams();
   const replay = searchParams.get('replay') === '1';
-  const navigate = useNavigate();
+  const travelTo = useTravelNavigate();
   const { bundle } = useContent();
   const worldOn = useWorld((s) => s.enabled);
 
@@ -23,10 +25,19 @@ export default function Plenary() {
   const setShowdownSeen = useSolo((s) => s.setShowdownSeen);
 
   const [phase, setPhase] = useState<'arrival' | 'arena'>(() => (replay ? 'arena' : 'arrival'));
+  // Neuer Seed pro Show: Ausgang bleibt identisch (kommt aus den Übereinstimmungen),
+  // aber Choreografie und Kommentar variieren bei jedem Ansehen.
+  const [seed, setSeed] = useState(() => `plenum-solo-${Date.now()}`);
   const finishedRef = useRef(false);
 
   const stationView: 'arrival' | 'arena' = phase === 'arena' ? 'arena' : 'arrival';
-  useStation({ kind: 'plenary', view: stationView });
+  const station = useMemo(
+    () => ({ kind: 'plenary' as const, view: stationView }),
+    [stationView],
+  );
+  useStation(station);
+  const arrived = useArrived(station);
+  const boardStation = useMemo(() => ({ kind: 'plenary' as const, view: 'board' as const }), []);
 
   useEffect(() => {
     if (replay) {
@@ -50,17 +61,18 @@ export default function Plenary() {
     if (finishedRef.current) return;
     finishedRef.current = true;
     setShowdownSeen(true);
-    navigate('/ergebnis');
-  }, [navigate, setShowdownSeen]);
+    travelTo('/ergebnis', boardStation);
+  }, [travelTo, boardStation, setShowdownSeen]);
 
   const startShowdown = () => {
+    setSeed(`plenum-solo-${Date.now()}`);
     finishedRef.current = false;
     setPhase('arena');
   };
 
   const topBar = (
     <div className="flex items-center justify-between gap-3">
-      <Link
+      <TravelLink
         to="/tour"
         className={cx(
           'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition',
@@ -68,7 +80,7 @@ export default function Plenary() {
         )}
       >
         <span aria-hidden="true">←</span> Eingangshalle
-      </Link>
+      </TravelLink>
       <span
         className={cx(
           'rounded-full px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em]',
@@ -92,9 +104,9 @@ export default function Plenary() {
         <strong className="text-ink">{answered}</strong> These{answered === 1 ? '' : 'n'} beantwortet.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <ButtonLink to="/tour" size="lg">
+        <TravelButtonLink to="/tour" size="lg">
           Zurück zur Tour <span aria-hidden="true">→</span>
-        </ButtonLink>
+        </TravelButtonLink>
       </div>
     </section>
   );
@@ -132,9 +144,9 @@ export default function Plenary() {
           <span aria-hidden="true">▶</span>{' '}
           {showdownSeen || replay ? 'Showdown nochmal starten' : 'Showdown starten'}
         </Button>
-        <ButtonLink to="/ergebnis" variant="secondary" size="lg">
+        <TravelButtonLink to="/ergebnis" variant="secondary" size="lg">
           Direkt zur Auswertung
-        </ButtonLink>
+        </TravelButtonLink>
       </div>
       <p className="mt-3 text-xs text-muted">
         Mit dem Start wird der Ton eingeschaltet. Du kannst den Showdown jederzeit überspringen.
@@ -162,7 +174,7 @@ export default function Plenary() {
       </div>
       <ShowdownStage
         inputs={inputs}
-        seed="plenum-solo-showdown"
+        seed={seed}
         fighterMode="person"
         sound
         controls
@@ -188,7 +200,7 @@ export default function Plenary() {
               phase === 'arrival' || !enough ? 'items-end pb-1 sm:pb-0' : 'items-center',
             )}
           >
-            {!enough ? insufficient : phase === 'arrival' ? arrival : arena}
+            {!enough ? insufficient : phase === 'arrival' ? arrival : arrived ? arena : null}
           </div>
         </div>
       </div>
@@ -200,7 +212,7 @@ export default function Plenary() {
       <div className="pt-2 sm:pt-6">
         {topBar}
         <div className="mt-8 flex justify-center">
-          {!enough ? insufficient : phase === 'arrival' ? arrival : arena}
+          {!enough ? insufficient : phase === 'arrival' ? arrival : arrived ? arena : null}
         </div>
       </div>
     </Page>

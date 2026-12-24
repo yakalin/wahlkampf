@@ -37,6 +37,7 @@ export function useResolvedFighters(
       inputs.map((input) => {
         const p = party(input.partyId);
         const fighter = bundle.fighters.find((f) => f.party === input.partyId);
+        const logoOnly = fighterMode === 'logo' || !fighter || fighter.mode === 'logo';
         return {
           partyId: input.partyId,
           name: fighter?.display_name ?? p?.name ?? input.partyId,
@@ -45,8 +46,11 @@ export function useResolvedFighters(
           color: fighter?.color ?? p?.color ?? '#f5c542',
           textColor: p?.text_color ?? '#ffffff',
           catchphrases: fighter?.catchphrases.map((c) => c.text) ?? [],
-          logoOnly: fighterMode === 'logo' || !fighter || fighter.mode === 'logo',
+          logoOnly,
           appearance: fighter?.appearance ?? FALLBACK_APPEARANCE,
+          victory: logoOnly
+            ? { template: 'generic_dance' as const, caption: 'Siegertanz!' }
+            : fighter?.victory ?? { template: 'generic_dance' as const, caption: 'Siegertanz!' },
         };
       }),
     [inputs, bundle.fighters, party, fighterMode],
@@ -201,6 +205,7 @@ export default function ShowdownStage({
         quality={quality}
         sound={sound}
         controls={controls}
+        commentary={bundle.commentary}
         className={className}
         onFinished={finishOnce}
       />

@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { FONT_FRAUNCES, FONT_INTER } from './Sky';
@@ -24,6 +25,10 @@ export function propVariantForTopic(topicId: string): PropVariant {
 }
 
 function WindTurbine({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
+  const rotorRef = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (rotorRef.current) rotorRef.current.rotation.z += Math.min(0.25, delta) * 1.35;
+  });
   return (
     <group position={position} scale={scale}>
       <mesh position={[0, 1.65, 0]}>
@@ -34,7 +39,7 @@ function WindTurbine({ position, scale = 1 }: { position: [number, number, numbe
         <boxGeometry args={[0.28, 0.22, 0.55]} />
         <meshStandardMaterial color="#cfd8e3" roughness={0.5} metalness={0.2} />
       </mesh>
-      <group position={[0, 3.3, 0.36]}>
+      <group ref={rotorRef} position={[0, 3.3, 0.36]}>
         <mesh>
           <sphereGeometry args={[0.16, 10, 8]} />
           <meshStandardMaterial color="#f5f8fb" roughness={0.4} />

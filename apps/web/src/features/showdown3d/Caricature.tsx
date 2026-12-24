@@ -52,9 +52,9 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
   const shinRRef = useRef<THREE.Group>(null);
   const legLRef = useRef<THREE.Group>(null);
   const shinLRef = useRef<THREE.Group>(null);
-  const nameRef = useRef<HTMLDivElement>(null);
   const shortRef = useRef<HTMLDivElement>(null);
   const chestRef = useRef<HTMLDivElement>(null);
+  const pilotRef = useRef<THREE.Group>(null);
   const alphaRef = useRef({ name: -1, short: -1, chest: -1 });
 
   const height = app.height || 1;
@@ -79,7 +79,6 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
     const pose = runtime.ragdoll ? null : sampleAction(runtime.action, world.time, runtime.phase);
     if (!pose) {
       root.visible = false;
-      setOpacity(nameRef.current, 'name', 0);
       setOpacity(shortRef.current, 'short', 0);
       setOpacity(chestRef.current, 'chest', 0);
       return;
@@ -112,11 +111,12 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
     setRot(legLRef.current, pose.rot.legL);
     setRot(shinLRef.current, pose.rot.shinL);
 
-    const showLabels = runtime.action.type !== 'getup' && runtime.action.type !== 'down';
+    const stagePose = runtime.action.type === 'victory' || runtime.action.type === 'triumph';
+    const showLabels = runtime.action.type !== 'getup' && runtime.action.type !== 'down' && !stagePose;
+    if (pilotRef.current) pilotRef.current.visible = runtime.showPilotGear;
     const dist = state.camera.position.distanceTo(root.position);
-    const near = dist < 7.4;
-    setOpacity(nameRef.current, 'name', showLabels ? (near ? 0.4 : 1) : 0);
-    setOpacity(shortRef.current, 'short', showLabels ? (near ? 0.45 : 1) : 0);
+    const near = dist < 6.4;
+    setOpacity(shortRef.current, 'short', showLabels ? (near ? 0.85 : 1) : 0);
     setOpacity(chestRef.current, 'chest', showLabels ? (logo || near ? 1 : 0) : 0);
   });
 
@@ -509,39 +509,7 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
 
   return (
     <group ref={rootRef} scale={[totalScale, totalScale, totalScale]}>
-      {/* Overhead-Namensschild + Parteikürzel */}
-      <Html
-        position={[0, 2.06 + labelLift, 0]}
-        center
-        pointerEvents="none"
-        zIndexRange={[6, 0]}
-        style={{ pointerEvents: 'none' }}
-      >
-        <div
-          ref={nameRef}
-          aria-hidden="true"
-          style={{
-            pointerEvents: 'none',
-            userSelect: 'none',
-            fontFamily: labelFont,
-            fontWeight: 700,
-            fontSize: 'clamp(10px, 1.05vw, 14px)',
-            lineHeight: 1.15,
-            color: '#f3f5fa',
-            background: 'rgba(7,11,24,0.82)',
-            border: `1.5px solid ${data.color}`,
-            borderRadius: '8px',
-            padding: '2px 9px',
-            whiteSpace: 'nowrap',
-            textShadow: '0 1px 3px rgba(0,0,0,0.7)',
-            boxShadow: `0 0 14px -4px ${data.color}`,
-            opacity: 0,
-            transition: 'opacity 0.15s linear',
-          }}
-        >
-          {logo ? `${data.short} Dummy` : data.name}
-        </div>
-      </Html>
+      {/* Parteikürzel über dem Kopf (kompakt, damit die Arena lesbar bleibt) */}
       <Html
         position={[0, 1.86 + labelLift, 0]}
         center
@@ -859,6 +827,26 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
             )}
             {hairNode}
             {glassesNode}
+            {/* Pilotmütze + Fliegerbrille (Sieger-Animation pilot_flyby) */}
+            <group ref={pilotRef} visible={false}>
+              <mesh geometry={geoms.hairCap} position={[0, 0.27, -0.01]} scale={[0.335, 0.24, 0.325]} rotation={[-0.12, 0, 0]}>
+                <meshStandardMaterial color="#7c4f2d" roughness={0.72} metalness={0.05} />
+              </mesh>
+              <mesh geometry={geoms.sphere} position={[-0.3, 0.15, 0.0]} scale={[0.07, 0.17, 0.15]}>
+                <meshStandardMaterial color="#6f4526" roughness={0.72} />
+              </mesh>
+              <mesh geometry={geoms.sphere} position={[0.3, 0.15, 0.0]} scale={[0.07, 0.17, 0.15]}>
+                <meshStandardMaterial color="#6f4526" roughness={0.72} />
+              </mesh>
+              {[-1, 1].map((s) => (
+                <group key={`gog-${s}`} position={[s * 0.11, 0.25, 0.335]}>
+                  <mesh geometry={geoms.torus} material={mats.frame} scale={[0.092, 0.092, 0.045]} />
+                  <mesh geometry={geoms.sphere} material={mats.lens} scale={[0.068, 0.068, 0.022]} />
+                </group>
+              ))}
+              <mesh geometry={geoms.box} material={mats.frame} position={[0, 0.27, 0.325]} scale={[0.085, 0.024, 0.028]} />
+              <mesh geometry={geoms.box} material={mats.frame} position={[0, 0.31, 0.16]} scale={[0.68, 0.05, 0.045]} />
+            </group>
           </group>
 
           {/* Arme */}

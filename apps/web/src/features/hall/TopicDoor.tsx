@@ -1,9 +1,9 @@
 import { useState, type CSSProperties } from 'react';
-import { Link } from 'react-router';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Topic } from '@wk/content-schema';
 import { cx } from '../../ui';
 import { topicGlyph } from './topicIcon';
+import { TravelLink } from '../world3d/TravelLink';
 
 export function TopicDoor({
   topic,
@@ -46,7 +46,7 @@ export function TopicDoor({
         </span>
       )}
 
-      <Link
+      <TravelLink
         to={`/raum/${topic.id}`}
         aria-label={`${topic.title} – ${statusLabel}`}
         className="group block rounded-[var(--radius-card)]"
@@ -179,7 +179,7 @@ export function TopicDoor({
             </div>
           </div>
         </motion.div>
-      </Link>
+      </TravelLink>
     </motion.div>
   );
 }
