@@ -148,3 +148,195 @@ export function assignSeatBlocks(
 
   return { normalized, counts, blockBySeat, offsetInBlock };
 }
+
+/** Eingabe für die Umsetz-Planung beim Wechsel der Sitzverteilung. */
+export interface SeatChangeInput {
+  /** Winkel je Sitz-Slot (Grad, links negativ → rechts positiv) */
+  anglesDeg: ReadonlyArray<number>;
+  parties: ReadonlyArray<SeatColoringParty>;
+  /** Partei-Identität je Figur (null = noch neutral / keine Zuordnung) */
+  figureParty: ReadonlyArray<string | null>;
+  /** aktueller Sitz-Slot je Figur (Permutation von 0..n-1) */
+  slotByFigure: ReadonlyArray<number>;
+}
+
+/**
+ * Ergebnis der Umsetz-Planung: Jede Figur behält ihre Partei-Identität, wo es geht;
+ * überzählige Figuren schrumpfender/weggefallener Parteien wechseln (mit neuer Farbe)
+ * zu Parteien, die Sitze dazugewinnen. Zielorte werden so gewählt, dass die Winkel-Distanz
+ * (≈ Laufweg entlang des Halbrunds) möglichst klein bleibt. Rein deterministisch.
+ */
+export interface SeatChangePlan {
+  /** neue Pflicht-Partei je Sitz-Slot (null = neutral) */
+  requiredBySlot: Array<string | null>;
+  /** Ziel-Slot je Figur (Permutation von 0..n-1) */
+  slotByFigure: number[];
+  /** endgültige Partei-Identität je Figur (Partei des Ziel-Slots) */
+  partyByFigure: Array<string | null>;
+  /** Figuren, die ihren Platz wechseln (Figurenindex) */
+  movers: number[];
+  /** Figuren, die sitzen bleiben (Figurenindex) */
+  stayers: number[];
+}
+
+function angularDistance(a: number, b: number): number {
+  return Math.abs(a - b);
+}
+
+/**
+ * Plant die Umsetzung der Abgeordneten beim Wechsel der Sitzverteilung:
+ * - Erste Einfärbung aus neutralem Zustand oder Wechsel nach neutral: keine Bewegung,
+ *   die Figuren übernehmen die Partei ihres aktuellen Sitzes (bzw. werden neutral).
+ * - Farbige → farbige Verteilung: Figuren, deren Partei am aktuellen Sitz bleibt, bleiben
+ *   sitzen. Alle übrigen wechseln Plätze; zuerst werden Figuren mit gleicher Partei auf
+ *   den nächstgelegenen freien Sitz ihrer Partei gesetzt, danach füllen die übrigen
+ *   Figuren (schrumpfende/wegfallende Parteien) die verbliebenen Sitze (wachsende/neue
+ *   Parteien) nach kürzester Winkel-Distanz. Ergibt immer eine Permutation der Slots.
+ */
+export function planSeatChange(input: SeatChangeInput): SeatChangePlan {
+  const { anglesDeg, parties } = input;
+  const n = anglesDeg.length;
+
+  const requiredBySlot: Array<string | null> = new Array(n).fill(null);
+  if (n > 0 && parties.length > 0) {
+    const assignment = assignSeatBlocks(
+      anglesDeg,
+      parties.map((p) => p.share),
+    );
+    for (let s = 0; s < n; s++) {
+      const block = assignment.blockBySeat[s] ?? -1;
+      requiredBySlot[s] = block >= 0 ? (parties[block]?.partyId ?? null) : null;
+    }
+  }
+
+  const oldSlots = new Array<number>(n);
+  const oldParties = new Array<string | null>(n);
+  let validPermutation = true;
+  const seen = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const s = input.slotByFigure[i];
+    const slot = typeof s === 'number' && Number.isInteger(s) && s >= 0 && s < n ? s : i;
+    oldSlots[i] = slot;
+    if (seen[slot]) validPermutation = false;
+    seen[slot] = 1;
+    oldParties[i] = input.figureParty[i] ?? null;
+  }
+  if (!validPermutation) {
+    for (let i = 0; i < n; i++) oldSlots[i] = i;
+  }
+
+  const anyRequired = requiredBySlot.some((p) => p !== null);
+  const hasOldIdentity = oldParties.some((p) => p !== null);
+
+  // Neutral → farbig, farbig → neutral oder leere Halle: alle bleiben an ihrem Platz.
+  if (!anyRequired || !hasOldIdentity) {
+    const slotByFigure = new Array<number>(n);
+    const partyByFigure = new Array<string | null>(n);
+    for (let i = 0; i < n; i++) {
+      const slot = oldSlots[i] ?? i;
+      slotByFigure[i] = slot;
+      partyByFigure[i] = requiredBySlot[slot] ?? null;
+    }
+    return {
+      requiredBySlot,
+      slotByFigure,
+      partyByFigure,
+      movers: [],
+      stayers: Array.from({ length: n }, (_, i) => i),
+    };
+  }
+
+  // Farbig → farbig: Sitzbelegung invertieren.
+  const occupantBySlot = new Int32Array(n).fill(-1);
+  for (let i = 0; i < n; i++) {
+    occupantBySlot[oldSlots[i] ?? i] = i;
+  }
+
+  const newSlot = new Int32Array(n).fill(-1);
+  const destTaken = new Uint8Array(n);
+  const figureDone = new Uint8Array(n);
+
+  // 1) Wer mit seiner Partei am Sitz bleiben darf, bleibt sitzen.
+  for (let s = 0; s < n; s++) {
+    const f = occupantBySlot[s] ?? -1;
+    if (f < 0) continue;
+    if (requiredBySlot[s] !== null && oldParties[f] === requiredBySlot[s]) {
+      newSlot[f] = s;
+      destTaken[s] = 1;
+      figureDone[f] = 1;
+    }
+  }
+
+  const angleOfSlot = (slot: number): number => anglesDeg[slot] ?? 0;
+  const remainingDests: number[] = [];
+  for (let s = 0; s < n; s++) if (!destTaken[s]) remainingDests.push(s);
+  const moversUnsorted: number[] = [];
+  for (let f = 0; f < n; f++) if (!figureDone[f]) moversUnsorted.push(f);
+  // Deterministische Reihenfolge: von links nach rechts (Winkel), dann Figurenindex.
+  moversUnsorted.sort((a, b) => {
+    const da = angleOfSlot(oldSlots[a] ?? a);
+    const db = angleOfSlot(oldSlots[b] ?? b);
+    if (da !== db) return da - db;
+    return a - b;
+  });
+
+  const destUsed = new Uint8Array(n);
+  const assignNearest = (f: number, samePartyOnly: boolean, skipOwnSlot: boolean): boolean => {
+    const fromSlot = oldSlots[f] ?? f;
+    const fromAngle = angleOfSlot(fromSlot);
+    const party = oldParties[f];
+    let bestSlot = -1;
+    let bestDist = Infinity;
+    for (const d of remainingDests) {
+      if (destUsed[d]) continue;
+      if (skipOwnSlot && d === fromSlot) continue;
+      if (samePartyOnly && (party === null || requiredBySlot[d] !== party)) continue;
+      const dist = angularDistance(fromAngle, angleOfSlot(d));
+      if (dist < bestDist - 1e-9 || (Math.abs(dist - bestDist) <= 1e-9 && (bestSlot < 0 || d < bestSlot))) {
+        bestDist = dist;
+        bestSlot = d;
+      }
+    }
+    if (bestSlot < 0) return false;
+    destUsed[bestSlot] = 1;
+    newSlot[f] = bestSlot;
+    figureDone[f] = 1;
+    return true;
+  };
+
+  // 2) Gleiche Partei → nächstgelegener freier Sitz dieser Partei (kurze Wege).
+  for (const f of moversUnsorted) {
+    if (figureDone[f]) continue;
+    assignNearest(f, true, true);
+  }
+  // 3) Überzählige (schrumpfende/wegfallende Parteien) → nächstgelegener freier Sitz
+  //    (nicht der eigene Sitz: wer die Partei wechselt, soll auch sichtbar umziehen).
+  for (const f of moversUnsorted) {
+    if (figureDone[f]) continue;
+    if (!assignNearest(f, false, true) && !assignNearest(f, false, false)) {
+      // Sollte bei gültiger Permutation nicht vorkommen; sicherer Fallback.
+      for (let d = 0; d < n; d++) {
+        if (!destUsed[d]) {
+          destUsed[d] = 1;
+          newSlot[f] = d;
+          figureDone[f] = 1;
+          break;
+        }
+      }
+    }
+  }
+
+  const slotByFigure = new Array<number>(n);
+  const partyByFigure = new Array<string | null>(n);
+  const movers: number[] = [];
+  const stayers: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const slot = newSlot[i]! >= 0 ? newSlot[i]! : (oldSlots[i] ?? i);
+    slotByFigure[i] = slot;
+    partyByFigure[i] = requiredBySlot[slot] ?? null;
+    if (slot !== oldSlots[i]) movers.push(i);
+    else stayers.push(i);
+  }
+
+  return { requiredBySlot, slotByFigure, partyByFigure, movers, stayers };
+}

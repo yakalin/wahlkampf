@@ -117,10 +117,10 @@ export default function Results() {
   const [scopeId, setScopeId] = useState<string>(() => searchParams.get('scope') ?? TOTAL_SCOPE);
   const [hallMode, setHallMode] = useState(false);
   // Ergebnisansicht: Anzeigetafel; „Saal ansehen“ klappt das Overlay ein und wechselt auf die
-  // Einzugs-Perspektive, aus der das ganze Halbrund samt Sitzblöcken gut sichtbar ist
-  // (board blickt zur Seitenwand, arena zeigt v. a. die freie Mitte).
+  // erhöhte Sitze-Perspektive über dem Präsidium, aus der das ganze Halbrund samt allen
+  // Abgeordneten links und rechts sichtbar ist.
   const station = useMemo(
-    () => ({ kind: 'plenary' as const, view: hallMode ? ('arrival' as const) : ('board' as const) }),
+    () => ({ kind: 'plenary' as const, view: hallMode ? ('seats' as const) : ('board' as const) }),
     [hallMode],
   );
   useStation(station);
@@ -352,7 +352,7 @@ export default function Results() {
             {selectedTopic
               ? `Ausgewählt: ${selectedTopic.title} – nur beantwortete Thesen aus diesem Raum.`
               : 'Ausgewählt: Gesamt – alle beantworteten Thesen.'}{' '}
-            Blockgröße = Übereinstimmung (normiert), Blöcke von links nach rechts absteigend
+            Blockgröße = Übereinstimmung (normiert), Blöcke absteigend nach Übereinstimmung
             sortiert. Keine Wahlempfehlung, keine Sitzprognose.
           </p>
         </div>
@@ -392,8 +392,8 @@ export default function Results() {
             <h2 className="text-2xl">Im Plenarsaal: Übereinstimmung als Sitzverteilung</h2>
             <p className="mt-1.5 text-sm text-muted">
               Die Abgeordneten im Plenarsaal färben sich nach deiner Übereinstimmung mit den
-              Parteien: Ein größerer Block bedeutet höhere Übereinstimmung. Wähle das
-              Gesamtergebnis oder einen einzelnen Raum.
+              Parteien und wechseln beim Umschalten die Plätze: Ein größerer Block bedeutet
+              höhere Übereinstimmung. Wähle das Gesamtergebnis oder einen einzelnen Raum.
             </p>
           </div>
           {worldOn && (
@@ -426,8 +426,8 @@ export default function Results() {
           <SeatLegend items={legendItems} />
         </div>
         <p className="mt-3 text-xs text-muted">
-          Links→rechts folgt der Übereinstimmung (größter Block links). Die Blockgröße ist auf
-          100 % normiert und keine Sitzprognose oder Wahlempfehlung.
+          Die Blöcke sind absteigend nach Übereinstimmung sortiert (größter Block zuerst). Die
+          Blockgröße ist auf 100 % normiert und keine Sitzprognose oder Wahlempfehlung.
         </p>
       </Card>
 
@@ -628,13 +628,13 @@ export default function Results() {
 
       <div className="no-print mt-8 flex flex-wrap items-center gap-3">
         <ButtonLink to="/plenarsaal" size="lg">
-          Zum Showdown
+          Zum Wahlkampf
         </ButtonLink>
         <Link
           to="/plenarsaal?replay=1"
           className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-2 px-5 py-2.5 font-semibold text-ink ring-1 ring-line transition hover:bg-white/15"
         >
-          Showdown nochmal ansehen
+          Wahlkampf nochmal ansehen
         </Link>
         <ButtonLink to="/tour" variant="secondary">
           Zurück in die Halle

@@ -12,6 +12,7 @@ import {
   PLENARY_BOARD_SIZE as LOCAL_BOARD_SIZE,
   PLENARY_ENTRANCE_POSITION,
   PLENARY_ENTRANCE_TARGET,
+  PLENARY_SEATS_CAMERA,
   PLENARY_SIZE,
 } from '../plenary3d/layout';
 
@@ -73,7 +74,7 @@ export const PLENARY_DOME_CENTER: Vec3 = [
 ];
 
 /** Kamerapresets je Plenarsaal-Ansicht (Weltkoordinaten, Blickziel). */
-export const PLENARY_CAMERA_PRESETS: Record<'arrival' | 'arena' | 'board', PlenaryCameraPreset> = {
+export const PLENARY_CAMERA_PRESETS: Record<'arrival' | 'arena' | 'board' | 'seats', PlenaryCameraPreset> = {
   /** Einzug: durch die Seitentür in den Saal, über die Sitzreihen zum Ring/Präsidium. */
   arrival: {
     position: plenaryLocalToWorld([12.8, 6.2, 10.8]),
@@ -88,5 +89,10 @@ export const PLENARY_CAMERA_PRESETS: Record<'arrival' | 'arena' | 'board', Plena
   board: {
     position: plenaryLocalToWorld([9.5, 5.8, 2.5]),
     target: plenaryLocalToWorld(LOCAL_BOARD_POSITION),
+  },
+  /** Sitze: erhöht über dem Präsidium/Rednerpult mit Blick auf das ganze Halbrund (Auswertung). */
+  seats: {
+    position: plenaryLocalToWorld(PLENARY_SEATS_CAMERA.position),
+    target: plenaryLocalToWorld(PLENARY_SEATS_CAMERA.target),
   },
 };

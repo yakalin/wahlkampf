@@ -86,9 +86,40 @@ export interface PlenaryCameraSpot {
 }
 
 /**
+ * Runde 5: Erhöhte Kamera über Präsidium/Rednerpult (lokales −Z) mit Blick über das
+ * gesamte Halbrund, sodass alle Abgeordneten beider Saalseiten im Bild sind.
+ */
+export const PLENARY_SEATS_CAMERA = {
+  position: [0, 14.6, -18.7] as Vec3,
+  target: [0, 0.8, 3.6] as Vec3,
+};
+
+/** Index der Sitze-Ansicht in PLENARY_CAMERA_SPOTS (Vorschau). */
+export const PLENARY_SEATS_SPOT_INDEX = 6;
+
+/**
+ * Horizontaler halber Öffnungswinkel, den die Sitze-Kamera abdecken muss, damit das
+ * komplette Halbrund inkl. äußerer Sitze und Regierungsbänke sichtbar ist.
+ */
+const PLENARY_SEATS_HALF_HFOV_DEG = 51;
+
+/**
+ * Vertikales Sichtfeld (Grad) für die Sitze-Ansicht in Abhängigkeit vom Seitenverhältnis
+ * (Breite/Höhe): Querformat bleibt bei ~70°, schmale/hochkantige Viewports bekommen ein
+ * weiteres Objektiv (bis 120°), damit möglichst alle Sitze im Bild bleiben.
+ */
+export function plenarySeatsFov(aspect: number): number {
+  const safeAspect = Number.isFinite(aspect) && aspect > 0.2 ? aspect : 16 / 9;
+  const halfH = (PLENARY_SEATS_HALF_HFOV_DEG * Math.PI) / 180;
+  const vertical = (2 * Math.atan(Math.tan(halfH) / safeAspect) * 180) / Math.PI;
+  return Math.max(56, Math.min(120, vertical));
+}
+
+/**
  * Kuratierte Kamera-Positionen (lokal, inkl. Blickziel) für Tour, Showdown und Vorschau.
  * 0 = Totale von der Besucherseite, 1 = Präsidium/Rednerpult, 2 = Kuppel/Spiegelkegel,
- * 3 = Blick von der Tribüne, 4 = Seitenblick, 5 = Blick in den Ring.
+ * 3 = Blick von der Tribüne, 4 = Seitenblick, 5 = Blick in den Ring,
+ * 6 = Sitze-Ansicht von erhöht über dem Präsidium.
  */
 export const PLENARY_CAMERA_SPOTS: readonly PlenaryCameraSpot[] = [
   {
@@ -120,6 +151,11 @@ export const PLENARY_CAMERA_SPOTS: readonly PlenaryCameraSpot[] = [
     position: [0, 3.9, 9.8],
     target: [0, 1.3, 0],
     label: 'Blick in den Ring',
+  },
+  {
+    position: PLENARY_SEATS_CAMERA.position,
+    target: PLENARY_SEATS_CAMERA.target,
+    label: 'Alle Sitze von erhöht über dem Präsidium',
   },
 ];
 

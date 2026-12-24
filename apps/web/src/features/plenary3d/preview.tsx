@@ -2,12 +2,13 @@
  * Eigenständige Vorschau des gemeinsamen Plenarsaals (Dev: /plenary-preview.html).
  *
  * URL-Parameter:
- *   ?cam=0..5          Kamera-Spot aus PLENARY_CAMERA_SPOTS
+ *   ?cam=0..6          Kamera-Spot aus PLENARY_CAMERA_SPOTS (6 = Sitze von oben)
  *   &quality=high|low  Qualitätsstufe
  *   &ring=0|1          Ringfläche hervorheben
  *   &crowd=0|1         Publikum an/aus
  *   &coloring=aus|demo|alt  Reveal-Einfärbung der Abgeordneten (Demo-Sitzverteilung)
  *   &hud=0|1           Bedienleiste einblenden (Standard: 1)
+ *   &fov=<grad>        FOV überschreiben (nur Debug)
  */
 import { StrictMode, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -15,7 +16,11 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { PlenaryHall, type SeatColoring } from './PlenaryHall';
-import { PLENARY_CAMERA_SPOTS } from './layout';
+import {
+  PLENARY_CAMERA_SPOTS,
+  PLENARY_SEATS_SPOT_INDEX,
+  plenarySeatsFov,
+} from './layout';
 
 const params = new URLSearchParams(window.location.search);
 const spotCount = PLENARY_CAMERA_SPOTS.length;
@@ -71,8 +76,18 @@ function App() {
   const [coloringMode, setColoringMode] = useState<ColoringMode>(() =>
     parseColoring(params.get('coloring')),
   );
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1400,
+    h: typeof window !== 'undefined' ? window.innerHeight : 900,
+  }));
   const coloring = useMemo(() => demoColoring(coloringMode), [coloringMode]);
   const hud = params.get('hud') !== '0';
+
+  useEffect(() => {
+    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const baseSpot = PLENARY_CAMERA_SPOTS[cam] ?? PLENARY_CAMERA_SPOTS[0]!;
   // Optionaler Freiflug für Debug/Screenshots: ?px=..&py=..&pz=..&tx=..&ty=..&tz=..
@@ -84,6 +99,14 @@ function App() {
   };
   const customPos = [num('px'), num('py'), num('pz')] as const;
   const customTarget = [num('tx'), num('ty'), num('tz')] as const;
+  const customFov = num('fov');
+  const aspect = viewport.w / Math.max(1, viewport.h);
+  const fov =
+    customFov !== null
+      ? Math.max(10, Math.min(160, customFov))
+      : cam === PLENARY_SEATS_SPOT_INDEX
+        ? plenarySeatsFov(aspect)
+        : 52;
   const spot =
     customPos.every((v) => v !== null) || customTarget.every((v) => v !== null)
       ? {
@@ -125,10 +148,10 @@ function App() {
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
       <Canvas
-        key={`${cam}-${quality}`}
+        key={`${cam}-${quality}-${fov.toFixed(2)}`}
         shadows={quality === 'high'}
         dpr={[1, 1.5]}
-        camera={{ fov: 52, near: 0.1, far: 200, position: spot.position }}
+        camera={{ fov, near: 0.1, far: 200, position: spot.position }}
         gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
         onCreated={({ gl }) => {
           gl.setClearColor('#0b1220');

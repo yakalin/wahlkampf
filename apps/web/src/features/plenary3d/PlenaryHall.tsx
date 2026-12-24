@@ -122,14 +122,16 @@ function buildSeatData(high: boolean): SeatData {
     const rowY = floorY + 0.42;
     for (const [b0, b1] of BLOCKS_DEG) {
       for (const sign of [1, -1] as const) {
-        const a0 = Math.min(b0, b1) * sign;
-        const a1 = Math.max(b0, b1) * sign;
-        const span = (a1 - a0) * DEG;
+        // Beide Saalseiten gleichmäßig besetzen (früher ergab sign=-1 einen negativen
+        // Winkel-Span → nur 1 Sitz pro Block und Reihe auf der linken Saalseite).
+        const aLo = (sign > 0 ? b0 : -b1) * DEG;
+        const aHi = (sign > 0 ? b1 : -b0) * DEG;
+        const span = aHi - aLo;
         const usable = span * seatR - 0.36;
         const n = Math.max(1, Math.floor(usable / cfg.seatSpacing));
         const step = span / n;
         for (let k = 0; k < n; k++) {
-          const a = a0 * DEG + (k + 0.5) * step;
+          const a = aLo + (k + 0.5) * step;
           const x = seatR * Math.sin(a);
           const z = seatR * Math.cos(a);
           specs.push({

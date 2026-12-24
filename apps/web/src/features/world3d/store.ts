@@ -12,7 +12,7 @@ export type Station =
   | { kind: 'entrance' } // Vorplatz / Eingang (Landingpage)
   | { kind: 'hall' } // Eingangshalle mit Türen zu den Themenräumen
   | { kind: 'room'; topicId: string } // Themenraum
-  | { kind: 'plenary'; view: 'arrival' | 'arena' | 'board' } // Plenarsaal: Einzug, Showdown-Ring, Anzeigetafel
+  | { kind: 'plenary'; view: 'arrival' | 'arena' | 'board' | 'seats' } // Plenarsaal: Einzug, Wahlkampf-Ring, Anzeigetafel, Sitze
   | { kind: 'none' }; // keine Welt (z. B. Teilnehmer-Handy, Methodik-Seiten)
 
 export type WorldQuality = 'high' | 'low';

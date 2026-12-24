@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import type { ContentBundle } from '@wk/content-schema';
 import { useSolo } from '../../lib/soloStore';
 import { getTourTopics } from '../hall/tour';
+import { plenarySeatsFov } from '../plenary3d/layout';
 import {
   buildTravelPath,
   pathLength,
@@ -30,6 +31,12 @@ import { notifyCameraArrived, pulseDoorFlash } from './transition';
 
 const BASE_FOV = 56;
 const MAX_FOV_KICK = 9;
+
+/** Ruhe-FOV je Station: die Sitze-Ansicht braucht ein weites Objektiv (abhängig vom Seitenverhältnis). */
+function restFovFor(station: Station, aspect: number): number {
+  if (station.kind === 'plenary' && station.view === 'seats') return plenarySeatsFov(aspect);
+  return BASE_FOV;
+}
 
 interface TravelGate {
   u: number;
@@ -46,6 +53,8 @@ interface Travel {
   endPos: THREE.Vector3;
   startTarget: THREE.Vector3;
   endTarget: THREE.Vector3;
+  startFov: number;
+  endFov: number;
   targetStation: Station;
   targetKey: string;
   gates: TravelGate[];
@@ -179,7 +188,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       baseTarget.current.copy(endTarget);
       currentTarget.current.copy(endTarget);
       camera.position.copy(endPos);
-      camera.fov = BASE_FOV;
+      camera.fov = restFovFor(station, camera.aspect);
       camera.updateProjectionMatrix();
       camera.lookAt(endTarget);
       camera.updateMatrixWorld();
@@ -260,6 +269,8 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       endPos,
       startTarget: currentTarget.current.clone(),
       endTarget,
+      startFov: camera.fov,
+      endFov: restFovFor(station, camera.aspect),
       targetStation: station,
       targetKey: key,
       gates,
@@ -338,7 +349,10 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
         }
       }
       travel.lastE = Math.max(travel.lastE, e);
-      const fov = BASE_FOV + Math.min(MAX_FOV_KICK * 1.4, kick);
+      const fov =
+        travel.startFov +
+        (travel.endFov - travel.startFov) * smoothstep(0.08, 0.88, e) +
+        Math.min(MAX_FOV_KICK * 1.4, kick);
       if (Math.abs(camera.fov - fov) > 0.01) {
         camera.fov = fov;
         camera.updateProjectionMatrix();
@@ -349,7 +363,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       if (moveRaw >= 1) {
         travelRef.current = null;
         camera.position.copy(travel.endPos);
-        camera.fov = BASE_FOV;
+        camera.fov = restFovFor(travel.targetStation, camera.aspect);
         camera.updateProjectionMatrix();
         camera.lookAt(travel.endTarget);
         camera.updateMatrixWorld();
@@ -384,8 +398,13 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
 
     camera.position.copy(tmp.pos);
     camera.lookAt(tmp.look);
-    if (Math.abs(camera.fov - BASE_FOV) > 0.01) {
-      camera.fov = BASE_FOV;
+    // Ruhe-FOV der aktuellen Station (auch nach Resize/Seitenverhältnis-Wechsel) weich nachführen.
+    const restFov = restFovFor(stationRef.current, camera.aspect);
+    if (Math.abs(camera.fov - restFov) > 0.01) {
+      const nextFov = reduced
+        ? restFov
+        : camera.fov + (restFov - camera.fov) * (1 - Math.exp(-delta * 4));
+      camera.fov = Math.abs(nextFov - restFov) < 0.05 ? restFov : nextFov;
       camera.updateProjectionMatrix();
     }
     currentTarget.current.copy(tmp.look);

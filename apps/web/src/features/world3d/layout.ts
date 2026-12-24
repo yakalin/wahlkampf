@@ -244,6 +244,11 @@ function routeFromHallToStation(station: Station, orderedTopicIds: string[]): Ve
       if (station.view === 'arena') {
         return [...base, PLENARY_CAMERA_PRESETS.arrival.position, PLENARY_CAMERA_PRESETS.arena.position];
       }
+      if (station.view === 'seats') {
+        // Aus dem Korridor durch die Seitentür hinein und über die Reihen hinauf
+        // zur erhöhten Kamera über dem Präsidium (weiche Steigfahrt).
+        return [...base, PLENARY_CAMERA_PRESETS.arrival.position, PLENARY_CAMERA_PRESETS.seats.position];
+      }
       return [
         ...base,
         PLENARY_CAMERA_PRESETS.arrival.position,
