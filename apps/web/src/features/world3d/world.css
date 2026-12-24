@@ -40,6 +40,46 @@
   background: radial-gradient(ellipse 92% 88% at 50% 44%, transparent 64%, rgba(20, 40, 84, 0.2) 100%);
 }
 
+/* Weicher Papier-/Comic-Wipe über der 3D-Bühne: blendet beim Übergang kurz ein,
+   verdeckt Kompilieren/Mounten der Zielszene und blendet aus, sobald der erste
+   Fahrt-Frame fertig ist. */
+.wk-travel-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background-color: #fff6e0;
+  background-image:
+    radial-gradient(rgb(26 20 14 / 0.09) 1.4px, transparent 1.6px),
+    repeating-linear-gradient(
+      135deg,
+      rgb(255 214 64 / 0.3) 0 20px,
+      transparent 20px 68px,
+      rgb(86 216 232 / 0.24) 68px 88px,
+      transparent 88px 156px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 42px,
+      rgb(230 60 140 / 0.13) 42px 54px,
+      transparent 54px 120px
+    ),
+    linear-gradient(180deg, #fff9ea, #ffe8ba);
+  background-size:
+    13px 13px,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  transition: opacity 280ms ease;
+  will-change: opacity;
+}
+
+html.wk-travel-cover-on .wk-travel-cover {
+  opacity: 1;
+  transition: opacity 130ms ease;
+}
+
 /* Inhalte liegen über der 3D-Welt (Page-Komponente gehört uns nicht → hier global) */
 html.wk-3d #root > :not(.wk-world-layer):not(.wk-3d-toggle) {
   z-index: 10;

@@ -35,6 +35,8 @@ export const useTravelUi = create<TravelUiState>()((set) => ({
 
 let navigatorFn: ((to: string) => void) | null = null;
 let startTimer: number | null = null;
+let startRaf1 = 0;
+let startRaf2 = 0;
 let revealRaf1 = 0;
 let revealRaf2 = 0;
 let doorTimer: number | null = null;
@@ -67,6 +69,10 @@ function clearTimers() {
     window.clearTimeout(doorTimer);
     doorTimer = null;
   }
+  if (startRaf1) cancelAnimationFrame(startRaf1);
+  if (startRaf2) cancelAnimationFrame(startRaf2);
+  startRaf1 = 0;
+  startRaf2 = 0;
   if (revealRaf1) cancelAnimationFrame(revealRaf1);
   if (revealRaf2) cancelAnimationFrame(revealRaf2);
   if (revealFallbackTimer !== null) {
@@ -88,6 +94,33 @@ function syncOverlayClass() {
   document.documentElement.classList.toggle('wk-overlay-hidden', hidden);
 }
 
+/**
+ * Weicher Papier-/Comic-Wipe über der 3D-Bühne: erscheint nur, wenn die Zielszene auf einem
+ * langsamen Gerät länger als ~320 ms zum Kompilieren/Rendern braucht, und verschwindet,
+ * sobald der erste Fahrt-Frame fertig ist. Auf schnellen Geräten unsichtbar.
+ */
+function setTravelCover(on: boolean) {
+  if (typeof document === 'undefined') return;
+  const el = document.documentElement;
+  if (on && !el.classList.contains('wk-3d')) return;
+  el.classList.toggle('wk-travel-cover-on', on);
+}
+
+/** Blendet den Übergangs-Wipe ein (nur bei aktiver 3D-Welt). */
+export function showTravelCover(): void {
+  setTravelCover(true);
+}
+
+/** Blendet den Übergangs-Wipe aus (2D-Fallback, Snap, Ende der Fahrt). */
+export function hideTravelCover(): void {
+  setTravelCover(false);
+}
+
+/** Die Zielszene ist fertig gerendert – Wipe ausblenden und Kamera-Fahrt freigeben. */
+export function notifyCameraPlayable(): void {
+  setTravelCover(false);
+}
+
 /** Blendet das aktuelle Overlay aus und startet danach (nach ~220 ms) die Kamerafahrt. */
 export function travelToStation(
   station: Station,
@@ -99,6 +132,7 @@ export function travelToStation(
 
   // 2D-Fallback / reduzierte Bewegung: sofort, ohne Wartezeit.
   if (!world.enabled) {
+    hideTravelCover();
     if (path && navigatorFn) {
       prefetchPath(path);
       navigatorFn(path);
@@ -110,8 +144,19 @@ export function travelToStation(
 
   if (sameStation && !world.travelling) {
     // Kein Kamerapfad nötig (z. B. Ergebnis → Plenarsaal mit identischer Ansicht).
+    hideTravelCover();
     useTravelUi.getState().setPendingPath(null);
     if (path && navigatorFn) navigatorFn(path);
+    return;
+  }
+
+  if (sameStation && world.travelling) {
+    // Fahrt zu genau dieser Station läuft bereits (z. B. Doppelklick): nicht neu starten
+    // und den Wipe nicht erneut einblenden.
+    if (path) {
+      prefetchPath(path);
+      useTravelUi.getState().setPendingPath(path);
+    }
     return;
   }
 
@@ -141,6 +186,11 @@ export function travelToStation(
     return;
   }
 
+  // Ab hier wird wirklich eine Kamera-Fahrt vorbereitet: Wipe einblenden, damit langsame
+  // Geräte beim Kompilieren/Mounten keinen leeren Himmel sehen, sondern einen weichen
+  // Papier-Wipe (siehe world.css).
+  showTravelCover();
+
   const start = () => {
     startTimer = null;
     const w = useWorld.getState();
@@ -152,31 +202,44 @@ export function travelToStation(
     useWorld.setState({ station, travelling: true });
   };
 
+  // Erst nach einem echten Paint (zwei rAF) die Station wechseln: So ist der Papier-Wipe
+  // sicher sichtbar, bevor React die Zielszene mountet/kompiliert (kein Himmel-Blitz).
+  const scheduleStart = () => {
+    startTimer = null;
+    if (startRaf1) cancelAnimationFrame(startRaf1);
+    if (startRaf2) cancelAnimationFrame(startRaf2);
+    startRaf1 = requestAnimationFrame(() => {
+      startRaf1 = 0;
+      startRaf2 = requestAnimationFrame(() => {
+        startRaf2 = 0;
+        start();
+      });
+    });
+  };
+
   if (world.travelling) {
-    // Unterbrechung: sofort weich umlenken (keine erneute Fade-Wartezeit).
-    if (startTimer !== null) {
-      window.clearTimeout(startTimer);
-      startTimer = null;
-    }
-    start();
+    // Unterbrechung: weich umlenken (keine erneute Fade-Wartezeit, aber ein Paint für den Wipe).
+    scheduleStart();
     return;
   }
 
   const delay = opts.delay ?? 220;
   if (startTimer !== null) window.clearTimeout(startTimer);
   if (delay <= 0) {
-    start();
+    scheduleStart();
   } else {
-    startTimer = window.setTimeout(start, delay);
+    startTimer = window.setTimeout(scheduleStart, delay);
   }
 }
 
 function finishWithoutTravel() {
+  hideTravelCover();
   revealOverlay();
 }
 
 /** Von der CameraRig aufgerufen, sobald die Fahrt beendet ist (travelling=false). */
 export function notifyCameraArrived(): void {
+  hideTravelCover();
   const ui = useTravelUi.getState();
   const pendingPath = ui.pendingPath;
   useWorld.getState().setTravelling(false);
@@ -240,6 +303,7 @@ function revealOverlay() {
 /** Beendet eine laufende Fahrt sofort (z. B. beim Abschalten von 3D). */
 export function cancelTravelAndArrive(): void {
   clearTimers();
+  hideTravelCover();
   if (useWorld.getState().travelling || useTravelUi.getState().pendingPath) {
     notifyCameraArrived();
   }
@@ -287,6 +351,7 @@ export function useSetStation(station: Station) {
 /** Blendet das Overlay sofort wieder ein (z. B. beim Umschalten auf 3D aus). */
 export function forceRevealOverlay(): void {
   clearTimers();
+  hideTravelCover();
   awaitingLocationReveal = false;
   if (revealFallbackTimer !== null) {
     window.clearTimeout(revealFallbackTimer);

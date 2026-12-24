@@ -27,7 +27,7 @@ import {
   type Vec3,
 } from './layout';
 import { useWorld, type Station } from './store';
-import { notifyCameraArrived, pulseDoorFlash } from './transition';
+import { notifyCameraArrived, notifyCameraPlayable, pulseDoorFlash } from './transition';
 
 const BASE_FOV = 56;
 const MAX_FOV_KICK = 9;
@@ -47,7 +47,12 @@ interface Travel {
   length: number;
   duration: number;
   turnDuration: number;
-  startedAt: number;
+  /** Zeitpunkt der Fertigstellung der Zielszene; null = Kamera wartet noch am Startpunkt. */
+  startedAt: number | null;
+  /** Zeitpunkt der Fahrtvorbereitung (Sicherheitsnetz, falls die Szene nie fertig meldet). */
+  createdAt: number;
+  /** Ein Warmlauf-Frame mit der montierten Zielszene wurde bereits gerendert. */
+  warmedUp: boolean;
   elapsed: number;
   startPos: THREE.Vector3;
   endPos: THREE.Vector3;
@@ -219,6 +224,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
     const reduced = prefersReducedMotion();
     if (station.kind === 'none' || from.kind === 'none' || reduced) {
       snapToStation();
+      notifyCameraPlayable();
       if (useWorld.getState().travelling) notifyCameraArrived();
       setTravelling(false);
       invalidate();
@@ -230,6 +236,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
     const vectors = waypoints.map(toVec);
     if (vectors.length < 2) {
       snapToStation();
+      notifyCameraPlayable();
       if (useWorld.getState().travelling) notifyCameraArrived();
       invalidate();
       return;
@@ -257,13 +264,16 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
 
     // Tore für FOV-Kick / Lichtblitz
     const gates = detectGateUs(curve, travelGates(from, station, ids));
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
     travelRef.current = {
       curve,
       length,
       duration,
       turnDuration,
-      startedAt: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+      startedAt: null,
+      createdAt: now,
+      warmedUp: false,
       elapsed: 0,
       startPos: camera.position.clone(),
       endPos,
@@ -286,6 +296,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       if (initializedRef.current) {
         initializedRef.current = false;
         travelRef.current = null;
+        notifyCameraPlayable();
         useWorld.getState().setCameraReady(false);
         if (useWorld.getState().travelling) {
           notifyCameraArrived();
@@ -315,7 +326,23 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
     const travel = travelRef.current;
     if (travel) {
       const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-      travel.elapsed = (now - travel.startedAt) / 1000;
+      if (travel.startedAt === null) {
+        // Erst losfahren, wenn die Zielszene (und ggf. Hallen-Brücke) fertig kompiliert ist –
+        // die Kamera bleibt solange ruhig auf der Quellansicht stehen.
+        const readyKey = useWorld.getState().readyStationKey;
+        if (readyKey !== travel.targetKey && now - travel.createdAt <= 1700) return;
+        if (!travel.warmedUp) {
+          // Ein Warmlauf-Frame mit montierter Zielszene an der Quellposition: Shader-Links,
+          // Geometrie-Uploads und der erste Zeichenaufruf laufen noch unter dem Wipe, nicht
+          // während die Kamera schon fährt.
+          travel.warmedUp = true;
+          invalidate();
+          return;
+        }
+        travel.startedAt = now;
+        notifyCameraPlayable();
+      }
+      travel.elapsed = Math.max(0, (now - travel.startedAt) / 1000);
       const moveElapsed = Math.max(0, travel.elapsed - travel.turnDuration);
       const moveDuration = Math.max(0.05, travel.duration - travel.turnDuration);
       const moveRaw = Math.min(1, moveElapsed / moveDuration);

@@ -289,6 +289,9 @@ export default function WorldCanvas() {
               else navigate(to);
             }}
           />
+          {/* Weicher Papier-Wipe als Fallback, falls die Zielszene auf langsamen Geräten
+              länger zum Kompilieren/ersten Rendern braucht (verzögert sichtbar, siehe world.css). */}
+          <div className="wk-travel-cover" aria-hidden="true" />
         </div>
       )}
 

@@ -28,6 +28,11 @@ export interface WorldState {
   travelling: boolean;
   /** true, sobald die Kamera-Rig die Anfangsposition gesetzt hat (Steuerung für Übergänge) */
   cameraReady: boolean;
+  /**
+   * Stationsschlüssel (`stationKey`), deren 3D-Szene vollständig gemountet und vorkompiliert ist.
+   * Die CameraRig wartet beim Fahrtbeginn darauf, damit die Zielzone nie unfertig angefahren wird.
+   */
+  readyStationKey: string | null;
   /** aktuell geöffnete Türen/Portale (Schlüssel: `door:<topicId>` | `plenary`) */
   openDoors: string[];
   /** Runde 4: Einfärbung der Abgeordneten im Plenarsaal (Reveal Gesamt/je Raum), null = neutral */
@@ -39,6 +44,7 @@ export interface WorldState {
   setQuality(q: WorldQuality): void;
   setTravelling(v: boolean): void;
   setCameraReady(v: boolean): void;
+  setReadyStationKey(k: string | null): void;
   setOpenDoors(doors: string[]): void;
 }
 
@@ -49,6 +55,7 @@ export const useWorld = create<WorldState>()((set) => ({
   quality: 'high',
   travelling: false,
   cameraReady: false,
+  readyStationKey: null,
   openDoors: [],
   plenaryColoring: null,
   setPlenaryColoring: (plenaryColoring) => set({ plenaryColoring }),
@@ -58,6 +65,7 @@ export const useWorld = create<WorldState>()((set) => ({
   setQuality: (quality) => set({ quality }),
   setTravelling: (travelling) => set({ travelling }),
   setCameraReady: (cameraReady) => set({ cameraReady }),
+  setReadyStationKey: (readyStationKey) => set({ readyStationKey }),
   setOpenDoors: (openDoors) => set({ openDoors }),
 }));
 

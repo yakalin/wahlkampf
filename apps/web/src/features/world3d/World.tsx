@@ -1,5 +1,5 @@
-import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import type { ContentBundle } from '@wk/content-schema';
@@ -12,7 +12,7 @@ import { Plenary } from './Plenary';
 import { Room3D } from './Room3D';
 import { SkyDome, Stars } from './Sky';
 import { useWorld, type Station, type WorldQuality } from './store';
-import { HALL_CENTER, HALL_DOOR_RADIUS, getDoorSlot, ROOM_CORRIDOR_LENGTH, ROOM_HALF_WIDTH } from './layout';
+import { stationKey } from './layout';
 
 /** Synchronisiert den Frameloop: während Kamerafahrten durchgehend, sonst bedarfsgesteuert. */
 function FrameloopSync() {
@@ -38,39 +38,15 @@ function IdleFrames({ quality }: { quality: WorldQuality }) {
 }
 
 /**
- * Blendet Szenen aus, sobald sie für die aktuelle Kameraposition nicht mehr sichtbar sind
- * (z. B. Zielraum weit voraus oder alter Raum hinter der Kamera). Spart Draw-Calls.
+ * Die komplette zusammenhängende Welt: Vorplatz, Halle, Themenräume, Plenarsaal.
+ *
+ * Übergänge (Runde 6): Während einer Kamerafahrt bleiben Quellzone, Zielzone und – sofern die
+ * Route durch die Halle führt – die Halle als Brücke gemountet und sichtbar. Früher wurden
+ * Zonen per Kameraposition ein-/ausgeblendet; das riss zwischen zwei Räumen bzw.
+ * Raum → Plenarsaal Lücken auf (nur Himmel) und ließ durch die wechselnde Lichtanzahl
+ * ständig Shader-Programme neu kompilieren. Jetzt wird die Zielszene vor dem Fahrtbeginn
+ * fertig kompiliert (`readyStationKey`), und die CameraRig startet erst danach.
  */
-function SceneGate({
-  test,
-  children,
-}: {
-  test: (pos: { x: number; y: number; z: number }) => boolean;
-  children: ReactNode;
-}) {
-  const ref = useRef<THREE.Group>(null);
-  const camera = useThree((s) => s.camera);
-  useFrame(() => {
-    const g = ref.current;
-    if (!g) return;
-    const visible = test(camera.position);
-    if (g.visible !== visible) g.visible = visible;
-  });
-  return <group ref={ref}>{children}</group>;
-}
-
-function roomVisible(slot: ReturnType<typeof getDoorSlot>, pos: { x: number; y: number; z: number }) {
-  const dx = pos.x - slot.doorPosition[0];
-  const dz = pos.z - slot.doorPosition[2];
-  const along = dx * slot.outward[0] + dz * slot.outward[2];
-  const lateral = Math.abs(dx * slot.outward[2] - dz * slot.outward[0]);
-  if (along > -8 && along < ROOM_CORRIDOR_LENGTH + 20) {
-    return lateral < (along > ROOM_CORRIDOR_LENGTH - 1 ? ROOM_HALF_WIDTH + 10 : 9);
-  }
-  return Math.hypot(dx, dz) < 12;
-}
-
-/** Die komplette zusammenhängende Welt: Vorplatz, Halle, Themenräume, Plenarsaal. */
 export const World = memo(function World({
   quality,
   bundle,
@@ -85,28 +61,32 @@ export const World = memo(function World({
   const tourOrder = useSolo((s) => s.tourOrder);
   const station = useWorld((s) => s.station);
   const travelling = useWorld((s) => s.travelling);
+  const setReadyStationKey = useWorld((s) => s.setReadyStationKey);
 
-  // Nur die aktuelle Szene (während Kamerafahrten zusätzlich die vorherige) rendern –
-  // hält die Draw-Calls und Lichtquellen klein (besonders auf schwachen Geräten).
-  const activeKind = station.kind;
-  const activeRoomId = station.kind === 'room' ? station.topicId : null;
-  const currentRef = useRef<{ kind: Station['kind']; roomId: string | null }>({
-    kind: activeKind,
-    roomId: activeRoomId,
-  });
-  const previousRef = useRef<{ kind: Station['kind']; roomId: string | null }>({
-    kind: activeKind,
-    roomId: activeRoomId,
-  });
-  if (currentRef.current.kind !== activeKind || currentRef.current.roomId !== activeRoomId) {
+  // Quellzone merken, solange die Fahrt läuft; danach bleibt nur noch die aktive Zone.
+  const activeKey = stationKey(station);
+  const currentRef = useRef<Station>(station);
+  const previousRef = useRef<Station>(station);
+  if (stationKey(currentRef.current) !== activeKey) {
     previousRef.current = currentRef.current;
-    currentRef.current = { kind: activeKind, roomId: activeRoomId };
+    currentRef.current = station;
   }
-  const showKind = (kind: Station['kind']) =>
-    activeKind === kind || (travelling && previousRef.current.kind === kind);
+  const previous = previousRef.current;
+  const travellingFromOther = travelling && stationKey(previous) !== activeKey;
+
+  const showEntrance =
+    station.kind === 'entrance' || (travellingFromOther && previous.kind === 'entrance');
+  // Halle ist aktive Zone, Quellzone – oder die Brücke, wenn die Route zwischen zwei
+  // Nicht-Hallen-Zonen durch die Halle führt (Raum ↔ Raum, Raum ↔ Plenarsaal, Vorplatz ↔ …).
+  const plenaryToPlenary = station.kind === 'plenary' && previous.kind === 'plenary';
+  const showHall =
+    station.kind === 'hall' ||
+    (travellingFromOther && (previous.kind === 'hall' || !plenaryToPlenary));
+  const showPlenary =
+    station.kind === 'plenary' || (travellingFromOther && previous.kind === 'plenary');
   const showRoom = (topicId: string) =>
-    (activeKind === 'room' && activeRoomId === topicId) ||
-    (travelling && previousRef.current.kind === 'room' && previousRef.current.roomId === topicId);
+    (station.kind === 'room' && station.topicId === topicId) ||
+    (travellingFromOther && previous.kind === 'room' && previous.topicId === topicId);
 
   const orderedTopics = useMemo(() => getTourTopics(bundle, tourOrder), [bundle, tourOrder]);
   const completedSet = useMemo(() => new Set(completedTopics), [completedTopics]);
@@ -117,19 +97,50 @@ export const World = memo(function World({
 
   const shadows = quality === 'high';
 
-  // Shader der neu eingeblendeten Zielszene frühzeitig kompilieren, damit beim ersten
-  // Betreten kein Ruckler durch Material-Kompilierung entsteht.
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
+  // Zielzone samt Brücke vor der Kamerafahrt fertig kompilieren. `gl.compile` erfasst auch
+  // noch nicht im Sichtfeld liegende Materialien; `compileAsync` wartet zusätzlich auf das
+  // Linken der Shader (KHR_parallel_shader_compile). Die CameraRig hält die Kamera bis
+  // `readyStationKey` gesetzt ist am Startpunkt fest.
+  // Beim allerersten Mount (Kamera noch nicht bereit) wird erst nach dem ersten Paint
+  // kompiliert, damit der Seitenaufbau nicht durch die Kompilierung blockiert wird.
+  useLayoutEffect(() => {
+    let cancelled = false;
+    let timer = 0;
+    let raf = 0;
+    setReadyStationKey(null);
+    const finish = () => {
+      if (!cancelled) setReadyStationKey(activeKey);
+    };
+    const compile = () => {
+      if (cancelled) return;
       try {
-        gl.compile(scene, camera);
+        const renderer = gl as THREE.WebGLRenderer & {
+          compileAsync?: (s: THREE.Scene, c: THREE.Camera) => Promise<unknown>;
+        };
+        if (typeof renderer.compileAsync === 'function') {
+          void Promise.resolve(renderer.compileAsync.call(gl, scene, camera)).then(finish, finish);
+        } else {
+          gl.compile(scene, camera);
+          finish();
+        }
       } catch {
-        /* nicht kritisch */
+        finish();
       }
-      invalidate();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [station, quality, gl, scene, camera, invalidate]);
+      // Sicherheitsnetz, falls die Kompilierung auf einem exotischen Renderer nie auflöst.
+      timer = window.setTimeout(finish, 1500);
+    };
+    if (!useWorld.getState().cameraReady) {
+      raf = requestAnimationFrame(compile);
+    } else {
+      compile();
+    }
+    invalidate();
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
+  }, [activeKey, quality, gl, scene, camera, invalidate, setReadyStationKey]);
 
   return (
     <>
@@ -155,42 +166,22 @@ export const World = memo(function World({
       />
       <directionalLight position={[26, 18, 12]} intensity={0.38} color="#8fb4ff" />
 
-      {showKind('entrance') && (
-        <SceneGate test={(p) => p.z > -3.5}>
-          <Entrance shadows={shadows} />
-        </SceneGate>
-      )}
-      {showKind('hall') && (
-        <SceneGate
-          test={(p) =>
-            p.z < 2.5 &&
-            Math.hypot(p.x - HALL_CENTER[0], p.z - HALL_CENTER[2]) < (p.z > -22 ? HALL_DOOR_RADIUS + 9 : 8)
-          }
-        >
-          <Hall
-            topics={orderedTopics}
-            completed={completedSet}
-            suggestedId={suggested?.id}
-            shadows={shadows}
-            onNavigate={onNavigate}
-          />
-        </SceneGate>
+      {showEntrance && <Entrance shadows={shadows} />}
+      {showHall && (
+        <Hall
+          topics={orderedTopics}
+          completed={completedSet}
+          suggestedId={suggested?.id}
+          shadows={shadows}
+          onNavigate={onNavigate}
+        />
       )}
       {orderedTopics.map((topic, i) =>
         showRoom(topic.id) ? (
-          <SceneGate
-            key={topic.id}
-            test={(p) => roomVisible(getDoorSlot(i, orderedTopics.length), p)}
-          >
-            <Room3D topic={topic} index={i} total={orderedTopics.length} />
-          </SceneGate>
+          <Room3D key={topic.id} topic={topic} index={i} total={orderedTopics.length} />
         ) : null,
       )}
-      {showKind('plenary') && (
-        <SceneGate test={(p) => p.x > 8.5}>
-          <Plenary />
-        </SceneGate>
-      )}
+      {showPlenary && <Plenary />}
 
       <CameraRig bundle={bundle} />
       <FrameloopSync />
