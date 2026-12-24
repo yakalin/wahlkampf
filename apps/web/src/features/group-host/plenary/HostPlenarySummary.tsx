@@ -73,7 +73,13 @@ export function HostPlenarySummary({
   const k = session.options.minGroupSize;
   const gm = aggregate?.groupMatches ?? null;
   const data = gm && !gm.suppressed ? gm.data : null;
-  const matches = data ? data[source] : [];
+  // Abstimmungsdaten nur anbieten, wenn Thesen mit namentlichen Abstimmungen verknüpft sind
+  // (wie in der Solo-Auswertung); sonst bleibt es beim Vergleich laut Wahlprogramm.
+  const votesAvailable = Boolean(data?.votes.some((m) => m.percent !== null));
+  useEffect(() => {
+    if (!votesAvailable && source === 'votes') setSource('program');
+  }, [votesAvailable, source, setSource]);
+  const matches = data ? data[votesAvailable ? source : 'program'] : [];
 
   const nameOf = useMemo(() => {
     const byId = new Map(bundle.parties.map((p) => [p.id, p]));
@@ -143,7 +149,7 @@ export function HostPlenarySummary({
   );
   const series = matches.map((m) => ({ partyId: m.partyId, byTopic: m.byTopic }));
 
-  const sourceToggle = data ? (
+  const sourceToggle = data && votesAvailable ? (
     <div
       className="inline-flex flex-wrap rounded-full border-2 border-ink bg-surface p-0.5 shadow-[2px_2px_0_0_#1a140e]"
       role="group"
@@ -211,7 +217,9 @@ export function HostPlenarySummary({
               So kam das Ergebnis zustande
             </h2>
             <p className="mt-1.5 text-[0.68rem] leading-snug text-muted md:text-xs">
-              Gruppendurchschnitt – Programm und Abstimmung getrennt, anonym.
+              {votesAvailable
+                ? 'Gruppendurchschnitt – Programm und Abstimmung getrennt, anonym.'
+                : 'Gruppendurchschnitt laut Wahlprogrammen, anonym. Abstimmungsdaten liegen für dieses Paket noch nicht vor.'}
             </p>
             {data && (
               <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
