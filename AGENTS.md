@@ -203,13 +203,21 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ---
 
-## 8. Stand (Ende Runde 3) & offene Punkte
+## 8. Stand (Ende Runde 4) & offene Punkte
 
 Erledigt: Solo-Tour (2D + 3D), 6 Themenräume, Intro-Player, Quiz, Thesen, Express/Komplett, Auswertung
 (Programm/Abstimmung, Heatmap, Thesen-Aufschlüsselung), Methodik/Quellen/Datenschutz, Gruppenmodus komplett
 (inkl. Zeitschätzung, eingebetteter Showdown, Summary), Server mit Tests, 3D-Bundestag mit choreografierten
 Kamerafahrten, gemeinsamer realistischer Plenarsaal, 3D-Echtzeit-Showdown mit Ragdolls, Kommentar-Pool,
 5 Sieger-Animationen, CI, Docker, E2E.
+
+Runde 4 (erledigt): Umbenennung + Plakat-Redesign „Wahlkampf“; Showdown mit Schrittzyklus/Fuß-IK (`packages/game-logic/src/gait.ts`),
+Hitstop, Kombos, Clash-Events (ohne HP-Einfluss); Abgeordnete auf allen Sitzen + Reveal-Einfärbung nach Übereinstimmung
+(`plenary3d/Delegates.tsx`, `seating.ts`, Auswertung: Umschaltleiste Gesamt/je Raum, `/ergebnis?scope=<topicId>`);
+Themenraum-Requisiten repariert; Satire-Sieger-Animationen je Partei (`showdown3d/victory/`, `fighter.victory.shout` +
+`shout_source`, Label „SATIRE“). Dev-Vorschauen: `/plenary-preview.html`, `/room-preview.html`, `/victory-preview.html`.
+Offen aus Runde 4: Belege der Ausrufe mit [PRÜFEN] (Merz, Scholz); Sitzfärbung im Gruppenmodus (Host hat keinen 3D-Saal);
+Abschiebeflieger teils von Figuren verdeckt, Mietendeckel schneidet sein Schild; Ragdoll-Übergang ohne Crossfade.
 
 Offen / bekannte Mängel:
 - **Inhalte sind Entwurf** (`review_status: draft`): ~83 `[PRÜFEN]`-Stellen (v. a. Parteipositionen), Zahlen in

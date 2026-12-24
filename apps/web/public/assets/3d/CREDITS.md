@@ -1,4 +1,4 @@
-# Credits – 3D-Welt „Plenum“
+# Credits – 3D-Welt „Wahlkampf“
 
 Die 3D-Welt wird vollständig prozedural (Code-Geometrie, Three.js) erzeugt. Es werden **keine**
 externen 3D-Modelle, Texturen, HDRI-Karten oder Laufzeit-Requests an fremde Server verwendet.

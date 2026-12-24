@@ -97,7 +97,7 @@ function PlenaryBoard() {
         anchorY="middle"
         color="#ffe4a8"
       >
-        PLENUM · AUSWERTUNG
+        WAHLKAMPF · AUSWERTUNG
       </Text>
       <Text
         position={[0, height * 0.14, 0.075]}

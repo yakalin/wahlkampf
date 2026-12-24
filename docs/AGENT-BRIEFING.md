@@ -1,6 +1,6 @@
 # Briefing für parallele Entwicklungs-Agents
 
-Projekt: **„Plenum“** – interaktive, gamifizierte Web-App zur politischen Bildung (Auftraggeber: politische
+Projekt: **„Wahlkampf“** (bis Runde 3: „Plenum“) – interaktive, gamifizierte Web-App zur politischen Bildung (Auftraggeber: politische
 Weiterbildungsakademie). Nutzer machen einen virtuellen Rundgang durch einen stilisierten Bundestag:
 Themenräume → filmische Einführung (animierte Szenen) → Thesen beantworten (5er-Skala) → Ergebnis
 (Übereinstimmung mit Parteien) → humorvoller Arcade-„Showdown“. Außerdem Gruppenmodus à la Kahoot

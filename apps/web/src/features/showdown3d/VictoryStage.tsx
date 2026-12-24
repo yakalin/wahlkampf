@@ -258,10 +258,10 @@ const PilotFlyby = memo(function PilotFlyby({ world }: { world: ShowdownWorld })
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
         ctx.fillStyle = '#0b1120';
-        ctx.font = 'bold 74px Inter, system-ui, sans-serif';
+        ctx.font = 'bold 56px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('PLENUM', 256, 76);
+        ctx.fillText('WAHLKAMPF', 256, 76);
       }),
     [],
   );
