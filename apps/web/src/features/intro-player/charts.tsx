@@ -44,8 +44,9 @@ function XLabel({ x, label }: { x: number; label: string }) {
           x={x}
           y={H - 34 + i * 14}
           textAnchor="middle"
-          fontSize="11.5"
-          fill="var(--color-muted)"
+          fontSize="12"
+          fontWeight="700"
+          fill="#1a140e"
         >
           {line}
         </text>
@@ -69,10 +70,16 @@ function BarChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolean
   return (
     <g>
       <defs>
-        <linearGradient id={`bar-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--topic)" stopOpacity="1" />
-          <stop offset="100%" stopColor="var(--topic)" stopOpacity="0.62" />
-        </linearGradient>
+        <pattern
+          id={`bar-${uid}`}
+          width="9"
+          height="9"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <rect width="9" height="9" fill="var(--topic)" />
+          <line x1="0" y1="0" x2="0" y2="9" stroke="#1a140e" strokeOpacity="0.22" strokeWidth="3" />
+        </pattern>
       </defs>
 
       {ticks.map((tick, i) => (
@@ -82,20 +89,32 @@ function BarChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolean
             x2={W - PAD_R}
             y1={yOf(tick)}
             y2={yOf(tick)}
-            stroke="var(--color-line)"
-            strokeDasharray={tick === 0 ? undefined : '3 5'}
+            stroke="#1a140e"
+            strokeOpacity="0.22"
+            strokeWidth="1.5"
+            strokeDasharray={tick === 0 ? undefined : '2 6'}
           />
           <text
             x={PAD_L - 8}
             y={yOf(tick) + 4}
             textAnchor="end"
-            fontSize="11"
-            fill="var(--color-muted)"
+            fontSize="11.5"
+            fontWeight="700"
+            fill="#5a4e3e"
           >
             {fmt(tick)}
           </text>
         </g>
       ))}
+      <line
+        x1={PAD_L}
+        x2={W - PAD_R}
+        y1={baseline}
+        y2={baseline}
+        stroke="#1a140e"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
 
       {scene.data.map((d, i) => {
         const cx = PAD_L + slot * (i + 0.5);
@@ -107,8 +126,11 @@ function BarChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolean
             <motion.rect
               x={cx - barW / 2}
               width={barW}
-              rx={6}
+              rx={4}
               fill={`url(#bar-${uid})`}
+              stroke="#1a140e"
+              strokeWidth="3"
+              strokeLinejoin="round"
               initial={reduced ? false : { y: baseline, height: 0 }}
               animate={{ y, height }}
               transition={
@@ -118,11 +140,11 @@ function BarChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolean
             <motion.text
               x={cx}
               textAnchor="middle"
-              fontSize="12"
+              fontSize="13"
               fontWeight="700"
-              fill="var(--color-ink)"
+              fill="#1a140e"
               initial={reduced ? false : { opacity: 0, y: d.value >= 0 ? yTop - 2 : y - 2 }}
-              animate={{ opacity: 1, y: d.value >= 0 ? yTop - 8 : y + height + 16 }}
+              animate={{ opacity: 1, y: d.value >= 0 ? yTop - 9 : y + height + 17 }}
               transition={reduced ? { duration: 0 } : { duration: 0.4, delay: 0.45 + i * 0.07 }}
             >
               {fmt(d.value)}
@@ -135,7 +157,7 @@ function BarChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolean
   );
 }
 
-function LineChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolean; uid: string }) {
+function LineChart({ scene, reduced }: { scene: ChartScene; reduced: boolean }) {
   const values = scene.data.map((d) => d.value);
   const minV = Math.min(...values);
   const maxV = Math.max(...values);
@@ -163,13 +185,6 @@ function LineChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolea
 
   return (
     <g>
-      <defs>
-        <linearGradient id={`area-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--topic)" stopOpacity="0.32" />
-          <stop offset="100%" stopColor="var(--topic)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-
       {ticks.map((tick, i) => (
         <g key={i}>
           <line
@@ -177,25 +192,38 @@ function LineChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolea
             x2={W - PAD_R}
             y1={yOf(tick)}
             y2={yOf(tick)}
-            stroke="var(--color-line)"
-            strokeDasharray="3 5"
+            stroke="#1a140e"
+            strokeOpacity="0.22"
+            strokeWidth="1.5"
+            strokeDasharray="2 6"
           />
           <text
             x={PAD_L - 8}
             y={yOf(tick) + 4}
             textAnchor="end"
-            fontSize="11"
-            fill="var(--color-muted)"
+            fontSize="11.5"
+            fontWeight="700"
+            fill="#5a4e3e"
           >
             {fmt(tick)}
           </text>
         </g>
       ))}
+      <line
+        x1={PAD_L}
+        x2={W - PAD_R}
+        y1={PAD_T + PLOT_H}
+        y2={PAD_T + PLOT_H}
+        stroke="#1a140e"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
 
       {areaD && (
         <motion.path
           d={areaD}
-          fill={`url(#area-${uid})`}
+          fill="var(--topic)"
+          fillOpacity={0.18}
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={reduced ? { duration: 0 } : { duration: 0.9, delay: 0.35 }}
@@ -205,8 +233,19 @@ function LineChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolea
       <motion.path
         d={pathD}
         fill="none"
+        stroke="#1a140e"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={reduced ? false : { pathLength: 0, opacity: 0 }}
+        animate={{ pathLength: 1, opacity: 1 }}
+        transition={reduced ? { duration: 0 } : { duration: 1.1, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+      />
+      <motion.path
+        d={pathD}
+        fill="none"
         stroke="var(--topic)"
-        strokeWidth="3"
+        strokeWidth="3.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         initial={reduced ? false : { pathLength: 0, opacity: 0 }}
@@ -219,11 +258,11 @@ function LineChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolea
           <motion.circle
             cx={p.x}
             cy={p.y}
-            fill="var(--color-bg-2)"
-            stroke="var(--topic)"
-            strokeWidth="2.5"
+            fill="#ffd43b"
+            stroke="#1a140e"
+            strokeWidth="3"
             initial={reduced ? false : { r: 0, opacity: 0 }}
-            animate={{ r: 4.5, opacity: 1 }}
+            animate={{ r: 5.5, opacity: 1 }}
             transition={reduced ? { duration: 0 } : { duration: 0.3, delay: 0.45 + i * 0.06 }}
           >
             <title>
@@ -234,11 +273,11 @@ function LineChart({ scene, reduced, uid }: { scene: ChartScene; reduced: boolea
           {showValueLabels && (
             <motion.text
               x={p.x}
-              y={p.y - 12}
+              y={p.y - 14}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12.5"
               fontWeight="700"
-              fill="var(--color-ink)"
+              fill="#1a140e"
               initial={reduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={reduced ? { duration: 0 } : { duration: 0.3, delay: 0.55 + i * 0.06 }}
@@ -264,13 +303,13 @@ export function ChartView({ scene, reduced }: { scene: ChartScene; reduced: bool
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-label={ariaLabel}
-      className="h-auto w-full overflow-visible"
+      className="wk-chart h-auto w-full overflow-visible"
     >
       <title>{scene.title}</title>
       {scene.chart === 'bar' ? (
         <BarChart scene={scene} reduced={reduced} uid={uid} />
       ) : (
-        <LineChart scene={scene} reduced={reduced} uid={uid} />
+        <LineChart scene={scene} reduced={reduced} />
       )}
     </svg>
   );

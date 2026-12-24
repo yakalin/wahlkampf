@@ -1,7 +1,6 @@
 import { useMemo, type CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Topic } from '@wk/content-schema';
-import { cx } from '../../ui';
 import { useSolo } from '../../lib/soloStore';
 import { topicGlyph } from '../hall/topicIcon';
 import { TravelButtonLink, TravelLink } from '../world3d/TravelLink';
@@ -48,17 +47,24 @@ export function TopicComplete({
   return (
     <section
       style={style}
-      className="relative overflow-hidden rounded-[2rem] bg-bg-2/80 p-6 text-center ring-1 ring-line backdrop-blur-md sm:p-10"
+      className="wk-card relative overflow-hidden rounded-[1.75rem] p-5 text-center sm:p-10"
     >
-      {/* Dezentes Konfetti aus kleinen Wahlzetteln */}
-      {!reduced && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          {ballots.map((b, i) => {
-            const bg = b.tone === 0 ? '#f3f5fa' : b.tone === 1 ? 'var(--topic)' : 'var(--color-accent)';
+      {/* Deko: Punktraster + Konfetti aus kleinen Wahlzetteln */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="wk-halftone absolute -right-12 -top-12 h-60 w-60 opacity-60" />
+        <div className="wk-halftone absolute -bottom-14 -left-12 h-56 w-56 opacity-40" />
+        {!reduced &&
+          ballots.map((b, i) => {
+            const bg =
+              b.tone === 0
+                ? 'var(--color-pop-yellow)'
+                : b.tone === 1
+                  ? 'var(--color-pop-cyan)'
+                  : 'var(--color-pop-magenta)';
             return (
               <motion.span
                 key={i}
-                className="absolute top-[-24px] block h-4 w-3 rounded-[2px] shadow-sm"
+                className="absolute top-[-24px] block h-4 w-3 rounded-[2px] border border-ink shadow-sm"
                 style={{ left: `${b.left}%`, background: bg }}
                 initial={{ y: 0, x: 0, opacity: 0, rotate: 0 }}
                 animate={{
@@ -81,41 +87,42 @@ export function TopicComplete({
               </motion.span>
             );
           })}
-        </div>
-      )}
+      </div>
 
       <div className="relative z-10">
         <motion.div
-          initial={reduced ? false : { scale: 0.4, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
+          initial={reduced ? false : { scale: 0.4, opacity: 0, rotate: -12 }}
+          animate={{ scale: 1, opacity: 1, rotate: -3 }}
           transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 14, delay: 0.05 }}
-          className="mx-auto grid h-20 w-20 place-items-center rounded-full text-4xl text-[#0b1020] shadow-[0_0_50px_-8px_var(--topic)]"
-          style={{ background: 'var(--topic)' }}
+          className="wk-burst mx-auto h-36 w-44 text-center font-display text-2xl leading-[0.95] text-ink sm:text-3xl"
           aria-hidden="true"
         >
-          ✓
+          <span className="flex flex-col items-center">
+            <span>RAUM</span>
+            <span>GESCHAFFT!</span>
+          </span>
         </motion.div>
 
-        <p className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-[var(--topic)]">
+        <p className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-muted">
           Raum abgeschlossen
         </p>
-        <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+        <h2 className="mt-2 font-display text-3xl leading-tight text-ink sm:text-4xl">
           <span aria-hidden="true" className="mr-2">
             {topicGlyph(topic.icon)}
           </span>
           {topic.title}
         </h2>
-        <p className="mx-auto mt-3 max-w-lg leading-relaxed text-muted">
+        <p className="mx-auto mt-3 max-w-lg font-medium leading-relaxed text-muted">
           Du hast die Einführung, die Wissensfragen und die Thesen zu diesem Thema abgeschlossen.
           Deine Antworten bleiben lokal auf diesem Gerät gespeichert.
         </p>
 
         {nextTopic && (
-          <div className="mx-auto mt-8 max-w-md rounded-2xl bg-bg-2/70 p-5 ring-1 ring-line">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+          <div className="mx-auto mt-8 max-w-md rounded-xl border-[3px] border-ink bg-[#fff8e0] p-5 shadow-[4px_4px_0_0_#1a140e]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
               Empfohlener nächster Raum
             </p>
-            <p className="mt-1.5 font-display text-xl font-semibold text-ink">
+            <p className="mt-1.5 font-display text-xl text-ink">
               <span aria-hidden="true" className="mr-1.5">
                 {topicGlyph(nextTopic.icon)}
               </span>
@@ -123,8 +130,7 @@ export function TopicComplete({
             </p>
             <TravelLink
               to={`/raum/${nextTopic.id}`}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-base font-bold text-[#0b1020] shadow-[0_0_30px_-8px_var(--topic)] transition hover:brightness-110 active:scale-[0.98]"
-              style={{ background: 'var(--topic)' }}
+              className="wk-btn wk-btn-primary mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base"
             >
               Weiter zu „{nextTopic.title}“ <span aria-hidden="true">→</span>
             </TravelLink>
@@ -132,11 +138,11 @@ export function TopicComplete({
         )}
 
         {allDone && (
-          <div className="mx-auto mt-8 max-w-md rounded-2xl bg-bg-2/70 p-5 ring-1 ring-line">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+          <div className="mx-auto mt-8 max-w-md rounded-xl border-[3px] border-ink bg-[#fff8e0] p-5 shadow-[4px_4px_0_0_#1a140e]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
               Alle Themenräume abgeschlossen
             </p>
-            <p className="mt-1.5 font-display text-xl font-semibold text-ink">
+            <p className="mt-1.5 font-display text-xl text-ink">
               Dein Rundgang ist vollständig.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
@@ -150,7 +156,7 @@ export function TopicComplete({
           </div>
         )}
 
-        <div className={cx('mt-6 flex flex-wrap items-center justify-center gap-3')}>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <TravelButtonLink
             to="/tour"
             variant={nextTopic || allDone ? 'secondary' : 'primary'}
@@ -161,7 +167,7 @@ export function TopicComplete({
           {answeredCount >= 3 && (
             <TravelLink
               to={`/ergebnis?scope=${topic.id}`}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-bg-2/70 px-5 py-3 text-sm font-semibold text-ink ring-1 ring-line transition hover:bg-surface-2"
+              className="wk-btn wk-btn-secondary inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm"
             >
               Im Plenarsaal ansehen
             </TravelLink>

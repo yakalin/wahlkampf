@@ -99,6 +99,12 @@ function useCountUp(parsed: ParsedNumber | null, reduced: boolean): string | nul
   return formatNumber(display, decimals, grouped);
 }
 
+const POSITION_MARKERS = [
+  'var(--color-pop-yellow)',
+  'var(--color-pop-cyan)',
+  'var(--color-pop-magenta)',
+];
+
 function StatSceneView({ scene, reduced }: { scene: Extract<Scene, { type: 'stat' }>; reduced: boolean }) {
   const parsed = useMemo(() => parseFirstNumber(scene.value), [scene.value]);
   const count = useCountUp(parsed, reduced);
@@ -106,14 +112,15 @@ function StatSceneView({ scene, reduced }: { scene: Extract<Scene, { type: 'stat
   return (
     <div className="text-center">
       <KindBadge kind={scene.kind} />
-      <p
-        className="mt-5 font-display text-5xl font-semibold leading-none tracking-tight tabular-nums text-[var(--topic)] sm:text-7xl lg:text-8xl"
-        style={{ textShadow: '0 0 48px color-mix(in srgb, var(--topic) 45%, transparent)' }}
-      >
-        {shown}
+      <div className="wk-starburst mx-auto mt-4 -rotate-1">
+        <p className="font-display text-4xl leading-none tracking-wide tabular-nums text-[#1a140e] sm:text-6xl lg:text-7xl">
+          {shown}
+        </p>
+      </div>
+      <p className="mx-auto mt-4 max-w-xl text-base font-bold leading-snug text-ink sm:text-lg">
+        {scene.label}
       </p>
-      <p className="mx-auto mt-5 max-w-xl text-lg leading-snug text-ink/90 sm:text-xl">{scene.label}</p>
-      <SourceRef id={scene.source} className="mt-4 inline-block" />
+      <SourceRef id={scene.source} className="mt-3" />
     </div>
   );
 }
@@ -127,19 +134,21 @@ function SceneBody({ scene, reduced }: { scene: Scene; reduced: boolean }) {
     case 'title':
       return (
         <div className="text-center">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-black/30 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-white/70 backdrop-blur-sm">
+          <p className="wk-sticker inline-flex items-center gap-2 rounded-md px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.2em]">
             <span
               aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ background: 'var(--topic)', boxShadow: '0 0 10px var(--topic)' }}
+              className="h-2.5 w-2.5 rotate-45 rounded-[2px] border border-ink"
+              style={{ background: 'var(--topic)' }}
             />
             Themenraum
           </p>
-          <h2 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+          <h2 className="mt-4 font-display text-4xl leading-[1.02] text-ink sm:text-5xl lg:text-6xl">
             {scene.title}
           </h2>
           {scene.subtitle && (
-            <p className="mx-auto mt-4 max-w-xl text-lg text-muted sm:text-xl">{scene.subtitle}</p>
+            <p className="mx-auto mt-3 max-w-xl text-lg font-bold text-muted sm:text-xl">
+              {scene.subtitle}
+            </p>
           )}
         </div>
       );
@@ -148,15 +157,15 @@ function SceneBody({ scene, reduced }: { scene: Scene; reduced: boolean }) {
       return (
         <div>
           <KindBadge kind={scene.kind} />
-          <div className="mt-4 space-y-3">
+          <div className="mt-3 space-y-2.5">
             {scene.heading && (
-              <h2 className="font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl">
+              <h2 className="font-display text-2xl leading-tight text-ink sm:text-3xl">
                 {scene.heading}
               </h2>
             )}
-            <p className="text-lg leading-relaxed text-ink/90 sm:text-xl">{scene.text}</p>
+            <p className="text-base font-medium leading-relaxed text-ink sm:text-lg">{scene.text}</p>
           </div>
-          {scene.source && <SourceRef id={scene.source} className="mt-4 block" />}
+          {scene.source && <SourceRef id={scene.source} className="mt-4" />}
         </div>
       );
 
@@ -166,41 +175,44 @@ function SceneBody({ scene, reduced }: { scene: Scene; reduced: boolean }) {
     case 'chart':
       return (
         <div>
-          <h2 className="font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl">
-            {scene.title}
-          </h2>
-          {scene.unit && <p className="mt-1 text-xs text-muted">{scene.unit}</p>}
-          <div className="mt-4">
+          <h2 className="font-display text-2xl leading-tight text-ink sm:text-3xl">{scene.title}</h2>
+          {scene.unit && (
+            <p className="mt-1 inline-block rounded-md border-2 border-ink/40 bg-surface px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted">
+              {scene.unit}
+            </p>
+          )}
+          <div className="mt-3 rounded-xl border-[2.5px] border-ink bg-[#fff7e0] p-3 shadow-[3px_3px_0_0_#1a140e] sm:p-4">
             <ChartView scene={scene} reduced={reduced} />
           </div>
-          <SourceRef id={scene.source} className="mt-2 inline-block" />
+          <SourceRef id={scene.source} className="mt-3" />
         </div>
       );
 
-    case 'positions':
+    case 'positions': {
+      const cols = scene.items.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
       return (
         <div>
-          <h2 className="font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl">
-            {scene.heading}
-          </h2>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          <h2 className="font-display text-2xl leading-tight text-ink sm:text-3xl">{scene.heading}</h2>
+          <ul className={`mt-4 grid gap-3 ${cols}`}>
             {scene.items.map((item, i) => (
-              <li
-                key={`${item.label}-${i}`}
-                className="rounded-2xl bg-black/25 p-4 ring-1 ring-white/10 backdrop-blur-sm"
-                style={{ borderLeft: '3px solid var(--topic)' }}
-              >
-                <p
-                  className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--topic)]"
-                >
+              <li key={`${item.label}-${i}`} className="wk-bubble flex h-full flex-col p-4">
+                <p className="flex items-center gap-2 font-display text-xl leading-tight text-ink">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-3.5 w-3.5 shrink-0 rotate-6 rounded-[3px] border-2 border-ink"
+                    style={{ background: POSITION_MARKERS[i % POSITION_MARKERS.length] }}
+                  />
                   {item.label}
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink/90 sm:text-base">{item.text}</p>
+                <p className="mt-1.5 text-sm font-medium leading-snug text-ink/90 sm:text-base">
+                  {item.text}
+                </p>
               </li>
             ))}
           </ul>
         </div>
       );
+    }
   }
 }
 
@@ -397,50 +409,17 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
     <section
       role="region"
       aria-label="Filmische Einführung"
-      data-dark-scope=""
       style={style}
-      className="relative flex min-h-[560px] flex-col overflow-hidden rounded-[2rem] bg-bg-2/85 ring-1 ring-white/10 backdrop-blur-xl sm:min-h-[660px]"
+      className="wk-intro relative flex min-h-[500px] flex-col overflow-hidden rounded-[1.75rem] sm:min-h-[560px]"
     >
-      {/* Hintergrund mit Themenfarbe + Ken-Burns-Kamerafahrt */}
+      {/* Hintergrund-Deko: Punktraster + Comic-Strahlen (reine Optik) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 85% 62% at 50% 12%, color-mix(in srgb, var(--topic) 44%, transparent), transparent 70%), radial-gradient(ellipse 70% 55% at 85% 90%, color-mix(in srgb, var(--topic) 20%, transparent), transparent 75%), linear-gradient(180deg, rgb(17 26 51 / 0.76) 0%, rgb(11 16 32 / 0.82) 100%)',
-          }}
-        />
-        <motion.div
-          className="absolute -inset-[10%]"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(90deg, transparent 0 78px, color-mix(in srgb, var(--topic) 11%, transparent) 78px 79px), repeating-linear-gradient(0deg, transparent 0 78px, color-mix(in srgb, var(--topic) 8%, transparent) 78px 79px)',
-            maskImage: 'radial-gradient(ellipse 75% 70% at 50% 35%, black 20%, transparent 80%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 75% 70% at 50% 35%, black 20%, transparent 80%)',
-          }}
-          animate={
-            reduced
-              ? undefined
-              : {
-                  scale: [1.04, 1.13, 1.06],
-                  x: ['-1%', '1.6%', '-0.6%'],
-                  y: ['0%', '-1.4%', '0.7%'],
-                }
-          }
-          transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        {/* Lichtkegel aus der Kuppel */}
-        <div
-          className="absolute inset-x-0 top-0 h-[55%] opacity-60"
-          style={{
-            background:
-              'conic-gradient(from 160deg at 50% -10%, transparent 0deg, color-mix(in srgb, var(--topic) 26%, transparent) 35deg, transparent 70deg, transparent 290deg, color-mix(in srgb, var(--topic) 20%, transparent) 325deg, transparent 360deg)',
-          }}
-        />
+        <div className="wk-halftone absolute -right-16 -top-16 h-64 w-64 opacity-70" />
+        <div className="wk-halftone absolute -bottom-20 -left-16 h-64 w-64 opacity-50" />
       </div>
 
-      <div className="relative z-10 flex flex-1 flex-col p-4 sm:p-6">
-        {/* Fortschrittssegmente oben (wie Stories) */}
+      <div className="relative z-10 flex flex-1 flex-col p-3 sm:p-5">
+        {/* Fortschrittssegmente oben wie im Comic-Strip */}
         <div className="flex items-center gap-1.5" role="group" aria-label="Szenenfortschritt">
           {scenes.map((s, i) => (
             <button
@@ -449,11 +428,11 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
               onClick={() => goTo(i)}
               aria-label={`Szene ${i + 1} von ${count}: ${sceneLabel(s)}`}
               aria-current={i === index ? 'step' : undefined}
-              className="group h-6 min-w-0 flex-1 cursor-pointer rounded-full py-2.5 focus-visible:outline-offset-4"
+              className="group flex h-7 min-w-0 flex-1 cursor-pointer items-center rounded-full focus-visible:outline-offset-4"
             >
-              <span className="block h-1.5 overflow-hidden rounded-full bg-white/15 transition-colors group-hover:bg-white/25">
+              <span className="block h-2.5 w-full overflow-hidden rounded-full border-2 border-ink bg-surface transition-colors group-hover:bg-surface-2">
                 {i < index ? (
-                  <span className="block h-full w-full rounded-full bg-white/85" />
+                  <span className="block h-full w-full rounded-full bg-pop-yellow" />
                 ) : i === index ? (
                   <motion.span
                     className="block h-full w-full origin-left rounded-full"
@@ -465,51 +444,53 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
           ))}
         </div>
 
-        <div className="mt-2 flex items-center justify-between gap-3 text-xs text-white/60">
-          <span aria-live="polite" className="font-medium uppercase tracking-[0.16em]">
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span aria-live="polite" className="font-bold uppercase tracking-[0.14em] text-muted">
             Szene {index + 1} von {count}
           </span>
           <button
             type="button"
             onClick={finish}
-            className="rounded-full px-3 py-1.5 text-xs font-semibold text-white/75 ring-1 ring-white/15 transition hover:bg-white/10 hover:text-white"
+            className="wk-btn wk-btn-secondary rounded-lg px-3 py-1.5 text-xs"
           >
             Intro überspringen
           </button>
         </div>
 
-        {/* Bühne */}
-        <div className="flex flex-1 items-center justify-center py-6 sm:py-10">
+        {/* Bühne: Comic-Panel */}
+        <div className="flex flex-1 items-center justify-center py-3">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={index} {...sceneMotion} className="w-full max-w-3xl">
-              <SceneBody scene={scene} reduced={reduced} />
+              <div className="wk-comic-panel flex min-h-[230px] flex-col justify-center rounded-xl p-4 sm:min-h-[270px] sm:p-6">
+                <SceneBody scene={scene} reduced={reduced} />
+              </div>
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* Untertitel + Transkript + Steuerung */}
+        {/* Erzählbox + Transkript + Steuerung */}
         <div className="space-y-2.5">
           <div
             aria-live="polite"
             aria-atomic="true"
-            className="flex min-h-[3.4rem] items-center justify-center rounded-2xl bg-black/35 px-4 py-2.5 text-center text-base leading-snug text-white/90 backdrop-blur-sm sm:text-lg"
+            className="wk-caption flex min-h-[3.2rem] items-center justify-center rounded-lg px-3 py-2 text-center text-[0.95rem] font-bold leading-snug sm:px-4 sm:text-base"
           >
             {scene.narration ? <p>{scene.narration}</p> : null}
           </div>
 
-          <details className="group rounded-2xl bg-black/25 text-sm ring-1 ring-white/10 backdrop-blur-sm">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 py-2.5 font-medium text-white/75 transition hover:text-white [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-lg border-[2.5px] border-ink bg-surface text-sm shadow-[3px_3px_0_0_#1a140e]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-4 py-2.5 font-bold text-ink transition hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
               <span>Transkript</span>
-              <span aria-hidden="true" className="text-xs text-white/50 transition group-open:rotate-180">
+              <span aria-hidden="true" className="text-xs text-muted transition group-open:rotate-180">
                 ▾
               </span>
             </summary>
-            <div className="max-h-48 overflow-y-auto border-t border-white/10 px-4 py-3">
-              <ol className="list-decimal space-y-2 pl-5 text-white/80">
+            <div className="max-h-48 overflow-y-auto border-t-2 border-dashed border-ink/30 px-4 py-3">
+              <ol className="list-decimal space-y-2 pl-5 text-ink/80 marker:font-bold marker:text-ink">
                 {scenes.map((s, i) => (
-                  <li key={i} className={cx(i === index && 'text-white')}>
-                    <span className="font-medium">{transcriptText(s)}</span>
-                    {s.narration && <span className="mt-0.5 block text-xs text-white/55">{s.narration}</span>}
+                  <li key={i} className={cx(i === index && 'font-bold text-ink')}>
+                    <span className="font-bold">{transcriptText(s)}</span>
+                    {s.narration && <span className="mt-0.5 block text-xs font-normal text-muted">{s.narration}</span>}
                   </li>
                 ))}
               </ol>
@@ -521,7 +502,7 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
               type="button"
               onClick={goPrev}
               disabled={index === 0}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-white/10 transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-35"
+              className="wk-btn wk-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-35"
             >
               <span aria-hidden="true">←</span> Zurück
             </button>
@@ -529,8 +510,7 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
             <button
               type="button"
               onClick={togglePlay}
-              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-[#0b1020] shadow-lg transition hover:brightness-110"
-              style={{ background: 'var(--topic)' }}
+              className="wk-btn wk-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm"
             >
               <span aria-hidden="true">{playing ? '❚❚' : '▶'}</span>
               {playing ? 'Pause' : 'Abspielen'}
@@ -539,13 +519,13 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
             <button
               type="button"
               onClick={goNext}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-white/10 transition hover:bg-white/15"
+              className="wk-btn wk-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm"
             >
               Weiter <span aria-hidden="true">→</span>
             </button>
           </div>
 
-          <p className="hidden text-center text-[0.7rem] text-white/40 sm:block">
+          <p className="hidden text-center text-[0.7rem] font-bold text-muted sm:block">
             Leertaste: Pause/Abspielen · Pfeiltasten: Szene wechseln
           </p>
         </div>
@@ -553,3 +533,4 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
     </section>
   );
 }
+

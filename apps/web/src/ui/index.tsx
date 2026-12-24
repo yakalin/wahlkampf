@@ -194,10 +194,10 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
         aria-valuenow={value}
         aria-valuemin={0}
         aria-valuemax={max}
-        className="h-4 overflow-hidden rounded-full border-2 border-ink bg-surface"
+        className="h-4 overflow-hidden rounded-full border-[2.5px] border-ink bg-surface shadow-[2px_2px_0_0_#1a140e]"
       >
         <div
-          className="h-full rounded-full border-r-2 border-ink bg-pop-yellow bg-[repeating-linear-gradient(-45deg,rgba(255,255,255,0.35)_0_5px,transparent_5px_10px)] transition-[width] duration-700"
+          className="h-full rounded-full border-r-2 border-ink bg-pop-yellow bg-[repeating-linear-gradient(-55deg,rgba(26,20,14,0.18)_0_5px,transparent_5px_10px)] transition-[width] duration-700"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -214,10 +214,10 @@ const KIND_LABEL: Record<ContentKind, string> = {
   context: 'Hintergrund',
 };
 const KIND_CLASS: Record<ContentKind, string> = {
-  fact: 'text-kind-fact border-kind-fact bg-kind-fact/10',
-  demand: 'text-kind-demand border-kind-demand bg-kind-demand/10',
-  interpretation: 'text-kind-interpretation border-kind-interpretation bg-kind-interpretation/10',
-  context: 'text-kind-context border-kind-context bg-kind-context/10',
+  fact: 'text-kind-fact border-kind-fact bg-kind-fact/15',
+  demand: 'text-kind-demand border-kind-demand bg-kind-demand/15',
+  interpretation: 'text-kind-interpretation border-kind-interpretation bg-kind-interpretation/15',
+  context: 'text-kind-context border-kind-context bg-kind-context/15',
 };
 
 /** Kennzeichnung, ob ein Inhalt Fakt, Forderung oder Einordnung ist. */
@@ -225,7 +225,7 @@ export function KindBadge({ kind }: { kind: ContentKind }) {
   return (
     <span
       className={cx(
-        'inline-block rounded-md border-2 px-2 py-0.5 text-[0.66rem] font-bold uppercase tracking-[0.12em]',
+        'inline-block rounded-[0.35rem] border-2 px-2 py-0.5 text-[0.66rem] font-bold uppercase tracking-[0.12em] shadow-[2px_2px_0_0_#1a140e]',
         KIND_CLASS[kind],
       )}
     >
@@ -240,22 +240,21 @@ export function SourceRef({ id, className }: { id: string; className?: string })
   const s = source(id);
   if (!s) return null;
   const text = `Quelle: ${s.publisher}${s.published ? `, ${s.published.slice(0, 4)}` : ''}`;
+  const chip =
+    'inline-flex items-center rounded-md border-2 border-ink/40 bg-surface px-2 py-0.5 text-[0.68rem] font-bold text-ink shadow-[2px_2px_0_0_rgba(26,20,14,0.25)] transition hover:-translate-y-0.5 hover:border-ink hover:bg-pop-yellow';
   return s.url ? (
     <a
       href={s.url}
       target="_blank"
       rel="noreferrer"
       title={s.title}
-      className={cx(
-        'text-xs font-bold text-muted underline decoration-dotted decoration-2 underline-offset-2 hover:text-accent',
-        className,
-      )}
+      className={className}
     >
-      {text}
+      <span className={chip}>{text}</span>
     </a>
   ) : (
-    <span title={s.title} className={cx('text-xs text-muted', className)}>
-      {text}
+    <span title={s.title} className={className}>
+      <span className={chip}>{text}</span>
     </span>
   );
 }
@@ -287,7 +286,7 @@ export function AnswerScale({
 }) {
   return (
     <div>
-      <div role="radiogroup" aria-label="Deine Position" className="grid gap-2 sm:grid-cols-5">
+      <div role="radiogroup" aria-label="Deine Position" className="grid gap-2.5 sm:grid-cols-5">
         {ANSWER_OPTIONS.map((o) => {
           const selected = value === o.value;
           return (
@@ -298,13 +297,7 @@ export function AnswerScale({
               aria-checked={selected}
               disabled={disabled}
               onClick={() => onChange(o.value)}
-              className={cx(
-                'min-h-14 rounded-xl px-3 py-3 text-sm font-bold transition',
-                'disabled:opacity-50',
-                selected
-                  ? 'scale-[1.03] border-2 border-[#1a140e] text-[#1a140e] shadow-[4px_4px_0_0_#1a140e]'
-                  : 'border-2 border-ink/35 bg-surface text-ink shadow-[2px_2px_0_0_rgba(26,20,14,0.25)] hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-[4px_4px_0_0_rgba(26,20,14,0.45)]',
-              )}
+              className="wk-scale-btn min-h-14 px-3 py-3 text-sm disabled:opacity-50"
               style={selected ? { background: ANSWER_COLOR[o.value] } : undefined}
             >
               {o.label}
@@ -319,10 +312,7 @@ export function AnswerScale({
             disabled={disabled}
             onClick={() => onChange(null)}
             aria-pressed={value === null}
-            className={cx(
-              'text-sm font-bold underline-offset-4 decoration-dotted hover:underline',
-              value === null ? 'text-ink' : 'text-muted',
-            )}
+            className="wk-skip-btn px-3.5 py-1.5 text-xs disabled:opacity-50"
           >
             These überspringen
           </button>

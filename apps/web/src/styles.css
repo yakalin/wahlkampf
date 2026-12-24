@@ -7,7 +7,7 @@
  * harte Versatzschatten und ein ausgewogener CMYK-Pop-Akzent (Gelb, Cyan, Magenta).
  * Auch die Overlays über der 3D-Welt sind helle Comic-Panels (Cremepapier, Punktraster,
  * Tinte-Kontur, harter Versatzschatten). Dunkle Tokens bleiben nur dort, wo eine
- * dunkle Szene es erzwingt (Wahlkampf-Arena-HUD, filmische Einführung/Kinopanel).
+ * dunkle Szene es erzwingt (Wahlkampf-Arena-HUD).
  * Keine Parteifarbe dominiert; Themenfarben kommen weiterhin nur aus dem Content.
  */
 @theme {
@@ -124,7 +124,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Dunkle Flächen – nur für dunkle Szenen (Arena-HUD, Kinopanel)        */
+/* Dunkle Flächen – nur für dunkle Szenen (Arena-HUD) */
 /* ------------------------------------------------------------------ */
 
 /*
@@ -163,12 +163,6 @@ section[aria-labelledby^='thesis-statement'] {
   background-color: var(--color-surface);
   border: 3px solid var(--color-ink);
   box-shadow: 6px 6px 0 0 var(--color-ink);
-}
-
-/* Dunkler Kinopanel-Rahmen für die filmische Einführung */
-[aria-label='Filmische Einführung'][data-dark-scope] {
-  border: 3px solid #ffd43b;
-  box-shadow: 6px 6px 0 0 #1a140e;
 }
 
 /* Auf dunklen Flächen keine weiße Aufhellung der Comic-Panels */
@@ -381,6 +375,257 @@ section[aria-labelledby^='thesis-statement'] {
   /* Auf Papierbögen bleibt der Fokusring immer dunkel */
   .wk-sheet :focus-visible {
     outline-color: #1a140e;
+  }
+
+  /* --- Themenraum-Interface im Comic-Look (Intro, Quiz, Thesen, Abschluss) --- */
+
+  /* Gelbe Erzählbox wie im Comic (Sprechertext, Hinweise) */
+  .wk-caption {
+    background-color: var(--color-pop-yellow);
+    background-image: radial-gradient(rgb(26 20 14 / 0.08) 1px, transparent 1.3px);
+    background-size: 10px 10px;
+    color: var(--wk-pop-ink);
+    border: 2.5px solid var(--wk-pop-ink);
+    box-shadow: 4px 4px 0 0 var(--wk-pop-ink);
+  }
+
+  /* Opakes Comic-Panel mit Punktraster (lesbar über der 3D-Szene) */
+  .wk-comic-panel {
+    background-color: #fffdf6;
+    background-image:
+      radial-gradient(rgb(26 20 14 / 0.08) 1px, transparent 1.3px),
+      linear-gradient(180deg, #ffffff 0%, #fff8e7 100%);
+    background-size:
+      10px 10px,
+      100% 100%;
+    border: 3px solid #1a140e;
+    box-shadow: 5px 5px 0 0 #1a140e;
+  }
+
+  /* Intro-Player: heller Comic-Rahmen statt dunklem Kinopanel */
+  .wk-intro {
+    background-color: #fff6df;
+    background-image:
+      repeating-conic-gradient(
+        from 0deg at 50% -18%,
+        color-mix(in srgb, var(--topic) 15%, transparent) 0deg 11deg,
+        transparent 11deg 22deg
+      ),
+      radial-gradient(circle at 1px 1px, rgb(26 20 14 / 0.1) 1.1px, transparent 1.4px),
+      linear-gradient(180deg, #fffaf0 0%, #ffedc4 100%);
+    background-size:
+      auto,
+      12px 12px,
+      100% 100%;
+    color: var(--color-ink);
+    border: 3px solid #1a140e;
+    box-shadow: 8px 8px 0 0 #1a140e;
+  }
+
+  /* Starburst hinter großen Statistik-Zahlen */
+  .wk-starburst {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: fit-content;
+    margin-inline: auto;
+    padding: 1.6rem 2.4rem;
+  }
+  .wk-starburst::before,
+  .wk-starburst::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(
+      50% 0%,
+      59% 16%,
+      72% 5%,
+      75% 23%,
+      92% 17%,
+      86% 34%,
+      100% 41%,
+      86% 52%,
+      98% 65%,
+      80% 70%,
+      84% 88%,
+      67% 82%,
+      60% 100%,
+      50% 84%,
+      39% 99%,
+      34% 81%,
+      16% 89%,
+      20% 70%,
+      2% 64%,
+      15% 51%,
+      0% 39%,
+      16% 34%,
+      10% 16%,
+      27% 23%,
+      30% 4%,
+      41% 17%
+    );
+  }
+  .wk-starburst::after {
+    z-index: 0;
+    background-color: var(--wk-pop-ink);
+    transform: translate(5px, 5px);
+  }
+  .wk-starburst::before {
+    z-index: 1;
+    background-color: var(--color-pop-yellow);
+    background-image: radial-gradient(rgb(200 30 90 / 0.35) 1.3px, transparent 1.7px);
+    background-size: 9px 9px;
+  }
+  .wk-starburst > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Quiz-Antwortoptionen: Comic-Buttons mit Eindrück-Effekt */
+  .wk-answer-option {
+    border: 2.5px solid #1a140e;
+    background-color: var(--color-surface);
+    color: #1a140e;
+    box-shadow: 3px 3px 0 0 #1a140e;
+    transition:
+      transform 130ms ease,
+      box-shadow 130ms ease,
+      background-color 130ms ease,
+      opacity 130ms ease;
+  }
+  .wk-answer-option:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 0 #1a140e;
+    background-color: var(--color-surface-2);
+  }
+  .wk-answer-option:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 #1a140e;
+  }
+  .wk-answer-option[aria-pressed='true'] {
+    background-color: color-mix(in srgb, var(--topic) 26%, var(--color-surface));
+    box-shadow: 5px 5px 0 0 #1a140e;
+    transform: translate(-1px, -1px);
+  }
+  .wk-answer-option[data-state='correct'] {
+    background-color: color-mix(in srgb, var(--color-ans-p2) 60%, var(--color-surface));
+  }
+  .wk-answer-option[data-state='wrong'] {
+    background-color: color-mix(in srgb, var(--color-ans-m2) 55%, var(--color-surface));
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 0 #1a140e;
+  }
+  .wk-answer-option[data-state='muted'] {
+    opacity: 0.5;
+    box-shadow: 2px 2px 0 0 #1a140e;
+  }
+
+  /* Antwortskala (Thesen): klare Comic-Buttons */
+  .wk-scale-btn {
+    border: 2.5px solid #1a140e;
+    border-radius: 0.85rem;
+    background-color: var(--color-surface);
+    color: #1a140e;
+    font-weight: 700;
+    box-shadow: 2px 2px 0 0 #1a140e;
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease,
+      background-color 120ms ease;
+  }
+  .wk-scale-btn:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 0 #1a140e;
+    background-color: var(--color-surface-2);
+  }
+  .wk-scale-btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 0 #1a140e;
+  }
+  .wk-scale-btn[aria-checked='true'] {
+    border-width: 3px;
+    box-shadow: 5px 5px 0 0 #1a140e;
+    transform: translate(-1px, -1px);
+  }
+
+  /* „These überspringen“ als kleiner Comic-Button */
+  .wk-skip-btn {
+    border: 2px solid #1a140e;
+    border-radius: 0.7rem;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 700;
+    box-shadow: 2px 2px 0 0 #1a140e;
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease,
+      background-color 120ms ease;
+  }
+  .wk-skip-btn:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 0 #1a140e;
+    background-color: var(--color-surface-2);
+  }
+  .wk-skip-btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 0 #1a140e;
+  }
+  .wk-skip-btn[aria-pressed='true'] {
+    background-color: var(--color-pop-yellow);
+    box-shadow: 4px 4px 0 0 #1a140e;
+  }
+
+  /* Schätz-Regler: dicke Tinte-Schiene mit Sticker-Knopf */
+  .wk-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 1.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .wk-range:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+  .wk-range::-webkit-slider-runnable-track {
+    height: 1rem;
+    border: 2.5px solid #1a140e;
+    border-radius: 999px;
+    background-color: var(--color-surface);
+    box-shadow: inset 2px 2px 0 rgb(26 20 14 / 0.08);
+  }
+  .wk-range::-moz-range-track {
+    height: 1rem;
+    border: 2.5px solid #1a140e;
+    border-radius: 999px;
+    background-color: var(--color-surface);
+    box-shadow: inset 2px 2px 0 rgb(26 20 14 / 0.08);
+  }
+  .wk-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-top: -0.42rem;
+    border: 2.5px solid #1a140e;
+    border-radius: 0.45rem;
+    background-color: var(--topic, var(--color-pop-yellow));
+    box-shadow: 2px 2px 0 0 #1a140e;
+  }
+  .wk-range::-moz-range-thumb {
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 2.5px solid #1a140e;
+    border-radius: 0.45rem;
+    background-color: var(--topic, var(--color-pop-yellow));
+    box-shadow: 2px 2px 0 0 #1a140e;
+  }
+
+  /* Diagramme im Intro: Comic-Schrift für Achsenbeschriftung */
+  .wk-chart text {
+    font-family: 'Comic Neue', 'Inter Variable', 'Inter', sans-serif;
   }
 }
 
