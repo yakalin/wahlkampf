@@ -70,3 +70,20 @@ Neue feste Schnittstellen:
 - `apps/web/src/features/showdown3d/types.ts` – `ShowdownStageProps`; `features/showdown3d/index.ts` exportiert `ShowdownStage`.
 - `apps/web/src/lib/soloStore.ts` – neu: `thesisSet`, `setThesisSet`, `showdownSeen`, `setShowdownSeen`.
 - Route `/plenarsaal` → `routes/Plenary.tsx`.
+
+---
+
+## Runde 3
+
+Feedback des Auftraggebers: Text auf der Startseite schlecht lesbar (Licht vom Reichstag); Übergänge in/aus
+Gebäude und Räumen nicht smooth; Interface erscheint, bevor man im Raum ist; Plenarsaal soll mehr wie der echte
+aussehen; Lebensanzeige im Showdown nicht immer korrekt; Kommentartexte wiederholen sich; Kampf wirkt
+rundenbasiert → gewünscht ist eine echte Rauferei mit viel Action; Sieger steht am Ende triumphierend da, mit
+individueller, lustiger Sieger-Animation pro Kandidat:in.
+
+Neue feste Schnittstellen:
+- `apps/web/src/features/plenary3d/PlenaryHall.tsx` (`PlenaryHall`, `PlenaryHallProps {quality, ring?}`) +
+  `layout.ts` – EIN gemeinsamer Plenarsaal für Tour-Welt und Showdown (lokale Koordinaten: Ring-Mitte = Ursprung).
+- Content: `fighter.victory {template, caption}` (Templates: generic_dance, pilot_flyby, deadpan_doppelwumms,
+  kitchen_table, alphorn, selfie_viral) und `content/packs/<pack>/showdown/commentary.yaml` → `bundle.commentary`
+  (`CommentarySchema`, Kategorien `COMMENTARY_CATEGORIES`, Platzhalter {topic} {attacker} {defender} {winner} {percent}).

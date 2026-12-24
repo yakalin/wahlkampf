@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { z } from 'zod';
 import {
+  CommentarySchema,
   ContentBundleSchema,
   FighterSchema,
   PackSchema,
@@ -79,6 +80,9 @@ function buildPack(packDir: string): ContentBundle {
     positions: loadDir(packDir, 'positions', PositionsSchema),
     votes: loadDir(packDir, 'votes', VoteSchema),
     sources: loadDir(packDir, 'sources', SourceSchema),
+    commentary: existsSync(join(packDir, 'showdown', 'commentary.yaml'))
+      ? parseWith(CommentarySchema, readYaml(join(packDir, 'showdown', 'commentary.yaml')), join(packDir, 'showdown', 'commentary.yaml'))
+      : undefined,
     built_at: new Date().toISOString(),
   };
   // Themen in Pack-Reihenfolge sortieren

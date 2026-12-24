@@ -113,8 +113,59 @@ export const FighterSchema = z.object({
   /** Grundfarbe der Figur (fallback: Parteifarbe) */
   color: color.optional(),
   catchphrases: z.array(CatchphraseSchema).min(1),
+  /**
+   * Sieger-Animation: Vorlage aus dem Code + Einblendung. Gutmütig, an öffentlich bekanntem Image
+   * angelehnt, gleich aufwendig für alle, keine erfundenen Zitate, keine ideologischen Symbole.
+   */
+  victory: z
+    .object({
+      template: z.enum([
+        'generic_dance',
+        'pilot_flyby',
+        'deadpan_doppelwumms',
+        'kitchen_table',
+        'alphorn',
+        'selfie_viral',
+      ]),
+      /** kurze Einblendung, z. B. "Ehrenrunde im Tiefflug!" */
+      caption: z.string().max(60),
+    })
+    .default({ template: 'generic_dance', caption: 'Siegertanz!' }),
 });
 export type Fighter = z.infer<typeof FighterSchema>;
+export type VictoryTemplate = Fighter['victory']['template'];
+
+/* ------------------------------------------------------------------ */
+/* Showdown-Kommentar (redaktionell pflegbar)                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Platzhalter: {topic} {attacker} {defender} {winner} {percent}
+ * attacker/defender/winner werden mit Parteikürzeln bzw. Namen der Figuren ersetzt.
+ * Parteineutral formulieren; keine Zitate realer Personen.
+ */
+export const COMMENTARY_CATEGORIES = [
+  'intro',
+  'round_start',
+  'hit',
+  'combo',
+  'big_hit',
+  'dodge',
+  'knockdown',
+  'comeback',
+  'close_race',
+  'ko',
+  'tie',
+  'finale',
+  'victory',
+  'no_result',
+] as const;
+export type CommentaryCategory = (typeof COMMENTARY_CATEGORIES)[number];
+
+export const CommentarySchema = z.object({
+  lines: z.record(z.enum(COMMENTARY_CATEGORIES), z.array(z.string().min(3).max(90)).min(1)),
+});
+export type Commentary = z.infer<typeof CommentarySchema>;
 
 /* ------------------------------------------------------------------ */
 /* Intro-Szenen (filmische Einführung)                                 */
@@ -314,6 +365,8 @@ export const ContentBundleSchema = z.object({
   positions: z.array(PositionsSchema),
   votes: z.array(VoteSchema),
   sources: z.array(SourceSchema),
+  /** Showdown-Kommentar (optional; ohne → Standardtexte im Code) */
+  commentary: CommentarySchema.optional(),
   /** Build-Zeitpunkt (ISO) */
   built_at: z.string(),
 });

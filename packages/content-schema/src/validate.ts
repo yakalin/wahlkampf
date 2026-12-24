@@ -108,5 +108,16 @@ export function validateBundle(b: ContentBundle): string[] {
   if (phraseCounts.size > 1)
     err(`Gleichbehandlung: Kämpfer haben unterschiedlich viele Sprüche (${[...phraseCounts].join(', ')})`);
 
+  // Showdown-Kommentar: nur bekannte Platzhalter, genug Abwechslung
+  if (b.commentary) {
+    for (const [cat, lines] of Object.entries(b.commentary.lines)) {
+      for (const l of lines) {
+        for (const m of l.matchAll(/\{(\w+)\}/g))
+          if (!['topic', 'attacker', 'defender', 'winner', 'percent'].includes(m[1]!))
+            err(`Kommentar ${cat}: unbekannter Platzhalter {${m[1]}} in "${l}"`);
+      }
+    }
+  }
+
   return errors;
 }
