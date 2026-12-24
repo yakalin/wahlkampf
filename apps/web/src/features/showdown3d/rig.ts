@@ -1,5 +1,7 @@
 import type { VictoryTemplate } from '@wk/content-schema';
 import type { ShowdownMove, ShowdownReaction } from '@wk/game-logic';
+import type { Appearance } from '@wk/content-schema';
+import { MODEL_SCALE } from './resolve';
 
 export type V3 = [number, number, number];
 
@@ -72,6 +74,116 @@ export const DEG = Math.PI / 180;
 
 /** Breitenfaktor der Figur je Build (identisch zu Caricature). */
 export const BUILD_WIDTH = { slim: 0.88, average: 1, broad: 1.18 } as const;
+
+/* ------------------------------------------------------------------ */
+/* Körpermaße & Abstände (Separation im Ring)                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Maximaler Vorwärts-Versatz (Modell-Einheiten, +Z) je Schlagclip. Die Clips
+ * stammen aus einer Zeit, in der die Figuren fast aufeinanderstanden; mit
+ * korrektem Körperabstand würden große Ausfallschritte (v. a. Body-Slam) den
+ * ganzen Körper in den Gegner schieben. Der Lunge wird daher auf ein Maß
+ * begrenzt, das die Reichweite der Arme/Beine ausfüllt statt die Figur
+ * hineinzuziehen.
+ */
+export const MOVE_LUNGE_LIMIT: Record<ShowdownMove, number> = {
+  jab: 0.16,
+  hook: 0.16,
+  uppercut: 0.16,
+  kick: 0.16,
+  spin_kick: 0.16,
+  body_slam: 0.3,
+};
+
+/**
+ * Sicherheitsabstand zwischen zwei stehenden Figuren (Weltmeter). Die Figuren
+ * haben große Köpfe/breite Schultern; ohne Luft dazwischen wirken sie beim
+ * Kreuzen/Anlaufen wie aneinandergeklebt.
+ */
+export const SEPARATION_MARGIN = 0.24;
+
+export interface FighterMetrics {
+  /** Modell-Skalierung in Welt (Höhe × Grundskalierung) */
+  scale: number;
+  /** Breitenfaktor des Builds */
+  width: number;
+  /** Körperradius (Kopf/Schultern) für die Separation stehender Figuren */
+  radius: number;
+  /** Vorwärts-Halbtiefe des Rumpfs (Trefferfläche) */
+  torsoDepth: number;
+}
+
+export function fighterMetrics(app: Pick<Appearance, 'height' | 'build'>): FighterMetrics {
+  const scale = (app.height || 1) * MODEL_SCALE;
+  const width = BUILD_WIDTH[app.build] ?? 1;
+  // Kopf (0.31) bzw. Schulter + Oberarm (0.27·w + 0.085) – größtes Quermaß.
+  const radius = Math.max(RIG_DIMS.headRadius, RIG_DIMS.shoulderX * width + 0.085) * scale;
+  const torsoDepth = 0.19 * scale;
+  return { scale, width, radius, torsoDepth };
+}
+
+export function minFighterSeparation(a: FighterMetrics, b: FighterMetrics): number {
+  return a.radius + b.radius + SEPARATION_MARGIN;
+}
+
+/** Vorwärts-Versatz (Lunge) eines Angriffs in Weltmetern. */
+export function moveLungeMeters(move: ShowdownMove, m: FighterMetrics): number {
+  return MOVE_LUNGE_LIMIT[move] * m.scale;
+}
+
+/**
+ * Maximale Vorwärts-Auslage (Modell-Einheiten bei Build average) der
+ * Schlagpose inkl. begrenzter Lunge – gemessen per FK an den Clips in moves.ts.
+ */
+const MOVE_STRIKE_FRONT_MODEL: Record<ShowdownMove, number> = {
+  jab: 0.963,
+  hook: 0.988,
+  uppercut: 1.007,
+  kick: 0.854,
+  spin_kick: 0.87,
+  body_slam: 1.114,
+};
+
+/** Weitester Körperpunkt des Angriffs (Handschuh/Fuß) in Weltmetern ab Wurzel. */
+export function strikeFrontMeters(move: ShowdownMove, m: FighterMetrics): number {
+  const widthFactor =
+    move === 'jab' || move === 'hook' || move === 'uppercut' ? 1 + 0.14 * (m.width - 1) : 1;
+  return MOVE_STRIKE_FRONT_MODEL[move] * m.scale * widthFactor;
+}
+
+/**
+ * Abstand der Wurzeln (rt.pos) beim Anlaufen: Der Angreifer steht so, dass
+ * sein weitester Körperpunkt beim Treffer die Rumpffläche des Gegners berührt
+ * – Schläge landen mit ausgestrecktem Arm/Bein, nicht im Körper.
+ */
+export function strikeDistance(
+  attacker: FighterMetrics,
+  target: FighterMetrics,
+  move: ShowdownMove,
+): number {
+  const touch = strikeFrontMeters(move, attacker) + target.torsoDepth;
+  const bodyGap = moveLungeMeters(move, attacker) + minFighterSeparation(attacker, target);
+  return Math.max(touch, bodyGap);
+}
+
+/** Abstand für gleichzeitige Schläge (Clash): Fäuste treffen sich in der Mitte. */
+export function clashDistance(
+  a: FighterMetrics,
+  b: FighterMetrics,
+  moveA: ShowdownMove,
+  moveB: ShowdownMove,
+): number {
+  const reachSum = strikeFrontMeters(moveA, a) + strikeFrontMeters(moveB, b);
+  const bodyGap =
+    moveLungeMeters(moveA, a) + moveLungeMeters(moveB, b) + minFighterSeparation(a, b);
+  return Math.max(bodyGap, reachSum * 0.94);
+}
+
+/** Freiraum um ein liegendes Ragdoll (Weltmeter ab Becken). */
+export function ragdollClearance(app: Pick<Appearance, 'height' | 'build'>): number {
+  return 0.6 * fighterMetrics(app).scale;
+}
 
 function v3(x = 0, y = 0, z = 0): V3 {
   return [x, y, z];

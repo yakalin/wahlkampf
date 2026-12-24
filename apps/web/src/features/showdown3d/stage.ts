@@ -20,7 +20,18 @@ import {
 } from './resolve';
 import { CLIPS, GETUP_DURATION } from './moves';
 import { updateVictoryCues } from './victoryCues';
-import { BUILD_WIDTH, RIG_DIMS, clamp01, type AnimAction } from './rig';
+import {
+  BUILD_WIDTH,
+  RIG_DIMS,
+  clashDistance,
+  clamp01,
+  fighterMetrics,
+  minFighterSeparation,
+  ragdollClearance,
+  strikeDistance,
+  type AnimAction,
+  type FighterMetrics,
+} from './rig';
 import type { GaitView } from './moves';
 
 export interface RagdollConfig {
@@ -213,13 +224,26 @@ export const VICTORY_ORBIT_SPEED = 0.13;
 export const VICTORY_ORBIT_START = 0.55;
 
 const LOOKAHEAD_SEC = 1.5;
-const STAND_DIST = 1.0;
-const MIN_SEPARATION = 0.78;
 const KNOCKDOWN_GETUP_SEC = 1.45;
 const WALK_SPEED = 5.2;
 const TRAVEL_LOOKAHEAD = 1.3;
 /** Rückprall an den Ringseilen (arcade-typisch federnd). */
 const ROPE_RESTITUTION = 0.82;
+/** Kollisionsauflösung: Iterationen und maximale Korrektur pro Frame/Paar. */
+const SEPARATION_ITERATIONS = 5;
+const SEPARATION_STIFFNESS = 0.7;
+const SEPARATION_MAX_STEP = 0.06;
+
+const METRICS_CACHE = new WeakMap<object, FighterMetrics>();
+function metricsOf(rt: FighterRuntime): FighterMetrics {
+  const key = rt.data.appearance as object;
+  let m = METRICS_CACHE.get(key);
+  if (!m) {
+    m = fighterMetrics(rt.data.appearance);
+    METRICS_CACHE.set(key, m);
+  }
+  return m;
+}
 
 /** Optische Sprunghöhe je Schlagart (Sprungangriffe für alle gleich verteilt). */
 const MOVE_HOP: Record<ShowdownMove, number> = {
@@ -545,7 +569,7 @@ export class ShowdownWorld {
     return best;
   }
 
-  /** Sucht einen freien Anlaufwinkel um das Ziel (nicht auf andere Figuren). */
+  /** Sucht einen freien Anlaufwinkel um das Ziel (nicht auf andere Figuren/Ragdolls). */
   private pickStandAngle(
     rt: FighterRuntime,
     tgt: FighterRuntime,
@@ -553,13 +577,18 @@ export class ShowdownWorld {
     side: number,
     standDist: number,
   ): number {
+    const rtM = metricsOf(rt);
+    const step = Math.PI / 9;
     const candidates = [
-      baseAng + side * (Math.PI / 9),
-      baseAng - side * (Math.PI / 9),
-      baseAng + side * (2 * Math.PI / 9),
-      baseAng - side * (2 * Math.PI / 9),
-      baseAng + side * (3 * Math.PI / 9),
-      baseAng - side * (3 * Math.PI / 9),
+      baseAng + side * step,
+      baseAng - side * step,
+      baseAng + side * 2 * step,
+      baseAng - side * 2 * step,
+      baseAng + side * 3 * step,
+      baseAng - side * 3 * step,
+      baseAng + side * 4 * step,
+      baseAng - side * 4 * step,
+      baseAng,
     ];
     let bestAng = candidates[0]!;
     let bestClear = -Infinity;
@@ -569,16 +598,26 @@ export class ShowdownWorld {
         tgt.pos.z + Math.cos(ang) * standDist,
         0.78,
       );
-      let clear = 4;
+      let clear = 6;
       for (const other of this.fighters.values()) {
-        if (other === rt || other === tgt || other.ragdoll || other.ko) continue;
-        clear = Math.min(clear, Math.hypot(other.pos.x - p.x, other.pos.z - p.z));
+        if (other === rt || other === tgt) continue;
+        if (other.ragdoll) {
+          const req = rtM.radius + ragdollClearance(other.data.appearance) + 0.12;
+          const d =
+            Math.hypot(other.ragdollPelvis[0] - p.x, other.ragdollPelvis[2] - p.z) - req;
+          clear = Math.min(clear, d);
+          continue;
+        }
+        if (other.ko || other.action.type === 'hidden' || other.action.type === 'down') continue;
+        const req = minFighterSeparation(rtM, metricsOf(other)) + 0.16;
+        const d = Math.hypot(other.pos.x - p.x, other.pos.z - p.z) - req;
+        clear = Math.min(clear, d);
       }
       if (clear > bestClear) {
         bestClear = clear;
         bestAng = ang;
       }
-      if (clear >= 0.95) return ang;
+      if (clear >= 0.45) return ang;
     }
     return bestAng;
   }
@@ -612,9 +651,9 @@ export class ShowdownWorld {
     if (ev.time <= 0) return;
     const timeSec = ev.time / 1000;
     if (ev.type === 'hit') {
-      this.cueStrike(ev.attackerId, ev.defenderId, timeSec, 'hit', ev.move, STAND_DIST);
+      this.cueStrike(ev.attackerId, ev.defenderId, timeSec, 'hit', ev.move, undefined, undefined, ev.comboIndex > 0);
     } else if (ev.type === 'block' || ev.type === 'dodge') {
-      this.cueStrike(ev.attackerId, ev.defenderId, timeSec, ev.type, ev.move, STAND_DIST * 0.96);
+      this.cueStrike(ev.attackerId, ev.defenderId, timeSec, ev.type, ev.move);
       this.queueDefense(ev.defenderId, ev.attackerId, ev.type, timeSec);
     } else if (ev.type === 'ko' && ev.attackerId) {
       this.cueStrike(
@@ -623,7 +662,6 @@ export class ShowdownWorld {
         timeSec,
         'ko',
         ev.move ?? 'body_slam',
-        1.24,
       );
     } else if (ev.type === 'clash') {
       this.cueClash(ev, timeSec);
@@ -636,8 +674,9 @@ export class ShowdownWorld {
     strikeTime: number,
     kind: PendingStrike['kind'],
     move: ShowdownMove,
-    standDist: number,
     sideOverride?: number,
+    explicitStandDist?: number,
+    comboFollow?: boolean,
   ): void {
     const atk = this.fighters.get(attackerId);
     const tgt = this.fighters.get(targetId);
@@ -649,7 +688,8 @@ export class ShowdownWorld {
       .filter((p) => p.targetId === targetId && p.strikeAt < strikeTime)
       .sort((a, b) => a.strikeAt - b.strikeAt)
       .at(-1);
-    const combo = Boolean(prevCombo && strikeTime - prevCombo.strikeAt < 0.75);
+    const combo =
+      comboFollow ?? Boolean(prevCombo && strikeTime - prevCombo.strikeAt < 0.75);
     const approachLead = combo ? 0.08 : hitTime + TRAVEL_LOOKAHEAD;
     const approachAt = Math.max(this.time, strikeTime - approachLead);
     const side =
@@ -660,6 +700,8 @@ export class ShowdownWorld {
           : atk.index % 2 === 0
             ? 1
             : -1;
+    const standDist =
+      explicitStandDist ?? strikeDistance(metricsOf(atk), metricsOf(tgt), move);
     const pending: PendingStrike = {
       strikeAt: strikeTime,
       attackStart,
@@ -725,9 +767,12 @@ export class ShowdownWorld {
   }
 
   private cueClash(ev: BrawlClashEvent, timeSec: number): void {
-    const dist = 1.06;
-    this.cueStrike(ev.fighterAId, ev.fighterBId, timeSec, 'clash', ev.moveA, dist, 0);
-    this.cueStrike(ev.fighterBId, ev.fighterAId, timeSec, 'clash', ev.moveB, dist, 0);
+    const a = this.fighters.get(ev.fighterAId);
+    const b = this.fighters.get(ev.fighterBId);
+    if (!a || !b) return;
+    const dist = clashDistance(metricsOf(a), metricsOf(b), ev.moveA, ev.moveB);
+    this.cueStrike(ev.fighterAId, ev.fighterBId, timeSec, 'clash', ev.moveA, 0, dist);
+    this.cueStrike(ev.fighterBId, ev.fighterAId, timeSec, 'clash', ev.moveB, 0, dist);
   }
 
   private dispatch(ev: BrawlTimelineEvent): void {
@@ -787,7 +832,10 @@ export class ShowdownWorld {
       const rt = this.fighters.get(id);
       if (!rt) return;
       const delayIdx = Math.max(0, order.indexOf(id));
-      const entry = { x: rt.home.x * 1.15 + (delayIdx % 2 === 0 ? -0.45 : 0.45), z: -5.4 };
+      // Einläufe seitlich nach außen staffeln, damit Figuren schon beim
+      // Erscheinen nicht ineinander stehen (auch wenn sie gleichzeitig starten).
+      const outward = rt.home.x > 0.05 ? 1 : rt.home.x < -0.05 ? -1 : delayIdx % 2 === 0 ? -1 : 1;
+      const entry = { x: rt.home.x * 1.15 + outward * 0.45, z: -5.4 };
       rt.pos = { ...entry };
       rt.velX = 0;
       rt.velZ = 0;
@@ -1247,8 +1295,18 @@ export class ShowdownWorld {
     const midAngle = VICTORY_ORBIT_START + VICTORY_ORBIT_SPEED * 7.5;
     const rightX = Math.cos(midAngle);
     const rightZ = -Math.sin(midAngle);
+    // Gleichstands-Sieger nebeneinander, aber nie enger als ihre Körpermaße.
+    let spacing = count <= 1 ? 0 : Math.min(1.95, 4.8 / (count - 1));
+    for (let a = 0; a < winners.length; a++) {
+      for (let b = a + 1; b < winners.length; b++) {
+        spacing = Math.max(
+          spacing,
+          minFighterSeparation(metricsOf(winners[a]!), metricsOf(winners[b]!)) + 0.18,
+        );
+      }
+    }
     winners.forEach((rt, i) => {
-      const offset = count === 1 ? 0 : (i - (count - 1) / 2) * 1.95;
+      const offset = count === 1 ? 0 : (i - (count - 1) / 2) * spacing;
       const slot = clampToRing(
         this.victory!.center.x + rightX * offset,
         this.victory!.center.z + rightZ * offset,
@@ -1312,21 +1370,43 @@ export class ShowdownWorld {
         this.spawnRagdoll(rt, { x: dx / d, z: dz / d }, 'ko_crumple', null);
         rt.ko = true;
       }
-      // Liegt jemand zu nah an der Siegerbühne, sanft an den Rand rollen
-      const [px, , pz] = rt.ragdollPelvis;
-      const dx = px - this.victory!.center.x;
-      const dz = pz - this.victory!.center.z;
-      const dist = Math.hypot(dx, dz);
-      if (rt.ragdoll && dist < 2.6) {
-        const ux = dist > 0.12 ? dx / dist : Math.cos(rt.index * 2.1 + 0.7);
-        const uz = dist > 0.12 ? dz / dist : Math.sin(rt.index * 2.1 + 0.7);
-        const speed = 2.4 + (2.6 - dist) * 0.55;
-        this.ragdollPushes.set(rt.data.partyId, {
-          token: rt.ragdoll.token,
-          x: ux * speed,
-          y: 0.75,
-          z: uz * speed,
-        });
+      // Liegt jemand zu nah an einem Siegerplatz oder der Siegerbühne, sanft
+      // zur Seite rollen (keine liegenden Körper unter den Siegern).
+      if (rt.ragdoll) {
+        const [px, , pz] = rt.ragdollPelvis;
+        const clearance = ragdollClearance(rt.data.appearance);
+        let bestNeed = 0;
+        let push: { x: number; z: number } | null = null;
+        for (const slot of this.winnerSlots.values()) {
+          const dx = px - slot.x;
+          const dz = pz - slot.z;
+          const dist = Math.hypot(dx, dz);
+          const need = 1.0 + clearance;
+          if (dist < need && need - dist > bestNeed) {
+            const ang = dist > 0.12 ? Math.atan2(dz, dx) : rt.index * 2.1 + 0.7;
+            const speed = 2.5 + (need - dist) * 0.85;
+            push = { x: Math.cos(ang) * speed, z: Math.sin(ang) * speed };
+            bestNeed = need - dist;
+          }
+        }
+        if (!push) {
+          const dx = px - this.victory!.center.x;
+          const dz = pz - this.victory!.center.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 2.6) {
+            const ang = dist > 0.12 ? Math.atan2(dz, dx) : rt.index * 2.1 + 0.7;
+            const speed = 2.4 + (2.6 - dist) * 0.55;
+            push = { x: Math.cos(ang) * speed, z: Math.sin(ang) * speed };
+          }
+        }
+        if (push) {
+          this.ragdollPushes.set(rt.data.partyId, {
+            token: rt.ragdoll.token,
+            x: push.x,
+            y: 0.75,
+            z: push.z,
+          });
+        }
       }
     }
   }
@@ -1565,7 +1645,11 @@ export class ShowdownWorld {
     const dx = tgt.pos.x - rt.pos.x;
     const dz = tgt.pos.z - rt.pos.z;
     const dist = Math.hypot(dx, dz);
-    if (dist > next.standDist * 0.9) {
+    const desired = next.standDist;
+    // Zu nah (z. B. nach Rückstoß/Gedränge): vor dem Schlag sanft auf
+    // Schlagdistanz zurücktreten, damit der Angriff nicht im Körper landet.
+    const tooClose = dist < desired - 0.12 && this.time < next.attackStart - 0.06;
+    if (dist > desired - 0.04 || tooClose) {
       const existing = rt.goal;
       if (
         !existing ||
@@ -1577,11 +1661,11 @@ export class ShowdownWorld {
           x: tgt.pos.x,
           z: tgt.pos.z,
           speed: WALK_SPEED,
-          arrive: 0.1,
+          arrive: 0.05,
           targetId: next.targetId,
-          standDist: next.standDist,
+          standDist: desired,
           side: next.side,
-          standAngle: this.pickStandAngle(rt, tgt, baseAng, next.side, next.standDist),
+          standAngle: this.pickStandAngle(rt, tgt, baseAng, next.side, desired),
           deadline: next.attackStart - 0.16,
         };
       }
@@ -1656,7 +1740,8 @@ export class ShowdownWorld {
           const ang =
             goal.standAngle ??
             Math.atan2(rt.pos.x - tgt.pos.x, rt.pos.z - tgt.pos.z) + (goal.side ?? 0) * (Math.PI / 9);
-          const stand = goal.standDist ?? STAND_DIST;
+          const stand =
+            goal.standDist ?? minFighterSeparation(metricsOf(rt), metricsOf(tgt)) + 0.5;
           const cl = clampToRing(
             tgt.pos.x + Math.sin(ang) * stand,
             tgt.pos.z + Math.cos(ang) * stand,
@@ -1674,31 +1759,42 @@ export class ShowdownWorld {
       } else {
         const ux = dx / dist;
         const uz = dz / dist;
-        // Einfache Hindernisvermeidung: nicht durch andere Figuren pflügen
+        // Einfache Hindernisvermeidung: nicht durch andere Figuren/Ragdolls pflügen
         let sx = ux;
         let sz = uz;
         if (dist > 0.35) {
+          const rtM = metricsOf(rt);
           for (const other of this.fighters.values()) {
-            if (
-              other === rt ||
-              other.data.partyId === goal.targetId ||
-              other.ragdoll ||
-              other.ko
-            ) {
-              continue;
+            if (other === rt || other.data.partyId === goal.targetId) continue;
+            let ox: number;
+            let oz: number;
+            let avoidR: number;
+            if (other.ragdoll) {
+              ox = other.ragdollPelvis[0] - rt.pos.x;
+              oz = other.ragdollPelvis[2] - rt.pos.z;
+              avoidR = rtM.radius + ragdollClearance(other.data.appearance) + 0.35;
+            } else {
+              if (
+                other.ko ||
+                other.action.type === 'hidden' ||
+                other.action.type === 'down'
+              ) {
+                continue;
+              }
+              ox = other.pos.x - rt.pos.x;
+              oz = other.pos.z - rt.pos.z;
+              avoidR = minFighterSeparation(rtM, metricsOf(other)) + 0.38;
             }
-            const ox = other.pos.x - rt.pos.x;
-            const oz = other.pos.z - rt.pos.z;
             const od = Math.hypot(ox, oz);
-            if (od > 0.001 && od < 1.05) {
+            if (od > 0.001 && od < avoidR) {
               const ahead = (ox * ux + oz * uz) / od;
               if (ahead > 0.15) {
                 const px = -uz;
                 const pz = ux;
                 const sideDot = ox * px + oz * pz;
-                const w = (1 - od / 1.05) * 2.0 * ahead;
+                const w = (1 - od / avoidR) * 2.0 * ahead;
                 const sideSign =
-                  Math.abs(sideDot) < 0.12 && od < 0.6
+                  Math.abs(sideDot) < 0.12 && od < avoidR * 0.6
                     ? rt.index % 2 === 0
                       ? 1
                       : -1
@@ -1782,9 +1878,51 @@ export class ShowdownWorld {
     rt.idleWanderTimer = 1.5 + rng() * 2.4;
   }
 
+  /** Nächster freier Platz um `pref` (Abstand zu stehenden Figuren/Ragdolls). */
+  private findFreeStandPos(
+    self: FighterRuntime,
+    prefX: number,
+    prefZ: number,
+  ): { x: number; z: number } {
+    const selfM = metricsOf(self);
+    const evaluate = (x: number, z: number) => {
+      const p = clampToRing(x, z, 0.8);
+      let worst = Infinity;
+      for (const other of this.fighters.values()) {
+        if (other === self) continue;
+        if (other.ragdoll) {
+          const req = selfM.radius + ragdollClearance(other.data.appearance) + 0.05;
+          worst = Math.min(
+            worst,
+            Math.hypot(p.x - other.ragdollPelvis[0], p.z - other.ragdollPelvis[2]) - req,
+          );
+        } else if (
+          !other.ko &&
+          other.action.type !== 'hidden' &&
+          other.action.type !== 'down'
+        ) {
+          const req = minFighterSeparation(selfM, metricsOf(other)) + 0.05;
+          worst = Math.min(worst, Math.hypot(p.x - other.pos.x, p.z - other.pos.z) - req);
+        }
+      }
+      return { p, worst };
+    };
+    let best = evaluate(prefX, prefZ);
+    if (best.worst >= 0) return best.p;
+    const rings = [0.16, 0.32, 0.5, 0.72, 0.95, 1.2];
+    for (const r of rings) {
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2 + r * 3.7;
+        const cand = evaluate(prefX + Math.cos(a) * r, prefZ + Math.sin(a) * r);
+        if (cand.worst >= 0) return cand.p;
+        if (cand.worst > best.worst) best = cand;
+      }
+    }
+    return best.p;
+  }
+
   private updateFighters(dt: number): void {
     const starts = new Map<string, { x: number; z: number }>();
-    const live: FighterRuntime[] = [];
 
     for (const rt of this.fighters.values()) {
       let worldBusy = false;
@@ -1806,8 +1944,8 @@ export class ShowdownWorld {
       if (rt.ragdoll) {
         if (rt.ragdoll.getUpAt !== null && this.time >= rt.ragdoll.getUpAt) {
           const [px, , pz] = rt.ragdollPelvis;
-          const clamped = clampToRing(px, pz, 0.95);
-          rt.pos = clamped;
+          const free = this.findFreeStandPos(rt, px, pz);
+          rt.pos = free;
           rt.yHop = 0;
           rt.ragdoll = null;
           rt.ragdollPelvis = [rt.pos.x, 0.72 * rt.gait.scale, rt.pos.z];
@@ -1937,74 +2075,114 @@ export class ShowdownWorld {
         // während Skript-Travel/Intro nicht anrempeln
         continue;
       }
-      live.push(rt);
     }
 
-    // Kollisionsvermeidung: Figuren laufen nicht ineinander
-    for (let i = 0; i < live.length; i++) {
-      for (let j = i + 1; j < live.length; j++) {
-        const a = live[i]!;
-        const b = live[j]!;
-        let dx = b.pos.x - a.pos.x;
-        let dz = b.pos.z - a.pos.z;
-        let d = Math.hypot(dx, dz);
-        if (d < 0.0001) {
-          dx = 0.01;
-          dz = 0.01;
-          d = 0.014;
-        }
-        if (d < MIN_SEPARATION) {
-          const push = (MIN_SEPARATION - d) * 0.5;
-          const ux = dx / d;
-          const uz = dz / d;
-          // Wer mitten in Schlag/Deckung/Treffer-Reaktion steckt, bleibt stehen;
-          // der andere weicht aus (keine Schiebekette quer durch den Ring).
-          const aAnchored =
-            a.action.type === 'move' ||
-            a.action.type === 'hit' ||
-            a.action.type === 'guard';
-          const bAnchored =
-            b.action.type === 'move' ||
-            b.action.type === 'hit' ||
-            b.action.type === 'guard';
-          const aMoving = a.velX !== 0 || a.velZ !== 0;
-          const bMoving = b.velX !== 0 || b.velZ !== 0;
-          let aWeight: number;
-          if (!aMoving && bMoving) aWeight = 0;
-          else if (aMoving && !bMoving) aWeight = 1;
-          else if (aMoving && bMoving) {
-            if (aAnchored && !bAnchored) aWeight = 0;
-            else if (bAnchored && !aAnchored) aWeight = 1;
-            else aWeight = 0.5;
-          } else {
-            aWeight = 0.5;
+    // Weiche Separation aller stehenden Figuren (auch Kampfpartner, damit
+    // Körper nie ineinandergleiten; Schläge landen auf Reichweite).
+    const standers = Array.from(this.fighters.values()).filter(
+      (f) =>
+        !f.ragdoll &&
+        !f.ko &&
+        f.action.type !== 'hidden' &&
+        f.action.type !== 'down',
+    );
+    const cancelInward = (
+      f: FighterRuntime,
+      nx: number,
+      nz: number,
+      strength: number,
+    ): void => {
+      if (f.travel || strength <= 0) return;
+      const vn = f.velX * nx + f.velZ * nz;
+      if (vn > 0) {
+        const k = Math.min(1, strength * 1.2);
+        f.velX -= nx * vn * k;
+        f.velZ -= nz * vn * k;
+      }
+    };
+    for (let iter = 0; iter < SEPARATION_ITERATIONS; iter++) {
+      let any = false;
+      // Stehende Figuren treten nicht in liegende Ragdolls (Becken als Hindernis).
+      for (const rg of this.fighters.values()) {
+        if (!rg.ragdoll) continue;
+        const rx = rg.ragdollPelvis[0];
+        const rz = rg.ragdollPelvis[2];
+        const clearance = ragdollClearance(rg.data.appearance);
+        for (const f of standers) {
+          if (f.travel) continue;
+          const req = metricsOf(f).radius + clearance + 0.02;
+          const dx = f.pos.x - rx;
+          const dz = f.pos.z - rz;
+          const d = Math.hypot(dx, dz);
+          if (d >= req) continue;
+          any = true;
+          const ang =
+            d > 0.0001 ? Math.atan2(dz, dx) : (f.index * 1.7 + 0.4) % (Math.PI * 2);
+          const ux = Math.cos(ang);
+          const uz = Math.sin(ang);
+          const step = Math.min((req - d) * 0.7, 0.06);
+          const p = clampToRing(f.pos.x + ux * step, f.pos.z + uz * step, 0.74);
+          f.pos.x = p.x;
+          f.pos.z = p.z;
+          // Geschwindigkeit in Richtung Ragdoll abdämpfen
+          const vn = -(f.velX * ux + f.velZ * uz);
+          if (vn > 0) {
+            f.velX += ux * vn;
+            f.velZ += uz * vn;
           }
-          const bWeight = 1 - aWeight;
-          // Bewegungsanteil normal zur Kollision dämpfen, damit niemand weiter hineinläuft
-          if (aWeight > 0.5) {
-            const vn = a.velX * ux + a.velZ * uz;
-            if (vn > 0) {
-              a.velX -= ux * vn;
-              a.velZ -= uz * vn;
-            }
-          }
-          if (bWeight > 0.5) {
-            const vn = b.velX * -ux + b.velZ * -uz;
-            if (vn > 0) {
-              b.velX -= -ux * vn;
-              b.velZ -= -uz * vn;
-            }
-          }
-          const maxMove = Math.min(push * 2 * aWeight, 0.085);
-          const maxMoveB = Math.min(push * 2 * bWeight, 0.085);
-          const pa = clampToRing(a.pos.x - ux * maxMove, a.pos.z - uz * maxMove, 0.74);
-          const pb = clampToRing(b.pos.x + ux * maxMoveB, b.pos.z + uz * maxMoveB, 0.74);
-          a.pos.x = pa.x;
-          a.pos.z = pa.z;
-          b.pos.x = pb.x;
-          b.pos.z = pb.z;
         }
       }
+      for (let i = 0; i < standers.length; i++) {
+        for (let j = i + 1; j < standers.length; j++) {
+          const a = standers[i]!;
+          const b = standers[j]!;
+          const aTrav = Boolean(a.travel);
+          const bTrav = Boolean(b.travel);
+          if (aTrav && bTrav) continue;
+          let dx = b.pos.x - a.pos.x;
+          let dz = b.pos.z - a.pos.z;
+          let d = Math.hypot(dx, dz);
+          if (d < 0.0001) {
+            const ang = (a.index * 2.1 + b.index * 1.3 + 0.7) % (Math.PI * 2);
+            dx = Math.sin(ang) * 0.01;
+            dz = Math.cos(ang) * 0.01;
+            d = Math.hypot(dx, dz);
+          }
+          const req = minFighterSeparation(metricsOf(a), metricsOf(b));
+          if (d >= req) continue;
+          any = true;
+          const ux = dx / d;
+          const uz = dz / d;
+          // Wer sich bewegt, weicht zurück; bei beiden Bewegten nimmt der
+          // Schnellere mehr Korrektur auf (kein Schieben durch Deckung/Guard).
+          const aSpeed = Math.hypot(a.velX, a.velZ);
+          const bSpeed = Math.hypot(b.velX, b.velZ);
+          let aWeight: number;
+          if (aTrav) aWeight = 0;
+          else if (bTrav) aWeight = 1;
+          else if (aSpeed < 0.3 && bSpeed < 0.3) aWeight = 0.5;
+          else if (aSpeed < 0.3) aWeight = 0;
+          else if (bSpeed < 0.3) aWeight = 1;
+          else aWeight = aSpeed / (aSpeed + bSpeed);
+          const bWeight = 1 - aWeight;
+          const corr = (req - d) * SEPARATION_STIFFNESS;
+          const stepA = Math.min(corr * aWeight, SEPARATION_MAX_STEP);
+          const stepB = Math.min(corr * bWeight, SEPARATION_MAX_STEP);
+          if (stepA > 0) {
+            const pa = clampToRing(a.pos.x - ux * stepA, a.pos.z - uz * stepA, 0.74);
+            a.pos.x = pa.x;
+            a.pos.z = pa.z;
+          }
+          if (stepB > 0) {
+            const pb = clampToRing(b.pos.x + ux * stepB, b.pos.z + uz * stepB, 0.74);
+            b.pos.x = pb.x;
+            b.pos.z = pb.z;
+          }
+          cancelInward(a, ux, uz, aWeight);
+          cancelInward(b, -ux, -uz, bWeight);
+        }
+      }
+      if (!any) break;
     }
 
     // Gait-Phase aus tatsächlicher Strecke, Blickrichtung weich nachführen

@@ -2,6 +2,7 @@ import type { VictoryTemplate } from '@wk/content-schema';
 import { gaitCycleParams, gaitFootSample, type ShowdownMove, type ShowdownReaction } from '@wk/game-logic';
 import {
   RIG_DIMS,
+  MOVE_LUNGE_LIMIT,
   applyLegTargets,
   baseGuardPose,
   clamp01,
@@ -235,10 +236,10 @@ const UPPERCUT = buildClip(0.78, 0.31, [
     0.32,
     {
       rot: {
-        torso: [-0.28, -0.42, 0.05],
-        head: [-0.25, 0.3, 0],
-        armR: [-2.55, 0.05, 0.12],
-        forearmR: [-0.55, 0, 0.05],
+        torso: [0.3, -0.42, 0.05],
+        head: [-0.32, 0.3, 0],
+        armR: [-2.08, 0.05, 0.12],
+        forearmR: [-0.32, 0, 0.05],
         armL: [-0.9, -0.1, -0.5],
         forearmL: [-1.35, 0, -0.15],
         legR: [-0.05, 0.05, 0.12],
@@ -253,10 +254,10 @@ const UPPERCUT = buildClip(0.78, 0.31, [
     0.48,
     {
       rot: {
-        torso: [-0.2, -0.3, 0],
-        head: [-0.2, 0.2, 0],
-        armR: [-2.75, 0.05, 0.1],
-        forearmR: [-0.35, 0, 0],
+        torso: [0.24, -0.3, 0],
+        head: [-0.24, 0.2, 0],
+        armR: [-2.24, 0.05, 0.1],
+        forearmR: [-0.28, 0, 0],
         armL: [-0.9, -0.1, -0.5],
         forearmL: [-1.35, 0, -0.15],
         legR: [-0.05, 0.05, 0.12],
@@ -375,16 +376,16 @@ const SPIN_KICK = buildClip(0.94, 0.44, [
     {
       rot: {
         torso: [0.0, -0.2, 0],
-        armR: [-0.8, 0.15, 1.2],
-        forearmR: [-1.3, 0, 0.2],
-        armL: [-0.85, -0.15, -1.2],
-        forearmL: [-1.3, 0, -0.2],
-        legR: [-0.85, 0.05, 0.55],
+        armR: [-1.15, 0.15, 0.5],
+        forearmR: [-1.75, 0, 0.12],
+        armL: [-1.2, -0.15, -0.5],
+        forearmL: [-1.75, 0, -0.12],
+        legR: [-0.85, 0.05, 0.12],
         shinR: [0.45, 0, 0],
         legL: [0.02, -0.05, -0.16],
         shinL: [0.3, 0, 0],
       },
-      offset: { yaw: 1.8, y: 0.1, z: 0.05 },
+      offset: { yaw: 2.4, y: 0.1, z: 0.05 },
     },
   ],
   [
@@ -393,16 +394,16 @@ const SPIN_KICK = buildClip(0.94, 0.44, [
       rot: {
         torso: [-0.22, -0.35, 0],
         head: [0.05, 0.3, 0],
-        armR: [-0.6, 0.1, 1.35],
-        forearmR: [-1.2, 0, 0.2],
-        armL: [-0.75, -0.1, -1.3],
-        forearmL: [-1.2, 0, -0.2],
-        legR: [-1.35, 0.05, 0.55],
+        armR: [-1.2, 0.1, 0.55],
+        forearmR: [-1.75, 0, 0.12],
+        armL: [-1.25, -0.1, -0.55],
+        forearmL: [-1.75, 0, -0.12],
+        legR: [-1.5, 0.05, 0.1],
         shinR: [0.02, 0, 0],
         legL: [-0.05, -0.05, -0.26],
         shinL: [0.35, 0, 0],
       },
-      offset: { yaw: 3.8, y: 0.16, z: 0.12, x: 0.1 },
+      offset: { yaw: 6.283, y: 0.16, z: 0.16, x: 0.1 },
     },
   ],
   [
@@ -410,16 +411,16 @@ const SPIN_KICK = buildClip(0.94, 0.44, [
     {
       rot: {
         torso: [-0.05, -0.15, 0],
-        armR: [-0.75, 0.1, 0.95],
-        forearmR: [-1.35, 0, 0.15],
-        armL: [-0.8, -0.1, -0.9],
-        forearmL: [-1.35, 0, -0.15],
-        legR: [-1.0, 0.05, 0.3],
+        armR: [-1.1, 0.1, 0.65],
+        forearmR: [-1.6, 0, 0.14],
+        armL: [-1.15, -0.1, -0.65],
+        forearmL: [-1.6, 0, -0.14],
+        legR: [-1.05, 0.05, 0.15],
         shinR: [0.3, 0, 0],
         legL: [-0.1, -0.05, -0.2],
         shinL: [0.4, 0, 0],
       },
-      offset: { yaw: 5.0, y: 0.08, z: 0.06, x: 0.05 },
+      offset: { yaw: 6.283, y: 0.08, z: 0.06, x: 0.05 },
     },
   ],
   [
@@ -467,7 +468,7 @@ const BODY_SLAM = buildClip(1.04, 0.52, [
     0.33,
     {
       rot: {
-        torso: [-0.22, 0, 0],
+        torso: [0.12, 0, 0],
         head: [-0.1, 0, 0],
         armR: [-2.2, 0, 0.45],
         forearmR: [-1.0, 0, 0.1],
@@ -485,12 +486,12 @@ const BODY_SLAM = buildClip(1.04, 0.52, [
     0.52,
     {
       rot: {
-        torso: [1.25, 0, 0],
-        head: [-0.55, 0, 0],
-        armR: [-2.8, 0, 0.28],
-        forearmR: [-0.15, 0, 0],
-        armL: [-2.8, 0, -0.28],
-        forearmL: [-0.15, 0, 0],
+        torso: [0.55, 0, 0],
+        head: [-0.25, 0, 0],
+        armR: [-2.35, 0, 0.28],
+        forearmR: [-0.3, 0, 0],
+        armL: [-2.35, 0, -0.28],
+        forearmL: [-0.3, 0, 0],
         legR: [0.45, 0.05, 0.16],
         shinR: [0.25, 0, 0],
         legL: [0.3, -0.05, -0.16],
@@ -503,8 +504,8 @@ const BODY_SLAM = buildClip(1.04, 0.52, [
     0.69,
     {
       rot: {
-        torso: [0.85, 0, 0],
-        head: [-0.3, 0, 0],
+        torso: [0.35, 0, 0],
+        head: [-0.15, 0, 0],
         armR: [-1.9, 0, 0.5],
         forearmR: [-0.9, 0, 0.1],
         armL: [-1.9, 0, -0.5],
@@ -1021,9 +1022,14 @@ export function sampleFighterPose(rt: PoseRuntime, now: number): RigPose | null 
       return locomotionPose(rt, now, 0);
     case 'move': {
       const clip = CLIPS[action.move ?? 'jab'];
+      const limit = MOVE_LUNGE_LIMIT[action.move ?? 'jab'];
+      const clampLunge = (p: RigPose): RigPose => {
+        if (p.offset.z > limit) p.offset.z = limit;
+        return p;
+      };
       if (elapsed < 0) return locomotionPose(rt, now, 0);
       const t = Math.max(0, Math.min(elapsed, clip.duration + 0.08));
-      const clipPose = sampleKeys(clip.keys, t);
+      const clipPose = clampLunge(sampleKeys(clip.keys, t));
       const loco = locomotionPose(rt, now, 0);
       if (t < 0.07) return lerpPose(loco, clipPose, smoothstep(t / 0.07));
       const outStart = clip.duration - 0.1;
