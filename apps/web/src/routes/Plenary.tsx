@@ -87,7 +87,7 @@ export default function Plenary() {
           worldOn ? 'wk-glass text-accent ring-1 ring-white/10' : 'text-accent',
         )}
       >
-        Plenarsaal · Showdown
+        Plenarsaal · Wahlkampf
       </span>
     </div>
   );
@@ -99,7 +99,7 @@ export default function Plenary() {
         Noch zu wenige Thesen beantwortet.
       </h1>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
-        Beantworte mindestens {MIN_ANSWERED} Thesen im Rundgang, damit der Showdown deine
+        Beantworte mindestens {MIN_ANSWERED} Thesen im Rundgang, damit der Wahlkampf deine
         Übereinstimmung mit den Parteien abbilden kann. Bisher hast du{' '}
         <strong className="text-ink">{answered}</strong> These{answered === 1 ? '' : 'n'} beantwortet.
       </p>
@@ -122,7 +122,7 @@ export default function Plenary() {
       <p className="mt-3 text-sm leading-relaxed text-ink/85 sm:text-base">
         Deine Antworten zu <strong className="text-ink">{answered}</strong> Thesen sind ausgewertet.
         Die Parteien ziehen in den Saal ein – gleich treten ihre Positionen im Ring gegeneinander
-        an. Der Showdown ist der humorvolle Höhepunkt vor deiner Auswertung.
+        an. Der Wahlkampf ist der humorvolle Höhepunkt vor deiner Auswertung.
       </p>
 
       <div
@@ -133,7 +133,7 @@ export default function Plenary() {
           Humorvolle Visualisierung, keine Wahlempfehlung.
         </p>
         <p className="mt-1 text-xs leading-relaxed text-ink/75">
-          Der Showdown ist ein spielerischer Vergleich deiner Übereinstimmung mit dokumentierten
+          Der Wahlkampf ist ein spielerischer Vergleich deiner Übereinstimmung mit dokumentierten
           Parteipositionen aus den Wahlprogrammen (die Auswertung danach zeigt auch das Abstimmungsverhalten). Er ist keine Prognose und keine
           Empfehlung, eine bestimmte Partei zu wählen.
         </p>
@@ -142,14 +142,14 @@ export default function Plenary() {
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button type="button" size="lg" onClick={startShowdown}>
           <span aria-hidden="true">▶</span>{' '}
-          {showdownSeen || replay ? 'Showdown nochmal starten' : 'Showdown starten'}
+          {showdownSeen || replay ? 'Wahlkampf nochmal starten' : 'Wahlkampf starten'}
         </Button>
         <TravelButtonLink to="/ergebnis" variant="secondary" size="lg">
           Direkt zur Auswertung
         </TravelButtonLink>
       </div>
       <p className="mt-3 text-xs text-muted">
-        Mit dem Start wird der Ton eingeschaltet. Du kannst den Showdown jederzeit überspringen.
+        Mit dem Start wird der Ton eingeschaltet. Du kannst den Wahlkampf jederzeit überspringen.
       </p>
     </section>
   );
@@ -162,11 +162,11 @@ export default function Plenary() {
           ? 'wk-glass-strong rounded-[2rem] ring-1 ring-white/10'
           : 'rounded-[2rem] bg-bg-2/80 ring-1 ring-line backdrop-blur-md',
       )}
-      aria-label="Showdown im Plenarsaal"
+      aria-label="Wahlkampf im Plenarsaal"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-          Showdown · Grand Reveal
+          Wahlkampf · Grand Reveal
         </p>
         <p className="text-xs text-muted">
           Keine Wahlempfehlung – humorvolle Visualisierung deiner Übereinstimmung.

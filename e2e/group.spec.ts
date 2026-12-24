@@ -129,9 +129,9 @@ test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Wahlkampf und Summa
     await expect(host.getByRole('heading', { name: 'Auf in den Plenarsaal!' })).toBeVisible();
     await host.getByRole('button', { name: 'Einzug starten →' }).click();
 
-    // Showdown-Bühne ist eingebettet und lässt sich überspringen
-    await expect(host.getByRole('button', { name: 'Wahlkampf vorzeitig beenden' })).toBeVisible();
-    await host.getByRole('button', { name: 'Wahlkampf vorzeitig beenden' }).click();
+    // Wahlkampf-Bühne (Vollbild) lässt sich überspringen
+    await expect(host.getByRole('button', { name: 'Wahlkampf überspringen' })).toBeVisible();
+    await host.getByRole('button', { name: 'Wahlkampf überspringen' }).click();
     await expect(host.getByRole('heading', { name: 'Weiter zur Auswertung' })).toBeVisible();
     await host.getByRole('button', { name: 'Weiter zur Auswertung →' }).click();
 

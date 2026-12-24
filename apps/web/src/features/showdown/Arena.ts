@@ -897,16 +897,27 @@ export async function createArena(
 
     victory(winnerIds) {
       if (destroyed) return;
-      for (const id of winnerIds) {
-        const v = views.get(id);
-        if (!v) continue;
-        v.victory = true;
-        v.victoryT = 0;
-        v.ko = false;
-        v.koT = 0;
-        v.attack = null;
-        v.container.rotation = 0;
-        v.container.alpha = 1;
+      const winnerSet = new Set(winnerIds);
+      for (const [id, v] of views) {
+        if (winnerSet.has(id)) {
+          v.victory = true;
+          v.victoryT = 0;
+          v.ko = false;
+          v.koT = 0;
+          v.attack = null;
+          v.container.rotation = 0;
+          v.container.alpha = 1;
+        } else {
+          // Alle Nicht-Sieger liegen am Boden – niemand steht/jubelt am Ende.
+          if (!v.ko) {
+            v.ko = true;
+            v.koT = 0;
+            v.koDir = v.baseX < W / 2 ? -1 : 1;
+          }
+          v.victory = false;
+          v.attack = null;
+          v.wobbleT = 0;
+        }
       }
       if (winnerIds.length > 0) {
         const v = views.get(winnerIds[0] as string);

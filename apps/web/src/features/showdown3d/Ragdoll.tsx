@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
+import type { Group } from 'three';
 import {
   BallCollider,
   CapsuleCollider,
@@ -12,6 +13,8 @@ import type { FighterRuntime, RagdollConfig, ShowdownWorld } from './stage';
 import { seededRandom } from './resolve';
 import { useStageGeometries } from './assets';
 import { createFighterMaterials, disposeFighterMaterials } from './materials';
+import { CaricatureHead } from './caricatureHead';
+import { RIG_DIMS } from './rig';
 
 interface RagdollProps {
   runtime: FighterRuntime;
@@ -196,8 +199,10 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
     shinL: useRef<RapierRigidBody | null>(null),
   };
   const motion = useRagdollMotion(config);
+  const asleepRef = useRef(false);
+  const pilotRef = useRef<Group>(null);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const body = refs.pelvis.current;
     if (body) {
       const t = body.translation();
@@ -208,13 +213,66 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
       const yaw = Math.hypot(fx, fz) > 0.35 ? Math.atan2(fx, fz) : undefined;
       world.reportRagdollPelvis(data.partyId, t.x, t.y, t.z, yaw);
     }
+
+    // Sanfter Schub (z. B. beim Sieger-Ehren: wegräumen aus der Siegerbühne)
+    const push = world.takeRagdollPush(data.partyId, config.token);
+    if (push) {
+      asleepRef.current = false;
+      for (const ref of Object.values(refs)) {
+        const b = ref.current;
+        if (!b) continue;
+        const lv = b.linvel();
+        b.setLinvel({ x: lv.x + push.x, y: lv.y + push.y, z: lv.z + push.z }, true);
+        b.wakeUp();
+      }
+    }
+
+    // K.O.-Ragdolls ruhig ablegen: bremsen und einschlafen lassen, damit sie
+    // am Ende nicht zittern oder weiterrollen.
+    const age = world.time - config.startedAt;
+    const settling = world.victory !== null || (config.getUpAt === null && age > 2.2);
+    if (settling && !asleepRef.current) {
+      const damp = Math.exp(-Math.max(0, Math.min(delta, 0.05)) * 4.2);
+      let maxLin = 0;
+      let maxAng = 0;
+      const bodies: RapierRigidBody[] = [];
+      for (const ref of Object.values(refs)) {
+        const b = ref.current;
+        if (!b) continue;
+        bodies.push(b);
+        const lv = b.linvel();
+        const av = b.angvel();
+        // Senkrechtes Zappeln unterdrücken, horizontales Rollen sanft auslaufen lassen
+        const lx = lv.x * damp;
+        const lz = lv.z * damp;
+        const ly = lv.y * damp * 0.8;
+        const ax = av.x * damp;
+        const ay = av.y * damp;
+        const az = av.z * damp;
+        const lin = Math.hypot(lx, ly, lz);
+        const ang = Math.hypot(ax, ay, az);
+        maxLin = Math.max(maxLin, lin);
+        maxAng = Math.max(maxAng, ang);
+        if (lin < 0.06 && ang < 0.12) {
+          b.setLinvel({ x: 0, y: 0, z: 0 }, false);
+          b.setAngvel({ x: 0, y: 0, z: 0 }, false);
+        } else {
+          b.setLinvel({ x: lx, y: ly, z: lz }, false);
+          b.setAngvel({ x: ax, y: ay, z: az }, false);
+        }
+      }
+      if (bodies.length > 0 && maxLin < 0.06 && maxAng < 0.12) {
+        asleepRef.current = true;
+        for (const b of bodies) b.sleep();
+      }
+    }
   });
 
   const rigidProps = {
     type: 'dynamic' as const,
     colliders: false as const,
-    linearDamping: 0.15,
-    angularDamping: 0.35,
+    linearDamping: 0.25,
+    angularDamping: 0.5,
     canSleep: true,
     ccd: true,
   };
@@ -234,11 +292,6 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
   const thl = worldPose(C.thighL, config);
   const shr = worldPose(C.shinR, config);
   const shl = worldPose(C.shinL, config);
-
-  const hairStyle = data.appearance.hair_style;
-  const hasHair = logo || hairStyle !== 'bald';
-  const longHair = hairStyle === 'bob' || hairStyle === 'long';
-  const topHair = hairStyle === 'bun' || hairStyle === 'ponytail' || hairStyle === 'curly';
 
   return (
     <>
@@ -280,73 +333,18 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
         </group>
       </RigidBody>
 
-      {/* Kopf */}
+      {/* Kopf – identische Bausteine wie die stehende Karikatur (Kopf/Haare/Gesicht) */}
       <RigidBody ref={refs.head} position={h.position} rotation={h.rotation} {...rigidProps} {...motion.head}>
         <BallCollider args={[0.26 * s]} restitution={0.35} friction={0.7} />
-        <group scale={s}>
-          <mesh
-            geometry={geoms.sphere}
-            material={mats.skin}
-            position={[0, 0.02, 0]}
-            scale={[0.3, 0.315, 0.285]}
-            castShadow={cast}
+        <group scale={s} position={[0, (0.02 - RIG_DIMS.headCenterY) * s, 0]}>
+          <CaricatureHead
+            app={data.appearance}
+            logo={logo}
+            mats={mats}
+            geoms={geoms}
+            cast={cast}
+            pilotRef={pilotRef}
           />
-          {hasHair && (
-            <mesh
-              geometry={geoms.hairCap}
-              material={mats.hair}
-              position={[0, 0.03, -0.01]}
-              scale={[0.31, 0.322, 0.297]}
-              rotation={[-0.2, 0, 0]}
-            />
-          )}
-          {longHair && (
-            <mesh
-              geometry={geoms.sphere}
-              material={mats.hair}
-              position={[0, -0.13, -0.15]}
-              scale={[0.25, 0.3, 0.14]}
-            />
-          )}
-          {topHair && (
-            <mesh
-              geometry={geoms.sphere}
-              material={mats.hair}
-              position={[0, 0.33, -0.04]}
-              scale={[0.12, 0.12, 0.12]}
-            />
-          )}
-          {logo ? (
-            <mesh geometry={geoms.box} material={mats.visor} position={[0, 0.06, 0.225]} scale={[0.43, 0.17, 0.16]} />
-          ) : (
-            <>
-              <mesh geometry={geoms.sphere} material={mats.eye} position={[-0.1, 0.05, 0.245]} scale={[0.055, 0.065, 0.045]} />
-              <mesh geometry={geoms.sphere} material={mats.eye} position={[0.1, 0.05, 0.245]} scale={[0.055, 0.065, 0.045]} />
-              <mesh geometry={geoms.sphere} material={mats.pupil} position={[-0.1, 0.05, 0.28]} scale={[0.026, 0.032, 0.022]} />
-              <mesh geometry={geoms.sphere} material={mats.pupil} position={[0.1, 0.05, 0.28]} scale={[0.026, 0.032, 0.022]} />
-              <mesh geometry={geoms.sphere} material={mats.skin} position={[0, -0.03, 0.29]} scale={[0.046, 0.052, 0.06]} />
-              <mesh
-                geometry={geoms.torusArc}
-                material={mats.mouth}
-                position={[0, -0.03, 0.27]}
-                rotation={[0, 0, Math.PI]}
-                scale={[0.066, 0.042, 0.05]}
-              />
-              {data.appearance.glasses !== 'none' && (
-                <>
-                  <mesh geometry={geoms.torus} material={mats.frame} position={[-0.105, 0.06, 0.28]} scale={[0.078, 0.078, 0.04]} />
-                  <mesh geometry={geoms.torus} material={mats.frame} position={[0.105, 0.06, 0.28]} scale={[0.078, 0.078, 0.04]} />
-                  <mesh geometry={geoms.box} material={mats.frame} position={[0, 0.065, 0.285]} scale={[0.06, 0.015, 0.02]} />
-                </>
-              )}
-              {data.appearance.facial_hair === 'beard' && (
-                <mesh geometry={geoms.sphere} material={mats.hair} position={[0, -0.16, 0.06]} scale={[0.26, 0.17, 0.24]} />
-              )}
-              {data.appearance.facial_hair === 'mustache' && (
-                <mesh geometry={geoms.sphere} material={mats.hair} position={[0, -0.035, 0.285]} scale={[0.12, 0.028, 0.035]} />
-              )}
-            </>
-          )}
         </group>
       </RigidBody>
 

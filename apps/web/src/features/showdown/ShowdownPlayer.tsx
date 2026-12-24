@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { motion } from 'motion/react';
 import type { ShowdownEvent, ShowdownScript } from '@wk/game-logic';
 import { createArena, type ArenaController, type ResolvedFighter } from './Arena';
@@ -18,6 +18,19 @@ interface RoundBanner {
   round: number;
   topicTitle: string;
 }
+
+/** Dunkle Comic-Tokens für die 2D-Fallback-Arena (unabhängig vom Seitenthema). */
+const ARENA_TOKENS = {
+  '--color-bg': '#17120d',
+  '--color-bg-2': '#241c12',
+  '--color-surface': '#201910',
+  '--color-surface-2': '#30261a',
+  '--color-line': 'rgb(255 246 224 / 0.26)',
+  '--color-ink': '#fff6e0',
+  '--color-muted': '#e6d9bf',
+  '--color-accent': '#ffd43b',
+  '--color-accent-ink': '#1a140e',
+} as CSSProperties;
 
 const BASE_DURATION: Record<ShowdownEvent['type'], number> = {
   intro: 1500,
@@ -211,7 +224,9 @@ export function ShowdownPlayer({
       <div
         className="relative aspect-video max-h-[68dvh] w-full overflow-hidden rounded-[var(--radius-card)] bg-[#0a1022] ring-1 ring-line"
         role="region"
-        aria-label="Showdown-Arena"
+        aria-label="Wahlkampf-Arena"
+      data-dark-scope=""
+        style={ARENA_TOKENS}
       >
         <div ref={containerRef} className="absolute inset-0" aria-hidden="true" />
 
@@ -287,7 +302,7 @@ export function ShowdownPlayer({
           </Button>
         </div>
         <Button variant="ghost" onClick={skip} className={cx('underline-offset-4 hover:underline')}>
-          Showdown überspringen
+          Wahlkampf überspringen
         </Button>
       </div>
     </div>

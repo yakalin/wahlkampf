@@ -132,9 +132,7 @@
  * umgestellt: helle Schrift, gelber Akzent. Alle hellen Overlays über der 3D-Welt
  * (Header, Glas-Panels, Auswertung, Plakatflächen) nutzen dagegen die hellen Tokens.
  */
-[aria-label='Showdown-Arena in 3D'],
-[aria-label='Showdown-Arena'],
-[aria-label='Filmische Einführung'] {
+[data-dark-scope] {
   --color-bg: #17120d;
   --color-bg-2: #241c12;
   --color-surface: #201910;
@@ -168,16 +166,14 @@ section[aria-labelledby^='thesis-statement'] {
 }
 
 /* Dunkler Kinopanel-Rahmen für die filmische Einführung */
-[aria-label='Filmische Einführung'] {
+[aria-label='Filmische Einführung'][data-dark-scope] {
   border: 3px solid #ffd43b;
   box-shadow: 6px 6px 0 0 #1a140e;
 }
 
 /* Auf dunklen Flächen keine weiße Aufhellung der Comic-Panels */
 :where(
-    [aria-label='Showdown-Arena in 3D'],
-    [aria-label='Showdown-Arena'],
-    [aria-label='Filmische Einführung']
+    [data-dark-scope]
   )
   .wk-card {
   background-image: none;
@@ -396,8 +392,7 @@ section[aria-labelledby^='thesis-statement'] {
 .bg-accent.text-\[\#1a1405\] {
   color: #fff8e8;
 }
-[aria-label='Showdown-Arena in 3D'] .bg-accent.text-\[\#1a1405\],
-[aria-label='Showdown-Arena'] .bg-accent.text-\[\#1a1405\] {
+[data-dark-scope] .bg-accent.text-\[\#1a1405\] {
   color: #1a1405;
 }
 

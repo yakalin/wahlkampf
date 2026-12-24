@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { Canvas } from '@react-three/fiber';
 import { AnimatePresence, motion } from 'motion/react';
 import * as THREE from 'three';
@@ -18,9 +19,9 @@ import {
   type CommentaryContext,
 } from '../showdown/commentary';
 import { ShowdownSfx } from '../showdown/sfx';
-import { Button, cx } from '../../ui';
+import { cx } from '../../ui';
 import type { StageQuality } from './resolve';
-import { hashString, type StagedFighter } from './resolve';
+import { hashString, seededRandom, type StagedFighter } from './resolve';
 import { ShowdownWorld, VICTORY_ANIM_SEC } from './stage';
 import { StageScene } from './StageScene';
 import { SatireBadge, ShoutBubble } from './victory/VictorySpeech';
@@ -32,9 +33,107 @@ export interface Showdown3DPlayerProps {
   quality: StageQuality;
   sound: boolean;
   controls: boolean;
+  /** Vollbild-Overlay über dem gesamten Browserfenster (Standard true) */
+  fullscreen?: boolean;
   commentary?: Commentary | null;
   className?: string;
   onFinished: () => void;
+}
+
+interface ComicCue {
+  key: string;
+  word: string;
+  x: number;
+  y: number;
+  rot: number;
+  big: boolean;
+  tone: 'yellow' | 'pink' | 'white';
+  start: number;
+  until: number;
+}
+
+/** Dunkle Comic-Tokens für die Vollbild-Arena (unabhängig vom Seitenthema). */
+const STAGE_TOKENS = {
+  '--color-bg': '#17120d',
+  '--color-bg-2': '#241c12',
+  '--color-surface': '#201910',
+  '--color-surface-2': '#30261a',
+  '--color-line': 'rgb(255 246 224 / 0.26)',
+  '--color-line-strong': 'rgb(255 246 224 / 0.62)',
+  '--color-ink': '#fff6e0',
+  '--color-muted': '#e6d9bf',
+  '--color-accent': '#ffd43b',
+  '--color-accent-ink': '#1a140e',
+  '--color-sky': '#8be7f2',
+  '--color-paper': '#fff6e0',
+  '--color-paper-2': '#ffe9bf',
+  '--color-paper-ink': '#1a140e',
+} as CSSProperties;
+
+/** Zackige Comic-Explosionsform (SVG-Punkte, 24 Zacken). */
+const BURST_POINTS = (() => {
+  const pts: string[] = [];
+  const spikes = 14;
+  for (let i = 0; i < spikes * 2; i++) {
+    const a = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 === 0 ? 98 : 67 + ((i * 37) % 11);
+    pts.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r * 0.7).toFixed(1)}`);
+  }
+  return pts.join(' ');
+})();
+
+function buildComicCues(timeline: ShowdownWorld['timeline'], seed: string): ComicCue[] {
+  const words = ['POW!', 'ZACK!', 'WUMMS!', 'KLATSCH!', 'BUMMS!', 'WHAMM!', 'PLONK!', 'ZACK!'];
+  const rnd = seededRandom(hashString(`${seed}:comic`));
+  const out: ComicCue[] = [];
+  let idx = 0;
+  for (const ev of timeline.events) {
+    let big = false;
+    let dur = 700;
+    if (ev.type === 'hit') {
+      if (ev.big) {
+        big = true;
+        dur = 1050;
+      } else if (ev.comboLength >= 3 && ev.comboIndex === ev.comboLength - 1) {
+        big = false;
+        dur = 620;
+      } else if (ev.counter) {
+        big = false;
+        dur = 560;
+      } else {
+        continue;
+      }
+    } else if (ev.type === 'clash') {
+      big = true;
+      dur = 800;
+    } else if (ev.type === 'ko') {
+      big = true;
+      dur = 1250;
+    } else {
+      continue;
+    }
+    const word = ev.type === 'ko' ? 'WUMMS!' : (words[Math.floor(rnd() * words.length)] ?? 'POW!');
+    const left = rnd() < 0.5;
+    const tone: ComicCue['tone'] = big
+      ? rnd() < 0.24
+        ? 'pink'
+        : 'yellow'
+      : rnd() < 0.5
+        ? 'white'
+        : 'yellow';
+    out.push({
+      key: `${ev.type}:${Math.round(ev.time)}:${idx++}`,
+      word,
+      x: left ? 24 + rnd() * 14 : 62 + rnd() * 14,
+      y: 26 + rnd() * 20,
+      rot: (rnd() - 0.5) * 18,
+      big,
+      tone,
+      start: ev.time,
+      until: ev.time + dur,
+    });
+  }
+  return out;
 }
 
 interface BannerState {
@@ -126,6 +225,7 @@ export function Showdown3DPlayer({
   quality,
   sound,
   controls,
+  fullscreen = true,
   commentary,
   className,
   onFinished,
@@ -134,14 +234,23 @@ export function Showdown3DPlayer({
   const timeline = useMemo(() => buildBrawlTimeline(script, { seed }), [script, seed]);
   const world = useMemo(() => new ShowdownWorld(fighters, seed, timeline), [fighters, seed, timeline]);
   const worldSeed = useMemo(() => hashString(seed), [seed]);
+  const comicCues = useMemo(() => buildComicCues(timeline, seed), [timeline, seed]);
   const ids = timeline.introOrder;
 
+  const rootRef = useRef<HTMLDivElement>(null);
   const sfxRef = useRef<ShowdownSfx | null>(null);
   if (!sfxRef.current) sfxRef.current = new ShowdownSfx(sound);
 
   const [canvasReady, setCanvasReady] = useState(false);
   const [soundOn, setSoundOn] = useState(sound);
   const [speed, setSpeed] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fsNotice, setFsNotice] = useState<string | null>(null);
+  const [slowmo, setSlowmo] = useState(false);
+  const [comic, setComic] = useState<ComicCue | null>(null);
+  const fsNoticeTimer = useRef<number | null>(null);
+  const fsRequestedRef = useRef(false);
+
   const [hp, setHp] = useState<Record<string, number>>(() =>
     Object.fromEntries(ids.map((id) => [id, 100])),
   );
@@ -156,6 +265,76 @@ export function Showdown3DPlayer({
   useEffect(() => {
     onFinishedRef.current = onFinished;
   }, [onFinished]);
+
+  /* ---------------- Vollbild + Fokus + Scroll-Sperre ---------------- */
+
+  useEffect(() => {
+    const onChange = () => {
+      const active = typeof document !== 'undefined' && document.fullscreenElement === rootRef.current;
+      setIsFullscreen(active);
+      if (!active) fsRequestedRef.current = false;
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusTimer = window.setTimeout(() => {
+      rootRef.current?.focus({ preventScroll: true });
+    }, 40);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [fullscreen]);
+
+  useEffect(
+    () => () => {
+      if (fsNoticeTimer.current !== null) window.clearTimeout(fsNoticeTimer.current);
+      if (
+        typeof document !== 'undefined' &&
+        document.fullscreenElement &&
+        fsRequestedRef.current
+      ) {
+        fsRequestedRef.current = false;
+        void document.exitFullscreen().catch(() => undefined);
+      }
+    },
+    [],
+  );
+
+  const showFsNotice = useCallback((text: string) => {
+    setFsNotice(text);
+    if (fsNoticeTimer.current !== null) window.clearTimeout(fsNoticeTimer.current);
+    fsNoticeTimer.current = window.setTimeout(() => setFsNotice(null), 3000);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    if (typeof document === 'undefined') return;
+    try {
+      if (document.fullscreenElement) {
+        fsRequestedRef.current = false;
+        void document.exitFullscreen().catch(() => undefined);
+        return;
+      }
+      const el = rootRef.current ?? document.documentElement;
+      if (typeof el.requestFullscreen === 'function') {
+        fsRequestedRef.current = true;
+        void el.requestFullscreen().catch(() => {
+          fsRequestedRef.current = false;
+          showFsNotice('Vollbild nicht verfügbar – die Arena füllt das Fenster bereits.');
+        });
+      } else {
+        showFsNotice('Vollbild nicht verfügbar – die Arena füllt das Fenster bereits.');
+      }
+    } catch {
+      fsRequestedRef.current = false;
+      showFsNotice('Vollbild nicht verfügbar – die Arena füllt das Fenster bereits.');
+    }
+  }, [showFsNotice]);
 
   const closeRace = useMemo(() => isCloseRace(script), [script]);
   const valueById = useMemo(() => {
@@ -317,6 +496,9 @@ export function Showdown3DPlayer({
           sfx.cheer();
           sfx.rustle(1.0);
           break;
+        case 'rope':
+          sfx.rope();
+          break;
         default:
           break;
       }
@@ -456,6 +638,8 @@ export function Showdown3DPlayer({
     let lastKoKey = '__none__';
     let lastVictorySig = '';
     let lastIntro = true;
+    let lastComicKey = '__none__';
+    let lastSlow = false;
     let localFinished = false;
 
     const tick = () => {
@@ -532,6 +716,24 @@ export function Showdown3DPlayer({
         setShowIntro(introNow);
       }
 
+      // Comic-Onomatopoesie zu Großtreffern / Clashes / K.O.s
+      let activeComic: ComicCue | null = null;
+      for (const cue of comicCues) {
+        if (tMs >= cue.start && tMs < cue.until) activeComic = cue;
+      }
+      const comicKey = activeComic?.key ?? '__none__';
+      if (comicKey !== lastComicKey) {
+        lastComicKey = comicKey;
+        setComic(activeComic);
+      }
+
+      // Zeitlupen-Indikator (Slow-Motion-Highlight)
+      const slowNow = world.isSlowmo();
+      if (slowNow !== lastSlow) {
+        lastSlow = slowNow;
+        setSlowmo(slowNow);
+      }
+
       if (!localFinished && tMs >= timeline.durationMs) {
         localFinished = true;
         setFinishedVisual(true);
@@ -541,7 +743,7 @@ export function Showdown3DPlayer({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [world, timeline, ids, fighterById, nameOf, script, finishOnce]);
+  }, [world, timeline, ids, fighterById, nameOf, script, finishOnce, comicCues]);
 
   const skip = useCallback(() => {
     if (finishedRef.current) return;
@@ -562,33 +764,50 @@ export function Showdown3DPlayer({
   };
 
   const winnerNames = victoryUi ? victoryUi.winnerNames : '';
+  const ctrlBtn =
+    'pointer-events-auto inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#060b1b]/85 px-2.5 py-1.5 text-[0.68rem] font-semibold text-ink shadow-[0_2px_10px_rgba(0,0,0,0.45)] backdrop-blur-sm transition hover:border-accent/60 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3 sm:py-2 sm:text-xs';
 
-  return (
-    <div className={cx('space-y-3', className)}>
-      <div
-        className="relative aspect-video max-h-[68dvh] w-full overflow-hidden rounded-[var(--radius-card)] bg-[#070d1f] ring-1 ring-line"
-        role="region"
-        aria-label="Showdown-Arena in 3D"
-      >
-        <div className="absolute inset-0" aria-hidden="true">
-          <Canvas
-            shadows={quality === 'high' ? 'percentage' : false}
-            dpr={[1, 1.5]}
-            camera={{ fov: 42, position: [0, 4.15, 11.25], near: 0.1, far: 90 }}
-            gl={{ antialias: quality === 'high', powerPreference: 'high-performance', alpha: false }}
-            onCreated={({ gl }) => {
-              gl.setClearColor('#070d1f');
-              gl.toneMapping = THREE.ACESFilmicToneMapping;
-              gl.toneMappingExposure = 1.02;
-              setCanvasReady(true);
-            }}
-          >
-            <StageScene world={world} quality={quality} seed={worldSeed} />
-          </Canvas>
-        </div>
+  const stageContent = (
+    <div
+      ref={rootRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal={fullscreen ? true : undefined}
+      aria-label="Wahlkampf – 3D-Arena"
+      data-dark-scope=""
+      style={STAGE_TOKENS}
+      className={cx(
+        fullscreen
+          ? 'fixed inset-0 z-[120] h-[100dvh] w-[100dvw] overflow-hidden bg-[#070d1f] outline-none select-none'
+          : 'relative aspect-video max-h-[68dvh] w-full overflow-hidden rounded-[var(--radius-card)] bg-[#070d1f] ring-1 ring-line outline-none',
+        className,
+      )}
+    >
+      <div className="absolute inset-0" aria-hidden="true">
+        <Canvas
+          shadows={quality === 'high' ? 'percentage' : false}
+          dpr={[1, quality === 'high' ? 2 : 1.5]}
+          camera={{ fov: 44, position: [0, 4.05, 10.4], near: 0.1, far: 90 }}
+          style={{ position: 'absolute', inset: 0 }}
+          gl={{ antialias: quality === 'high', powerPreference: 'high-performance', alpha: false }}
+          onCreated={({ gl }) => {
+            gl.setClearColor('#070d1f');
+            gl.toneMapping = THREE.ACESFilmicToneMapping;
+            gl.toneMappingExposure = 1.04;
+            setCanvasReady(true);
+          }}
+        >
+          <StageScene world={world} quality={quality} seed={worldSeed} />
+        </Canvas>
+      </div>
 
-        {/* Lebensbalken-HUD – ausschließlich aus der Timeline (hpAt) */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-1.5 p-2 sm:gap-2 sm:p-3">
+      {/* Lebensbalken-HUD – ausschließlich aus der Timeline (hpAt) */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-center px-1.5 pt-1.5 sm:px-3 sm:pt-2.5">
+        <div
+          role="group"
+          aria-label="Lebensbalken"
+          className="flex w-full max-w-[82rem] items-stretch gap-1 sm:gap-2"
+        >
           {ids.map((id) => {
             const f = fighterById.get(id);
             const value = hp[id] ?? 100;
@@ -602,24 +821,26 @@ export function Showdown3DPlayer({
               <div
                 key={id}
                 className={cx(
-                  'min-w-[5.5rem] flex-1 rounded-lg border border-white/15 bg-[#070b18]/80 px-1.5 py-1 backdrop-blur-sm sm:px-2',
+                  'min-w-0 flex-1 rounded-lg border border-white/15 bg-[#070b18]/82 px-1 py-1 backdrop-blur-sm sm:px-2.5 sm:py-1.5',
                   ko && 'opacity-60',
                 )}
                 style={{ boxShadow: `0 0 12px -6px ${rawColor}` }}
+                aria-label={`${f?.logoOnly ? f.partyName : f?.name ?? id}: ${ko ? 'K.O.' : `${rounded} Prozent`}`}
               >
-                <div className="flex items-center justify-between gap-1.5">
+                <div className="flex items-center justify-between gap-1 sm:gap-1.5">
                   <span
-                    className="shrink-0 rounded px-1 py-0.5 font-arcade text-[0.46rem] leading-none sm:text-[0.52rem]"
+                    className="shrink-0 rounded px-1 py-0.5 font-arcade text-[0.36rem] leading-none sm:text-[0.5rem]"
                     style={{ background: rawColor, color: f?.textColor ?? '#ffffff' }}
                   >
-                    {f?.short ?? id}
+                    <span className="sm:hidden">{(f?.short ?? id).split('/')[0]}</span>
+                    <span className="hidden sm:inline">{f?.short ?? id}</span>
                   </span>
-                  <span className="hidden truncate text-[0.62rem] font-semibold text-ink/90 sm:inline">
+                  <span className="hidden min-w-0 flex-1 truncate text-[0.64rem] font-semibold text-ink/90 md:inline">
                     {(f?.logoOnly ? f.partyName : f?.name) ?? id}
                   </span>
                   <span
                     className={cx(
-                      'font-arcade text-[0.45rem] tabular-nums sm:text-[0.5rem]',
+                      'shrink-0 font-arcade text-[0.38rem] tabular-nums sm:text-[0.48rem]',
                       ko ? 'text-red-300' : 'text-muted',
                     )}
                   >
@@ -639,62 +860,65 @@ export function Showdown3DPlayer({
             );
           })}
         </div>
+      </div>
 
-        {/* Runden-Banner (pausiert den Kampf NICHT) */}
-        <AnimatePresence>
-          {banner && (
-            <motion.div
-              key={banner.key}
-              initial={{ opacity: 0, scale: 0.9, y: -8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.25 }}
-              className="pointer-events-none absolute inset-x-0 top-[20%] z-20 flex justify-center px-3"
-            >
-              <div className="rounded-xl border border-accent/45 bg-[#060b1b]/78 px-4 py-2 text-center shadow-[0_0_34px_-8px_var(--color-accent)] backdrop-blur-sm">
-                {banner.kind === 'round' && (
-                  <>
-                    <div className="font-arcade text-[clamp(0.5rem,1.35vw,0.9rem)] leading-relaxed text-accent">
-                      THEMA: {(banner.topicTitle ?? '').toUpperCase()}
-                    </div>
-                    <div className="mt-0.5 font-arcade text-[0.42rem] text-muted sm:text-[0.48rem]">
-                      RUNDE {banner.round}
-                    </div>
-                    {banner.topicValues && (
-                      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-                        {ids.map((id) => {
-                          const f = fighterById.get(id);
-                          const val = banner.topicValues?.[id] ?? null;
-                          return (
-                            <span
-                              key={id}
-                              className="inline-flex items-center gap-1 text-[0.62rem] font-semibold text-ink/90 sm:text-xs"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="inline-block size-2 rounded-sm ring-1 ring-white/30"
-                                style={{ background: f?.color ?? '#f5c542' }}
-                              />
-                              <span className="font-arcade text-[0.48rem] text-muted">
-                                {f?.short ?? id}
-                              </span>
-                              <span className="tabular-nums">{formatPercent(val)}</span>
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </>
-                )}
-                {banner.kind === 'finale' && (
-                  <>
-                    <div className="font-arcade text-[clamp(0.55rem,1.5vw,1rem)] leading-relaxed text-accent">
-                      FINALE – AUSZÄHLUNG!
-                    </div>
+      {/* Zeitlupen-Indikator (Slow-Motion-Highlight) */}
+      <AnimatePresence>
+        {slowmo && !victoryUi && (
+          <motion.div
+            key="slowmo"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="pointer-events-none absolute left-2 top-[3.4rem] z-30 sm:left-3 sm:top-[3.8rem]"
+          >
+            <div className="inline-flex items-center gap-1.5 rounded-md border-2 border-[#0b1020] bg-accent px-2 py-1 font-arcade text-[0.44rem] uppercase leading-none text-[#1a1405] shadow-[2px_2px_0_#0b1020] sm:text-[0.54rem]">
+              <span
+                className="inline-block size-1.5 animate-pulse rounded-full bg-[#c1121f]"
+                aria-hidden="true"
+              />
+              Zeitlupe
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {fsNotice && (
+        <div className="pointer-events-none absolute inset-x-0 top-[3.4rem] z-40 flex justify-center px-3">
+          <div
+            role="status"
+            className="max-w-[92%] rounded-full border border-accent/50 bg-[#060b1b]/92 px-3 py-1.5 text-center text-[0.68rem] font-semibold text-accent shadow-lg backdrop-blur-sm sm:text-xs"
+          >
+            {fsNotice}
+          </div>
+        </div>
+      )}
+
+      {/* Runden-Banner (pausiert den Kampf NICHT) */}
+      <AnimatePresence>
+        {banner && (
+          <motion.div
+            key={banner.key}
+            initial={{ opacity: 0, scale: 0.9, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.25 }}
+            className="pointer-events-none absolute inset-x-0 top-[15%] z-20 flex justify-center px-3 sm:top-[13%]"
+          >
+            <div className="rounded-xl border border-accent/45 bg-[#060b1b]/78 px-4 py-2 text-center shadow-[0_0_34px_-8px_var(--color-accent)] backdrop-blur-sm">
+              {banner.kind === 'round' && (
+                <>
+                  <div className="font-arcade text-[clamp(0.5rem,1.35vw,0.9rem)] leading-relaxed text-accent">
+                    THEMA: {(banner.topicTitle ?? '').toUpperCase()}
+                  </div>
+                  <div className="mt-0.5 font-arcade text-[0.42rem] text-muted sm:text-[0.48rem]">
+                    RUNDE {banner.round}
+                  </div>
+                  {banner.topicValues && (
                     <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
                       {ids.map((id) => {
                         const f = fighterById.get(id);
-                        const val = script.finale.hp[id] ?? null;
+                        const val = banner.topicValues?.[id] ?? null;
                         return (
                           <span
                             key={id}
@@ -713,201 +937,325 @@ export function Showdown3DPlayer({
                         );
                       })}
                     </div>
-                  </>
-                )}
-                {banner.kind === 'tie' && (
-                  <div className="font-arcade text-[clamp(0.5rem,1.3vw,0.85rem)] leading-relaxed text-accent">
-                    GLEICHSTAND – KOALITIONSVERHANDLUNGEN!
+                  )}
+                </>
+              )}
+              {banner.kind === 'finale' && (
+                <>
+                  <div className="font-arcade text-[clamp(0.55rem,1.5vw,1rem)] leading-relaxed text-accent">
+                    FINALE – AUSZÄHLUNG!
                   </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Intro-Namenskarten */}
-        {showIntro && !victoryUi && (
-          <div className="pointer-events-none absolute left-2 top-16 z-20 flex w-[min(46%,15rem)] flex-col gap-1.5 sm:left-3 sm:top-[4.6rem] sm:gap-2">
-            {timeline.introOrder.map((id, i) => {
-              const f = fighterById.get(id);
-              const color = f?.color ?? '#f5c542';
-              return (
-                <motion.div
-                  key={id}
-                  initial={{ opacity: 0, x: -36, scale: 0.92 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  transition={{ delay: 0.12 + i * 0.22, type: 'spring', stiffness: 320, damping: 22 }}
-                  className="flex items-center gap-2 rounded-lg border-2 bg-[#070b18]/85 px-2 py-1.5 backdrop-blur-sm sm:px-2.5"
-                  style={{ borderColor: color, boxShadow: `0 0 18px -8px ${color}` }}
-                >
-                  <span
-                    className="shrink-0 rounded px-1.5 py-1 font-arcade text-[0.48rem] leading-none sm:text-[0.55rem]"
-                    style={{ background: color, color: f?.textColor ?? '#ffffff' }}
-                  >
-                    {f?.short ?? id}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.72rem] font-semibold leading-tight text-ink sm:text-sm">
-                      {(f?.logoOnly ? f.partyName : f?.name) ?? id}
-                    </span>
-                    <span className="block font-arcade text-[0.4rem] leading-tight text-accent sm:text-[0.45rem]">
-                      BETRITT DEN RING
-                    </span>
-                  </span>
-                </motion.div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* K.O.-Einblendung */}
-        <AnimatePresence>
-          {koOverlay && (
-            <motion.div
-              key={koOverlay.key}
-              initial={{ opacity: 0, scale: 0.5, rotate: -6 }}
-              animate={{ opacity: 1, scale: 1, rotate: -4 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-              className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
-            >
-              <div className="text-center">
-                <div className="font-arcade text-[clamp(1.8rem,6vw,4rem)] text-accent drop-shadow-[0_4px_0_rgba(0,0,0,0.75)]">
-                  K.O.!
+                  <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                    {ids.map((id) => {
+                      const f = fighterById.get(id);
+                      const val = script.finale.hp[id] ?? null;
+                      return (
+                        <span
+                          key={id}
+                          className="inline-flex items-center gap-1 text-[0.62rem] font-semibold text-ink/90 sm:text-xs"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="inline-block size-2 rounded-sm ring-1 ring-white/30"
+                            style={{ background: f?.color ?? '#f5c542' }}
+                          />
+                          <span className="font-arcade text-[0.48rem] text-muted">
+                            {f?.short ?? id}
+                          </span>
+                          <span className="tabular-nums">{formatPercent(val)}</span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {banner.kind === 'tie' && (
+                <div className="font-arcade text-[clamp(0.5rem,1.3vw,0.85rem)] leading-relaxed text-accent">
+                  GLEICHSTAND – KOALITIONSVERHANDLUNGEN!
                 </div>
-                <div className="mt-1 font-arcade text-[clamp(0.5rem,1.2vw,0.85rem)] text-ink/90">
-                  {koOverlay.name} AUSGEZÄHLT
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Sieger-Animation: Caption + Selfie-Views */}
-        <AnimatePresence>
-          {victoryUi && !victoryUi.triumph && (
-            <motion.div
-              key={`victory-cap-${victoryUi.key}`}
-              initial={{ opacity: 0, y: -14, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              className="pointer-events-none absolute inset-x-0 top-[14%] z-20 flex justify-center px-3"
-            >
-              <div className="max-w-[92%] rounded-2xl border border-accent/50 bg-[#060b1b]/85 px-5 py-2.5 text-center shadow-[0_0_42px_-10px_var(--color-accent)] backdrop-blur-sm">
-                <div className="text-sm font-semibold text-ink sm:text-lg">{winnerNames}</div>
-                <div className="mt-0.5 font-arcade text-[clamp(0.55rem,1.5vw,1rem)] leading-relaxed text-accent">
-                  {victoryUi.caption}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Satire-Kennzeichnung + Sprechblase (Ausruf mit Beleg) */}
-        {victoryUi && <SatireBadge show={victoryUi.satire} subtle={victoryUi.triumph} />}
-        {victoryUi && !victoryUi.triumph && (
-          <ShoutBubble shout={victoryUi.shout} source={victoryUi.shoutSource} />
-        )}
-
-        {victoryUi && !victoryUi.triumph && victoryUi.views !== null && (
-          <motion.div
-            key={`views-${victoryUi.key}`}
-            initial={{ opacity: 0, scale: 0.8, x: 20 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            className="pointer-events-none absolute right-3 top-[27%] z-20 rounded-xl border border-pink-300/50 bg-[#1b0a19]/85 px-2.5 py-2 text-right shadow-[0_0_26px_-8px_#ff5d8f] backdrop-blur-sm sm:right-4 sm:top-20 sm:px-3"
-          >
-            <div className="font-arcade text-[0.45rem] uppercase tracking-widest text-pink-200 sm:text-[0.52rem]">
-              Views
-            </div>
-            <div className="font-arcade text-base tabular-nums text-pink-100 sm:text-2xl">
-              {victoryUi.views.toLocaleString('de-DE')}
-            </div>
-            <div className="mt-0.5 text-[0.58rem] font-semibold text-pink-200/90 sm:text-[0.6rem]">
-              {victoryUi.template === 'rent_cap_smash'
-                ? '♥ Mietendeckel geht viral'
-                : '♥ viral im Plenarsaal'}
+              )}
             </div>
           </motion.div>
         )}
+      </AnimatePresence>
 
-        {/* Triumphierendes Schlussbild */}
-        <AnimatePresence>
-          {victoryUi && victoryUi.triumph && (
-            <motion.div
-              key={`triumph-${victoryUi.key}`}
-              initial={{ opacity: 0, y: -12, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 240, damping: 20 }}
-              className="pointer-events-none absolute inset-x-0 top-[15%] z-20 flex justify-center px-3 sm:top-[13%]"
-            >
-              <div className="rounded-2xl border border-accent/55 bg-[#060b1b]/82 px-6 py-3 text-center shadow-[0_0_50px_-10px_var(--color-accent)] backdrop-blur-sm">
-                <div className="font-arcade text-[clamp(0.7rem,2vw,1.25rem)] leading-relaxed text-accent">
-                  {victoryUi.tie ? 'KOALITIONSVERHANDLUNGEN!' : 'SIEGER!'}
-                </div>
-                <div className="mt-1 text-sm font-semibold text-ink sm:text-lg">
-                  {victoryUi.winnerNames}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {!canvasReady && !finishedVisual && (
-          <div className="absolute inset-0 grid place-items-center text-sm text-muted">
-            Die Arena wird aufgebaut …
-          </div>
-        )}
-
-        {/* Kommentator-Sprechblase */}
-        {commentaryLine && (
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-[3%] z-20 flex justify-center px-3"
-            role="status"
-            aria-live="polite"
+      {/* Comic-Onomatopoesie zu Großtreffern, Clashes und K.O.s */}
+      <AnimatePresence>
+        {comic && !victoryUi && (
+          <motion.div
+            key={comic.key}
+            className="pointer-events-none absolute z-20"
+            style={{ left: `${comic.x}%`, top: `${comic.y}%` }}
+            initial={{ x: '-50%', y: '-50%', opacity: 0, scale: 0.3, rotate: comic.rot - 24 }}
+            animate={{
+              x: '-50%',
+              y: '-50%',
+              opacity: 1,
+              scale: [0.45, 1.14, 1],
+              rotate: comic.rot,
+            }}
+            exit={{ x: '-50%', y: '-50%', opacity: 0, scale: 0.65 }}
+            transition={{ duration: 0.34, times: [0, 0.55, 1] }}
           >
-            <div className="max-w-[min(92%,46rem)] rounded-2xl border border-white/15 bg-[#060b1b]/90 px-4 py-2 text-center text-xs font-semibold text-ink backdrop-blur-sm sm:text-base">
-              <span className="mr-2 font-arcade text-[0.55rem] tracking-wide text-accent sm:text-[0.6rem]">
+            <div className="relative select-none">
+              <svg
+                viewBox="-105 -75 210 150"
+                className={cx(
+                  'block h-auto overflow-visible drop-shadow-[4px_5px_0_rgba(8,12,24,0.7)]',
+                  comic.big
+                    ? 'w-[clamp(6rem,15vw,12rem)]'
+                    : 'w-[clamp(4.4rem,11vw,8.5rem)]',
+                )}
+                aria-hidden="true"
+              >
+                <polygon
+                  points={BURST_POINTS}
+                  fill={
+                    comic.tone === 'yellow'
+                      ? '#ffd224'
+                      : comic.tone === 'pink'
+                        ? '#ff8fb8'
+                        : '#fff8e7'
+                  }
+                  stroke="#0b1020"
+                  strokeWidth="7"
+                  strokeLinejoin="round"
+                />
+                <polygon
+                  points={BURST_POINTS}
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeOpacity="0.35"
+                  strokeWidth="2.5"
+                  strokeLinejoin="round"
+                  transform="scale(0.82)"
+                />
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span
+                  className={cx(
+                    'font-display uppercase leading-none tracking-tight text-[#0b1020]',
+                    comic.big
+                      ? 'text-[clamp(1.5rem,4.6vw,3.4rem)]'
+                      : 'text-[clamp(1.05rem,3.2vw,2.3rem)]',
+                  )}
+                  style={{
+                    transform: `rotate(${comic.rot * -0.35}deg)`,
+                    textShadow: '2px 2px 0 #fff8e7',
+                  }}
+                >
+                  {comic.word}
+                </span>
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Intro-Namenskarten */}
+      {showIntro && !victoryUi && (
+        <div className="pointer-events-none absolute left-2 top-[3.5rem] z-20 flex w-[min(46%,15rem)] flex-col gap-1.5 sm:left-3 sm:top-[4.4rem] sm:gap-2">
+          {timeline.introOrder.map((id, i) => {
+            const f = fighterById.get(id);
+            const color = f?.color ?? '#f5c542';
+            return (
+              <motion.div
+                key={id}
+                initial={{ opacity: 0, x: -36, scale: 0.92 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                transition={{ delay: 0.12 + i * 0.22, type: 'spring', stiffness: 320, damping: 22 }}
+                className="flex items-center gap-2 rounded-lg border-2 bg-[#070b18]/85 px-2 py-1.5 backdrop-blur-sm sm:px-2.5"
+                style={{ borderColor: color, boxShadow: `0 0 18px -8px ${color}` }}
+              >
+                <span
+                  className="shrink-0 rounded px-1.5 py-1 font-arcade text-[0.48rem] leading-none sm:text-[0.55rem]"
+                  style={{ background: color, color: f?.textColor ?? '#ffffff' }}
+                >
+                  {f?.short ?? id}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[0.72rem] font-semibold leading-tight text-ink sm:text-sm">
+                    {(f?.logoOnly ? f.partyName : f?.name) ?? id}
+                  </span>
+                  <span className="block font-arcade text-[0.4rem] leading-tight text-accent sm:text-[0.45rem]">
+                    BETRITT DEN RING
+                  </span>
+                </span>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* K.O.-Einblendung */}
+      <AnimatePresence>
+        {koOverlay && (
+          <motion.div
+            key={koOverlay.key}
+            initial={{ opacity: 0, scale: 0.5, rotate: -6 }}
+            animate={{ opacity: 1, scale: 1, rotate: -4 }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+            className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
+          >
+            <div className="text-center">
+              <div className="font-arcade text-[clamp(1.8rem,6vw,4rem)] text-accent drop-shadow-[0_4px_0_rgba(0,0,0,0.75)]">
+                K.O.!
+              </div>
+              <div className="mt-1 font-arcade text-[clamp(0.5rem,1.2vw,0.85rem)] text-ink/90">
+                {koOverlay.name} AUSGEZÄHLT
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Sieger-Animation: Caption + Selfie-Views */}
+      <AnimatePresence>
+        {victoryUi && !victoryUi.triumph && (
+          <motion.div
+            key={`victory-cap-${victoryUi.key}`}
+            initial={{ opacity: 0, y: -14, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+            className="pointer-events-none absolute inset-x-0 top-[13%] z-20 flex justify-center px-3 sm:top-[11%]"
+          >
+            <div className="max-w-[92%] rounded-2xl border border-accent/50 bg-[#060b1b]/85 px-5 py-2.5 text-center shadow-[0_0_42px_-10px_var(--color-accent)] backdrop-blur-sm">
+              <div className="text-sm font-semibold text-ink sm:text-lg">{winnerNames}</div>
+              <div className="mt-0.5 font-arcade text-[clamp(0.55rem,1.5vw,1rem)] leading-relaxed text-accent">
+                {victoryUi.caption}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Satire-Kennzeichnung + Sprechblase (Ausruf mit Beleg) */}
+      {victoryUi && <SatireBadge show={victoryUi.satire} subtle={victoryUi.triumph} />}
+      {victoryUi && !victoryUi.triumph && (
+        <ShoutBubble shout={victoryUi.shout} source={victoryUi.shoutSource} />
+      )}
+
+      {victoryUi && !victoryUi.triumph && victoryUi.views !== null && (
+        <motion.div
+          key={`views-${victoryUi.key}`}
+          initial={{ opacity: 0, scale: 0.8, x: 20 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
+          className="pointer-events-none absolute right-2 top-[24%] z-20 rounded-xl border border-pink-300/50 bg-[#1b0a19]/85 px-2.5 py-2 text-right shadow-[0_0_26px_-8px_#ff5d8f] backdrop-blur-sm sm:right-4 sm:top-[18%] sm:px-3"
+        >
+          <div className="font-arcade text-[0.45rem] uppercase tracking-widest text-pink-200 sm:text-[0.52rem]">
+            Views
+          </div>
+          <div className="font-arcade text-base tabular-nums text-pink-100 sm:text-2xl">
+            {victoryUi.views.toLocaleString('de-DE')}
+          </div>
+          <div className="mt-0.5 text-[0.58rem] font-semibold text-pink-200/90 sm:text-[0.6rem]">
+            {victoryUi.template === 'rent_cap_smash'
+              ? '♥ Mietendeckel geht viral'
+              : '♥ viral im Plenarsaal'}
+          </div>
+        </motion.div>
+      )}
+
+      {/* Triumphierendes Schlussbild */}
+      <AnimatePresence>
+        {victoryUi && victoryUi.triumph && (
+          <motion.div
+            key={`triumph-${victoryUi.key}`}
+            initial={{ opacity: 0, y: -12, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 240, damping: 20 }}
+            className="pointer-events-none absolute inset-x-0 top-[11%] z-20 flex justify-center px-3 sm:top-[9%]"
+          >
+            <div className="rounded-2xl border border-accent/55 bg-[#060b1b]/82 px-6 py-3 text-center shadow-[0_0_50px_-10px_var(--color-accent)] backdrop-blur-sm">
+              <div className="font-arcade text-[clamp(0.7rem,2vw,1.25rem)] leading-relaxed text-accent">
+                {victoryUi.tie ? 'KOALITIONSVERHANDLUNGEN!' : 'SIEGER!'}
+              </div>
+              <div className="mt-1 text-sm font-semibold text-ink sm:text-lg">
+                {victoryUi.winnerNames}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {!canvasReady && !finishedVisual && (
+        <div className="absolute inset-0 grid place-items-center text-sm text-muted">
+          Die Arena wird aufgebaut …
+        </div>
+      )}
+
+      {/* Kommentator + Steuerleiste als Overlay am unteren Rand */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col gap-1.5 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 sm:gap-2 sm:px-3 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {commentaryLine && (
+          <div className="flex justify-center" role="status" aria-live="polite">
+            <div className="max-w-[min(94%,48rem)] rounded-2xl border border-white/15 bg-[#060b1b]/90 px-3 py-1.5 text-center text-[0.72rem] font-semibold leading-snug text-ink backdrop-blur-sm sm:px-4 sm:py-2 sm:text-sm md:text-base">
+              <span className="mr-2 font-arcade text-[0.48rem] tracking-wide text-accent sm:text-[0.56rem]">
                 KOMMENTATOR
               </span>
               {commentaryLine}
             </div>
           </div>
         )}
-
-        {/* dezenter Arcade-Scanline-Rahmen */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 rounded-[var(--radius-card)] shadow-[inset_0_0_80px_rgba(3,6,16,0.65)]"
-        />
-      </div>
-
-      {controls && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
+        {controls && (
+          <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 sm:justify-end sm:gap-2">
+            <button
+              type="button"
               onClick={toggleSound}
               aria-pressed={soundOn}
               aria-label={soundOn ? 'Ton ausschalten' : 'Ton einschalten'}
+              className={ctrlBtn}
             >
               <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span>
               Ton {soundOn ? 'an' : 'aus'}
-            </Button>
-            <Button
-              variant="secondary"
+            </button>
+            <button
+              type="button"
               onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
               aria-pressed={speed === 2}
               aria-label={speed === 2 ? 'Normale Geschwindigkeit' : 'Doppelte Geschwindigkeit'}
+              className={ctrlBtn}
             >
               Tempo {speed === 2 ? '×2' : '×1'}
-            </Button>
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-pressed={isFullscreen}
+              aria-label={isFullscreen ? 'Vollbild beenden' : 'Vollbild aktivieren'}
+              className={ctrlBtn}
+            >
+              <span aria-hidden="true">{isFullscreen ? '⤡' : '⤢'}</span>
+              {isFullscreen ? 'Vollbild aus' : 'Vollbild'}
+            </button>
+            <button
+              type="button"
+              onClick={skip}
+              className={cx(
+                ctrlBtn,
+                'border-accent/60 text-accent hover:bg-accent/15 hover:text-accent',
+              )}
+            >
+              Wahlkampf überspringen
+            </button>
           </div>
-          <Button variant="ghost" onClick={skip} className="underline-offset-4 hover:underline">
-            Showdown überspringen
-          </Button>
-        </div>
-      )}
+        )}
+      </div>
+
+      {/* dezenter Arcade-Scanline-Rahmen */}
+      <div
+        aria-hidden="true"
+        className={cx(
+          'pointer-events-none absolute inset-0 z-10 shadow-[inset_0_0_80px_rgba(3,6,16,0.65)]',
+          !fullscreen && 'rounded-[var(--radius-card)]',
+        )}
+      />
     </div>
   );
+
+  if (fullscreen && typeof document !== 'undefined') {
+    return createPortal(stageContent, document.body);
+  }
+  return stageContent;
 }

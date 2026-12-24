@@ -110,23 +110,16 @@ export function HostShowdown({
   }
 
   if (stage === 'running') {
+    // Die Bühne füllt im Vollbild das ganze Fenster (eigene Steuerleiste inkl. Überspringen).
     return (
-      <div className="mx-auto max-w-6xl py-2">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-lg font-semibold uppercase tracking-[0.2em] text-accent">Finaler Wahlkampf</p>
-          <Button variant="ghost" onClick={() => setStage('finished')}>
-            Wahlkampf vorzeitig beenden
-          </Button>
-        </div>
-        <ShowdownStage
-          inputs={inputs}
-          seed={`plenum-group-${session.code}`}
-          fighterMode={session.options.fighterMode}
-          controls
-          onFinished={() => setStage('finished')}
-          className="w-full"
-        />
-      </div>
+      <ShowdownStage
+        inputs={inputs}
+        seed={`plenum-group-${session.code}`}
+        fighterMode={session.options.fighterMode}
+        controls
+        onFinished={() => setStage('finished')}
+        className="w-full"
+      />
     );
   }
 

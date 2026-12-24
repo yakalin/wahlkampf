@@ -52,10 +52,10 @@ export function ReducedSequence({ script, fighters }: ReducedSequenceProps) {
   const satire = Boolean(victory && victory.satire !== false);
 
   return (
-    <section aria-label="Showdown in statischen Rundenkarten" className="mt-6 space-y-4">
+    <section aria-label="Wahlkampf in statischen Rundenkarten" className="mt-6 space-y-4">
       <Card>
         <p className="font-arcade text-[0.6rem] uppercase tracking-[0.2em] text-accent">
-          Showdown – reduzierte Bewegung
+          Wahlkampf – reduzierte Bewegung
         </p>
         <p className="mt-2 font-semibold">{script.events[0]?.text ?? 'Der parlamentarische Schlagabtausch beginnt!'}</p>
         <p className="mt-1 text-sm text-muted">

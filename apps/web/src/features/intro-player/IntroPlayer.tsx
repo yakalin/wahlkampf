@@ -397,6 +397,7 @@ export function IntroPlayer({ scenes, color, autoplay = true, onDone }: IntroPla
     <section
       role="region"
       aria-label="Filmische Einführung"
+      data-dark-scope=""
       style={style}
       className="relative flex min-h-[560px] flex-col overflow-hidden rounded-[2rem] bg-bg-2/85 ring-1 ring-white/10 backdrop-blur-xl sm:min-h-[660px]"
     >

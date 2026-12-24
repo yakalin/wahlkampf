@@ -515,4 +515,68 @@ describe('buildBrawlTimeline', () => {
     expect(hpAt(timeline, 'p1', timeline.durationMs + 10_000)).toBeGreaterThanOrEqual(0);
     expect(hpAt(timeline, 'p1', timeline.durationMs + 10_000)).toBeLessThanOrEqual(100);
   });
+
+  it('Gewinner allein: zum Siegerzeitpunkt sind alle Nicht-Sieger K.O. und der Gewinner steht', () => {
+    const cases: Array<{ name: string; inputs: ShowdownFighterInput[]; seed: string }> = [
+      { name: 'fünf', inputs: five, seed: 'demo-42' },
+      { name: 'zwei', inputs: two, seed: 'demo-42' },
+    ];
+    for (const { name, inputs, seed } of cases) {
+      const { script, timeline } = timelineFor(inputs, seed);
+      expect(timeline.victoryAt).not.toBeNull();
+      const victory = timeline.events.find((e) => e.type === 'victory');
+      expect(victory?.type).toBe('victory');
+      if (victory?.type !== 'victory' || timeline.victoryAt === null) continue;
+      const winners = new Set(victory.winnerIds);
+      expect(winners.size).toBeGreaterThan(0);
+      for (const id of script.introOrder) {
+        if (winners.has(id)) {
+          // Gewinner steht: kein K.O., HP > 0, wird nie K.O. geschlagen
+          expect(timeline.events.some((e) => e.type === 'ko' && e.fighterId === id)).toBe(false);
+          expect(hpAt(timeline, id, timeline.victoryAt)).toBeGreaterThan(0);
+        } else {
+          // Verlierer: K.O.-Event vor dem Siegerzeitpunkt und HP 0
+          const ko = timeline.events.find((e) => e.type === 'ko' && e.fighterId === id);
+          expect(ko?.type).toBe('ko');
+          if (ko?.type === 'ko') {
+            expect(ko.time).toBeLessThan(timeline.victoryAt);
+            if (ko.attackerId) expect(winners.has(ko.attackerId)).toBe(true);
+          }
+          expect(hpAt(timeline, id, timeline.victoryAt)).toBe(0);
+          expect(hpAt(timeline, id, timeline.durationMs)).toBe(0);
+        }
+      }
+      // Nach dem Sieg gibt es keine Schläge/Aktionen mehr (kein Jubeln/Weiterkämpfen)
+      for (const ev of timeline.events) {
+        if (ev.type === 'hit' || ev.type === 'block' || ev.type === 'dodge' || ev.type === 'clash') {
+          expect(ev.time).toBeLessThan(timeline.victoryAt);
+        }
+      }
+      void name;
+    }
+  });
+
+  it('Gleichstand an der Spitze: nur die punktgleichen Sieger stehen, alle anderen sind K.O.', () => {
+    const inputs: ShowdownFighterInput[] = [
+      { partyId: 'a', percent: 61.5, byTopic: { klima: 70, wirtschaft: 40, soziales: 50, bildung: 50, digital: 50, migration: 50 } },
+      { partyId: 'b', percent: 61.5, byTopic: { klima: 50, wirtschaft: 80, soziales: 60, bildung: 60, digital: 60, migration: 50 } },
+      { partyId: 'c', percent: 30, byTopic: { klima: 30, wirtschaft: 30, soziales: 30, bildung: 30, digital: 30, migration: 30 } },
+      { partyId: 'd', percent: 30, byTopic: { klima: 30, wirtschaft: 30, soziales: 30, bildung: 30, digital: 30, migration: 30 } },
+    ];
+    const script = scriptFor(inputs, 'tie-top');
+    const timeline = buildBrawlTimeline(script, { seed: 'tie-top' });
+    const victory = timeline.events.find((e) => e.type === 'victory');
+    expect(victory?.type).toBe('victory');
+    if (victory?.type !== 'victory') return;
+    expect(victory.winnerIds.slice().sort()).toEqual(['a', 'b']);
+    const winners = new Set(victory.winnerIds);
+    for (const id of script.introOrder) {
+      if (winners.has(id)) {
+        expect(hpAt(timeline, id, timeline.victoryAt ?? timeline.durationMs)).toBeGreaterThan(0);
+      } else {
+        expect(hpAt(timeline, id, timeline.victoryAt ?? timeline.durationMs)).toBe(0);
+        expect(timeline.events.some((e) => e.type === 'ko' && e.fighterId === id)).toBe(true);
+      }
+    }
+  });
 });

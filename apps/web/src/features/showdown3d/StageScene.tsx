@@ -7,7 +7,7 @@ import { StageAssetsProvider, useStageGeometries } from './assets';
 import { FighterRig } from './Caricature';
 import { Ragdoll } from './Ragdoll';
 import { PlenaryHall } from '../plenary3d/PlenaryHall';
-import { BallotRain, Confetti } from './Particles';
+import { BallotRain, Confetti, PaperBurstFx } from './Particles';
 import { ImpactFx, VictoryStage } from './VictoryStage';
 import type { StageQuality } from './resolve';
 import { VICTORY_ORBIT_SPEED, VICTORY_ORBIT_START, type ShowdownWorld } from './stage';
@@ -56,40 +56,50 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
   useFrame((state, delta) => {
     const t = world.time;
     const v = world.victory;
+    const aspect = state.size.width / Math.max(1, state.size.height);
+    // Hochformat (Handy): Kamera weiter zurück, damit die Action im Bild bleibt.
+    const portrait = aspect < 1 ? Math.min(2.15, 1 / Math.max(0.42, aspect)) : 1;
     let snap = false;
     if (v) {
       const elapsed = t - v.startSec;
       const angle = elapsed * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
-      const radius = world.triumphStarted ? 5.25 : 6.15;
-      const py = world.triumphStarted ? 2.55 : 2.45;
+      const radius = (world.triumphStarted ? 5.25 : 6.15) * portrait;
+      const py = (world.triumphStarted ? 2.55 : 2.45) + (portrait - 1) * 0.9;
       desiredPos.current.set(
         v.center.x + Math.sin(angle) * radius,
         py + Math.sin(angle * 1.3) * 0.2,
         v.center.z + Math.cos(angle) * radius,
       );
-      desiredLook.current.set(v.center.x, world.triumphStarted ? 1.32 : 1.28, v.center.z);
+      desiredLook.current.set(
+        v.center.x,
+        world.triumphStarted ? 1.32 : 1.28,
+        v.center.z,
+      );
     } else {
       const cam = world.camera;
       const w = Math.min(1.18, Math.max(0, cam.focusStrength));
       const f = cam.focus;
-      const wideX = Math.sin(t * 0.11) * 0.78;
-      const wideY = 3.78 + Math.sin(t * 0.19) * 0.16;
-      const wideZ = 9.85 + Math.sin(t * 0.15) * 0.24;
+      const ws = cam.wideSide ?? 1;
+      const wideX = ws * (1.05 + Math.sin(t * 0.11) * 0.42);
+      const wideY = 4.05 + Math.sin(t * 0.19) * 0.24;
+      const wideZ = 10.15 + Math.sin(t * 0.15) * 0.32;
       const shot = cam.shotKind;
-      const closeDist = shot === 'ko' ? 5.25 : shot === 'knockdown' ? 5.6 : 5.85;
-      const closeY = shot === 'ko' ? 2.3 : shot === 'knockdown' ? 2.5 : 2.95;
-      const orbit = shot === 'ko' ? Math.sin(t * 1.15) * 0.18 : 0;
+      const closeBase = shot === 'ko' ? 5.18 : shot === 'knockdown' ? 5.35 : 5.55;
+      const closeDist = closeBase * portrait;
+      const closeY = (shot === 'ko' ? 2.3 : shot === 'knockdown' ? 2.5 : 2.85) +
+        (portrait - 1) * 0.85;
+      const orbit = shot === 'ko' ? Math.sin(t * 1.15) * 0.26 : 0;
       const ang =
         cam.side * (shot === 'ko' ? 0.48 : shot === 'knockdown' ? 0.38 : 0.28) + orbit;
       const lookCloseX = f.x * 0.92;
       const lookCloseZ = f.z * 0.92;
       const closeX = lookCloseX + Math.sin(ang) * closeDist;
       const closeZ = lookCloseZ + Math.cos(ang) * closeDist;
-      desiredPos.current.set(
-        wideX + (closeX - wideX) * w,
-        wideY + (closeY - wideY) * w,
-        wideZ + (closeZ - wideZ) * w,
-      );
+      const wideXp = wideX + (portrait - 1) * 0.5 * ws;
+      const desiredX = wideXp + (closeX - wideXp) * w;
+      const desiredY = wideY + (portrait - 1) * 0.5 + (closeY - (wideY + (portrait - 1) * 0.5)) * w;
+      const desiredZ = wideZ * portrait + (closeZ - wideZ * portrait) * w;
+      desiredPos.current.set(desiredX, desiredY, desiredZ);
       desiredLook.current.set(
         lookCloseX * w,
         1.32 + (1.2 - 1.32) * w,
@@ -346,6 +356,7 @@ function StageWorld({ world, quality, seed }: { world: ShowdownWorld; quality: S
       )}
       <VictoryStage world={world} />
       <ImpactFx world={world} />
+      <PaperBurstFx world={world} />
       <BallotRain world={world} seed={seed} />
       <Confetti world={world} seed={seed + 17} />
     </>

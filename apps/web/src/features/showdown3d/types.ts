@@ -21,5 +21,10 @@ export interface ShowdownStageProps {
   sound?: boolean;
   /** Steuerleiste (Ton, Tempo, Überspringen) anzeigen – im Host-Modus steuert ggf. der Host */
   controls?: boolean;
+  /**
+   * Kampf im Vollbild (fix über dem ganzen Browserfenster, Standard true).
+   * Bei false wird die Bühne weiterhin eingebettet (aspect-video) dargestellt.
+   */
+  fullscreen?: boolean;
   className?: string;
 }

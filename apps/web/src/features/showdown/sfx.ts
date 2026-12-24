@@ -241,6 +241,18 @@ export class ShowdownSfx {
     this.noiseBurst(a.ctx, a.master, 0.18, 0.06, 'bandpass', 2600 * p, 0.05);
   }
 
+  /** Seil-Abpraller: federndes „Boing“ mit kurzem Wumms. */
+  rope(): void {
+    if (!this.allow('rope', 140)) return;
+    const a = this.ready();
+    if (!a) return;
+    const p = this.jitter(0.1);
+    this.tone(a.ctx, a.master, 'triangle', 210 * p, 340 * p, 0.16, 0.24);
+    this.tone(a.ctx, a.master, 'sine', 420 * p, 250 * p, 0.22, 0.16, 0.04);
+    this.noiseBurst(a.ctx, a.master, 0.09, 0.14, 'bandpass', 720 * p);
+    this.noiseBurst(a.ctx, a.master, 0.14, 0.08, 'highpass', 1800 * p, 0.03);
+  }
+
   /** Wahlzettel-Rascheln (mehrere kurze, helle Papierbursts). */
   rustle(duration = 0.9): void {
     const a = this.ready();
@@ -606,6 +618,74 @@ export class ShowdownSfx {
       this.tone(a.ctx, a.master, 'square', freq / 2, freq / 2, 0.16, 0.05, i * 0.085);
     });
     this.noiseBurst(a.ctx, a.master, 0.75, 0.09, 'bandpass', 1500, 0.1);
+  }
+
+  /** Möwenschrei (Piraten-Scholz): zwei helle, leicht abflachende Rufe. */
+  gull(): void {
+    if (!this.allow('gull', 500)) return;
+    const a = this.ready();
+    if (!a) return;
+    const p = this.jitter(0.08);
+    this.guard(() => {
+      for (const [delay, base] of [
+        [0, 1180],
+        [0.24, 1060],
+      ] as const) {
+        const t = a.ctx.currentTime + delay;
+        const osc = a.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(base * p, t);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.62 * p, t + 0.2);
+        const lfo = a.ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 34;
+        const lfoGain = a.ctx.createGain();
+        lfoGain.gain.value = 55;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        const g = a.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.075, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        osc.connect(g);
+        g.connect(a.master);
+        osc.start(t);
+        osc.stop(t + 0.24);
+        lfo.start(t);
+        lfo.stop(t + 0.24);
+      }
+    });
+  }
+
+  /** Schiffsglocke: tiefer, metallischer Glockenton mit langem Nachhall. */
+  shipBell(): void {
+    if (!this.allow('shipbell', 350)) return;
+    const a = this.ready();
+    if (!a) return;
+    const p = this.jitter(0.04);
+    this.guard(() => {
+      for (const delay of [0, 0.14]) {
+        for (const [freq, vol, dur] of [
+          [392, 0.16, 1.1],
+          [588, 0.1, 0.85],
+          [784, 0.065, 0.65],
+          [1176, 0.04, 0.45],
+        ] as const) {
+          const t = a.ctx.currentTime + delay;
+          const osc = a.ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * p, t);
+          const g = a.ctx.createGain();
+          g.gain.setValueAtTime(vol * (delay > 0 ? 0.6 : 1), t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g);
+          g.connect(a.master);
+          osc.start(t);
+          osc.stop(t + dur + 0.03);
+        }
+      }
+      this.noiseBurst(a.ctx, a.master, 0.08, 0.04, 'highpass', 2600, 0.005);
+    });
   }
 
   /** Kurzer Tick beim Rundenwechsel. */

@@ -167,7 +167,7 @@ export default function Showdown() {
       <div className="mx-auto w-full max-w-5xl space-y-5">
         {loadingGroup && (
           <Card>
-            <h1 className="text-2xl">Showdown</h1>
+            <h1 className="text-2xl">Wahlkampf</h1>
             <p className="mt-2 text-muted" role="status">
               Gruppenergebnis wird geladen …
             </p>
@@ -176,10 +176,10 @@ export default function Showdown() {
 
         {groupError && (
           <Card>
-            <h1 className="text-2xl">Showdown</h1>
+            <h1 className="text-2xl">Wahlkampf</h1>
             <p className="mt-2 text-muted">
-              Es liegen keine Gruppenergebnisse für den Showdown vor. Der Host startet den Showdown
-              aus der Gruppenrunde heraus.
+              Es liegen keine Gruppenergebnisse für den Wahlkampf vor. Der Host startet den
+              Wahlkampf aus der Gruppenrunde heraus.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <ButtonLink to="/host">Zum Host-Bereich</ButtonLink>
@@ -200,7 +200,7 @@ export default function Showdown() {
                       {mode === 'group' ? 'Gruppenmodus' : 'Solo-Modus'}
                     </p>
                     <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-                      Finaler Showdown
+                      Der Wahlkampf
                     </h1>
                   </div>
                   <Link
@@ -241,7 +241,7 @@ export default function Showdown() {
 
                     <div className="flex flex-wrap items-center gap-2">
                       <Button size="lg" onClick={start}>
-                        Showdown starten
+                        Wahlkampf starten
                       </Button>
                       <Button
                         variant="secondary"
@@ -317,7 +317,7 @@ export default function Showdown() {
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-                    Finaler Showdown
+                    Der Wahlkampf
                   </h1>
                   <span className="rounded-full bg-surface-2 px-3 py-1 text-xs text-muted ring-1 ring-line">
                     Reduzierte Bewegung – statische Rundenkarten

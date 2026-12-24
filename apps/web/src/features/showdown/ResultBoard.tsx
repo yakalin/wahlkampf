@@ -143,7 +143,7 @@ export function ResultBoard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-arcade text-[0.6rem] uppercase tracking-[0.2em] text-accent">
-            Showdown – {mode === 'group' ? 'Gruppenergebnis' : 'Dein Ergebnis'}
+            Wahlkampf – {mode === 'group' ? 'Gruppenergebnis' : 'Dein Ergebnis'}
           </p>
           <h2 id="showdown-result-title" className="mt-2 text-2xl sm:text-3xl">
             Die Stimme des Volkes hat gesprochen!

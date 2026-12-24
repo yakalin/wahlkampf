@@ -120,6 +120,7 @@ export default function ShowdownStage({
   onFinished,
   sound = true,
   controls = true,
+  fullscreen = true,
   className,
 }: ShowdownStageProps) {
   const { bundle } = useContent();
@@ -205,6 +206,7 @@ export default function ShowdownStage({
         quality={quality}
         sound={sound}
         controls={controls}
+        fullscreen={fullscreen}
         commentary={bundle.commentary}
         className={className}
         onFinished={finishOnce}
