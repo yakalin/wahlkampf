@@ -18,6 +18,7 @@ import {
   type StagedFighter,
 } from './resolve';
 import { CLIPS, GETUP_DURATION, REACTION_DURATION } from './moves';
+import { updateVictoryCues } from './victoryCues';
 import type { AnimAction } from './rig';
 
 export interface RagdollConfig {
@@ -730,32 +731,15 @@ export class ShowdownWorld {
     const v = this.victory;
     if (!v) return;
     const elapsed = this.time - v.startSec;
-    for (const id of v.winnerIds) {
-      const rt = this.fighters.get(id);
-      if (!rt) continue;
-      if (v.template === 'pilot_flyby' && elapsed > 0.3) rt.showPilotGear = true;
-    }
-    if (v.template === 'pilot_flyby') {
-      this.cueOnce('plane-1', elapsed >= 0.9, 'plane');
-      this.cueOnce('plane-2', elapsed >= 2.8, 'plane');
-      this.cueOnce('plane-3', elapsed >= 4.6, 'plane');
-    } else if (v.template === 'deadpan_doppelwumms') {
-      this.cueOnce('wumms-1', elapsed >= 2.0, 'wumms');
-      this.cueOnce('wumms-2', elapsed >= 3.0, 'wumms');
-    } else if (v.template === 'alphorn') {
-      this.cueOnce('horn-1', elapsed >= 0.42, 'alphorn');
-      this.cueOnce('horn-2', elapsed >= 2.8, 'alphorn');
-      const bellTimes = [1.25, 1.72, 2.18, 3.65, 4.15, 4.6];
-      bellTimes.forEach((bt, i) => this.cueOnce(`bell-${i}`, elapsed >= bt, 'cowbell'));
-    } else if (v.template === 'selfie_viral') {
-      this.cueOnce('shutter-1', elapsed >= 0.4, 'shutter');
-      this.cueOnce('shutter-2', elapsed >= 1.75, 'shutter');
-      this.cueOnce('shutter-3', elapsed >= 3.2, 'shutter');
-    } else if (v.template === 'kitchen_table') {
-      this.cueOnce('table-pop', elapsed >= 0.12, 'pop');
-    } else {
-      this.cueOnce('dance-1', elapsed >= 0.15, 'party');
-    }
+    updateVictoryCues(v.template, elapsed, {
+      cueOnce: (key, condition, cue) => this.cueOnce(key, condition, cue),
+      setPilotGear: (on) => {
+        for (const id of v.winnerIds) {
+          const rt = this.fighters.get(id);
+          if (rt) rt.showPilotGear = on;
+        }
+      },
+    });
 
     if (elapsed >= v.animDurationSec && !this.triumphStarted) {
       this.triumphStarted = true;

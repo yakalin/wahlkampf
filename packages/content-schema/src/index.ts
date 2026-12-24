@@ -126,11 +126,26 @@ export const FighterSchema = z.object({
         'kitchen_table',
         'alphorn',
         'selfie_viral',
+        // Runde 4: parteispezifische Satire-Animationen (gleich aufwendig für alle)
+        'deportation_flight',
+        'money_rain',
+        'memory_gap',
+        'heat_pump_rain',
+        'rent_cap_smash',
       ]),
       /** kurze Einblendung, z. B. "Ehrenrunde im Tiefflug!" */
       caption: z.string().max(60),
+      /**
+       * Ausruf der Figur (Sprechblase). Muss sich an einer belegten öffentlichen Aussage oder einem
+       * Wahlkampf-Slogan orientieren – keine frei erfundenen Zitate. Beleg in `shout_source`.
+       */
+      shout: z.string().max(60).optional(),
+      /** Quelle/Beleg für den Ausruf (Freitext, z. B. "Rede Parteitag Riesa, 11.01.2025") */
+      shout_source: z.string().optional(),
+      /** Satire-Kennzeichnung im Bild (Standard: true) */
+      satire: z.boolean().default(true),
     })
-    .default({ template: 'generic_dance', caption: 'Siegertanz!' }),
+    .default({ template: 'generic_dance', caption: 'Siegertanz!', satire: true }),
 });
 export type Fighter = z.infer<typeof FighterSchema>;
 export type VictoryTemplate = Fighter['victory']['template'];

@@ -87,3 +87,42 @@ Neue feste Schnittstellen:
 - Content: `fighter.victory {template, caption}` (Templates: generic_dance, pilot_flyby, deadpan_doppelwumms,
   kitchen_table, alphorn, selfie_viral) und `content/packs/<pack>/showdown/commentary.yaml` → `bundle.commentary`
   (`CommentarySchema`, Kategorien `COMMENTARY_CATEGORIES`, Platzhalter {topic} {attacker} {defender} {winner} {percent}).
+
+---
+
+## Runde 4
+
+Feedback/Entscheidungen des Auftraggebers:
+1. **Umbenennung + Redesign: „Wahlkampf“** (Wortspiel: Wahl-*Kampf*). Nicht nur Name tauschen, sondern
+   Look & Feel passend gestalten (Box-Plakat trifft Wahlplakat). Politisch neutral: kein Parteifarben-Übergewicht.
+   Interner Paket-Scope `@wk/*` und localStorage-Keys (`plenum-solo-v1`) bleiben unverändert. „Plenum“/„Plenarsaal“
+   als Raumbegriff bleibt erlaubt – nur der Produktname ändert sich.
+2. **Kampf**: Figuren gleiten über den Boden, Kampf ist nicht spannend → echte Lauf-/Schrittzyklen mit
+   Fußkontakt, Gewichtsverlagerung, Antizipation/Wind-up, Treffer-Impact (Hitstop, Kamera-Shake, Knockback),
+   Kombos, Ausweichen, Close-ups. Ausgang/HP weiterhin NUR aus Timeline/`hpAt()`.
+3. **Plenarsaal mit Abgeordneten**: Auf den Sitzen sitzen Figuren; im Reveal färben sie sich nach Parteien
+   entsprechend der Übereinstimmung (Gesamt + umschaltbar je Raum/Thema).
+4. **3D-Modellfehler** in Themenräumen beheben (z. B. Computer im Digitalisierungsraum).
+5. **Neue, lustigere Sieger-Animationen je Partei** – bissige Satire, aber: Ausrufe nur **angelehnt an belegte
+   Aussagen/Slogans** (Feld `shout` + `shout_source`), sichtbares Label **„Satire“**, alle fünf gleich spitz und
+   gleich aufwendig. Vorgaben: AfD → Abschiebeflieger fliegt in die Arena, Weidel ruft „Dann heißt es eben
+   Remigration!“ (Parteitag Riesa, 11.01.2025); CDU/CSU → Merz mit offenen Armen „Mehr arbeiten!“, es regnet Geld.
+   Übrige analog (SPD/Scholz: Erinnerungslücke, Grüne/Habeck: Wärmepumpen-Regen, Linke/Reichinnek: Mietendeckel).
+
+Neue feste Schnittstellen (vom Hauptagenten angelegt):
+- Content-Schema `fighter.victory`: neue Templates `deportation_flight`, `money_rain`, `memory_gap`,
+  `heat_pump_rain`, `rent_cap_smash`; neue Felder `shout?`, `shout_source?`, `satire` (default true).
+- `features/showdown3d/victoryPoses.ts` (`victoryPose(t, template, phase)`) und `victoryCues.ts`
+  (`updateVictoryCues(template, elapsed, ctx)`) – aus moves.ts/stage.ts herausgelöst, Besitz Victory-Agent.
+- `features/plenary3d/PlenaryHall.tsx`: Prop `seatColoring?: SeatColoring | null`
+  (`{ key, parties: [{partyId, color, share}] }`).
+- `features/world3d/store.ts`: `plenaryColoring` / `setPlenaryColoring` (Routen setzen, Tour-Plenarsaal liest).
+
+Parallelbetrieb (wichtig!): Mehrere Agents arbeiten gleichzeitig im selben Working Tree.
+- **Nicht** `pnpm build`, `pnpm e2e` oder `pnpm start` ausführen (gemeinsames `dist/`, Port-Kollisionen) –
+  macht der Hauptagent am Ende.
+- Für Screenshots den Vite-Dev-Server auf dem **eigenen Port** starten:
+  `pnpm --filter @wk/web exec vite --port <PORT> --strictPort` (im Hintergrund) und
+  `node scripts/dev/screenshot.mjs http://localhost:<PORT> /tmp/wk-<agent> 1400 900 …`. Server am Ende beenden.
+- Nur eigene Dateien ändern. Erlaubt: `pnpm typecheck`, `pnpm test`, `pnpm content:validate`.
+- Nicht committen.

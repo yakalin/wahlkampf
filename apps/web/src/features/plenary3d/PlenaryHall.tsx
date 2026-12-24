@@ -30,6 +30,23 @@ export interface PlenaryHallProps {
   ring?: boolean;
   /** Stilisierte Publikums-Figuren (Standard: true bei high, false bei low). */
   crowd?: boolean;
+  /**
+   * Runde 4: Abgeordnete auf den Sitzen, nach Übereinstimmung eingefärbt (Reveal).
+   * null/undefined = alle Abgeordneten neutral (gedeckte Kleidung). Siehe SeatColoring.
+   */
+  seatColoring?: SeatColoring | null;
+}
+
+/**
+ * Sitzverteilung für den Reveal: Anteile je Partei (≙ Übereinstimmung in %), daraus berechnet die
+ * Halle, wie viele Abgeordnete (von links nach rechts in Parteiblöcken, Sortierung wie übergeben)
+ * die Parteifarbe tragen. Anteile werden normiert (Summe 100 %). Übergang animiert (~1,2 s),
+ * bei prefers-reduced-motion sofort.
+ */
+export interface SeatColoring {
+  /** eindeutiger Schlüssel (z. B. 'total' | topicId) – Wechsel löst die Umfärbe-Animation aus */
+  key: string;
+  parties: Array<{ partyId: string; color: string; share: number }>;
 }
 
 const DEG = Math.PI / 180;

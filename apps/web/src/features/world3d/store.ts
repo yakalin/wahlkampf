@@ -6,6 +6,7 @@
  * Inhalte (Intro, Thesen, Ergebnisse) liegen als HTML darüber.
  */
 import { create } from 'zustand';
+import type { SeatColoring } from '../plenary3d/PlenaryHall';
 
 export type Station =
   | { kind: 'entrance' } // Vorplatz / Eingang (Landingpage)
@@ -29,6 +30,9 @@ export interface WorldState {
   cameraReady: boolean;
   /** aktuell geöffnete Türen/Portale (Schlüssel: `door:<topicId>` | `plenary`) */
   openDoors: string[];
+  /** Runde 4: Einfärbung der Abgeordneten im Plenarsaal (Reveal Gesamt/je Raum), null = neutral */
+  plenaryColoring: SeatColoring | null;
+  setPlenaryColoring(c: SeatColoring | null): void;
   setStation(s: Station): void;
   setEnabled(v: boolean): void;
   setUserPreference(v: boolean | null): void;
@@ -46,6 +50,8 @@ export const useWorld = create<WorldState>()((set) => ({
   travelling: false,
   cameraReady: false,
   openDoors: [],
+  plenaryColoring: null,
+  setPlenaryColoring: (plenaryColoring) => set({ plenaryColoring }),
   setStation: (station) => set({ station }),
   setEnabled: (enabled) => set({ enabled }),
   setUserPreference: (userPreference) => set({ userPreference }),
