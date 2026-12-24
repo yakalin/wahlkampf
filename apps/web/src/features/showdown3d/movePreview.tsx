@@ -7,6 +7,8 @@
  *   &ko=1            K.O.-Sequenz (Launch, Zeitlupe, Kamera-Orbit) statt normalem Treffer
  *   &speed=1          Spieltempo (z. B. 0.4 für langsame Screenshots)
  *   &quality=low|high (Standard: low)
+ *   &scene=post|rope|fighter|lying   Zusatz-Szenarien (K.O. Richtung Pfosten/Seil, in stehende dritte Figur, auf liegende Figur)
+ *   &knock=1          kräftiger Rückstoß/Tumble-Bogen statt Stagger
  *   &loop=1           automatisch wiederholen (Standard: 1)
  *   &loopAt=5.0       Weltzeit (s), ab der neu gestartet wird
  *   &hud=0            Overlay ausblenden
@@ -24,7 +26,7 @@ import {
   type ShowdownMove,
 } from '@wk/game-logic';
 import type { StageQuality, StagedFighter } from './resolve';
-import { FALLBACK_APPEARANCE } from './resolve';
+import { FALLBACK_APPEARANCE, cameraFacingYaw } from './resolve';
 import { ShowdownWorld } from './stage';
 import { StageScene } from './StageScene';
 
@@ -37,14 +39,31 @@ const move: PreviewMove = (SHOWDOWN_MOVES as readonly string[]).includes(rawMove
     ? rawMove
     : 'roundhouse';
 const koMode = params.get('ko') === '1';
+/** Zusatz-Szenarien für K.O.-Durchdringungen: post|rope|fighter|lying */
+const rawScene = params.get('scene') ?? '';
+const scene: '' | 'post' | 'rope' | 'fighter' | 'lying' = (
+  ['post', 'rope', 'fighter', 'lying'] as const
+).find((s) => s === rawScene) ?? '';
+/** Nicht-K.O. mit kräftigem Rückstoß/Tumble-Bogen (statt Stagger). */
+const knockMode = params.get('knock') === '1';
 const speedParam = Number(params.get('speed') ?? '1');
 const speed = Number.isFinite(speedParam) && speedParam > 0 ? Math.max(0.25, Math.min(2, speedParam)) : 1;
 const quality: StageQuality = params.get('quality') === 'high' ? 'high' : 'low';
 const loopEnabled = params.get('loop') !== '0';
-const loopAtParam = Number(params.get('loopAt') ?? (koMode ? '6.2' : '5.1'));
-const loopAt = Number.isFinite(loopAtParam) && loopAtParam > 0 ? loopAtParam : koMode ? 6.2 : 5.1;
+const defaultLoopAt = koMode
+  ? scene === 'lying'
+    ? 8.4
+    : scene === 'fighter' || scene === 'post' || scene === 'rope'
+      ? 7.0
+      : 6.2
+  : knockMode
+    ? 5.6
+    : 5.1;
+const loopAtParam = Number(params.get('loopAt') ?? String(defaultLoopAt));
+const loopAt =
+  Number.isFinite(loopAtParam) && loopAtParam > 0 ? loopAtParam : defaultLoopAt;
 const showHud = params.get('hud') !== '0';
-const SEED = `move-preview:${move}:${koMode ? 'ko' : 'normal'}`;
+const SEED = `move-preview:${move}:${koMode ? 'ko' : knockMode ? 'knock' : 'normal'}:${scene}`;
 
 const FIGHTERS: StagedFighter[] = [
   {
@@ -91,23 +110,121 @@ const FIGHTERS: StagedFighter[] = [
   },
 ];
 
+/** Dritte Figur für Kollisions-Szenarien (steht im Flug-/Tumble-Weg). */
+const EXTRA_FIGHTER: StagedFighter = {
+  partyId: 'c',
+  name: 'Dritte C',
+  short: 'C',
+  partyName: 'Team C',
+  color: '#3f8f6b',
+  textColor: '#f4fff8',
+  catchphrases: [],
+  logoOnly: false,
+  appearance: {
+    ...FALLBACK_APPEARANCE,
+    height: 1.08,
+    build: 'broad',
+    outfit: 'suit',
+    outfit_color: '#2f6b4f',
+    hair_color: '#3a2a1c',
+    hair_style: 'short',
+  },
+  victory: { template: 'generic_dance', caption: 'Sieg!' },
+};
+
+const hasThird = scene === 'fighter' || scene === 'lying';
+const sceneFighters = (): StagedFighter[] =>
+  hasThird ? [...FIGHTERS, EXTRA_FIGHTER] : FIGHTERS;
+
+function placeFighter(world: ShowdownWorld, id: string, x: number, z: number): void {
+  const rt = world.fighters.get(id);
+  if (!rt) return;
+  rt.home = { x, z };
+  rt.pos = { x, z };
+  rt.homeYaw = cameraFacingYaw(x, z);
+  rt.yaw = rt.homeYaw;
+  rt.targetYaw = rt.homeYaw;
+  rt.ragdollPelvis = [x, 0.72 * rt.gait.scale, z];
+}
+
+function applyScene(world: ShowdownWorld): void {
+  switch (scene) {
+    case 'post':
+      // B nahe der Eckpfosten/Seile; A schiebt diagonal in die Ecke.
+      placeFighter(world, 'a', -1.2, -0.25);
+      placeFighter(world, 'b', 2.7, 2.7);
+      break;
+    case 'rope':
+      // B nahe am rechten Seil; K.O. geht direkt ins Seil.
+      placeFighter(world, 'a', -0.4, 0.1);
+      placeFighter(world, 'b', 2.85, 0.25);
+      break;
+    case 'fighter':
+      // C steht stehend direkt in der Flugbahn von B (A stößt in Richtung C).
+      placeFighter(world, 'a', 0.4, -1.2);
+      placeFighter(world, 'b', 0.4, 0.3);
+      placeFighter(world, 'c', 1.7, 2.3);
+      break;
+    case 'lying':
+      // C wird zuerst K.O. geschlagen und liegt dann in B's diagonaler Flugbahn
+      // (A, B, C auf einer Linie von hinten-links nach vorn-rechts).
+      placeFighter(world, 'a', -0.6, -0.4);
+      placeFighter(world, 'b', 0.7, 1.0);
+      placeFighter(world, 'c', 2.0, 2.4);
+      break;
+    default:
+      break;
+  }
+}
+
 function buildPreviewTimeline(): BrawlTimeline {
+  const orderIds = hasThird ? ['a', 'b', 'c'] : ['a', 'b'];
+  const hitTime = hasThird ? 2600 : 2200;
   const events: BrawlTimelineEvent[] = [
-    { type: 'intro', time: 0, order: ['a', 'b'], text: 'Vorschau' },
+    { type: 'intro', time: 0, order: orderIds, text: 'Vorschau' },
   ];
   if (koMode) {
-    events.push({
-      type: 'ko',
-      time: 2400,
-      fighterId: 'b',
-      attackerId: 'a',
-      rank: 2,
-      percent: 41,
-      koStyle: params.get('crumple') === '1' ? 'ko_crumple' : 'ko_launch',
-      move: move === 'taunt' || move === 'dodge' ? 'roundhouse' : move,
-      hpAfter: { a: 74, b: 0 },
-      text: 'Ausgezählt!',
-    });
+    const koStyle = params.get('crumple') === '1' ? 'ko_crumple' : 'ko_launch';
+    const koMove = move === 'taunt' || move === 'dodge' ? 'roundhouse' : move;
+    if (scene === 'lying') {
+      events.push({
+        type: 'ko',
+        time: 2600,
+        fighterId: 'c',
+        attackerId: null,
+        rank: 3,
+        percent: 28,
+        koStyle,
+        move: koMove,
+        hpAfter: { a: 100, b: 100, c: 0 },
+        text: 'Ausgezählt!',
+      });
+      events.push({
+        type: 'ko',
+        time: 5600,
+        fighterId: 'b',
+        attackerId: 'a',
+        rank: 2,
+        percent: 41,
+        koStyle,
+        move: koMove,
+        hpAfter: { a: 100, b: 0, c: 0 },
+        text: 'Ausgezählt!',
+      });
+    } else {
+      events.push({
+        type: 'ko',
+        time: hitTime + 200,
+        fighterId: 'b',
+        attackerId: 'a',
+        rank: 2,
+        percent: 41,
+        koStyle,
+        move: koMove,
+        hpAfter: hasThird ? { a: 100, b: 0, c: 100 } : { a: 74, b: 0 },
+        text: 'Ausgezählt!',
+      });
+    }
   } else if (move === 'taunt') {
     events.push(
       { type: 'taunt', time: 2200, round: 1, topicId: 'klima', topicTitle: 'Klima', fighterId: 'b' },
@@ -136,11 +253,31 @@ function buildPreviewTimeline(): BrawlTimeline {
         move: 'kick',
       },
     );
+  } else if (knockMode) {
+    events.push({
+      type: 'hit',
+      time: hitTime,
+      round: 1,
+      topicId: 'klima',
+      topicTitle: 'Klima',
+      attackerId: 'a',
+      defenderId: 'b',
+      move,
+      damage: 12,
+      reaction: 'knockback',
+      big: true,
+      counter: false,
+      comboId: 1,
+      comboIndex: 0,
+      comboLength: 1,
+      hpAfter: hasThird ? { a: 100, b: 88, c: 100 } : { a: 100, b: 88 },
+      text: 'Rückstoß',
+    });
   } else {
     events.push(
       {
         type: 'hit',
-        time: 2200,
+        time: hitTime,
         round: 1,
         topicId: 'klima',
         topicTitle: 'Klima',
@@ -154,12 +291,12 @@ function buildPreviewTimeline(): BrawlTimeline {
         comboId: 1,
         comboIndex: 0,
         comboLength: 1,
-        hpAfter: { a: 100, b: 96 },
+        hpAfter: hasThird ? { a: 100, b: 96, c: 100 } : { a: 100, b: 96 },
         text: 'Treffer',
       },
       {
         type: 'hit',
-        time: 3900,
+        time: hitTime + 1700,
         round: 1,
         topicId: 'klima',
         topicTitle: 'Klima',
@@ -173,14 +310,19 @@ function buildPreviewTimeline(): BrawlTimeline {
         comboId: 2,
         comboIndex: 0,
         comboLength: 1,
-        hpAfter: { a: 96, b: 96 },
+        hpAfter: hasThird ? { a: 96, b: 96, c: 100 } : { a: 96, b: 96 },
         text: 'Treffer',
       },
     );
   }
+  const hpTracks: BrawlTimeline['hpTracks'] = {
+    a: [{ time: 0, hp: 100 }],
+    b: [{ time: 0, hp: 100 }],
+  };
+  if (hasThird) hpTracks.c = [{ time: 0, hp: 100 }];
   return {
     seed: SEED,
-    introOrder: ['a', 'b'],
+    introOrder: orderIds,
     introMs: 1400,
     roundMs: 0,
     roundsEndMs: 0,
@@ -188,10 +330,7 @@ function buildPreviewTimeline(): BrawlTimeline {
     victoryAt: null,
     durationMs: 999_999,
     events,
-    hpTracks: {
-      a: [{ time: 0, hp: 100 }],
-      b: [{ time: 0, hp: 100 }],
-    },
+    hpTracks,
   };
 }
 
@@ -211,7 +350,8 @@ function App() {
   const [loop, setLoop] = useState(0);
   const world = useMemo(() => {
     const timeline = buildPreviewTimeline();
-    const w = new ShowdownWorld(FIGHTERS, SEED, timeline);
+    const w = new ShowdownWorld(sceneFighters(), SEED, timeline);
+    applyScene(w);
     w.setSpeed(speed);
     return w;
   }, [loop]);
@@ -223,7 +363,7 @@ function App() {
     };
   }, [world]);
 
-  const label = `${koMode ? 'K.O.' : move}${speed !== 1 ? ` · ×${speed}` : ''}`;
+  const label = `${koMode ? 'K.O.' : knockMode ? 'Rückstoß' : move}${scene ? ` · ${scene}` : ''}${speed !== 1 ? ` · ×${speed}` : ''}`;
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#070d1f' }}>

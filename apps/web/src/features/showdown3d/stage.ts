@@ -33,11 +33,16 @@ import {
   clashDistance,
   clamp01,
   fighterMetrics,
+  freePathDistance,
   minFighterSeparation,
+  ragdollBodyRadius,
   ragdollClearance,
+  ringBoundaryDistance,
+  ringPostObstacles,
   strikeDistance,
   type AnimAction,
   type FighterMetrics,
+  type RingObstacle,
 } from './rig';
 import type { GaitView } from './moves';
 
@@ -328,6 +333,32 @@ const MOVE_TUMBLE: Partial<Record<ShowdownMove, { dur: number; height: number; s
   backflip_kick: { dur: 0.7, height: 0.95, spin: -Math.PI * 2 },
   spinning_backfist: { dur: 0.64, height: 0.7, spin: -Math.PI * 2 },
   body_slam: { dur: 0.6, height: 0.65, spin: -Math.PI * 2 },
+};
+
+/** Requisiten-Flächen im rotierenden Victory-Frame (lokal x/z, Radius). */
+const VICTORY_PROP_ZONES: Record<VictoryTemplate, ReadonlyArray<RingObstacle>> = {
+  generic_dance: [],
+  pilot_flyby: [],
+  deadpan_doppelwumms: [],
+  kitchen_table: [],
+  alphorn: [],
+  selfie_viral: [],
+  // Uhr links + Koffer rechts
+  money_rain: [
+    { x: -1.92, z: -0.42, r: 0.85 },
+    { x: 2.32, z: 0.15, r: 0.95 },
+  ],
+  // Riesiger Topfdeckel + Hochhaus + herunterpurzelnde Schilder
+  rent_cap_smash: [{ x: 1.98, z: -0.35, r: 1.55 }],
+  // Parkendes Flugzeug + Tür/Gangway
+  deportation_flight: [{ x: 1.7, z: -0.1, r: 1.2 }],
+  // Schatztruhe + Fahne
+  pirate_patch: [
+    { x: 1.58, z: 0.34, r: 0.85 },
+    { x: -1.62, z: -0.55, r: 0.6 },
+  ],
+  // Wärmepumpen landen absichtlich neben den liegenden Figuren (keine feste Zone)
+  heat_pump_rain: [],
 };
 
 const wrapAngle = (a: number): number => {
@@ -756,6 +787,84 @@ export class ShowdownWorld {
     return bestAng;
   }
 
+  /**
+   * Hindernisse für Flug-/Schleuderbahnen einer Figur: Pfosten, stehende
+   * Figuren (Körperradius) und liegende Ragdolls (effektiver Körperradius).
+   * Der Ringrand wird separat über `ringBoundaryDistance` behandelt (Abpraller).
+   */
+  private pathObstacles(self: FighterRuntime, includeRagdolls = true): RingObstacle[] {
+    const list = ringPostObstacles();
+    for (const other of this.fighters.values()) {
+      if (other === self) continue;
+      if (other.ragdoll) {
+        if (!includeRagdolls) continue;
+        const [rx, , rz] = other.ragdollPelvis;
+        list.push({
+          x: rx,
+          z: rz,
+          r: ragdollBodyRadius(other.data.appearance),
+        });
+        continue;
+      }
+      if (other.ko || other.action.type === 'hidden' || other.action.type === 'down') continue;
+      list.push({ x: other.pos.x, z: other.pos.z, r: metricsOf(other).radius });
+    }
+    return list;
+  }
+
+  /**
+   * Wählt für einen Rückstoß/Schleuderbogen eine freie Richtung und begrenzt
+   * die Startgeschwindigkeit so, dass die Figur vor Figuren/Ragdolls/Pfosten
+   * bremst statt durch sie hindurchzufliegen. Der Ringrand bleibt als
+   * federnder Abpraller erhalten (kein künstliches Abbremsen an den Seilen).
+   */
+  private planKnockback(
+    rt: FighterRuntime,
+    dir: { x: number; z: number },
+    desiredSpeed: number,
+    friction: number,
+  ): { x: number; z: number; speed: number } {
+    const bodyR = metricsOf(rt).radius * 0.85;
+    const obstacles = this.pathObstacles(rt);
+    const maxDist = (desiredSpeed * desiredSpeed) / (2 * friction);
+    const baseAng = Math.atan2(dir.x, dir.z);
+    const offsets = [0, 0.21, -0.21, 0.42, -0.42, 0.65, -0.65, 0.9, -0.9];
+    let best = { x: dir.x, z: dir.z, speed: desiredSpeed };
+    let bestScore = -Infinity;
+    for (const off of offsets) {
+      const ang = baseAng + off;
+      const dx = Math.sin(ang);
+      const dz = Math.cos(ang);
+      const free = freePathDistance(
+        rt.pos.x,
+        rt.pos.z,
+        dx,
+        dz,
+        maxDist,
+        bodyR,
+        obstacles,
+      );
+      const boundary = ringBoundaryDistance(rt.pos.x, rt.pos.z, dx, dz, maxDist);
+      const usable = Math.min(free, boundary);
+      const score = usable - Math.abs(off) * 0.28;
+      if (score > bestScore) {
+        bestScore = score;
+        let speed = desiredSpeed;
+        // Nur ein Hindernis vor dem Ringrand bremst ab; der Ringrand federt.
+        if (free < boundary - 0.02 && free < maxDist) {
+          const targetDist = Math.max(0.04, free * 0.88);
+          speed = Math.min(desiredSpeed, Math.sqrt(2 * friction * targetDist));
+        }
+        best = { x: dx, z: dz, speed };
+      }
+      if (offsets.length > 0 && off === 0 && free >= maxDist) {
+        // Freie Bahn in Wurfrichtung: nichts weiter suchen.
+        break;
+      }
+    }
+    return best;
+  }
+
   private setCameraFocus(
     x: number,
     z: number,
@@ -1040,6 +1149,8 @@ export class ShowdownWorld {
     this.confettiStart = -1;
     this.ragdollPushes.clear();
     this.nextWideCutAt = this.time + 8;
+    // Stehende Collider (StageScene) für den Einlauf aktivieren
+    this.notifyRagdolls();
   }
 
   private ensureAttackClip(atk: FighterRuntime, move: ShowdownMove): void {
@@ -1164,11 +1275,14 @@ export class ShowdownWorld {
         return;
       }
       if (ev.reaction === 'knockback') {
-        // Kräftiger Rückstoß: fliegt oft bis in die Seile und federt dort zurück
-        const impulse = 8.6 * launch.speed;
-        def.velX = dir.x * impulse;
-        def.velZ = dir.z * impulse;
-        def.friction = 10.5;
+        // Kräftiger Rückstoß: fliegt oft bis in die Seile und federt dort zurück.
+        // Bahn vorher prüfen: nicht durch Figuren/Ragdolls/Pfosten hindurch.
+        const knockFriction = 10.5;
+        const plan = this.planKnockback(def, dir, 8.6 * launch.speed, knockFriction);
+        def.lastHitDir = { x: plan.x, z: plan.z };
+        def.velX = plan.x * plan.speed;
+        def.velZ = plan.z * plan.speed;
+        def.friction = knockFriction;
         def.action = { type: 'hit', start: this.time, reaction: 'knockback', move: ev.move };
         if (tumbleSpec) {
           def.tumble = {
@@ -1189,10 +1303,18 @@ export class ShowdownWorld {
       this.enterSlowmo('counter', 0.4, 0.42);
       this.slowmoCooldownReal = this.realTime + 2.6;
     }
-    const impulse = ev.reaction === 'knockback' ? 5.4 * launch.speed : 1.6;
-    def.velX = dir.x * impulse;
-    def.velZ = dir.z * impulse;
-    def.friction = ev.reaction === 'knockback' ? 13.5 : 24;
+    if (ev.reaction === 'knockback') {
+      const knockFriction = 13.5;
+      const plan = this.planKnockback(def, dir, 5.4 * launch.speed, knockFriction);
+      def.lastHitDir = { x: plan.x, z: plan.z };
+      def.velX = plan.x * plan.speed;
+      def.velZ = plan.z * plan.speed;
+      def.friction = knockFriction;
+    } else {
+      def.velX = dir.x * 1.6;
+      def.velZ = dir.z * 1.6;
+      def.friction = 24;
+    }
     if (ev.reaction === 'knockdown') {
       def.velX = 0;
       def.velZ = 0;
@@ -1613,44 +1735,87 @@ export class ShowdownWorld {
         this.spawnRagdoll(rt, { x: dx / d, z: dz / d }, 'ko_crumple', null);
         rt.ko = true;
       }
-      // Liegt jemand zu nah an einem Siegerplatz oder der Siegerbühne, sanft
-      // zur Seite rollen (keine liegenden Körper unter den Siegern).
-      if (rt.ragdoll) {
-        const [px, , pz] = rt.ragdollPelvis;
-        const clearance = ragdollClearance(rt.data.appearance);
-        let bestNeed = 0;
-        let push: { x: number; z: number } | null = null;
-        for (const slot of this.winnerSlots.values()) {
-          const dx = px - slot.x;
-          const dz = pz - slot.z;
-          const dist = Math.hypot(dx, dz);
-          const need = 1.0 + clearance;
-          if (dist < need && need - dist > bestNeed) {
-            const ang = dist > 0.12 ? Math.atan2(dz, dx) : rt.index * 2.1 + 0.7;
-            const speed = 2.5 + (need - dist) * 0.85;
-            push = { x: Math.cos(ang) * speed, z: Math.sin(ang) * speed };
-            bestNeed = need - dist;
-          }
+      // Liegende werden in updateVictory() kontinuierlich sanft aus Sieger-
+      // bühne, Requisitenbereich und voneinander weggerollt.
+    }
+    // Stehende Collider der Sieger / (de)aktivierte Rollen aktualisieren
+    this.notifyRagdolls();
+  }
+
+  /**
+   * Hält liegende Verlierer von Siegerbühne, rotierenden Sieger-Requisiten,
+   * Siegern und anderen Liegenden frei (weiches, kontinuierliches Wegschieben).
+   */
+  private applyVictoryClearance(v: VictoryState, elapsed: number): void {
+    const theta = elapsed * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
+    const cosT = Math.cos(theta);
+    const sinT = Math.sin(theta);
+    // Requisiten-Zonen (lokal im rotierenden Victory-Frame) → Weltkoordinaten
+    const propZones: RingObstacle[] = [];
+    for (const zone of VICTORY_PROP_ZONES[v.template]) {
+      propZones.push({
+        x: v.center.x + zone.x * cosT + zone.z * sinT,
+        z: v.center.z - zone.x * sinT + zone.z * cosT,
+        r: zone.r,
+      });
+    }
+    const losers: FighterRuntime[] = [];
+    for (const rt of this.fighters.values()) {
+      if (v.winnerIds.includes(rt.data.partyId)) continue;
+      if (rt.ragdoll) losers.push(rt);
+    }
+    if (losers.length === 0) return;
+    for (const rt of losers) {
+      const rg = rt.ragdoll;
+      if (!rg) continue;
+      const [px, , pz] = rt.ragdollPelvis;
+      const bodyR = ragdollBodyRadius(rt.data.appearance);
+      let ux = 0;
+      let uz = 0;
+      let deepest = 0;
+      const repel = (ox: number, oz: number, need: number, weight = 1) => {
+        const dx = px - ox;
+        const dz = pz - oz;
+        const d = Math.hypot(dx, dz);
+        if (d >= need) return;
+        const overlap = need - d;
+        deepest = Math.max(deepest, overlap);
+        if (d > 1e-3) {
+          ux += (dx / d) * overlap * weight;
+          uz += (dz / d) * overlap * weight;
+        } else {
+          const a = rt.index * 2.1 + 0.7 + rt.data.partyId.length * 0.7;
+          ux += Math.cos(a) * overlap * weight;
+          uz += Math.sin(a) * overlap * weight;
         }
-        if (!push) {
-          const dx = px - this.victory!.center.x;
-          const dz = pz - this.victory!.center.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist < 2.6) {
-            const ang = dist > 0.12 ? Math.atan2(dz, dx) : rt.index * 2.1 + 0.7;
-            const speed = 2.4 + (2.6 - dist) * 0.55;
-            push = { x: Math.cos(ang) * speed, z: Math.sin(ang) * speed };
-          }
-        }
-        if (push) {
-          this.ragdollPushes.set(rt.data.partyId, {
-            token: rt.ragdoll.token,
-            x: push.x,
-            y: 0.75,
-            z: push.z,
-          });
-        }
+      };
+      // Bühnenmitte (Siegerpodest)
+      repel(v.center.x, v.center.z, 2.75 + bodyR * 0.35, 1.0);
+      // Aktuelle Requisiten (Haus/Deckel, Koffer, Uhr, Flugzeug, Kiste, Fahne …)
+      for (const zone of propZones) {
+        repel(zone.x, zone.z, zone.r + bodyR + 0.3, 1.25);
       }
+      // Sieger selbst
+      for (const id of v.winnerIds) {
+        const w = this.fighters.get(id);
+        if (!w) continue;
+        repel(w.pos.x, w.pos.z, metricsOf(w).radius + bodyR + 0.35, 1.0);
+      }
+      // Andere liegende Verlierer (nicht ineinander liegen)
+      for (const other of losers) {
+        if (other === rt || !other.ragdoll) continue;
+        const [ox, , oz] = other.ragdollPelvis;
+        repel(ox, oz, bodyR * 1.55, 0.75);
+      }
+      const len = Math.hypot(ux, uz);
+      if (deepest <= 0.001 || len < 1e-4) continue;
+      const speed = Math.min(2.1, 0.35 + deepest * 2.4);
+      this.ragdollPushes.set(rt.data.partyId, {
+        token: rg.token,
+        x: (ux / len) * speed,
+        y: 0,
+        z: (uz / len) * speed,
+      });
     }
   }
 
@@ -1658,6 +1823,7 @@ export class ShowdownWorld {
     const v = this.victory;
     if (!v) return;
     const elapsed = this.time - v.startSec;
+    this.applyVictoryClearance(v, elapsed);
     updateVictoryCues(v.template, elapsed, {
       cueOnce: (key, condition, cue) => this.cueOnce(key, condition, cue),
       setPilotGear: (on) => {
@@ -2209,6 +2375,50 @@ export class ShowdownWorld {
     return best.p;
   }
 
+  /**
+   * Hält Schleuder-/Rückstoßbahnen während der Bewegung frei von Figuren,
+   * liegenden Ragdolls und Pfosten (falls sich Hindernisse nach dem Start
+   * noch in die Bahn bewegen).
+   */
+  private keepKnockPathClear(rt: FighterRuntime): void {
+    if (rt.action.type !== 'hit' && !rt.tumble) return;
+    const bodyR = metricsOf(rt).radius * 0.85;
+    const obstacles = this.pathObstacles(rt);
+    let px = rt.pos.x;
+    let pz = rt.pos.z;
+    let hitSomething = false;
+    for (const o of obstacles) {
+      let dx = px - o.x;
+      let dz = pz - o.z;
+      let d = Math.hypot(dx, dz);
+      const minD = bodyR + o.r;
+      if (d >= minD) continue;
+      hitSomething = true;
+      if (d < 1e-4) {
+        const a = (rt.index * 1.9 + 0.6) % (Math.PI * 2);
+        dx = Math.cos(a);
+        dz = Math.sin(a);
+        d = 1;
+      }
+      const ux = dx / d;
+      const uz = dz / d;
+      const overlap = minD - d;
+      px += ux * overlap;
+      pz += uz * overlap;
+      // Geschwindigkeit in Richtung Hindernis nehmen (tangential weiterrutschen)
+      const vn = rt.velX * -ux + rt.velZ * -uz;
+      if (vn > 0) {
+        rt.velX += ux * vn;
+        rt.velZ += uz * vn;
+      }
+    }
+    if (hitSomething) {
+      const cl = clampToRing(px, pz, 0.74);
+      rt.pos.x = cl.x;
+      rt.pos.z = cl.z;
+    }
+  }
+
   private updateFighters(dt: number): void {
     const starts = new Map<string, { x: number; z: number }>();
 
@@ -2360,6 +2570,8 @@ export class ShowdownWorld {
           rt.pos.z = cl.z;
         }
       }
+
+      if (!rt.travel && rt.action.type === 'hit') this.keepKnockPathClear(rt);
 
       // Im Leerlauf zum nächsten Gegner schauen (Boxer-Stance)
       if (

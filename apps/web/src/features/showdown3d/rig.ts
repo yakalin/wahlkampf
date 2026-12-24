@@ -204,6 +204,142 @@ export function ragdollClearance(app: Pick<Appearance, 'height' | 'build'>): num
   return 0.6 * fighterMetrics(app).scale;
 }
 
+/**
+ * Effektiver Radius eines liegenden Ragdolls um das Becken für Flug-/Tumble-
+ * Bahnen und Requisiten-Abstände (Weltmeter). Der Körper ist ausgestreckt
+ * etwa 1,4 m lang; 0,95 × Skalierung deckt Rumpf, Kopf und Beine grob ab,
+ * ohne den halben Ring zu sperren.
+ */
+export function ragdollBodyRadius(app: Pick<Appearance, 'height' | 'build'>): number {
+  return 0.95 * fighterMetrics(app).scale;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ring-Geometrie & Hindernisse (Kollisions-/Kamera-Absicherung)       */
+/* ------------------------------------------------------------------ */
+
+/** Sichtbare Ringseile (Mitte) und ihre Dicke (Weltmeter). */
+export const RING_ROPE_HALF = 4.45;
+export const RING_ROPE_RADIUS = 0.045;
+/** Eckpfosten des Rings (Position in der Ringebene). */
+export const RING_POST_HALF = 4.45;
+export const RING_POST_RADIUS = 0.15;
+export const RING_POST_HEIGHT = 1.6;
+export const RING_POST_POSITIONS: ReadonlyArray<readonly [number, number]> = [
+  [-RING_POST_HALF, -RING_POST_HALF],
+  [RING_POST_HALF, -RING_POST_HALF],
+  [RING_POST_HALF, RING_POST_HALF],
+  [-RING_POST_HALF, RING_POST_HALF],
+];
+
+/** Maximaler radialer Abstand, den stehende Figuren einnehmen (clampToRing 0.74). */
+export const RING_STAND_RADIUS = 4.5 - 0.74;
+
+export interface RingObstacle {
+  x: number;
+  z: number;
+  r: number;
+}
+
+/**
+ * Kinematischer Kapsel-Collider einer stehenden Figur (Weltmeter).
+ * Rapier-Kapsel: Gesamthöhe = 2·halfHeight + 2·radius, Mittelpunkt centerY.
+ */
+export interface StandingColliderDims {
+  radius: number;
+  halfHeight: number;
+  centerY: number;
+  height: number;
+  topY: number;
+}
+
+export function standingColliderDims(
+  app: Pick<Appearance, 'height' | 'build'>,
+): StandingColliderDims {
+  const m = fighterMetrics(app);
+  const radius = m.radius;
+  const height = 1.86 * m.scale;
+  const halfHeight = Math.max(0.05, height / 2 - radius);
+  const centerY = height / 2;
+  return { radius, halfHeight, centerY, height, topY: height };
+}
+
+/**
+ * Schnittweite eines Strahls (Punkt + t·Richtung) mit einem Kreis.
+ * Liefert die Eintrittsdistanz ≥ 0 oder null, wenn der Strahl nicht trifft.
+ * Startet der Punkt bereits im Kreis, wird 0 geliefert.
+ */
+export function rayCircleDistance(
+  px: number,
+  pz: number,
+  dx: number,
+  dz: number,
+  cx: number,
+  cz: number,
+  radius: number,
+): number | null {
+  const ox = px - cx;
+  const oz = pz - cz;
+  const c = ox * ox + oz * oz - radius * radius;
+  if (c <= 0) return 0;
+  const b = ox * dx + oz * dz;
+  if (b >= 0) return null;
+  const disc = b * b - c;
+  if (disc < 0) return null;
+  return Math.max(0, -b - Math.sqrt(disc));
+}
+
+/**
+ * Freie Wegstrecke einer Kugel/eines Körpers (Radius `radius`) entlang einer
+ * geraden Bahn bis zum ersten Hindernis oder bis `maxDist`.
+ * `obstacles` enthalten bereits die reinen Hindernisradien.
+ */
+export function freePathDistance(
+  x: number,
+  z: number,
+  dx: number,
+  dz: number,
+  maxDist: number,
+  radius: number,
+  obstacles: ReadonlyArray<RingObstacle>,
+): number {
+  let best = Math.max(0, maxDist);
+  for (const o of obstacles) {
+    const hit = rayCircleDistance(x, z, dx, dz, o.x, o.z, o.r + radius);
+    if (hit !== null && hit < best) best = hit;
+  }
+  return best;
+}
+
+/** Abstand bis zur Ringgrenze (Kreisradius, den stehende Figuren nicht überschreiten). */
+export function ringBoundaryDistance(
+  x: number,
+  z: number,
+  dx: number,
+  dz: number,
+  maxDist: number,
+  maxRadius = RING_STAND_RADIUS,
+): number {
+  const r = Math.hypot(x, z);
+  if (r >= maxRadius) return 0;
+  // |p + t d| = maxRadius (d ist Einheitsvektor)
+  const b = x * dx + z * dz;
+  const c = r * r - maxRadius * maxRadius;
+  const disc = b * b - c;
+  if (disc <= 0) return Math.max(0, maxDist);
+  const t = -b + Math.sqrt(disc);
+  return Math.max(0, Math.min(maxDist, t));
+}
+
+/** Hindernisse der Pfosten (plus optional liegende Ragdolls/Figuren). */
+export function ringPostObstacles(extraRadius = 0): RingObstacle[] {
+  return RING_POST_POSITIONS.map(([x, z]) => ({
+    x,
+    z,
+    r: RING_POST_RADIUS + extraRadius,
+  }));
+}
+
 function v3(x = 0, y = 0, z = 0): V3 {
   return [x, y, z];
 }

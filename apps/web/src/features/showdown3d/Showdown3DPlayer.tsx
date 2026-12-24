@@ -1238,12 +1238,13 @@ export function Showdown3DPlayer({
             animate={{ opacity: 1, scale: 1, rotate: -4 }}
             exit={{ opacity: 0, scale: 0.85 }}
             transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-            className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
+            className="pointer-events-none absolute left-[3%] top-[13%] z-20 sm:left-[4%] sm:top-[15%]"
           >
-            <div className="relative flex min-w-[min(80vw,30rem)] items-center justify-center">
+            {/* bewusst am Rand: die Zeitlupen-Flugbahn in der Bildmitte bleibt sichtbar */}
+            <div className="relative flex h-[min(30vw,11rem)] w-[min(44vw,17rem)] items-center justify-center">
               <svg
                 viewBox="-110 -74 220 148"
-                className="absolute left-1/2 top-1/2 h-auto w-[min(72vw,24rem)] -translate-x-1/2 -translate-y-1/2 drop-shadow-[5px_6px_0_rgba(0,0,0,0.7)]"
+                className="absolute left-1/2 top-1/2 h-auto w-[min(44vw,17rem)] -translate-x-1/2 -translate-y-1/2 drop-shadow-[5px_6px_0_rgba(0,0,0,0.7)]"
                 aria-hidden="true"
               >
                 <polygon
@@ -1263,10 +1264,10 @@ export function Showdown3DPlayer({
                 />
               </svg>
               <div className="relative text-center">
-                <div className="font-arcade text-[clamp(2rem,6.4vw,4.4rem)] leading-none text-[#0b1020] drop-shadow-[3px_3px_0_#fff8e7]">
+                <div className="font-arcade text-[clamp(1.4rem,4vw,2.8rem)] leading-none text-[#0b1020] drop-shadow-[3px_3px_0_#fff8e7]">
                   K.O.!
                 </div>
-                <div className="mt-1.5 font-arcade text-[clamp(0.48rem,1.2vw,0.82rem)] text-[#1a1405]">
+                <div className="mt-1 max-w-[12rem] font-arcade text-[clamp(0.42rem,0.9vw,0.62rem)] text-[#1a1405]">
                   {koOverlay.name} AUSGEZÄHLT
                 </div>
               </div>

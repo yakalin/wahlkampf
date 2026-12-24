@@ -4,16 +4,26 @@ import {
   SHOWDOWN_MOVES,
   buildBrawlTimeline,
   buildShowdownScript,
+  type BrawlTimeline,
   type ShowdownFighterInput,
   type ShowdownMove,
   type ShowdownTopicInput,
 } from '@wk/game-logic';
 import { ShowdownWorld } from './stage';
-import { FALLBACK_APPEARANCE, type StagedFighter } from './resolve';
+import { FALLBACK_APPEARANCE, cameraFacingYaw, type StagedFighter } from './resolve';
 import {
+  RING_POST_RADIUS,
+  RING_ROPE_HALF,
+  RING_ROPE_RADIUS,
+  RING_STAND_RADIUS,
   fighterMetrics,
+  freePathDistance,
   minFighterSeparation,
+  ragdollBodyRadius,
   ragdollClearance,
+  ringBoundaryDistance,
+  ringPostObstacles,
+  standingColliderDims,
   strikeDistance,
 } from './rig';
 import type { Appearance } from '@wk/content-schema';
@@ -76,6 +86,12 @@ interface SimResult {
   minHitRatio: number;
   maxHitRatio: number;
   frames: number;
+  minTumbleObstacle: number;
+  tumbleFrames: number;
+  koCount: number;
+  minKoStartGap: number;
+  maxKoStep: number;
+  maxKoRingRadius: number;
 }
 
 function simulate(n: number, seed: string, equal = false): SimResult {
@@ -97,10 +113,80 @@ function simulate(n: number, seed: string, equal = false): SimResult {
   let maxHitRatio = 0;
   let frames = 0;
   const violationRun = new Map<string, number>();
+  const prevRagdoll = new Map<string, number | null>();
+  let minTumbleObstacle = Infinity;
+  let tumbleFrames = 0;
+  let koCount = 0;
+  let minKoStartGap = Infinity;
+  let maxKoStep = 0;
+  let maxKoRingRadius = 0;
 
   for (let i = 0; i < 60 * 200; i++) {
     world.advance(1 / 60);
     frames++;
+    // K.O.-Starts und laufende Schleuder-/Rückstoßbahnen beobachten
+    for (const rt of world.fighters.values()) {
+      const prev = prevRagdoll.get(rt.data.partyId) ?? null;
+      if (rt.ragdoll && rt.ragdoll.token !== prev) {
+        koCount++;
+        const cfg = rt.ragdoll;
+        maxKoRingRadius = Math.max(maxKoRingRadius, Math.hypot(cfg.x, cfg.z));
+        maxKoStep = Math.max(
+          maxKoStep,
+          Math.hypot(cfg.vx, cfg.vy, cfg.vz) / 60,
+        );
+        const ownR = fighterMetrics(rt.data.appearance).radius * 0.85;
+        for (const other of world.fighters.values()) {
+          if (other === rt) continue;
+          if (other.ragdoll || other.ko || other.action.type === 'hidden' || other.action.type === 'down') {
+            continue;
+          }
+          const gap =
+            Math.hypot(other.pos.x - cfg.x, other.pos.z - cfg.z) -
+            (ownR + fighterMetrics(other.data.appearance).radius);
+          minKoStartGap = Math.min(minKoStartGap, gap);
+        }
+      }
+      prevRagdoll.set(rt.data.partyId, rt.ragdoll ? rt.ragdoll.token : null);
+
+      if (rt.action.type === 'hit' && (rt.tumble || Math.hypot(rt.velX, rt.velZ) > 0.2)) {
+        if (rt.tumble) tumbleFrames++;
+        const ownR = fighterMetrics(rt.data.appearance).radius * 0.85;
+        for (const other of world.fighters.values()) {
+          if (other === rt) continue;
+          if (other.ragdoll) {
+            const gap =
+              Math.hypot(
+                rt.pos.x - other.ragdollPelvis[0],
+                rt.pos.z - other.ragdollPelvis[2],
+              ) -
+              (ownR + ragdollBodyRadius(other.data.appearance));
+            minTumbleObstacle = Math.min(minTumbleObstacle, gap);
+          } else if (
+            !other.ko &&
+            other.action.type !== 'hidden' &&
+            other.action.type !== 'down'
+          ) {
+            const gap =
+              Math.hypot(rt.pos.x - other.pos.x, rt.pos.z - other.pos.z) -
+              (ownR + fighterMetrics(other.data.appearance).radius);
+            minTumbleObstacle = Math.min(minTumbleObstacle, gap);
+          }
+        }
+        for (const [px, pz] of [
+          [-4.45, -4.45],
+          [4.45, -4.45],
+          [4.45, 4.45],
+          [-4.45, 4.45],
+        ] as const) {
+          const gap = Math.hypot(rt.pos.x - px, rt.pos.z - pz) - (ownR + RING_POST_RADIUS);
+          minTumbleObstacle = Math.min(minTumbleObstacle, gap);
+        }
+        const wallGap =
+          RING_ROPE_HALF - RING_ROPE_RADIUS - (Math.abs(rt.pos.x) + ownR);
+        minTumbleObstacle = Math.min(minTumbleObstacle, wallGap);
+      }
+    }
     if (world.ended && world.time > timeline.durationMs / 1000 + 6) break;
 
     const standing = Array.from(world.fighters.values()).filter(
@@ -180,6 +266,12 @@ function simulate(n: number, seed: string, equal = false): SimResult {
     minHitRatio,
     maxHitRatio,
     frames,
+    minTumbleObstacle,
+    tumbleFrames,
+    koCount,
+    minKoStartGap,
+    maxKoStep,
+    maxKoRingRadius,
   };
 }
 
@@ -265,6 +357,18 @@ describe('ShowdownWorld: Figuren kleben nicht aneinander', () => {
       expect(r.hitsChecked, `${seed}: Treffer geprüft`).toBeGreaterThan(0);
       expect(r.minHitRatio, `${seed}: zu nah`).toBeGreaterThan(0.7);
       expect(r.maxHitRatio, `${seed}: zu weit`).toBeLessThan(2.0);
+      // Tumble-/Schleuderbahnen bleiben frei von Figuren, Ragdolls und Pfosten.
+      expect(r.tumbleFrames, `${seed}: Tumble-Frames`).toBeGreaterThan(0);
+      expect(r.minTumbleObstacle, `${seed}: Tumble vs. Hindernis`).toBeGreaterThan(-0.03);
+      // K.O.-Startwerte: im Ring, klar von Stehenden getrennt, kein Tunneling-Schritt.
+      expect(r.koCount, `${seed}: K.O.s`).toBeGreaterThan(0);
+      expect(r.minKoStartGap, `${seed}: K.O.-Startabstand`).toBeGreaterThan(-0.02);
+      expect(r.maxKoRingRadius, `${seed}: K.O.-Startradius`).toBeLessThanOrEqual(
+        RING_STAND_RADIUS + 0.01,
+      );
+      expect(r.maxKoStep, `${seed}: K.O.-Schrittweite`).toBeLessThan(
+        RING_POST_RADIUS + RING_ROPE_RADIUS + 0.02,
+      );
       // Mindestens 75 % aller Treffer landen auf Schlagdistanz (Rest: seltene
       // Kombo-Folgetreffer, deren Angreifer vorher noch in einer Reaktion hing).
       expect(r.hitsInRange / r.hitsChecked, `${seed}: Trefferquote auf Distanz`).toBeGreaterThan(0.75);
@@ -281,4 +385,201 @@ describe('ShowdownWorld: Figuren kleben nicht aneinander', () => {
     expect(r.worstPairGap).toBeGreaterThan(-0.025);
     expect(r.longViolationFrames).toBe(0);
   }, 30_000);
+});
+
+/* ------------------------------------------------------------------ */
+/* Runde 8: K.O.-/Knockdown-Flüge ohne Durchdringung                   */
+/* ------------------------------------------------------------------ */
+
+describe('Runde 8: Ring-Geometrie & Flugbahn-Helfer', () => {
+  it('Kapsel-Collider einer stehenden Figur deckt die sichtbare Körperhöhe ab', () => {
+    for (const app of APPEARANCES) {
+      const dims = standingColliderDims(app);
+      const bottom = dims.centerY - dims.halfHeight - dims.radius;
+      expect(bottom).toBeGreaterThan(-0.05);
+      expect(Math.abs(bottom)).toBeLessThan(0.06);
+      expect(dims.topY).toBeGreaterThan(1.9);
+      expect(dims.radius).toBeGreaterThanOrEqual(0.3);
+      // Kapsel-Proportionen müssen zu einer Rapier-Kapsel passen
+      expect(dims.halfHeight).toBeGreaterThan(0);
+      expect(dims.height).toBeCloseTo(2 * (dims.halfHeight + dims.radius), 5);
+    }
+  });
+
+  it('freie Wegstrecke erkennt Hindernisse und den Ringrand', () => {
+    const obstacles = [{ x: 1, z: 0, r: 0.5 }];
+    // Start (-2,0), Körperradius 0.5 → Kontakt bei x = 1 - 1.0 = 0 → 2 m
+    expect(freePathDistance(-2, 0, 1, 0, 10, 0.5, obstacles)).toBeCloseTo(2, 4);
+    // Startet im Hindernis → 0
+    expect(freePathDistance(1, 0, 1, 0, 10, 0.5, obstacles)).toBe(0);
+    // Strahl in Gegenrichtung trifft nicht
+    expect(freePathDistance(-2, 0, -1, 0, 10, 0.5, obstacles)).toBe(10);
+    expect(ringBoundaryDistance(0, 0, 1, 0, 10, RING_STAND_RADIUS)).toBeCloseTo(
+      RING_STAND_RADIUS,
+      5,
+    );
+    expect(ringBoundaryDistance(3, 0, 1, 0, 10, RING_STAND_RADIUS)).toBeCloseTo(
+      RING_STAND_RADIUS - 3,
+      5,
+    );
+    expect(ringPostObstacles()).toHaveLength(4);
+    for (const o of ringPostObstacles()) expect(o.r).toBe(RING_POST_RADIUS);
+  });
+
+  it('liegende Ragdolls haben einen größeren Hindernisradius als der reine Freiraum', () => {
+    for (const app of APPEARANCES) {
+      expect(ragdollBodyRadius(app)).toBeGreaterThan(ragdollClearance(app));
+      expect(RING_ROPE_HALF - RING_ROPE_RADIUS).toBeGreaterThan(4.3);
+    }
+  });
+});
+
+function customKnockTimeline(seed: string): BrawlTimeline {
+  return {
+    seed,
+    introOrder: ['p1', 'p2', 'p3'],
+    introMs: 1400,
+    roundMs: 0,
+    roundsEndMs: 0,
+    finaleAt: 999_999,
+    victoryAt: null,
+    durationMs: 999_999,
+    events: [
+      { type: 'intro', time: 0, order: ['p1', 'p2', 'p3'], text: 'Test' },
+      {
+        type: 'hit',
+        time: 4000,
+        round: 1,
+        topicId: 'klima',
+        topicTitle: 'Klima',
+        attackerId: 'p1',
+        defenderId: 'p2',
+        move: 'superman_punch',
+        damage: 12,
+        reaction: 'knockback',
+        big: true,
+        counter: false,
+        comboId: 1,
+        comboIndex: 0,
+        comboLength: 1,
+        hpAfter: { p1: 100, p2: 88, p3: 100 },
+        text: 'Rückstoß',
+      },
+    ],
+    hpTracks: {
+      p1: [{ time: 0, hp: 100 }],
+      p2: [{ time: 0, hp: 100 }],
+      p3: [{ time: 0, hp: 100 }],
+    },
+  };
+}
+
+interface BlockerResult {
+  tumbleFrames: number;
+  minGap: number;
+  minGapOwn: number;
+  moved: number;
+  endedInsideRing: boolean;
+}
+
+/**
+ * Simuliert einen kräftigen Rückstoß (Tumble-Bogen) mit einer dritten Figur
+ * im Weg – einmal stehend, einmal als liegendes Ragdoll. Ohne Rapier werden
+ * nur die Programmlogik (Bahnplanung + Laufzeit-Korrektur) und die
+ * geometrischen Abstände geprüft.
+ */
+function runBlockerHit(kind: 'standing' | 'lying'): BlockerResult {
+  const { staged } = makeFighters(3);
+  const world = new ShowdownWorld(staged, `blocker-${kind}`, customKnockTimeline(`blocker-${kind}`));
+  while (world.time < 2.32) world.advance(1 / 60);
+  const place = (id: string, x: number, z: number) => {
+    const rt = world.fighters.get(id)!;
+    rt.home = { x, z };
+    rt.pos = { x, z };
+    rt.homeYaw = cameraFacingYaw(x, z);
+    rt.yaw = rt.homeYaw;
+    rt.targetYaw = rt.homeYaw;
+    rt.travel = null;
+    rt.goal = null;
+    rt.velX = 0;
+    rt.velZ = 0;
+    rt.ragdollPelvis = [x, 0.72 * rt.gait.scale, z];
+  };
+  place('p1', 0.4, -1.2);
+  place('p2', 0.4, 0.3);
+  place('p3', 1.7, 2.3);
+  if (kind === 'lying') {
+    const p3 = world.fighters.get('p3')!;
+    p3.ko = true;
+    p3.action = { type: 'down', start: 0 };
+    p3.ragdoll = {
+      token: 9001,
+      x: 1.7,
+      z: 2.3,
+      yaw: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      style: 'ko_launch',
+      getUpAt: null,
+      seed: 77,
+      scale: p3.data.appearance.height * 1.2,
+      startedAt: 0,
+    };
+    p3.ragdollPelvis = [1.7, 0.32, 2.3];
+  }
+  const p2 = world.fighters.get('p2')!;
+  const p3 = world.fighters.get('p3')!;
+  const start = { x: p2.pos.x, z: p2.pos.z };
+  let tumbleFrames = 0;
+  let minGap = Infinity;
+  let minGapOwn = Infinity;
+  let moved = 0;
+  for (let i = 0; i < 60 * 3; i++) {
+    world.advance(1 / 60);
+    if (p2.action.type === 'hit' && (p2.tumble || Math.hypot(p2.velX, p2.velZ) > 0.2)) {
+      if (p2.tumble) tumbleFrames++;
+      const ownR = fighterMetrics(p2.data.appearance).radius * 0.85;
+      const gap = p3.ragdoll
+        ? Math.hypot(p2.pos.x - p3.ragdollPelvis[0], p2.pos.z - p3.ragdollPelvis[2]) -
+          (ownR + ragdollBodyRadius(p3.data.appearance))
+        : Math.hypot(p2.pos.x - p3.pos.x, p2.pos.z - p3.pos.z) -
+          (ownR + fighterMetrics(p3.data.appearance).radius);
+      minGap = Math.min(minGap, gap);
+      const p1 = world.fighters.get('p1')!;
+      minGapOwn = Math.min(
+        minGapOwn,
+        Math.hypot(p2.pos.x - p1.pos.x, p2.pos.z - p1.pos.z) -
+          (ownR + fighterMetrics(p1.data.appearance).radius),
+      );
+    }
+    moved = Math.max(moved, Math.hypot(p2.pos.x - start.x, p2.pos.z - start.z));
+  }
+  return {
+    tumbleFrames,
+    minGap,
+    minGapOwn,
+    moved,
+    endedInsideRing: Math.hypot(p2.pos.x, p2.pos.z) <= RING_STAND_RADIUS + 0.05,
+  };
+}
+
+describe('Runde 8: Schleuder-/Rückstoßbahnen weichen Hindernissen aus', () => {
+  it('Rückstoß in eine stehende dritte Figur wird umgelenkt/abgebremst', () => {
+    const r = runBlockerHit('standing');
+    expect(r.tumbleFrames).toBeGreaterThan(10);
+    expect(r.moved).toBeGreaterThan(0.3);
+    expect(r.minGap).toBeGreaterThan(-0.03);
+    expect(r.minGapOwn).toBeGreaterThan(-0.05);
+    expect(r.endedInsideRing).toBe(true);
+  });
+
+  it('Rückstoß in eine liegende Figur durchdringt sie nicht', () => {
+    const r = runBlockerHit('lying');
+    expect(r.tumbleFrames).toBeGreaterThan(10);
+    expect(r.moved).toBeGreaterThan(0.3);
+    expect(r.minGap).toBeGreaterThan(-0.03);
+    expect(r.minGapOwn).toBeGreaterThan(-0.05);
+    expect(r.endedInsideRing).toBe(true);
+  });
 });

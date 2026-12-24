@@ -14,7 +14,7 @@ import { seededRandom } from './resolve';
 import { useStageGeometries } from './assets';
 import { createFighterMaterials, disposeFighterMaterials } from './materials';
 import { CaricatureHead } from './caricatureHead';
-import { RIG_DIMS, fighterMetrics } from './rig';
+import { RIG_DIMS } from './rig';
 
 interface RagdollProps {
   runtime: FighterRuntime;
@@ -105,21 +105,6 @@ function useRagdollMotion(cfg: RagdollConfig) {
     };
   }, [cfg]);
 }
-
-/** Ungefähre Kollisionsradien der Ragdoll-Teile in Modell-Einheiten. */
-const RAGDOLL_BODY_RADIUS: Record<keyof BodyRefs, number> = {
-  pelvis: 0.19,
-  torso: 0.24,
-  head: RIG_DIMS.headRadius,
-  upperArmR: 0.12,
-  upperArmL: 0.12,
-  forearmR: 0.12,
-  forearmL: 0.12,
-  thighR: 0.11,
-  thighL: 0.11,
-  shinR: 0.12,
-  shinL: 0.12,
-};
 
 /** Gelenkverbindungen (Kugel-/Drehgelenke mit Winkelgrenzen). */
 function RagdollJoints({ refs, s }: { refs: BodyRefs; s: number }) {
@@ -259,62 +244,82 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
       }
     }
 
-    // Sicherheitsnetz: Ragdoll bleibt immer im Ring und nicht im Boden
-    const maxR = 4.12;
+    // Sicherheitsnetz: Ragdoll bleibt im Ring (an den sichtbaren Seilen bzw.
+    // Pfosten abgefangen) und nicht im Boden. Greift nur, wenn die Physik
+    // trotz CCD/Wänden komplett versagt – kein Teleportieren im Normalflug.
+    const maxCoord = 4.42;
     const minY = 0.07 * s;
     for (const ref of Object.values(refs)) {
       const b = ref.current;
       if (!b) continue;
       const p = b.translation();
-      const outside = Math.abs(p.x) > maxR || Math.abs(p.z) > maxR;
+      const outsideX = Math.abs(p.x) > maxCoord;
+      const outsideZ = Math.abs(p.z) > maxCoord;
       const tooLow = p.y < minY;
-      if (!outside && !tooLow) continue;
+      if (!outsideX && !outsideZ && !tooLow) continue;
       const lv = b.linvel();
-      const nx = Math.max(-maxR, Math.min(maxR, p.x));
-      const nz = Math.max(-maxR, Math.min(maxR, p.z));
+      const nx = Math.max(-maxCoord, Math.min(maxCoord, p.x));
+      const nz = Math.max(-maxCoord, Math.min(maxCoord, p.z));
       const ny = Math.max(minY, p.y);
       let vx = lv.x;
       let vy = lv.y;
       let vz = lv.z;
-      if (Math.abs(p.x) > maxR) vx = p.x > 0 && vx > 0 ? -vx * 0.45 : vx;
-      if (Math.abs(p.z) > maxR) vz = p.z > 0 && vz > 0 ? -vz * 0.45 : vz;
-      if (p.y < minY && vy < 0) vy = -vy * 0.25;
+      if (outsideX && Math.sign(p.x) === Math.sign(vx || p.x)) vx = -vx * 0.5;
+      if (outsideZ && Math.sign(p.z) === Math.sign(vz || p.z)) vz = -vz * 0.5;
+      if (tooLow && vy < 0) vy = -vy * 0.25;
       b.setTranslation({ x: nx, y: ny, z: nz }, true);
       b.setLinvel({ x: vx, y: vy, z: vz }, true);
       asleepRef.current = false;
     }
 
-    // Sanfter Schub (z. B. beim Sieger-Ehren: wegräumen aus der Siegerbühne)
+    // Sanftes Wegrollen (z. B. Siegerbühne/Requisiten im Finale): Geschwindigkeit
+    // weich in Richtung Zielgeschwindigkeit führen statt einmalig zu stoßen.
     const push = world.takeRagdollPush(data.partyId, config.token);
     if (push) {
       asleepRef.current = false;
+      const k = 1 - Math.exp(-Math.max(0, Math.min(delta, 0.05)) * 16);
       for (const ref of Object.values(refs)) {
         const b = ref.current;
         if (!b) continue;
         const lv = b.linvel();
-        b.setLinvel({ x: lv.x + push.x, y: lv.y + push.y, z: lv.z + push.z }, true);
+        const vy = push.y > 0 && lv.y < 0.25 ? Math.max(lv.y, push.y * 0.35) : lv.y;
+        b.setLinvel(
+          {
+            x: lv.x + (push.x - lv.x) * k,
+            y: vy,
+            z: lv.z + (push.z - lv.z) * k,
+          },
+          true,
+        );
         b.wakeUp();
       }
     }
 
     // K.O.-Ragdolls ruhig ablegen: bremsen und einschlafen lassen, damit sie
-    // am Ende nicht zittern oder weiterrollen.
+    // am Ende nicht zittern oder weiterrollen. Niemals in der Luft einfrieren:
+    // vertikale Bewegung bleibt bis zum Boden der Schwerkraft überlassen und
+    // Schlafen erst, wenn alle Teile tief genug liegen.
     const settling = world.victory !== null || (config.getUpAt === null && age > 2.2);
-    if (settling && !asleepRef.current) {
+    if (settling && !asleepRef.current && !push) {
       const damp = Math.exp(-Math.max(0, Math.min(delta, 0.05)) * 4.2);
+      const groundBand = 0.48 * s;
       let maxLin = 0;
       let maxAng = 0;
+      let grounded = true;
       const bodies: RapierRigidBody[] = [];
       for (const ref of Object.values(refs)) {
         const b = ref.current;
         if (!b) continue;
         bodies.push(b);
+        const p = b.translation();
         const lv = b.linvel();
         const av = b.angvel();
-        // Senkrechtes Zappeln unterdrücken, horizontales Rollen sanft auslaufen lassen
+        const low = p.y <= groundBand;
+        if (!low) grounded = false;
+        // Senkrechtes Zappeln nur am Boden unterdrücken, horizontales Rollen sanft auslaufen lassen
         const lx = lv.x * damp;
         const lz = lv.z * damp;
-        const ly = lv.y * damp * 0.8;
+        const ly = low ? lv.y * damp * 0.8 : lv.y;
         const ax = av.x * damp;
         const ay = av.y * damp;
         const az = av.z * damp;
@@ -322,7 +327,7 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
         const ang = Math.hypot(ax, ay, az);
         maxLin = Math.max(maxLin, lin);
         maxAng = Math.max(maxAng, ang);
-        if (lin < 0.06 && ang < 0.12) {
+        if (low && lin < 0.06 && ang < 0.12) {
           b.setLinvel({ x: 0, y: 0, z: 0 }, false);
           b.setAngvel({ x: 0, y: 0, z: 0 }, false);
         } else {
@@ -330,58 +335,15 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
           b.setAngvel({ x: ax, y: ay, z: az }, false);
         }
       }
-      if (bodies.length > 0 && maxLin < 0.06 && maxAng < 0.12) {
+      if (grounded && bodies.length > 0 && maxLin < 0.06 && maxAng < 0.12) {
         asleepRef.current = true;
         for (const b of bodies) b.sleep();
       }
     }
 
-    // Liegende Ragdolls sanft von stehenden Figuren (inkl. Einlauf/Sieger)
-    // wegschieben, statt durch sie hindurchzurutschen.
-    const dt = Math.max(0, Math.min(delta, 0.05));
-    if (dt > 0) {
-      const barriers: Array<{ x: number; z: number; r: number }> = [];
-      for (const f of world.fighters.values()) {
-        if (f === runtime || f.ragdoll || f.ko) continue;
-        if (f.action.type === 'hidden' || f.action.type === 'down') continue;
-        barriers.push({
-          x: f.pos.x,
-          z: f.pos.z,
-          r: fighterMetrics(f.data.appearance).radius,
-        });
-      }
-      if (barriers.length > 0) {
-        for (const key of Object.keys(refs) as Array<keyof BodyRefs>) {
-          const body = refs[key].current;
-          if (!body) continue;
-          const t = body.translation();
-          const bodyR = RAGDOLL_BODY_RADIUS[key] * s;
-          for (const bar of barriers) {
-            const dx = t.x - bar.x;
-            const dz = t.z - bar.z;
-            const d = Math.hypot(dx, dz);
-            const minD = bar.r + bodyR;
-            if (d >= minD) continue;
-            const ang =
-              d > 0.0001
-                ? Math.atan2(dz, dx)
-                : (data.partyId.length * 1.7 + runtime.index) % (Math.PI * 2);
-            const ux = Math.cos(ang);
-            const uz = Math.sin(ang);
-            const overlap = minD - d;
-            const desired = Math.min(2.4, overlap * 12 + 0.25);
-            const lv = body.linvel();
-            const vo = lv.x * ux + lv.z * uz;
-            if (vo < desired) {
-              const k = 1 - Math.exp(-dt * 16);
-              const dv = (desired - vo) * k;
-              body.setLinvel({ x: lv.x + ux * dv, y: lv.y, z: lv.z + uz * dv }, true);
-              asleepRef.current = false;
-            }
-          }
-        }
-      }
-    }
+    // Stehende Figuren besitzen eigene kinematische Collider (StageScene),
+    // an denen liegende/fliegende Ragdolls physikalisch abprallen; daher hier
+    // kein zusätzlicher manueller Schub mehr.
   });
 
   const rigidProps = {

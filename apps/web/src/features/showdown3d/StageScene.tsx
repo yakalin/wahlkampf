@@ -1,6 +1,14 @@
 import { Suspense, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { CuboidCollider, Physics, RigidBody, useRapier } from '@react-three/rapier';
+import {
+  CapsuleCollider,
+  CuboidCollider,
+  CylinderCollider,
+  Physics,
+  RigidBody,
+  useRapier,
+  type RapierRigidBody,
+} from '@react-three/rapier';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { StageAssetsProvider, useStageGeometries } from './assets';
@@ -10,7 +18,20 @@ import { PlenaryHall } from '../plenary3d/PlenaryHall';
 import { BallotRain, Confetti, DustFx, PaperBurstFx } from './Particles';
 import { ImpactFx, VictoryStage } from './VictoryStage';
 import type { StageQuality } from './resolve';
-import { VICTORY_ORBIT_SPEED, VICTORY_ORBIT_START, type ShowdownWorld } from './stage';
+import {
+  RING_POST_HEIGHT,
+  RING_POST_POSITIONS,
+  RING_POST_RADIUS,
+  RING_ROPE_HALF,
+  RING_ROPE_RADIUS,
+  standingColliderDims,
+} from './rig';
+import {
+  VICTORY_ORBIT_SPEED,
+  VICTORY_ORBIT_START,
+  type FighterRuntime,
+  type ShowdownWorld,
+} from './stage';
 
 interface StageSceneProps {
   world: ShowdownWorld;
@@ -41,6 +62,33 @@ function WorldUpdater({ world }: { world: ShowdownWorld }) {
   return null;
 }
 
+const wrapPi = (a: number): number => {
+  let x = a;
+  while (x > Math.PI) x -= Math.PI * 2;
+  while (x < -Math.PI) x += Math.PI * 2;
+  return x;
+};
+
+/** Trifft das Segment a→b einen Kreis (2D, XZ)? */
+function segmentHitsCircle(
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+  cx: number,
+  cz: number,
+  r: number,
+): boolean {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const len2 = dx * dx + dz * dz;
+  let t = len2 > 1e-6 ? ((cx - ax) * dx + (cz - az) * dz) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  const px = ax + dx * t;
+  const pz = az + dz * t;
+  return Math.hypot(px - cx, pz - cz) < r;
+}
+
 /* ------------------------------------------------------------------ */
 /* Kamera: weiche, dynamische Kamerafahrt (Totale ↔ Nahaufnahme/Orbit)  */
 /* ------------------------------------------------------------------ */
@@ -52,6 +100,8 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
   const desiredPos = useRef(new THREE.Vector3());
   const desiredLook = useRef(new THREE.Vector3());
   const lastCutToken = useRef(world.camera.cutToken);
+  const koAngleRef = useRef(0);
+  const koActiveRef = useRef(false);
 
   useFrame((state, delta) => {
     const t = world.time;
@@ -86,33 +136,120 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
       const shot = cam.shotKind;
       const isKo = shot === 'ko';
       const isKd = shot === 'knockdown';
+      const koOrbit = isKo || isKd;
       const low = cam.lowAngle;
-      const closeBase = isKo ? 5.25 : isKd ? 5.35 : low ? 5.25 : 5.55;
-      const closeDist = closeBase * portrait;
-      const closeY =
-        (isKo ? 1.3 : isKd ? 1.5 : low ? 1.75 : 2.85) + (portrait - 1) * 0.85;
-      // K.O./Knockdown: Echtzeit-Orbit um die fliegende/liegende Figur
-      const orbitStart = cam.side * 0.55;
-      const ang = isKo || isKd ? orbitStart + cam.orbitAngle : cam.side * 0.28;
-      const focusPull = isKo || isKd ? 1 : 0.92;
-      const lookCloseX = f.x * focusPull;
-      const lookCloseZ = f.z * focusPull;
-      const closeX = lookCloseX + Math.sin(ang) * closeDist;
-      const closeZ = lookCloseZ + Math.cos(ang) * closeDist;
+      const followRt = cam.followId ? world.fighters.get(cam.followId) : undefined;
+      const followPelvis = koOrbit && followRt?.ragdoll ? followRt.ragdollPelvis : null;
+      const targetX = followPelvis ? followPelvis[0] : f.x;
+      const targetZ = followPelvis ? followPelvis[2] : f.z;
+      const targetY = followPelvis
+        ? Math.max(0.78, Math.min(2.6, followPelvis[1] + 0.35))
+        : cam.targetY;
+      let closeX: number;
+      let closeZ: number;
+      let closeY: number;
+      if (koOrbit) {
+        // K.O./Knockdown: Echtzeit-Orbit INNERHALB des Rings (keine Seile vor
+        // der Linse), mit Mindestabstand zum Ziel und freier Sichtlinie.
+        const minDist = 2.35;
+        const baseAng = cam.side * 0.55 + cam.orbitAngle;
+        const fx = targetX;
+        const fz = targetZ;
+        const blockers: Array<{ x: number; z: number; r: number; topY: number }> = [];
+        for (const rt of world.fighters.values()) {
+          if (rt.ragdoll || rt.ko || rt.action.type === 'hidden' || rt.action.type === 'down') {
+            continue;
+          }
+          const dims = standingColliderDims(rt.data.appearance);
+          blockers.push({
+            x: rt.pos.x,
+            z: rt.pos.z,
+            r: dims.radius + 0.5,
+            topY: dims.topY,
+          });
+        }
+        const feasibleAt = (theta: number, radius: number): boolean => {
+          const cx = Math.sin(theta) * radius;
+          const cz = Math.cos(theta) * radius;
+          if (Math.hypot(cx - fx, cz - fz) < minDist) return false;
+          for (const b of blockers) {
+            // Nicht direkt vor/hinter einer stehenden Figur kleben und keine
+            // Figur durch die Sichtlinie zum Ziel schneiden.
+            if (Math.hypot(cx - b.x, cz - b.z) < b.r + 0.65) return false;
+            if (segmentHitsCircle(cx, cz, fx, fz, b.x, b.z, b.r)) return false;
+          }
+          return true;
+        };
+        const prevTheta = koActiveRef.current ? koAngleRef.current : baseAng;
+        let theta = baseAng;
+        let camRadius = 3.88;
+        let found = false;
+        for (const radius of [3.88, 3.25, 2.7]) {
+          if (feasibleAt(baseAng, radius)) {
+            theta = baseAng;
+            camRadius = radius;
+            found = true;
+            break;
+          }
+          let bestScore = Infinity;
+          let bestTheta = baseAng;
+          for (let k = 1; k <= 26; k++) {
+            for (const sign of [1, -1]) {
+              const cand = baseAng + sign * k * 0.12;
+              if (!feasibleAt(cand, radius)) continue;
+              const score =
+                Math.abs(wrapPi(cand - baseAng)) +
+                0.3 * Math.abs(wrapPi(cand - prevTheta));
+              if (score < bestScore) {
+                bestScore = score;
+                bestTheta = cand;
+              }
+            }
+          }
+          if (bestScore < Infinity) {
+            theta = bestTheta;
+            camRadius = radius;
+            found = true;
+            break;
+          }
+        }
+        if (!found) camRadius = 3.88;
+        koAngleRef.current = theta;
+        koActiveRef.current = true;
+        closeX = Math.sin(theta) * camRadius;
+        closeZ = Math.cos(theta) * camRadius;
+        closeY = isKo ? 1.95 : 2.05;
+        for (const b of blockers) {
+          const d = Math.hypot(b.x - closeX, b.z - closeZ);
+          if (d < b.r + 0.75) closeY = Math.max(closeY, b.topY + 0.22);
+        }
+      } else {
+        koActiveRef.current = false;
+        const closeBase = low ? 5.25 : 5.55;
+        const closeDist = closeBase * portrait;
+        closeY = (low ? 1.75 : 2.85) + (portrait - 1) * 0.85;
+        const ang = cam.side * 0.28;
+        closeX = f.x * 0.92 + Math.sin(ang) * closeDist;
+        closeZ = f.z * 0.92 + Math.cos(ang) * closeDist;
+      }
+      const lookCloseX = koOrbit ? targetX : f.x * 0.92;
+      const lookCloseZ = koOrbit ? targetZ : f.z * 0.92;
+      const wMix = koOrbit ? Math.min(1, w) : w;
       const wideXp = wideX + (portrait - 1) * 0.5 * ws;
-      const desiredX = wideXp + (closeX - wideXp) * w;
-      const desiredY = wideY + (portrait - 1) * 0.5 + (closeY - (wideY + (portrait - 1) * 0.5)) * w;
-      const desiredZ = wideZ * portrait + (closeZ - wideZ * portrait) * w;
+      const desiredX = wideXp + (closeX - wideXp) * wMix;
+      const desiredY = wideY + (portrait - 1) * 0.5 + (closeY - (wideY + (portrait - 1) * 0.5)) * wMix;
+      const desiredZ = wideZ * portrait + (closeZ - wideZ * portrait) * wMix;
       desiredPos.current.set(desiredX, desiredY, desiredZ);
-      const lookCloseY = isKo || isKd ? cam.targetY : low ? 1.36 : 1.2;
+      const lookCloseY = koOrbit ? targetY : low ? 1.36 : 1.2;
       desiredLook.current.set(
-        lookCloseX * w,
-        1.32 + (lookCloseY - 1.32) * w,
-        lookCloseZ * w,
+        lookCloseX * wMix,
+        1.32 + (lookCloseY - 1.32) * wMix,
+        lookCloseZ * wMix,
       );
-      // Kamera knapp außerhalb der Seile halten
+      // Weitwinkel-/Aktionskamera knapp außerhalb der Seile halten (nicht
+      // beim K.O.-Orbit, der bewusst im Ring bleibt).
       const rad = Math.hypot(desiredPos.current.x, desiredPos.current.z);
-      if (rad < 5.0 && rad > 1e-4) {
+      if (!koOrbit && rad < 5.0 && rad > 1e-4) {
         const k = 5.0 / rad;
         desiredPos.current.x *= k;
         desiredPos.current.z *= k;
@@ -315,18 +452,82 @@ const RingVisual = memo(function RingVisual({ quality }: { quality: StageQuality
 });
 
 function RingPhysics() {
+  // Sichtbare Seile liegen bei ±4.45 (Mitte) mit Radius ~0.034; die Kollisions-
+  // flächen sitzen an der sichtbaren Innenkante (4.416). Die hohen Wände
+  // halten Flüge zusätzlich im Ring (Auffangnetz, damit nichts in den Saal fliegt).
+  const ropeInner = RING_ROPE_HALF - RING_ROPE_RADIUS - 0.01;
+  const wallCenter = ropeInner + 0.05;
+  const wallHalf = 0.05;
+  const wallSpan = RING_ROPE_HALF + 0.12;
   return (
     <RigidBody type="fixed" colliders={false}>
       {/* Ringboden */}
       <CuboidCollider args={[4.5, 0.25, 4.5]} position={[0, -0.25, 0]} restitution={0.22} friction={0.9} />
-      {/* Außenboden als Auffangnetz */}
+      {/* Außenboden als Auffangnetz (unter der Ringkante/Schürze) */}
       <CuboidCollider args={[16, 0.3, 16]} position={[0, -0.98, 0]} restitution={0.2} friction={0.9} />
-      {/* Seile als unsichtbare Wände */}
-      <CuboidCollider args={[0.1, 2.2, 4.65]} position={[4.62, 2.2, 0]} restitution={0.45} friction={0.35} />
-      <CuboidCollider args={[0.1, 2.2, 4.65]} position={[-4.62, 2.2, 0]} restitution={0.45} friction={0.35} />
-      <CuboidCollider args={[4.65, 2.2, 0.1]} position={[0, 2.2, 4.62]} restitution={0.45} friction={0.35} />
-      <CuboidCollider args={[4.65, 2.2, 0.1]} position={[0, 2.2, -4.62]} restitution={0.45} friction={0.35} />
+      {/* Seile als unsichtbare Wände (leicht federnd) */}
+      <CuboidCollider args={[wallHalf, 2.2, wallSpan]} position={[wallCenter, 2.2, 0]} restitution={0.55} friction={0.35} />
+      <CuboidCollider args={[wallHalf, 2.2, wallSpan]} position={[-wallCenter, 2.2, 0]} restitution={0.55} friction={0.35} />
+      <CuboidCollider args={[wallSpan, 2.2, wallHalf]} position={[0, 2.2, wallCenter]} restitution={0.55} friction={0.35} />
+      <CuboidCollider args={[wallSpan, 2.2, wallHalf]} position={[0, 2.2, -wallCenter]} restitution={0.55} friction={0.35} />
+      {/* Eckpfosten (sichtbare Geometrie: Zylinder + Kugel oben) */}
+      {RING_POST_POSITIONS.map(([x, z], i) => (
+        <CylinderCollider
+          key={`post-${i}`}
+          args={[RING_POST_HEIGHT / 2, RING_POST_RADIUS]}
+          position={[x, RING_POST_HEIGHT / 2, z]}
+          restitution={0.4}
+          friction={0.6}
+        />
+      ))}
     </RigidBody>
+  );
+}
+
+/**
+ * Kinematischer Kapsel-Collider je stehender Figur. Ragdolls prallen daran ab,
+ * statt durch stehende Figuren zu fliegen. Bei Ragdoll/K.O./versteckt/am Boden
+ * wird der Collider deaktiviert (der eigene Ragdoll übernimmt die Physik).
+ */
+function FighterBodyCollider({ runtime }: { runtime: FighterRuntime }) {
+  const ref = useRef<RapierRigidBody | null>(null);
+  const dims = useMemo(() => standingColliderDims(runtime.data.appearance), [runtime]);
+  useFrame(() => {
+    const body = ref.current;
+    if (!body) return;
+    const rt = runtime;
+    body.setNextKinematicTranslation({
+      x: rt.pos.x,
+      y: dims.centerY + rt.yHop,
+      z: rt.pos.z,
+    });
+  });
+  return (
+    <RigidBody
+      ref={ref}
+      type="kinematicPosition"
+      colliders={false}
+      position={[runtime.pos.x, dims.centerY, runtime.pos.z]}
+    >
+      <CapsuleCollider
+        args={[dims.halfHeight, dims.radius]}
+        restitution={0.18}
+        friction={0.75}
+      />
+    </RigidBody>
+  );
+}
+
+function StandingColliders({ world }: { world: ShowdownWorld }) {
+  const fighters = Array.from(world.fighters.values()).filter(
+    (rt) => !rt.ragdoll && !rt.ko && rt.action.type !== 'hidden' && rt.action.type !== 'down',
+  );
+  return (
+    <>
+      {fighters.map((rt) => (
+        <FighterBodyCollider key={`col-${rt.data.partyId}`} runtime={rt} />
+      ))}
+    </>
   );
 }
 
@@ -336,13 +537,21 @@ function StageWorld({ world, quality, seed }: { world: ShowdownWorld; quality: S
     () => world.subscribeRagdolls(() => setRagdollVersion(world.getRagdollVersion())),
     [world],
   );
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as unknown as { __wkShowdownWorld?: ShowdownWorld };
+    w.__wkShowdownWorld = world;
+    return () => {
+      if (w.__wkShowdownWorld === world) delete w.__wkShowdownWorld;
+    };
+  }, [world]);
   void ragdollVersion;
 
   const fighters = Array.from(world.fighters.values());
   return (
     <>
+      <StandingColliders world={world} />
       <WorldUpdater world={world} />
-      <CameraRig world={world} />
       <PlenaryHall quality={quality} ring={false} />
       <RingVisual quality={quality} />
       <RingPhysics />
@@ -360,6 +569,8 @@ function StageWorld({ world, quality, seed }: { world: ShowdownWorld; quality: S
           />
         ) : null,
       )}
+      {/* Kamera nach Physik + Ragdoll-Report: folgt der echten aktuellen Pose */}
+      <CameraRig world={world} />
       <VictoryStage world={world} />
       <ImpactFx world={world} />
       <PaperBurstFx world={world} />
