@@ -3,19 +3,26 @@
   display_name: "Friedrich Merz"
   mode: person
   appearance:
-    height: 1.12
+    height: 1.14
     build: slim
     skin: "#f1c7a5"
     hair_style: receding
-    hair_color: "#c4c1bb"
+    hair_color: "#c6c3bd"
+    hair_front: tuft
     glasses: rimless
     facial_hair: none
+    face_shape: long
+    chin: prominent
+    nose: long
+    brows: straight
+    eyes: narrow
+    expression: neutral
     outfit: suit
     outfit_color: "#1f2937"
     shirt_color: "#ffffff"
     tie: true
     accessory: pocket_square
-    notes: "Sehr groß und schlank, kurzes bis zurückweichendes grau-weißes Haar, randlose Brille, dunkler Anzug mit Krawatte und dezentem Einstecktuch; neutrale, respektvolle Karikatur."
+    notes: "Sehr groß und schlank, langes schmales Gesicht mit markantem Kinn, hohe Stirn mit zurückweichendem grau-weißem Haar und kleiner Stirnlocke, randlose Brille, dunkler Anzug mit Krawatte und dezentem Einstecktuch; neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"
@@ -39,12 +46,18 @@
     hair_color: "#3b2a20"
     glasses: none
     facial_hair: none
+    face_shape: angular
+    chin: pointed
+    nose: pointed
+    brows: arched
+    eyes: narrow
+    expression: serious
     outfit: blazer
     outfit_color: "#231f20"
     shirt_color: "#f2f2f2"
     tie: false
-    accessory: necklace
-    notes: "Dunkelbraunes Haar, zurückgebunden als Pferdeschwanz, dunkler Blazer über hellem Oberteil, keine Krawatte, dezente Kette; neutrale, respektvolle Karikatur."
+    accessory: pearls
+    notes: "Dunkelbraunes, glatt nach hinten gekämmtes Haar mit Pferdeschwanz, schmales Gesicht mit betonten Wangenknochen, ernster Blick, dunkler Blazer über hellem Oberteil, keine Krawatte, dezente Perlenkette; neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"
@@ -65,15 +78,21 @@
     build: average
     skin: "#f1c7a5"
     hair_style: bald
-    hair_color: "#b9b6b0"
+    hair_color: "#a6a39d"
     glasses: none
     facial_hair: none
+    face_shape: round
+    chin: rounded
+    nose: round
+    brows: regular
+    eyes: regular
+    expression: grin
     outfit: suit
     outfit_color: "#1f2937"
     shirt_color: "#ffffff"
     tie: true
     accessory: none
-    notes: "Kurze bis kahle graue Haare, durchschnittliche Statur, dunkler Anzug mit Krawatte; ruhige Haltung, neutrale, respektvolle Karikatur."
+    notes: "Kurzer grauer Haarkranz um eine hohe Stirn, rundliches Gesicht mit leichtem Grinsen, dunkler Anzug mit Krawatte; ruhige Haltung, neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"
@@ -93,16 +112,22 @@
     height: 0.98
     build: average
     skin: "#f1c7a5"
-    hair_style: swept_back
-    hair_color: "#8a7a63"
+    hair_style: tousled
+    hair_color: "#9c9586"
     glasses: none
     facial_hair: stubble
-    outfit: sweater
+    face_shape: oval
+    chin: regular
+    nose: long
+    brows: regular
+    eyes: regular
+    expression: relaxed
+    outfit: shirt
     outfit_color: "#3f5f4a"
-    shirt_color: "#eef0ea"
+    shirt_color: "#a9bfc9"
     tie: false
     accessory: none
-    notes: "Eher kurz, leicht zerzaust nach hinten gekämmtes dunkelblond-graues Haar, Dreitagebart, offenes Hemd unter Pullover, keine Krawatte; neutrale, respektvolle Karikatur."
+    notes: "Zerzaustes, mittellanges graublondes Haar, Dreitagebart, offenes helles Hemd ohne Krawatte, entspannter Ausdruck; neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"
@@ -124,14 +149,21 @@
     skin: "#f1c7a5"
     hair_style: long
     hair_color: "#2b1d16"
+    hair_front: strands
     glasses: none
     facial_hair: none
+    face_shape: heart
+    chin: pointed
+    nose: regular
+    brows: arched
+    eyes: wide
+    expression: smile
     outfit: blazer
-    outfit_color: "#2b3445"
+    outfit_color: "#23252e"
     shirt_color: "#f2f2f2"
     tie: false
     accessory: none
-    notes: "Lange dunkle Haare, dunkler Blazer über hellem Shirt, keine Krawatte; Tattoos werden bewusst nicht dargestellt; neutrale, respektvolle Karikatur."
+    notes: "Lange dunkle Haare mit leichtem Mittelscheitel und offenen Strähnen, jugendlicher Ausdruck, dunkler Blazer über hellem Shirt, keine Krawatte; Tattoos werden bewusst nicht dargestellt; neutrale, respektvolle Karikatur."
   catchphrases:
     - text: "Antrag auf Schlagabtausch!"
     - text: "Zur Geschäftsordnung!"

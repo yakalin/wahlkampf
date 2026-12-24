@@ -86,7 +86,7 @@ export const AppearanceSchema = z.object({
   build: z.enum(['slim', 'average', 'broad']).default('average'),
   skin: color.default('#f1c7a5'),
   hair_style: z
-    .enum(['bald', 'receding', 'buzz', 'short', 'side_part', 'swept_back', 'curly', 'bob', 'long', 'ponytail', 'bun'])
+    .enum(['bald', 'receding', 'buzz', 'short', 'side_part', 'swept_back', 'tousled', 'curly', 'bob', 'long', 'ponytail', 'bun'])
     .default('short'),
   hair_color: color.default('#4a3b2c'),
   glasses: z.enum(['none', 'round', 'rectangular', 'rimless']).default('none'),
@@ -95,7 +95,21 @@ export const AppearanceSchema = z.object({
   outfit_color: color.default('#2b3445'),
   shirt_color: color.default('#f2f2f2'),
   tie: z.boolean().default(false),
-  accessory: z.enum(['none', 'scarf', 'earrings', 'pocket_square', 'necklace']).default('none'),
+  accessory: z.enum(['none', 'scarf', 'earrings', 'pocket_square', 'necklace', 'pearls']).default('none'),
+  /** Gesichtsform (optional, Standard oval) – variiert Kiefer/Wangen/Kinn-Silhouette */
+  face_shape: z.enum(['oval', 'long', 'round', 'angular', 'heart', 'square']).optional(),
+  /** Kinnform (optional, Standard regular) */
+  chin: z.enum(['regular', 'prominent', 'rounded', 'pointed']).optional(),
+  /** Nasenform (optional, Standard regular) */
+  nose: z.enum(['regular', 'long', 'broad', 'pointed', 'round']).optional(),
+  /** Augenbrauenform (optional, Standard regular) */
+  brows: z.enum(['regular', 'thin', 'thick', 'arched', 'straight']).optional(),
+  /** Augenform (optional, Standard regular) */
+  eyes: z.enum(['regular', 'narrow', 'wide']).optional(),
+  /** Mund-/Blickausdruck (optional, Standard neutral) */
+  expression: z.enum(['neutral', 'smile', 'grin', 'relaxed', 'serious']).optional(),
+  /** Zusätzliche Haar-Details: Stirnlocke/Insel bei zurückweichendem Haar, Strähnen bei langem Haar */
+  hair_front: z.enum(['none', 'tuft', 'strands']).optional(),
   /** Freitext-Hinweis für Gestaltung/Redaktion (nicht angezeigt) */
   notes: z.string().optional(),
 });

@@ -22,6 +22,7 @@ export interface FighterMaterials {
   accent: THREE.MeshStandardMaterial;
   gold: THREE.MeshStandardMaterial;
   white: THREE.MeshStandardMaterial;
+  pearl: THREE.MeshStandardMaterial;
   visor: THREE.MeshStandardMaterial;
 }
 
@@ -84,6 +85,7 @@ export function createFighterMaterials(fighter: StagedFighter): FighterMaterials
       accent: std(partyLighter, 0.4, 0.06),
       gold: std('#f5c542', 0.3, 0.7),
       white: std('#f4f7ff', 0.45),
+      pearl: std('#f6f1e4', 0.28, 0.08),
       visor: std('#0b1326', 0.25, 0.35),
     };
   }
@@ -99,8 +101,8 @@ export function createFighterMaterials(fighter: StagedFighter): FighterMaterials
 
   return {
     skin: std(skin, 0.62, 0.0),
-    hair: std(hair, 0.72, 0.0, { side: THREE.DoubleSide }),
-    hairTie: std(hair.clone().multiplyScalar(0.55), 0.86, 0.0),
+    hair: std(hair, app.hair_style === 'ponytail' ? 0.5 : 0.72, 0.0, { side: THREE.DoubleSide }),
+    hairTie: std(hair.clone().lerp(new THREE.Color('#9a7b58'), 0.35), 0.8, 0.0),
     outfit: std(outfit, 0.66, 0.0),
     shirt: std(shirt, 0.6, 0.0),
     tie: std(party, 0.5, 0.05),
@@ -120,11 +122,12 @@ export function createFighterMaterials(fighter: StagedFighter): FighterMaterials
     eye: std('#ffffff', 0.4),
     pupil: std('#1b1b25', 0.35),
     mouth: std('#7a3b34', 0.6),
-    brow: std(hair.clone().lerp(new THREE.Color('#161616'), 0.35), 0.65),
-    stubble: std(hair.clone().lerp(skin, 0.8), 0.86, 0, { side: THREE.DoubleSide }),
+    brow: std(hair.clone().lerp(new THREE.Color('#161616'), 0.45), 0.65),
+    stubble: std(hair.clone().lerp(skin, 0.58), 0.94, 0, { side: THREE.DoubleSide }),
     accent: std(party, 0.42, 0.05),
     gold: std('#f5c542', 0.28, 0.75),
     white: std('#f4f7ff', 0.45),
+    pearl: std('#f6f1e4', 0.28, 0.08),
     visor: std('#10182c', 0.3, 0.25),
   };
 }

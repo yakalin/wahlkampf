@@ -344,6 +344,24 @@ export const FighterRig = memo(function FighterRig({ runtime, world, quality }: 
               />
             </>
           )}
+          {!logo && app.accessory === 'pearls' && (
+            <>
+              {Array.from({ length: 11 }, (_, i) => {
+                const u = i / 10 - 0.5;
+                const t = 1 - (2 * u) * (2 * u);
+                return (
+                  <mesh
+                    key={i}
+                    geometry={geoms.sphereLow}
+                    material={mats.pearl}
+                    position={[u * 0.235 * w, 0.398 - 0.056 * t, 0.142 + 0.052 * t]}
+                    scale={[0.0175, 0.0175, 0.0175]}
+                    castShadow={cast}
+                  />
+                );
+              })}
+            </>
+          )}
 
           {/* Kopf */}
           <group ref={headRef} position={[0, RIG_DIMS.headPivotY, 0]}>
