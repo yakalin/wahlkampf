@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   BRAWL_COMBO_GAP_MS,
+  SHOWDOWN_BASE_MOVES,
+  SHOWDOWN_BIG_MOVES,
   SHOWDOWN_MOVES,
   buildBrawlTimeline,
   buildShowdownScript,
@@ -10,6 +12,7 @@ import {
   type BrawlTimeline,
   type BrawlTimelineEvent,
   type ShowdownFighterInput,
+  type ShowdownMove,
   type ShowdownTopicInput,
 } from './index';
 
@@ -313,25 +316,61 @@ describe('buildBrawlTimeline', () => {
     }
   });
 
-  it('Moves sind pro Figur gleichmäßig verteilt', () => {
-    const { script, timeline } = timelineFor(five);
-    const counts = new Map<string, Map<string, number>>();
-    for (const s of strikesOf(timeline)) {
-      const c = counts.get(s.attackerId) ?? new Map<string, number>();
-      c.set(s.move, (c.get(s.move) ?? 0) + 1);
-      counts.set(s.attackerId, c);
-    }
+  it('Moves sind fair verteilt: Basis-Moves reihum, große Signature-Moves gleich oft je Figur', () => {
+    const bigSet = new Set<string>(SHOWDOWN_BIG_MOVES);
     const globalMoves = new Set<string>();
-    for (const id of script.introOrder) {
-      const c = counts.get(id);
-      expect(c).toBeDefined();
-      const values = SHOWDOWN_MOVES.map((m) => c?.get(m) ?? 0);
-      expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(1);
-      for (const m of SHOWDOWN_MOVES) {
-        if ((c?.get(m) ?? 0) > 0) globalMoves.add(m);
+    for (const seed of ['demo-42', 0, 7, 11]) {
+      const { script, timeline } = timelineFor(five, seed);
+      const baseCounts = new Map<string, Map<string, number>>();
+      const bigCounts = new Map<string, number>();
+      const addMove = (id: string, move: ShowdownMove) => {
+        globalMoves.add(move);
+        if (bigSet.has(move)) bigCounts.set(id, (bigCounts.get(id) ?? 0) + 1);
+        else {
+          const c = baseCounts.get(id) ?? new Map<string, number>();
+          c.set(move, (c.get(move) ?? 0) + 1);
+          baseCounts.set(id, c);
+        }
+      };
+      for (const ev of timeline.events) {
+        if (ev.type === 'hit' || ev.type === 'block' || ev.type === 'dodge') {
+          addMove(ev.attackerId, ev.move);
+        } else if (ev.type === 'clash') {
+          addMove(ev.fighterAId, ev.moveA);
+          addMove(ev.fighterBId, ev.moveB);
+        } else if (ev.type === 'ko' && ev.attackerId && ev.move) {
+          addMove(ev.attackerId, ev.move);
+        }
       }
+      for (const id of script.introOrder) {
+        const c = baseCounts.get(id);
+        expect(c).toBeDefined();
+        const baseValues = SHOWDOWN_BASE_MOVES.map((m) => c?.get(m) ?? 0);
+        expect(Math.max(...baseValues) - Math.min(...baseValues), `${seed}:${id} Basis`).toBeLessThanOrEqual(1);
+        expect(bigCounts.get(id) ?? 0, `${seed}:${id} große Moves`).toBeGreaterThan(0);
+      }
+      // Jede Figur bekommt über die Show gleich viele große Signature-Moves.
+      const bigValues = script.introOrder.map((id) => bigCounts.get(id) ?? 0);
+      expect(Math.max(...bigValues) - Math.min(...bigValues), `${seed}: große Moves`).toBe(0);
     }
     expect(globalMoves.size).toBe(SHOWDOWN_MOVES.length);
+  });
+
+  it('Provokationen (Taunt) sind deterministisch, schadenfrei und fair rotiert', () => {
+    const { script, timeline } = timelineFor(five);
+    const taunts = timeline.events.filter((e) => e.type === 'taunt');
+    expect(taunts.length).toBeGreaterThan(0);
+    const ids = new Set(script.introOrder);
+    for (const t of taunts) {
+      if (t.type !== 'taunt') continue;
+      expect(ids.has(t.fighterId)).toBe(true);
+      expect(t.time).toBeGreaterThanOrEqual(timeline.introMs);
+      expect(t.time).toBeLessThan(timeline.roundsEndMs);
+    }
+    // HP-Kurve bleibt von Taunts unberührt.
+    const first = taunts[0]!;
+    expect(hpAt(timeline, 'p1', first.time - 1)).toBe(hpAt(timeline, 'p1', first.time + 1));
+    expect(buildBrawlTimeline(script, { seed: 'demo-42' }).events).toEqual(timeline.events);
   });
 
   it('höhere Themenübereinstimmung landet die Treffer; Schlaganteile sind proportional', () => {
@@ -420,10 +459,14 @@ describe('buildBrawlTimeline', () => {
           moveCounts.set(id, mc);
         }
       }
-      // Clash-Moves rotieren deterministisch durch alle Move-Typen (Gleichbehandlung)
-      for (const [, counts] of moveCounts) {
-        const values = SHOWDOWN_MOVES.map((m) => counts.get(m) ?? 0);
-        expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(1);
+      // Clash-Moves kommen aus demselben fairen Deck (Basis + Signature) und
+      // wechseln deterministisch ab, statt einen Move zu wiederholen.
+      for (const [id, counts] of moveCounts) {
+        const total = [...counts.values()].reduce((s, n) => s + n, 0);
+        expect(counts.size, `${id}: verschiedene Clash-Moves`).toBeGreaterThanOrEqual(
+          Math.min(2, total),
+        );
+        for (const m of counts.keys()) expect(SHOWDOWN_MOVES).toContain(m);
       }
       // HP-Kurve bleibt von Clashs unberührt (nur Hit-Events ändern HP)
       const firstClash = clashes[0]!;

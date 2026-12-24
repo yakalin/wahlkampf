@@ -93,7 +93,14 @@ export const MOVE_LUNGE_LIMIT: Record<ShowdownMove, number> = {
   uppercut: 0.16,
   kick: 0.16,
   spin_kick: 0.16,
-  body_slam: 0.3,
+  body_slam: 0.26,
+  roundhouse: 0.18,
+  backflip_kick: 0.16,
+  flying_knee: 0.22,
+  spinning_backfist: 0.18,
+  dropkick: 0.28,
+  superman_punch: 0.3,
+  suplex: 0.26,
 };
 
 /**
@@ -142,13 +149,25 @@ const MOVE_STRIKE_FRONT_MODEL: Record<ShowdownMove, number> = {
   uppercut: 1.007,
   kick: 0.854,
   spin_kick: 0.87,
-  body_slam: 1.114,
+  body_slam: 0.98,
+  roundhouse: 1.0,
+  backflip_kick: 0.98,
+  flying_knee: 0.98,
+  spinning_backfist: 1.0,
+  dropkick: 1.02,
+  superman_punch: 1.06,
+  suplex: 0.99,
 };
 
 /** Weitester Körperpunkt des Angriffs (Handschuh/Fuß) in Weltmetern ab Wurzel. */
 export function strikeFrontMeters(move: ShowdownMove, m: FighterMetrics): number {
-  const widthFactor =
-    move === 'jab' || move === 'hook' || move === 'uppercut' ? 1 + 0.14 * (m.width - 1) : 1;
+  const punch =
+    move === 'jab' ||
+    move === 'hook' ||
+    move === 'uppercut' ||
+    move === 'spinning_backfist' ||
+    move === 'superman_punch';
+  const widthFactor = punch ? 1 + 0.14 * (m.width - 1) : 1;
   return MOVE_STRIKE_FRONT_MODEL[move] * m.scale * widthFactor;
 }
 
@@ -439,7 +458,8 @@ export type ActionType =
   | 'tie'
   | 'cheer'
   | 'victory'
-  | 'triumph';
+  | 'triumph'
+  | 'taunt';
 
 export interface AnimAction {
   type: ActionType;
@@ -447,6 +467,8 @@ export interface AnimAction {
   start: number;
   move?: ShowdownMove;
   reaction?: ShowdownReaction;
+  /** Variante einer Aktion (z. B. Rückwärts-Salto beim Ausweichen) */
+  variant?: 'step' | 'backflip';
   /** Sieger-Template (bei type === 'victory') */
   template?: VictoryTemplate;
   /** Gleichstand: beide tanzen synchron */

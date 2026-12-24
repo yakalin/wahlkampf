@@ -217,29 +217,29 @@ const UPPERCUT = buildClip(0.78, 0.31, [
     0.17,
     {
       rot: {
-        pelvis: [0.12, 0, 0],
-        torso: [0.5, 0.38, 0],
-        head: [-0.2, 0.2, 0],
-        armR: [-0.3, 0.05, 0.32],
-        forearmR: [-2.0, 0, 0.1],
-        armL: [-0.6, 0, -0.45],
-        forearmL: [-1.8, 0, -0.1],
-        legR: [-0.6, 0.05, 0.14],
-        shinR: [1.02, 0, 0],
-        legL: [-0.38, -0.05, -0.14],
-        shinL: [0.9, 0, 0],
+        pelvis: [0.14, 0, 0],
+        torso: [0.64, 0.38, 0],
+        head: [-0.24, 0.2, 0],
+        armR: [-0.28, 0.05, 0.34],
+        forearmR: [-2.05, 0, 0.1],
+        armL: [-0.62, 0, -0.48],
+        forearmL: [-1.85, 0, -0.1],
+        legR: [-0.66, 0.05, 0.14],
+        shinR: [1.15, 0, 0],
+        legL: [-0.44, -0.05, -0.14],
+        shinL: [1.02, 0, 0],
       },
-      offset: { y: -0.22, z: 0.04 },
+      offset: { y: -0.31, z: 0.02 },
     },
   ],
   [
     0.32,
     {
       rot: {
-        torso: [0.3, -0.42, 0.05],
-        head: [-0.32, 0.3, 0],
-        armR: [-2.08, 0.05, 0.12],
-        forearmR: [-0.32, 0, 0.05],
+        torso: [0.26, -0.42, 0.05],
+        head: [-0.34, 0.3, 0],
+        armR: [-2.22, 0.05, 0.12],
+        forearmR: [-0.28, 0, 0.05],
         armL: [-0.9, -0.1, -0.5],
         forearmL: [-1.35, 0, -0.15],
         legR: [-0.05, 0.05, 0.12],
@@ -247,17 +247,17 @@ const UPPERCUT = buildClip(0.78, 0.31, [
         legL: [0.1, -0.05, -0.12],
         shinL: [0.08, 0, 0],
       },
-      offset: { y: 0.2, z: 0.22 },
+      offset: { y: 0.28, z: 0.22 },
     },
   ],
   [
     0.48,
     {
       rot: {
-        torso: [0.24, -0.3, 0],
-        head: [-0.24, 0.2, 0],
-        armR: [-2.24, 0.05, 0.1],
-        forearmR: [-0.28, 0, 0],
+        torso: [0.2, -0.3, 0],
+        head: [-0.26, 0.2, 0],
+        armR: [-2.36, 0.05, 0.1],
+        forearmR: [-0.26, 0, 0],
         armL: [-0.9, -0.1, -0.5],
         forearmL: [-1.35, 0, -0.15],
         legR: [-0.05, 0.05, 0.12],
@@ -265,7 +265,7 @@ const UPPERCUT = buildClip(0.78, 0.31, [
         legL: [0.1, -0.05, -0.12],
         shinL: [0.08, 0, 0],
       },
-      offset: { y: 0.15, z: 0.15 },
+      offset: { y: 0.2, z: 0.15 },
     },
   ],
   [
@@ -535,6 +535,791 @@ const BODY_SLAM = buildClip(1.04, 0.52, [
   [1.04, undefined],
 ]);
 
+/* ------------------------------------------------------------------ */
+/* Runde 7: Große Signature-Moves & Taunt                               */
+/* ------------------------------------------------------------------ */
+
+const ROUNDHOUSE = buildClip(1.02, 0.42, [
+  [0, undefined],
+  [
+    0.14,
+    {
+      rot: {
+        pelvis: [0, -0.2, 0],
+        torso: [0.16, 0.72, 0],
+        head: [0, -0.3, 0],
+        armR: [-1.15, 0.1, 0.55],
+        forearmR: [-1.75, 0, 0.15],
+        armL: [-0.9, -0.1, -0.5],
+        forearmL: [-1.7, 0, -0.15],
+        legR: [-0.35, 0.05, 0.18],
+        shinR: [0.6, 0, 0],
+        legL: [-0.12, -0.05, -0.12],
+        shinL: [0.35, 0, 0],
+      },
+      offset: { yaw: -0.55, y: -0.08, z: -0.05 },
+    },
+  ],
+  [
+    0.28,
+    {
+      rot: {
+        pelvis: [0, 0.3, 0],
+        torso: [0.08, -0.35, 0.1],
+        head: [0, 0.2, 0],
+        armR: [-1.2, 0.18, 1.15],
+        forearmR: [-1.4, 0, 0.2],
+        armL: [-1.15, -0.18, -1.1],
+        forearmL: [-1.4, 0, -0.2],
+        legR: [-1.0, 0.2, 0.65],
+        shinR: [0.95, 0, 0],
+        legL: [-0.1, -0.05, -0.16],
+        shinL: [0.35, 0, 0],
+      },
+      offset: { yaw: 1.95, y: 0.05, z: 0.02 },
+    },
+  ],
+  [
+    0.42,
+    {
+      rot: {
+        pelvis: [0, 0.45, 0.1],
+        torso: [-0.18, -0.55, 0.18],
+        head: [0.08, 0.45, 0],
+        armR: [-1.25, 0.2, 1.25],
+        forearmR: [-1.3, 0, 0.2],
+        armL: [-1.1, -0.2, -1.15],
+        forearmL: [-1.35, 0, -0.2],
+        legR: [-1.52, 0.12, 0.42],
+        shinR: [0.02, 0, 0],
+        legL: [-0.08, -0.05, -0.2],
+        shinL: [0.28, 0, 0],
+      },
+      offset: { yaw: 4.3, y: 0.14, z: 0.18, x: 0.06 },
+    },
+  ],
+  [
+    0.56,
+    {
+      rot: {
+        pelvis: [0, 0.3, 0.06],
+        torso: [0.06, -0.25, 0.1],
+        head: [0, 0.28, 0],
+        armR: [-1.15, 0.15, 0.95],
+        forearmR: [-1.45, 0, 0.15],
+        armL: [-1.05, -0.15, -0.85],
+        forearmL: [-1.5, 0, -0.15],
+        legR: [-1.15, 0.1, 0.5],
+        shinR: [0.3, 0, 0],
+        legL: [-0.1, -0.05, -0.16],
+        shinL: [0.35, 0, 0],
+      },
+      offset: { yaw: 6.283, y: 0.06, z: 0.1, x: 0.03 },
+    },
+  ],
+  [
+    0.76,
+    {
+      rot: {
+        pelvis: [0, 0.05, 0],
+        torso: [0.1, 0.05, 0],
+        head: [0, 0.1, 0],
+        armR: [-1.1, 0.08, 0.5],
+        forearmR: [-1.5, 0, 0.1],
+        armL: [-1.05, -0.08, -0.5],
+        forearmL: [-1.5, 0, -0.1],
+        legR: [-0.35, 0.05, 0.16],
+        shinR: [0.5, 0, 0],
+        legL: [-0.05, -0.05, -0.12],
+        shinL: [0.3, 0, 0],
+      },
+      offset: { yaw: 6.283, y: 0.01, z: 0.02 },
+    },
+  ],
+  [1.02, { offset: { yaw: 6.283 } }],
+]);
+
+const BACKFLIP_KICK = buildClip(1.06, 0.44, [
+  [0, undefined],
+  [
+    0.13,
+    {
+      rot: {
+        pelvis: [0.05, 0, 0],
+        torso: [0.55, 0.1, 0],
+        head: [-0.2, 0, 0],
+        armR: [0.3, 0, 0.55],
+        forearmR: [-0.4, 0, 0.1],
+        armL: [0.3, 0, -0.55],
+        forearmL: [-0.4, 0, -0.1],
+        legR: [-0.65, 0.05, 0.14],
+        shinR: [1.15, 0, 0],
+        legL: [-0.58, -0.05, -0.14],
+        shinL: [1.1, 0, 0],
+      },
+      offset: { y: -0.3, z: -0.04 },
+    },
+  ],
+  [
+    0.29,
+    {
+      rot: {
+        pelvis: [-1.2, 0, 0],
+        torso: [0.3, 0, 0],
+        head: [0.1, 0, 0],
+        armR: [-1.0, 0, 0.7],
+        forearmR: [-1.4, 0, 0.1],
+        armL: [-1.0, 0, -0.7],
+        forearmL: [-1.4, 0, -0.1],
+        legR: [-0.95, 0, 0.22],
+        shinR: [1.35, 0, 0],
+        legL: [-0.85, 0, -0.22],
+        shinL: [1.25, 0, 0],
+      },
+      offset: { y: 0.18, z: 0.04 },
+    },
+  ],
+  [
+    0.44,
+    {
+      rot: {
+        pelvis: [-2.35, 0, 0],
+        torso: [0.18, -0.1, 0],
+        head: [0.1, 0, 0],
+        armR: [-1.15, 0, 0.85],
+        forearmR: [-1.2, 0, 0.1],
+        armL: [-1.1, 0, -0.85],
+        forearmL: [-1.25, 0, -0.1],
+        legR: [-1.68, 0.05, 0.12],
+        shinR: [0.04, 0, 0],
+        legL: [-0.7, 0, -0.25],
+        shinL: [1.45, 0, 0],
+      },
+      offset: { y: 0.22, z: 0.2 },
+    },
+  ],
+  [
+    0.59,
+    {
+      rot: {
+        pelvis: [-4.3, 0, 0],
+        torso: [0.32, 0, 0],
+        head: [0.06, 0, 0],
+        armR: [-0.95, 0, 0.65],
+        forearmR: [-1.4, 0, 0.1],
+        armL: [-0.95, 0, -0.65],
+        forearmL: [-1.4, 0, -0.1],
+        legR: [-0.85, 0, 0.18],
+        shinR: [1.35, 0, 0],
+        legL: [-0.8, 0, -0.18],
+        shinL: [1.3, 0, 0],
+      },
+      offset: { y: 0.1, z: 0.08 },
+    },
+  ],
+  [
+    0.78,
+    {
+      rot: {
+        pelvis: [-6.283, 0.02, 0],
+        torso: [0.46, 0, 0],
+        head: [-0.18, 0, 0],
+        armR: [-0.6, 0.1, 0.75],
+        forearmR: [-1.55, 0, 0.15],
+        armL: [-0.65, -0.1, -0.75],
+        forearmL: [-1.55, 0, -0.15],
+        legR: [-0.72, 0.05, 0.16],
+        shinR: [1.22, 0, 0],
+        legL: [-0.62, -0.05, -0.16],
+        shinL: [1.1, 0, 0],
+      },
+      offset: { y: -0.22, z: 0.02 },
+    },
+  ],
+  [
+    0.93,
+    {
+      rot: {
+        pelvis: [-6.283, 0, 0],
+        torso: [0.14, -0.12, 0],
+        head: [-0.04, 0.1, 0],
+        armR: [-1.0, 0.06, 0.36],
+        forearmR: [-1.52, 0, 0.12],
+        armL: [-1.05, -0.06, -0.36],
+        forearmL: [-1.5, 0, -0.12],
+        legR: [-0.26, 0.05, 0.13],
+        shinR: [0.42, 0, 0],
+        legL: [-0.16, -0.05, -0.13],
+        shinL: [0.32, 0, 0],
+      },
+      offset: { y: -0.04 },
+    },
+  ],
+  [1.06, { rot: { pelvis: [-6.283, 0, 0] }, offset: { y: 0 } }],
+]);
+
+const FLYING_KNEE = buildClip(0.94, 0.4, [
+  [0, undefined],
+  [
+    0.12,
+    {
+      rot: {
+        torso: [0.5, 0.18, 0],
+        head: [-0.18, -0.1, 0],
+        armR: [0.35, 0, 0.5],
+        forearmR: [-0.5, 0, 0.1],
+        armL: [0.35, 0, -0.5],
+        forearmL: [-0.5, 0, -0.1],
+        legR: [-0.55, 0.05, 0.15],
+        shinR: [1.05, 0, 0],
+        legL: [-0.45, -0.05, -0.15],
+        shinL: [0.95, 0, 0],
+      },
+      offset: { y: -0.22, z: -0.04 },
+    },
+  ],
+  [
+    0.26,
+    {
+      rot: {
+        torso: [0.32, -0.15, 0],
+        head: [-0.12, 0.1, 0],
+        armR: [0.25, 0.1, 0.65],
+        forearmR: [-0.9, 0, 0.15],
+        armL: [0.25, -0.1, -0.65],
+        forearmL: [-0.9, 0, -0.15],
+        legR: [-1.35, 0.05, 0.14],
+        shinR: [1.7, 0, 0],
+        legL: [-0.35, -0.05, -0.16],
+        shinL: [0.85, 0, 0],
+      },
+      offset: { y: 0.16, z: 0.18 },
+    },
+  ],
+  [
+    0.4,
+    {
+      rot: {
+        torso: [0.2, -0.28, 0],
+        head: [-0.1, 0.16, 0],
+        armR: [-0.35, 0.15, 0.85],
+        forearmR: [-1.5, 0, 0.15],
+        armL: [-0.45, -0.15, -0.8],
+        forearmL: [-1.45, 0, -0.15],
+        legR: [-1.68, 0.05, 0.12],
+        shinR: [1.2, 0, 0],
+        legL: [-0.85, -0.05, -0.16],
+        shinL: [0.35, 0, 0],
+      },
+      offset: { y: 0.3, z: 0.34 },
+    },
+  ],
+  [
+    0.56,
+    {
+      rot: {
+        torso: [0.3, -0.12, 0],
+        head: [-0.08, 0.1, 0],
+        armR: [-0.7, 0.1, 0.6],
+        forearmR: [-1.55, 0, 0.12],
+        armL: [-0.75, -0.1, -0.6],
+        forearmL: [-1.55, 0, -0.12],
+        legR: [-1.05, 0.05, 0.14],
+        shinR: [1.25, 0, 0],
+        legL: [-0.45, -0.05, -0.14],
+        shinL: [0.75, 0, 0],
+      },
+      offset: { y: 0.12, z: 0.22 },
+    },
+  ],
+  [
+    0.72,
+    {
+      rot: {
+        torso: [0.42, 0.02, 0],
+        head: [-0.16, 0.04, 0],
+        armR: [-0.9, 0.08, 0.42],
+        forearmR: [-1.55, 0, 0.12],
+        armL: [-0.95, -0.08, -0.42],
+        forearmL: [-1.55, 0, -0.12],
+        legR: [-0.68, 0.05, 0.14],
+        shinR: [1.15, 0, 0],
+        legL: [-0.58, -0.05, -0.14],
+        shinL: [1.05, 0, 0],
+      },
+      offset: { y: -0.2, z: 0.08 },
+    },
+  ],
+  [0.94, undefined],
+]);
+
+const SPINNING_BACKFIST = buildClip(0.96, 0.4, [
+  [0, undefined],
+  [
+    0.14,
+    {
+      rot: {
+        pelvis: [0, 0.3, 0],
+        torso: [0.12, 0.85, 0],
+        head: [0, -0.4, 0],
+        armR: [-0.9, 0.1, 0.1],
+        forearmR: [-2.0, 0, 0.15],
+        armL: [-1.2, -0.1, -0.55],
+        forearmL: [-1.7, 0, -0.15],
+        legR: [-0.3, 0.05, 0.16],
+        shinR: [0.55, 0, 0],
+        legL: [-0.1, -0.05, -0.14],
+        shinL: [0.35, 0, 0],
+      },
+      offset: { yaw: -0.55, y: -0.06, z: -0.04 },
+    },
+  ],
+  [
+    0.28,
+    {
+      rot: {
+        pelvis: [0, -0.25, 0],
+        torso: [0.1, -0.65, 0],
+        head: [0, 0.35, 0],
+        armR: [-1.42, 0.3, 1.05],
+        forearmR: [-0.2, 0, 0.05],
+        armL: [-1.1, -0.1, -0.6],
+        forearmL: [-1.8, 0, -0.15],
+        legR: [-0.35, 0.05, 0.18],
+        shinR: [0.6, 0, 0],
+        legL: [-0.12, -0.05, -0.14],
+        shinL: [0.4, 0, 0],
+      },
+      offset: { yaw: 2.25, y: 0.04, z: 0.06 },
+    },
+  ],
+  [
+    0.4,
+    {
+      rot: {
+        pelvis: [0, -0.35, 0],
+        torso: [0.14, -0.95, 0.1],
+        head: [0, 0.6, 0],
+        armR: [-1.55, 0.25, 1.25],
+        forearmR: [-0.05, 0, 0],
+        armL: [-1.0, -0.15, -0.7],
+        forearmL: [-1.8, 0, -0.15],
+        legR: [-0.2, 0.05, 0.22],
+        shinR: [0.45, 0, 0],
+        legL: [-0.18, -0.05, -0.16],
+        shinL: [0.45, 0, 0],
+      },
+      offset: { yaw: 5.35, y: 0.07, z: 0.24 },
+    },
+  ],
+  [
+    0.55,
+    {
+      rot: {
+        pelvis: [0, -0.15, 0],
+        torso: [0.12, -0.35, 0.04],
+        head: [0, 0.32, 0],
+        armR: [-1.3, 0.15, 0.7],
+        forearmR: [-0.9, 0, 0.1],
+        armL: [-1.05, -0.08, -0.5],
+        forearmL: [-1.6, 0, -0.12],
+        legR: [-0.18, 0.05, 0.16],
+        shinR: [0.35, 0, 0],
+        legL: [-0.08, -0.05, -0.14],
+        shinL: [0.3, 0, 0],
+      },
+      offset: { yaw: 6.283, y: 0.03, z: 0.08 },
+    },
+  ],
+  [
+    0.74,
+    {
+      rot: {
+        torso: [0.08, 0.02, 0],
+        head: [0, 0.1, 0],
+        armR: [-1.05, 0.06, 0.4],
+        forearmR: [-1.5, 0, 0.12],
+        armL: [-1.05, -0.06, -0.4],
+        forearmL: [-1.5, 0, -0.12],
+      },
+      offset: { yaw: 6.283, y: 0.01 },
+    },
+  ],
+  [0.96, { offset: { yaw: 6.283 } }],
+]);
+
+const DROPKICK = buildClip(1.36, 0.42, [
+  [0, undefined],
+  [
+    0.13,
+    {
+      rot: {
+        pelvis: [0.06, 0, 0],
+        torso: [0.52, 0.05, 0],
+        head: [-0.2, 0, 0],
+        armR: [0.35, 0, 0.55],
+        forearmR: [-0.55, 0, 0.1],
+        armL: [0.35, 0, -0.55],
+        forearmL: [-0.55, 0, -0.1],
+        legR: [-0.68, 0.05, 0.14],
+        shinR: [1.18, 0, 0],
+        legL: [-0.6, -0.05, -0.14],
+        shinL: [1.1, 0, 0],
+      },
+      offset: { y: -0.3, z: -0.04 },
+    },
+  ],
+  [
+    0.26,
+    {
+      rot: {
+        pelvis: [-0.85, 0, 0],
+        torso: [0.1, 0, 0],
+        head: [0.12, 0, 0],
+        armR: [-0.7, 0.1, 0.9],
+        forearmR: [-1.3, 0, 0.1],
+        armL: [-0.7, -0.1, -0.9],
+        forearmL: [-1.3, 0, -0.1],
+        legR: [-1.15, 0.05, 0.14],
+        shinR: [0.8, 0, 0],
+        legL: [-1.0, -0.05, -0.14],
+        shinL: [0.85, 0, 0],
+      },
+      offset: { y: 0.18, z: 0.18 },
+    },
+  ],
+  [
+    0.42,
+    {
+      rot: {
+        pelvis: [-1.25, 0, 0],
+        torso: [-0.12, 0, 0],
+        head: [0.16, 0, 0],
+        armR: [-0.55, 0.15, 1.1],
+        forearmR: [-1.1, 0, 0.1],
+        armL: [-0.55, -0.15, -1.1],
+        forearmL: [-1.1, 0, -0.1],
+        legR: [-1.62, 0.05, 0.1],
+        shinR: [0.03, 0, 0],
+        legL: [-1.55, -0.05, -0.1],
+        shinL: [0.04, 0, 0],
+      },
+      offset: { y: 0.14, z: 0.28 },
+    },
+  ],
+  [
+    0.6,
+    {
+      rot: {
+        pelvis: [-1.52, 0, 0],
+        torso: [-0.06, 0, 0],
+        head: [0.14, 0, 0],
+        armR: [-0.25, 0.15, 1.15],
+        forearmR: [-0.7, 0, 0.1],
+        armL: [-0.25, -0.15, -1.15],
+        forearmL: [-0.7, 0, -0.1],
+        legR: [-1.15, 0.05, 0.14],
+        shinR: [0.55, 0, 0],
+        legL: [-1.05, -0.05, -0.14],
+        shinL: [0.6, 0, 0],
+      },
+      offset: { y: 0.02, z: 0.22 },
+    },
+  ],
+  [
+    0.78,
+    {
+      rot: {
+        pelvis: [-1.57, 0, 0],
+        torso: [0.14, 0.05, 0],
+        head: [0.3, 0, 0],
+        armR: [0.1, 0.2, 1.2],
+        forearmR: [-0.35, 0, 0.1],
+        armL: [0.1, -0.2, -1.2],
+        forearmL: [-0.35, 0, -0.1],
+        legR: [-0.85, 0.05, 0.18],
+        shinR: [1.15, 0, 0],
+        legL: [-0.75, -0.05, -0.18],
+        shinL: [1.05, 0, 0],
+      },
+      offset: { y: -0.42, z: 0.16 },
+    },
+  ],
+  [
+    0.94,
+    {
+      rot: {
+        pelvis: [-1.05, 0, 0],
+        torso: [0.55, 0.05, 0],
+        head: [0.1, 0, 0],
+        armR: [-0.35, 0.2, 0.85],
+        forearmR: [-1.15, 0, 0.15],
+        armL: [-0.35, -0.2, -0.85],
+        forearmL: [-1.15, 0, -0.15],
+        legR: [-0.45, 0.05, 0.16],
+        shinR: [1.0, 0, 0],
+        legL: [-0.35, -0.05, -0.16],
+        shinL: [0.9, 0, 0],
+      },
+      offset: { y: -0.3, z: 0.12 },
+    },
+  ],
+  [
+    1.1,
+    {
+      rot: {
+        pelvis: [0.08, 0, 0],
+        torso: [0.3, 0, 0],
+        head: [-0.08, 0, 0],
+        armR: [-0.85, 0.1, 0.6],
+        forearmR: [-1.45, 0, 0.12],
+        armL: [-0.9, -0.1, -0.6],
+        forearmL: [-1.45, 0, -0.12],
+        legR: [-0.45, 0.05, 0.14],
+        shinR: [0.8, 0, 0],
+        legL: [-0.35, -0.05, -0.14],
+        shinL: [0.7, 0, 0],
+      },
+      offset: { y: 0.04, z: 0.05 },
+    },
+  ],
+  [
+    1.24,
+    {
+      rot: {
+        torso: [0.1, -0.1, 0],
+        head: [-0.02, 0.1, 0],
+        armR: [-0.98, 0.06, 0.36],
+        forearmR: [-1.52, 0, 0.12],
+        armL: [-1.04, -0.06, -0.36],
+        forearmL: [-1.5, 0, -0.12],
+        legR: [-0.18, 0.05, 0.13],
+        shinR: [0.3, 0, 0],
+        legL: [-0.02, -0.05, -0.13],
+        shinL: [0.24, 0, 0],
+      },
+      offset: { y: -0.02 },
+    },
+  ],
+  [1.36, undefined],
+]);
+
+const SUPERMAN_PUNCH = buildClip(1.14, 0.44, [
+  [0, undefined],
+  [
+    0.14,
+    {
+      rot: {
+        pelvis: [0.05, 0.15, 0],
+        torso: [0.32, 0.6, 0],
+        head: [-0.12, -0.3, 0],
+        armR: [0.3, 0.15, 0.45],
+        forearmR: [-1.35, 0, 0.2],
+        armL: [-1.15, -0.1, -0.55],
+        forearmL: [-1.7, 0, -0.15],
+        legR: [-0.55, 0.05, 0.14],
+        shinR: [1.0, 0, 0],
+        legL: [-0.45, -0.05, -0.14],
+        shinL: [0.9, 0, 0],
+      },
+      offset: { y: -0.22, z: -0.06 },
+    },
+  ],
+  [
+    0.28,
+    {
+      rot: {
+        pelvis: [0.75, 0, 0],
+        torso: [0.15, -0.25, 0],
+        head: [-0.25, 0.15, 0],
+        armR: [-1.5, 0.05, 0.2],
+        forearmR: [-0.25, 0, 0.05],
+        armL: [0.45, 0, -0.4],
+        forearmL: [-0.5, 0, -0.1],
+        legR: [0.15, 0, 0.12],
+        shinR: [0.6, 0, 0],
+        legL: [0.05, 0, -0.12],
+        shinL: [0.65, 0, 0],
+      },
+      offset: { y: 0.26, z: 0.26 },
+    },
+  ],
+  [
+    0.44,
+    {
+      rot: {
+        pelvis: [1.12, 0, 0],
+        torso: [0.08, -0.32, 0],
+        head: [-0.32, 0.2, 0],
+        armR: [-1.58, 0.05, 0.16],
+        forearmR: [-0.03, 0, 0],
+        armL: [0.55, 0, -0.45],
+        forearmL: [-0.4, 0, -0.1],
+        legR: [0.35, 0.05, 0.1],
+        shinR: [0.42, 0, 0],
+        legL: [0.25, -0.05, -0.1],
+        shinL: [0.48, 0, 0],
+      },
+      offset: { y: 0.34, z: 0.38 },
+    },
+  ],
+  [
+    0.62,
+    {
+      rot: {
+        pelvis: [0.78, 0, 0],
+        torso: [0.2, -0.1, 0],
+        head: [-0.15, 0.08, 0],
+        armR: [-0.95, 0.12, 0.55],
+        forearmR: [-1.25, 0, 0.1],
+        armL: [-0.65, -0.1, -0.6],
+        forearmL: [-1.3, 0, -0.1],
+        legR: [-0.1, 0.05, 0.14],
+        shinR: [0.95, 0, 0],
+        legL: [-0.25, -0.05, -0.14],
+        shinL: [1.0, 0, 0],
+      },
+      offset: { y: 0.12, z: 0.26 },
+    },
+  ],
+  [
+    0.79,
+    {
+      rot: {
+        pelvis: [0.32, 0, 0],
+        torso: [0.5, 0.04, 0],
+        head: [-0.2, 0, 0],
+        armR: [-0.6, 0.15, 0.8],
+        forearmR: [-1.45, 0, 0.15],
+        armL: [-0.65, -0.15, -0.8],
+        forearmL: [-1.45, 0, -0.15],
+        legR: [-0.78, 0.05, 0.16],
+        shinR: [1.3, 0, 0],
+        legL: [-0.68, -0.05, -0.16],
+        shinL: [1.18, 0, 0],
+      },
+      offset: { y: -0.26, z: 0.12 },
+    },
+  ],
+  [
+    1.0,
+    {
+      rot: {
+        torso: [0.18, -0.08, 0],
+        head: [-0.04, 0.08, 0],
+        armR: [-0.97, 0.06, 0.36],
+        forearmR: [-1.52, 0, 0.12],
+        armL: [-1.04, -0.06, -0.36],
+        forearmL: [-1.5, 0, -0.12],
+        legR: [-0.22, 0.05, 0.13],
+        shinR: [0.36, 0, 0],
+        legL: [-0.04, -0.05, -0.13],
+        shinL: [0.28, 0, 0],
+      },
+      offset: { y: -0.03 },
+    },
+  ],
+  [1.14, undefined],
+]);
+
+const SUPLEX = buildClip(1.22, 0.5, [
+  [0, undefined],
+  [
+    0.15,
+    {
+      rot: {
+        torso: [0.34, 0.12, 0],
+        head: [-0.14, -0.08, 0],
+        armR: [-1.38, 0.05, 0.16],
+        forearmR: [-0.38, 0, 0.02],
+        armL: [-1.38, -0.05, -0.16],
+        forearmL: [-0.38, 0, -0.02],
+        legR: [-0.45, 0.05, 0.14],
+        shinR: [0.82, 0, 0],
+        legL: [-0.35, -0.05, -0.14],
+        shinL: [0.72, 0, 0],
+      },
+      offset: { y: -0.14, z: -0.05 },
+    },
+  ],
+  [
+    0.31,
+    {
+      rot: {
+        pelvis: [-0.2, 0, 0],
+        torso: [-0.28, 0, 0],
+        head: [0.12, 0.06, 0],
+        armR: [-2.3, 0.08, 0.26],
+        forearmR: [-0.52, 0, 0.04],
+        armL: [-2.3, -0.08, -0.26],
+        forearmL: [-0.52, 0, -0.04],
+        legR: [-0.35, 0.05, 0.16],
+        shinR: [0.72, 0, 0],
+        legL: [-0.28, -0.05, -0.16],
+        shinL: [0.64, 0, 0],
+      },
+      offset: { y: 0.1, z: 0.05 },
+    },
+  ],
+  [
+    0.5,
+    {
+      rot: {
+        pelvis: [-0.16, 0, 0],
+        torso: [-0.42, 0, 0],
+        head: [0.18, 0.08, 0],
+        armR: [-2.78, 0.1, 0.2],
+        forearmR: [-0.22, 0, 0.02],
+        armL: [-2.78, -0.1, -0.2],
+        forearmL: [-0.22, 0, -0.02],
+        legR: [-0.3, 0.05, 0.18],
+        shinR: [0.7, 0, 0],
+        legL: [-0.22, -0.05, -0.18],
+        shinL: [0.6, 0, 0],
+      },
+      offset: { y: 0.16, z: 0.2 },
+    },
+  ],
+  [
+    0.67,
+    {
+      rot: {
+        pelvis: [0.12, 0, 0],
+        torso: [0.38, 0, 0],
+        head: [-0.15, 0.05, 0],
+        armR: [-1.2, 0.15, 0.5],
+        forearmR: [-1.15, 0, 0.1],
+        armL: [-1.2, -0.15, -0.5],
+        forearmL: [-1.15, 0, -0.1],
+        legR: [-0.32, 0.05, 0.16],
+        shinR: [0.6, 0, 0],
+        legL: [-0.22, -0.05, -0.16],
+        shinL: [0.52, 0, 0],
+      },
+      offset: { y: -0.12, z: 0.08 },
+    },
+  ],
+  [
+    0.9,
+    {
+      rot: {
+        torso: [0.16, -0.1, 0],
+        head: [-0.04, 0.1, 0],
+        armR: [-0.98, 0.06, 0.36],
+        forearmR: [-1.52, 0, 0.12],
+        armL: [-1.04, -0.06, -0.36],
+        forearmL: [-1.5, 0, -0.12],
+        legR: [-0.24, 0.05, 0.13],
+        shinR: [0.38, 0, 0],
+        legL: [-0.06, -0.05, -0.13],
+        shinL: [0.3, 0, 0],
+      },
+      offset: { y: -0.02 },
+    },
+  ],
+  [1.22, undefined],
+]);
+
 export const CLIPS: Record<ShowdownMove, MoveClip> = {
   jab: JAB,
   hook: HOOK,
@@ -542,6 +1327,13 @@ export const CLIPS: Record<ShowdownMove, MoveClip> = {
   kick: KICK,
   spin_kick: SPIN_KICK,
   body_slam: BODY_SLAM,
+  roundhouse: ROUNDHOUSE,
+  backflip_kick: BACKFLIP_KICK,
+  flying_knee: FLYING_KNEE,
+  spinning_backfist: SPINNING_BACKFIST,
+  dropkick: DROPKICK,
+  superman_punch: SUPERMAN_PUNCH,
+  suplex: SUPLEX,
 };
 
 /** Sichtbare Treffer-Reaktionen (Dauer in Sekunden). */
@@ -553,6 +1345,80 @@ export const REACTION_DURATION: Record<ShowdownReaction, number> = {
 
 export const GETUP_DURATION = 0.9;
 export const TIE_DURATION = 1.05;
+/** Sichtbare Dauer von Provokation (Taunt) und Rückwärts-Ausweichrolle. */
+export const TAUNT_DURATION = 0.95;
+export const BACKFLIP_DODGE_DURATION = 0.68;
+
+/** Runde 7: reiner Rückwärts-Salto als Ausweichmanöver. */
+function backflipDodgePose(t: number, phase = 0): RigPose {
+  const u = clamp01(t / BACKFLIP_DODGE_DURATION);
+  const arc = Math.sin(Math.PI * u);
+  const p = baseGuardPose();
+  // Ganzkörper-Salto rückwärts um die Hüfte (2π → optisch wieder aufrecht)
+  p.rot.pelvis = [-Math.PI * 2 * (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2), 0, 0];
+  p.rot.torso = [0.28, 0.12, 0];
+  p.rot.head = [0.12, -0.08, 0];
+  p.rot.armR = [-1.25 - arc * 0.55, 0.1, 0.55 + arc * 0.35];
+  p.rot.forearmR = [-1.75, 0, 0.12];
+  p.rot.armL = [-1.25 - arc * 0.55, -0.1, -0.55 - arc * 0.35];
+  p.rot.forearmL = [-1.75, 0, -0.12];
+  p.rot.legR = [-1.15 - arc * 0.35, 0.05, 0.14];
+  p.rot.shinR = [1.55, 0, 0];
+  p.rot.legL = [-1.0 - arc * 0.3, -0.05, -0.14];
+  p.rot.shinL = [1.45, 0, 0];
+  p.offset.y = arc * 0.62;
+  p.offset.z = -arc * 0.12;
+  p.offset.x = Math.sin(phase) * 0;
+  return p;
+}
+
+/** Runde 7: Provokation – Doppel-Bizeps-Flex, dann Fingerzeig zum Gegner. */
+function tauntPose(t: number, phase = 0): RigPose {
+  const env =
+    t < 0.12
+      ? easeOut(clamp01(t / 0.12))
+      : t > TAUNT_DURATION - 0.18
+        ? 1 - easeInOut(clamp01((t - (TAUNT_DURATION - 0.18)) / 0.18))
+        : 1;
+  const point =
+    smoothstep(clamp01((t - 0.34) / 0.14)) * (1 - smoothstep(clamp01((t - 0.68) / 0.14)));
+  const beat = Math.sin(t * 18 + phase) * 0.5 + 0.5;
+  const p = baseGuardPose();
+  p.offset.y = env * (0.02 + beat * 0.035);
+  p.rot.pelvis = [0, Math.sin(t * 6 + phase) * 0.06 * env, 0];
+  p.rot.torso = [-0.28 * env, -0.18 * env + Math.sin(t * 9) * 0.06 * env, 0];
+  p.rot.head = [-0.3 * env, 0.22 * env, 0];
+  // Ausgestreckte Arme hoch (doppelter Bizeps-Flex), danach energischer Fingerzeig
+  p.rot.armR = [
+    lerp(p.rot.armR[0], lerp(-2.62 - beat * 0.16, -1.58, point), env),
+    0.12 * env,
+    lerp(p.rot.armR[2], lerp(0.58, 0.06, point), env),
+  ];
+  p.rot.forearmR = [lerp(p.rot.forearmR[0], lerp(-0.42 - beat * 0.22, -0.06, point), env), 0, 0];
+  p.rot.armL = [
+    lerp(p.rot.armL[0], lerp(-2.62 - beat * 0.16, -0.78, point), env),
+    -0.12 * env,
+    lerp(p.rot.armL[2], lerp(-0.58, -0.62, point), env),
+  ];
+  p.rot.forearmL = [lerp(p.rot.forearmL[0], lerp(-0.42 - beat * 0.22, -1.35, point), env), 0, 0];
+  p.rot.legR = [p.rot.legR[0] + Math.sin(t * 13) * 0.04 * env, 0.05, 0.13];
+  p.rot.shinR = [0.3 + Math.sin(t * 13) * 0.06 * env, 0, 0];
+  return p;
+}
+
+/** Normalisiert volle Umdrehungen für den Übergang Clip → Lokomotion. */
+function wrapPoseForBlend(p: RigPose): RigPose {
+  const out = clonePose(p);
+  const wrap = (a: number): number => {
+    let x = a % (Math.PI * 2);
+    if (x > Math.PI) x -= Math.PI * 2;
+    if (x < -Math.PI) x += Math.PI * 2;
+    return x;
+  };
+  out.offset.yaw = wrap(out.offset.yaw);
+  out.rot.pelvis[0] = wrap(out.rot.pelvis[0]);
+  return out;
+}
 
 /* ------------------------------------------------------------------ */
 /* Reaktionen / Gesten                                                 */
@@ -784,6 +1650,15 @@ export interface GaitView {
   hipX: number;
 }
 
+export interface TumbleArc {
+  start: number;
+  dur: number;
+  /** Scheitelhöhe in Weltmetern */
+  height: number;
+  /** Gesamtdrehung um die Körperachse (Vielfache von ±2π) */
+  spin: number;
+}
+
 export interface PoseRuntime {
   action: AnimAction;
   /** individuelle Phase je Figur */
@@ -791,6 +1666,8 @@ export interface PoseRuntime {
   /** zusätzliche Sprunghöhe (Einlauf) in Weltmetern */
   yHop: number;
   gait: GaitView;
+  /** rein optischer Schleuderbogen (z. B. Uppercut/Suplex-Treffer) */
+  tumble?: TumbleArc | null;
 }
 
 const GAIT_MAX_SPEED = 4.2;
@@ -926,13 +1803,28 @@ function applyHitOverlay(p: RigPose, action: AnimAction, t: number, env: number,
   const reaction = action.reaction ?? 'stagger';
   const move = action.move ?? 'jab';
   const heavy = reaction === 'knockback';
-  const hook = move === 'hook' || move === 'spin_kick';
-  const upper = move === 'uppercut';
-  const twist = hook ? (move === 'spin_kick' ? -0.78 : 0.72) : 0.2;
-  const dirV = move === 'spin_kick' ? -1 : 1;
+  const hook =
+    move === 'hook' ||
+    move === 'spin_kick' ||
+    move === 'spinning_backfist' ||
+    move === 'roundhouse';
+  const upper = move === 'uppercut' || move === 'superman_punch' || move === 'flying_knee';
+  const slam = move === 'body_slam' || move === 'suplex' || move === 'dropkick';
+  const twist = hook
+    ? move === 'spin_kick' || move === 'roundhouse'
+      ? -0.78
+      : move === 'spinning_backfist'
+        ? 0.92
+        : 0.72
+    : 0.2;
+  const dirV = move === 'spin_kick' || move === 'roundhouse' || move === 'spinning_backfist' ? -1 : 1;
   const wobble = Math.sin(t * 26 + phase) * (reaction === 'stagger' ? 0.1 : 0.05) * env;
 
-  p.rot.torso[0] = lerp(p.rot.torso[0], heavy ? -0.62 : -0.38 - (upper ? 0.1 : 0), env);
+  p.rot.torso[0] = lerp(
+    p.rot.torso[0],
+    heavy ? -0.62 : slam ? -0.55 : -0.38 - (upper ? 0.14 : 0),
+    env,
+  );
   p.rot.torso[1] = lerp(p.rot.torso[1], p.rot.torso[1] + twist * (heavy ? 0.45 : 0.8), env) + wobble;
   p.rot.torso[2] = lerp(p.rot.torso[2], p.rot.torso[2] + twist * 0.25 * dirV, env) + Math.sin(t * 17) * 0.07 * env;
   p.rot.head[0] = lerp(p.rot.head[0], upper ? -0.8 : -0.64, env) + Math.sin(t * 23 + 0.4) * 0.07 * env;
@@ -1034,19 +1926,36 @@ export function sampleFighterPose(rt: PoseRuntime, now: number): RigPose | null 
       if (t < 0.07) return lerpPose(loco, clipPose, smoothstep(t / 0.07));
       const outStart = clip.duration - 0.1;
       if (t > outStart) {
-        return lerpPose(clipPose, loco, smoothstep((t - outStart) / (clip.duration + 0.08 - outStart)));
+        // Volle Umdrehungen (Spin/Frontflip) vor dem Rückblenden auf 0 wickeln,
+        // damit die Figur am Clipende nicht rückwärts zurückschnurrt.
+        return lerpPose(
+          wrapPoseForBlend(clipPose),
+          loco,
+          smoothstep((t - outStart) / (clip.duration + 0.08 - outStart)),
+        );
       }
       return clipPose;
     }
     case 'hit': {
       const reaction = action.reaction ?? 'stagger';
-      const dur = reaction === 'knockback' ? REACTION_KNOCKBACK_DUR : REACTION_STAGGER_DUR;
+      const reactionDur = reaction === 'knockback' ? REACTION_KNOCKBACK_DUR : REACTION_STAGGER_DUR;
+      const tb = rt.tumble ?? null;
+      const tbElapsed = tb ? now - tb.start : -1;
+      const tbActive = Boolean(tb && tbElapsed >= 0 && tbElapsed <= tb.dur);
+      const dur = Math.max(reactionDur, tb ? tb.dur : 0);
       if (elapsed < 0) return locomotionPose(rt, now, 0);
       if (elapsed > dur) return locomotionPose(rt, now, 0);
-      const env = reactionEnvelope(reaction, elapsed);
-      const crouch = (reaction === 'knockback' ? 0.032 : 0.018) * env;
+      const baseEnv = reactionEnvelope(reaction, elapsed);
+      const kickEnv = tbActive && tb ? Math.sin(Math.PI * clamp01(tbElapsed / tb.dur)) : 0;
+      const env = Math.max(baseEnv, kickEnv * 0.78);
+      const crouch = (reaction === 'knockback' ? 0.032 : 0.018) * baseEnv;
       const loco = locomotionPose(rt, now, crouch);
       applyHitOverlay(loco, action, elapsed, env, rt.phase);
+      if (tbActive && tb) {
+        const u = clamp01(tbElapsed / tb.dur);
+        loco.offset.y += Math.sin(Math.PI * u) * (tb.height / Math.max(0.1, rt.gait.scale));
+        loco.rot.pelvis[0] += tb.spin * u;
+      }
       return loco;
     }
     case 'guard': {
@@ -1058,10 +1967,19 @@ export function sampleFighterPose(rt: PoseRuntime, now: number): RigPose | null 
     }
     case 'dodge': {
       const t = Math.max(0, elapsed);
+      if (action.variant === 'backflip') {
+        if (t >= BACKFLIP_DODGE_DURATION) return locomotionPose(rt, now, 0);
+        return backflipDodgePose(t, rt.phase);
+      }
       const env = dodgeEnvelope(t);
       const loco = locomotionPose(rt, now, 0.075 * env);
       applyDodgeOverlay(loco, t, env, rt.gait.dirX);
       return loco;
+    }
+    case 'taunt': {
+      if (elapsed < 0) return locomotionPose(rt, now, 0);
+      if (elapsed >= TAUNT_DURATION) return locomotionPose(rt, now, 0);
+      return tauntPose(elapsed, rt.phase);
     }
     case 'getup':
       return getupPoseIK(rt, Math.max(0, elapsed), now);
@@ -1087,6 +2005,13 @@ export const MOVE_NAMES: Record<ShowdownMove, string> = {
   kick: 'Tritt',
   spin_kick: 'Spin-Kick',
   body_slam: 'Body-Slam',
+  roundhouse: 'Roundhouse-Kick',
+  backflip_kick: 'Backflip-Kick',
+  flying_knee: 'Flying Knee',
+  spinning_backfist: 'Spinning Backfist',
+  dropkick: 'Dropkick',
+  superman_punch: 'Superman Punch',
+  suplex: 'Suplex',
 };
 
 export { easeOutBack, lerp };

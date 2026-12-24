@@ -366,6 +366,105 @@ export const PaperBurstFx = memo(function PaperBurstFx({
   );
 });
 
+const DUST_SLOTS = 6;
+const DUST_PUFFS = 16;
+const DUST_LIFE = 1.25;
+
+interface DustPuff {
+  angle: number;
+  speed: number;
+  up: number;
+  size: number;
+  delay: number;
+}
+
+function prepareDust(slot: number): DustPuff[] {
+  const rnd = seededRandom(hashString(`dust-burst:${slot}`));
+  const out: DustPuff[] = [];
+  for (let i = 0; i < DUST_PUFFS; i++) {
+    out.push({
+      angle: (i / DUST_PUFFS) * Math.PI * 2 + (rnd() - 0.5) * 0.55,
+      speed: 0.55 + rnd() * 0.9,
+      up: 0.25 + rnd() * 1.1,
+      size: 0.08 + rnd() * 0.13,
+      delay: rnd() * 2.2,
+    });
+  }
+  return out;
+}
+
+/** Aufwirbelnde Staubwolke bei Ragdoll-/Tumble-Aufprall (rein visuell). */
+export const DustFx = memo(function DustFx({ world }: { world: ShowdownWorld }) {
+  const geoms = useStageGeometries();
+  const meshRefs = useRef<Array<THREE.InstancedMesh | null>>([]);
+  const slots = useMemo(
+    () => Array.from({ length: DUST_SLOTS }, (_, i) => prepareDust(i)),
+    [],
+  );
+
+  useFrame(() => {
+    const bursts = world.dustBursts.slice(-DUST_SLOTS);
+    for (let s = 0; s < DUST_SLOTS; s++) {
+      const mesh = meshRefs.current[s];
+      if (!mesh) continue;
+      const burst = bursts[s];
+      if (!burst) {
+        mesh.visible = false;
+        continue;
+      }
+      const age = world.time - burst.start;
+      if (age < 0 || age > DUST_LIFE) {
+        mesh.visible = false;
+        continue;
+      }
+      mesh.visible = true;
+      const mat = mesh.material as THREE.MeshBasicMaterial;
+      mat.opacity = Math.max(0, 0.36 * (1 - age / DUST_LIFE)) * Math.min(1, age / 0.06 + 0.25);
+      const power = Math.max(0.55, Math.min(1.6, burst.power));
+      const phase = ((burst.seed % 628) / 100) * 1.0;
+      const pieces = slots[s]!;
+      for (let i = 0; i < DUST_PUFFS; i++) {
+        const p = pieces[i]!;
+        const t = Math.max(0, age - p.delay * 0.025);
+        const spread = (0.12 + t * (0.85 + p.speed * 0.9)) * (0.55 + 0.5 * power);
+        const a = p.angle + phase;
+        const x = burst.x + Math.cos(a) * spread;
+        const z = burst.z + Math.sin(a) * spread;
+        const y = 0.07 + (p.up * 0.32 + t * (0.35 + p.up * 0.5)) * (0.7 + 0.35 * power);
+        const sc =
+          p.size *
+          (0.3 + Math.min(1, t * 4.5) * 1.55) *
+          (0.55 + 0.45 * power) *
+          Math.max(0.15, 1 - (t / DUST_LIFE) * 0.5);
+        dummy.position.set(x, y, z);
+        dummy.rotation.set(0, a, 0);
+        dummy.scale.set(sc * 1.15, sc * 0.82, sc * 1.15);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  });
+
+  return (
+    <group>
+      {Array.from({ length: DUST_SLOTS }, (_, s) => (
+        <instancedMesh
+          key={s}
+          ref={(el) => {
+            meshRefs.current[s] = el;
+          }}
+          args={[geoms.sphere, undefined, DUST_PUFFS]}
+          frustumCulled={false}
+          visible={false}
+        >
+          <meshBasicMaterial color="#e6d5b6" transparent opacity={0.34} depthWrite={false} />
+        </instancedMesh>
+      ))}
+    </group>
+  );
+});
+
 function lerpNum(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }

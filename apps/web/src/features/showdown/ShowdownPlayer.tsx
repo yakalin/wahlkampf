@@ -153,7 +153,7 @@ export function ShowdownPlayer({
           break;
         }
         case 'attack': {
-          controller.attack(ev.attackerId, ev.defenderId, ev.damage, ev.hpAfter);
+          controller.attack(ev.attackerId, ev.defenderId, ev.damage, ev.hpAfter, ev.move);
           sfx.hit(Math.min(1.4, 0.8 + ev.damage / 30));
           setCommentary(ev.text);
           sfx.speak(ev.text);

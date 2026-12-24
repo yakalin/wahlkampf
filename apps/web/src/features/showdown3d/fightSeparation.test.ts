@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  SHOWDOWN_BIG_MOVES,
+  SHOWDOWN_MOVES,
   buildBrawlTimeline,
   buildShowdownScript,
   type ShowdownFighterInput,
+  type ShowdownMove,
   type ShowdownTopicInput,
 } from '@wk/game-logic';
 import { ShowdownWorld } from './stage';
@@ -190,6 +193,44 @@ describe('Körpermaße & Mindestabstand', () => {
     expect(minFighterSeparation(slim, slim)).toBeGreaterThan(slim.radius * 2);
     // Trefferdistanz ist größer als der reine Körperabstand (Armreichweite).
     expect(strikeDistance(slim, slim, 'jab')).toBeGreaterThan(minFighterSeparation(slim, slim) + 0.2);
+  });
+});
+
+describe('Runde 7: neue Moves', () => {
+  it('jeder Move hat eine Schlagdistanz klar über dem Mindestabstand', () => {
+    const slim = fighterMetrics({ height: 0.98, build: 'slim' });
+    const broad = fighterMetrics({ height: 1.12, build: 'broad' });
+    for (const m of SHOWDOWN_MOVES) {
+      expect(strikeDistance(slim, slim, m), `${m} slim`).toBeGreaterThan(
+        minFighterSeparation(slim, slim),
+      );
+      expect(strikeDistance(broad, slim, m), `${m} broad`).toBeGreaterThan(
+        minFighterSeparation(broad, slim),
+      );
+    }
+    expect(SHOWDOWN_BIG_MOVES.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it('alle großen Signature-Moves kommen in echten Timelines vor', () => {
+    const { inputs } = makeFighters(5);
+    const seen = new Set<ShowdownMove>();
+    for (const seed of ['moves-1', 'moves-2', 'moves-3', 'moves-4']) {
+      const script = buildShowdownScript(inputs, topics, { seed });
+      const timeline = buildBrawlTimeline(script, { seed });
+      for (const ev of timeline.events) {
+        if (ev.type === 'hit' || ev.type === 'block' || ev.type === 'dodge') seen.add(ev.move);
+        else if (ev.type === 'clash') {
+          seen.add(ev.moveA);
+          seen.add(ev.moveB);
+        } else if (ev.type === 'ko' && ev.move) seen.add(ev.move);
+      }
+    }
+    for (const m of SHOWDOWN_BIG_MOVES) {
+      expect(seen.has(m), `${m} kommt vor`).toBe(true);
+    }
+    for (const m of SHOWDOWN_MOVES) {
+      expect(seen.has(m), `${m} kommt vor`).toBe(true);
+    }
   });
 });
 

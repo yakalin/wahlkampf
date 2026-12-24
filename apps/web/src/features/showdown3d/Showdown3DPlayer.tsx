@@ -82,48 +82,104 @@ const BURST_POINTS = (() => {
   return pts.join(' ');
 })();
 
+const BIG_MOVE_SET = new Set<string>([
+  'roundhouse',
+  'backflip_kick',
+  'flying_knee',
+  'spinning_backfist',
+  'dropkick',
+  'superman_punch',
+  'suplex',
+]);
+
+const MOVE_WORDS: Record<string, string[]> = {
+  roundhouse: ['WIRBEL!', 'SCHWING!'],
+  backflip_kick: ['FLIP!', 'ZACK!'],
+  flying_knee: ['FLIEG!', 'ZACK!'],
+  spinning_backfist: ['WHAM!', 'SCHWING!'],
+  dropkick: ['BÄM!', 'KLATSCH!'],
+  superman_punch: ['WHAM!', 'FLIEG!'],
+  suplex: ['KRACH!', 'WUMMS!'],
+  body_slam: ['KRACH!', 'BUMMS!'],
+  uppercut: ['WUMMS!', 'POW!'],
+  spin_kick: ['WIRBEL!', 'ZACK!'],
+  kick: ['PATSCH!', 'ZACK!'],
+  hook: ['WHAM!', 'POW!'],
+  jab: ['POW!', 'ZACK!'],
+};
+
 function buildComicCues(timeline: ShowdownWorld['timeline'], seed: string): ComicCue[] {
-  const words = ['POW!', 'ZACK!', 'WUMMS!', 'KLATSCH!', 'BUMMS!', 'WHAMM!', 'PLONK!', 'ZACK!'];
+  const words = [
+    'POW!',
+    'ZACK!',
+    'WUMMS!',
+    'KLATSCH!',
+    'BUMMS!',
+    'WHAM!',
+    'KRACH!',
+    'FLIEG!',
+    'PLONK!',
+    'PENG!',
+  ];
+  const clashWords = ['KLATSCH!', 'KLIRR!', 'WHAM!', 'ZACK!'];
+  const counterWords = ['KONTER!', 'ZACK!', 'PENG!'];
+  const tauntWords = ['HA!', 'HMM!', 'PFFT!', 'NA, NA!'];
+  const pick = (list: string[]): string => list[Math.floor(rnd() * list.length)] ?? 'POW!';
   const rnd = seededRandom(hashString(`${seed}:comic`));
   const out: ComicCue[] = [];
   let idx = 0;
   for (const ev of timeline.events) {
     let big = false;
     let dur = 700;
+    let word: string | null = null;
+    let forceTone: ComicCue['tone'] | null = null;
     if (ev.type === 'hit') {
+      const isBigMove = BIG_MOVE_SET.has(ev.move);
       if (ev.big) {
         big = true;
-        dur = 1050;
-      } else if (ev.comboLength >= 3 && ev.comboIndex === ev.comboLength - 1) {
-        big = false;
-        dur = 620;
+        dur = 1080;
+        word = pick(MOVE_WORDS[ev.move] ?? words);
       } else if (ev.counter) {
-        big = false;
-        dur = 560;
+        dur = 700;
+        word = pick(counterWords);
+        forceTone = rnd() < 0.5 ? 'pink' : 'yellow';
+      } else if (isBigMove) {
+        dur = 760;
+        word = pick(MOVE_WORDS[ev.move] ?? words);
+      } else if (ev.comboLength >= 3 && ev.comboIndex === ev.comboLength - 1) {
+        dur = 640;
+        word = pick(words);
       } else {
         continue;
       }
     } else if (ev.type === 'clash') {
       big = true;
-      dur = 800;
+      dur = 820;
+      word = pick(clashWords);
     } else if (ev.type === 'ko') {
-      big = true;
-      dur = 1250;
+      // K.O. hat einen eigenen großen Comic-Burst (koOverlay) – kein doppelter Schriftzug
+      continue;
+    } else if (ev.type === 'taunt') {
+      big = false;
+      dur = 850;
+      word = pick(tauntWords);
+      forceTone = 'white';
     } else {
       continue;
     }
-    const word = ev.type === 'ko' ? 'WUMMS!' : (words[Math.floor(rnd() * words.length)] ?? 'POW!');
     const left = rnd() < 0.5;
-    const tone: ComicCue['tone'] = big
-      ? rnd() < 0.24
-        ? 'pink'
-        : 'yellow'
-      : rnd() < 0.5
-        ? 'white'
-        : 'yellow';
+    const tone: ComicCue['tone'] =
+      forceTone ??
+      (big
+        ? rnd() < 0.24
+          ? 'pink'
+          : 'yellow'
+        : rnd() < 0.5
+          ? 'white'
+          : 'yellow');
     out.push({
       key: `${ev.type}:${Math.round(ev.time)}:${idx++}`,
-      word,
+      word: word ?? pick(words),
       x: left ? 24 + rnd() * 14 : 62 + rnd() * 14,
       y: 26 + rnd() * 20,
       rot: (rnd() - 0.5) * 18,
@@ -247,6 +303,7 @@ export function Showdown3DPlayer({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fsNotice, setFsNotice] = useState<string | null>(null);
   const [slowmo, setSlowmo] = useState(false);
+  const [slowKind, setSlowKind] = useState<'none' | 'bounce' | 'counter' | 'knockdown' | 'ko'>('none');
   const [comic, setComic] = useState<ComicCue | null>(null);
   const fsNoticeTimer = useRef<number | null>(null);
   const fsRequestedRef = useRef(false);
@@ -535,10 +592,27 @@ export function Showdown3DPlayer({
         case 'hit': {
           if (sfx) {
             const strength = Math.min(1.35, 0.78 + ev.damage * 0.07 + (ev.big ? 0.22 : 0));
-            if (ev.move === 'body_slam') sfx.slam();
-            else if (ev.move === 'kick' || ev.move === 'spin_kick') sfx.kick(strength);
-            else if (ev.big || ev.counter) sfx.heavyHit(strength);
-            else sfx.hit(strength);
+            if (ev.move === 'body_slam' || ev.move === 'suplex' || ev.move === 'dropkick') {
+              sfx.slam();
+            } else if (
+              ev.move === 'kick' ||
+              ev.move === 'spin_kick' ||
+              ev.move === 'roundhouse' ||
+              ev.move === 'backflip_kick' ||
+              ev.move === 'flying_knee'
+            ) {
+              sfx.kick(strength);
+            } else if (
+              ev.big ||
+              ev.counter ||
+              ev.move === 'uppercut' ||
+              ev.move === 'superman_punch' ||
+              ev.move === 'spinning_backfist'
+            ) {
+              sfx.heavyHit(strength);
+            } else {
+              sfx.hit(strength);
+            }
             if (ev.big) sfx.whoosh();
           }
           const attacker = shortOf(ev.attackerId);
@@ -567,6 +641,10 @@ export function Showdown3DPlayer({
           const attacker = shortOf(ev.fighterAId);
           const defender = shortOf(ev.fighterBId);
           say(ev, 'combo', { topic: lastTopic || undefined, attacker, defender }, false);
+          break;
+        }
+        case 'taunt': {
+          sfx?.tick();
           break;
         }
         case 'block': {
@@ -646,6 +724,7 @@ export function Showdown3DPlayer({
     let lastIntro = true;
     let lastComicKey = '__none__';
     let lastSlow = false;
+    let lastSlowKind: 'none' | 'bounce' | 'counter' | 'knockdown' | 'ko' = 'none';
     let localFinished = false;
 
     const tick = () => {
@@ -733,11 +812,16 @@ export function Showdown3DPlayer({
         setComic(activeComic);
       }
 
-      // Zeitlupen-Indikator (Slow-Motion-Highlight)
+      // Zeitlupen-Indikator (Slow-Motion-Highlight) inkl. Art (K.O./Knockdown/Konter)
       const slowNow = world.isSlowmo();
       if (slowNow !== lastSlow) {
         lastSlow = slowNow;
         setSlowmo(slowNow);
+      }
+      const sk = world.getSlowmoKind();
+      if (sk !== lastSlowKind) {
+        lastSlowKind = sk;
+        setSlowKind(sk);
       }
 
       if (!localFinished && tMs >= timeline.durationMs) {
@@ -806,6 +890,52 @@ export function Showdown3DPlayer({
           <StageScene world={world} quality={quality} seed={worldSeed} />
         </Canvas>
       </div>
+
+      {/* Speedlines / Fokus-Effekt in der Zeitlupe */}
+      <AnimatePresence>
+        {slowmo && !victoryUi && (
+          <motion.div
+            key="speedlines"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
+            aria-hidden="true"
+          >
+            <motion.div
+              className="absolute -inset-[45%]"
+              style={{
+                background:
+                  slowKind === 'ko'
+                    ? 'repeating-conic-gradient(from 0deg, rgba(255,255,255,0) 0deg 4.2deg, rgba(255,241,190,0.72) 4.7deg 5.1deg, rgba(255,255,255,0) 5.6deg 8.8deg)'
+                    : slowKind === 'knockdown'
+                      ? 'repeating-conic-gradient(from 0deg, rgba(255,255,255,0) 0deg 4.6deg, rgba(255,255,255,0.5) 5.0deg 5.3deg, rgba(255,255,255,0) 5.8deg 9.2deg)'
+                      : 'repeating-conic-gradient(from 0deg, rgba(255,255,255,0) 0deg 5.2deg, rgba(255,255,255,0.32) 5.6deg 5.9deg, rgba(255,255,255,0) 6.4deg 10.5deg)',
+                maskImage:
+                  'radial-gradient(ellipse at 50% 48%, transparent 0 30%, black 55% 82%, transparent 100%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse at 50% 48%, transparent 0 30%, black 55% 82%, transparent 100%)',
+              }}
+              animate={{ rotate: 360 }}
+              transition={{
+                repeat: Infinity,
+                ease: 'linear',
+                duration: slowKind === 'ko' ? 8.5 : 14,
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                boxShadow:
+                  slowKind === 'ko'
+                    ? 'inset 0 0 150px 34px rgba(255,212,59,0.26)'
+                    : 'inset 0 0 110px 18px rgba(255,255,255,0.14)',
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Lebensbalken-HUD – ausschließlich aus der Timeline (hpAt) */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-center px-1.5 pt-1.5 sm:px-3 sm:pt-2.5">
@@ -883,7 +1013,13 @@ export function Showdown3DPlayer({
                 className="inline-block size-1.5 animate-pulse rounded-full bg-[#c1121f]"
                 aria-hidden="true"
               />
-              Zeitlupe
+              {slowKind === 'ko'
+                ? 'Zeitlupe · K.O.'
+                : slowKind === 'knockdown'
+                  ? 'Zeitlupe · Knockdown'
+                  : slowKind === 'counter'
+                    ? 'Zeitlupe · Konter'
+                    : 'Zeitlupe'}
             </div>
           </motion.div>
         )}
@@ -902,7 +1038,7 @@ export function Showdown3DPlayer({
 
       {/* Runden-Banner (pausiert den Kampf NICHT) */}
       <AnimatePresence>
-        {banner && (
+        {banner && !koOverlay && (
           <motion.div
             key={banner.key}
             initial={{ opacity: 0, scale: 0.9, y: -8 }}
@@ -1104,12 +1240,35 @@ export function Showdown3DPlayer({
             transition={{ type: 'spring', stiffness: 380, damping: 18 }}
             className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
           >
-            <div className="text-center">
-              <div className="font-arcade text-[clamp(1.8rem,6vw,4rem)] text-accent drop-shadow-[0_4px_0_rgba(0,0,0,0.75)]">
-                K.O.!
-              </div>
-              <div className="mt-1 font-arcade text-[clamp(0.5rem,1.2vw,0.85rem)] text-ink/90">
-                {koOverlay.name} AUSGEZÄHLT
+            <div className="relative flex min-w-[min(80vw,30rem)] items-center justify-center">
+              <svg
+                viewBox="-110 -74 220 148"
+                className="absolute left-1/2 top-1/2 h-auto w-[min(72vw,24rem)] -translate-x-1/2 -translate-y-1/2 drop-shadow-[5px_6px_0_rgba(0,0,0,0.7)]"
+                aria-hidden="true"
+              >
+                <polygon
+                  points={BURST_POINTS}
+                  fill="#ffd224"
+                  stroke="#0b1020"
+                  strokeWidth="6"
+                  strokeLinejoin="round"
+                />
+                <polygon
+                  points={BURST_POINTS}
+                  fill="none"
+                  stroke="#fff8e7"
+                  strokeOpacity="0.5"
+                  strokeWidth="2.5"
+                  transform="scale(0.82)"
+                />
+              </svg>
+              <div className="relative text-center">
+                <div className="font-arcade text-[clamp(2rem,6.4vw,4.4rem)] leading-none text-[#0b1020] drop-shadow-[3px_3px_0_#fff8e7]">
+                  K.O.!
+                </div>
+                <div className="mt-1.5 font-arcade text-[clamp(0.48rem,1.2vw,0.82rem)] text-[#1a1405]">
+                  {koOverlay.name} AUSGEZÄHLT
+                </div>
               </div>
             </div>
           </motion.div>

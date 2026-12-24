@@ -75,9 +75,39 @@ export interface ShowdownPlacement {
   tie: boolean;
 }
 
-/** Verfügbare Schlag-/Trittarten im Arcade-Showdown. */
-export const SHOWDOWN_MOVES = ['jab', 'hook', 'uppercut', 'kick', 'spin_kick', 'body_slam'] as const;
+/**
+ * Grundlegende Schlag-/Trittarten (bisheriges Repertoire, Rotation über alle
+ * Figuren). Werden zusätzlich zu den großen Signature-Moves verteilt.
+ */
+export const SHOWDOWN_BASE_MOVES = [
+  'jab',
+  'hook',
+  'uppercut',
+  'kick',
+  'spin_kick',
+  'body_slam',
+] as const;
+
+/**
+ * Große Signature-Moves (Runde 7): spektakuläre Keyframe-Aktionen mit eigener
+ * Physik-/Ragdoll-Inszenierung. Jede Figur erhält über die Show gleich viele
+ * davon (siehe `buildBrawlTimeline`).
+ */
+export const SHOWDOWN_BIG_MOVES = [
+  'roundhouse',
+  'backflip_kick',
+  'flying_knee',
+  'spinning_backfist',
+  'dropkick',
+  'superman_punch',
+  'suplex',
+] as const;
+
+/** Verfügbare Schlag-/Trittarten im Arcade-Showdown (Basis + Signature). */
+export const SHOWDOWN_MOVES = [...SHOWDOWN_BASE_MOVES, ...SHOWDOWN_BIG_MOVES] as const;
 export type ShowdownMove = (typeof SHOWDOWN_MOVES)[number];
+export type ShowdownBaseMove = (typeof SHOWDOWN_BASE_MOVES)[number];
+export type ShowdownBigMove = (typeof SHOWDOWN_BIG_MOVES)[number];
 
 /** Reaktion des Getroffenen, abgestuft nach Schaden. */
 export const SHOWDOWN_REACTIONS = ['stagger', 'knockback', 'knockdown'] as const;
@@ -695,6 +725,19 @@ export interface BrawlStrikeEvent {
 }
 
 /**
+ * Provokation (Taunt) einer Figur: rein visuelle Geste ohne Schaden/HP-Effekt,
+ * in einem freien Zeitfenster zwischen ihren Aktionen.
+ */
+export interface BrawlTauntEvent {
+  type: 'taunt';
+  time: number;
+  round: number | null;
+  topicId: string | null;
+  topicTitle: string | null;
+  fighterId: string;
+}
+
+/**
  * Gleichzeitiger Schlagabtausch zweier Figuren: beide schlagen zu, die Schläge
  * kreuzen/blocken sich mit einem Funken-Effekt – ohne HP-Änderung (reine Optik;
  * Schaden kommt weiterhin ausschließlich aus dem `ShowdownScript`).
@@ -763,6 +806,7 @@ export type BrawlTimelineEvent =
   | BrawlRoundStartEvent
   | BrawlHitEvent
   | BrawlStrikeEvent
+  | BrawlTauntEvent
   | BrawlClashEvent
   | BrawlTieEvent
   | BrawlFinaleEvent
@@ -797,8 +841,8 @@ const BRAWL_DEFAULTS = {
   outroMs: 4600,
 } as const;
 
-/** Abstand der Schläge innerhalb einer Kombo (ms). */
-export const BRAWL_COMBO_GAP_MS = 360;
+/** Abstand der Schläge innerhalb einer Kombo (ms) – Runde 7: schneller. */
+export const BRAWL_COMBO_GAP_MS = 300;
 
 /** HP einer Figur zum Zeitpunkt `tMs` laut Timeline (0–100). */
 export function hpAt(timeline: BrawlTimeline, partyId: string, tMs: number): number {
@@ -957,28 +1001,10 @@ export function buildBrawlTimeline(
   const busy = new Occupancy(ids);
   const events: BrawlTimelineEvent[] = [];
 
-  const moveDecks = new Map<string, ShowdownMove[]>();
-  const moveCounter = new Map<string, number>();
-  for (const id of ids) moveDecks.set(id, shuffle(SHOWDOWN_MOVES, rng));
-  const nextMove = (id: string): ShowdownMove => {
-    const deck = moveDecks.get(id) ?? [...SHOWDOWN_MOVES];
-    const used = moveCounter.get(id) ?? 0;
-    moveCounter.set(id, used + 1);
-    return deck[used % deck.length] ?? 'jab';
-  };
-
-  // Eigener Zufallsstrom für gleichzeitige Schlagabtausche (Clashs), damit die
-  // bestehende Treffer-/Kombo-Choreografie deterministisch unverändert bleibt.
+  // Eigener Zufallsstrom für gleichzeitige Schlagabtausche (Clashs).
+  // Die konkreten Moves werden am Ende fair über alle Figuren verteilt
+  // (siehe „Faire Move-Zuordnung“) – hier stehen zunächst Platzhalter.
   const clashRng = mulberry32(hashSeed(`${seed}:clash`));
-  const clashDecks = new Map<string, ShowdownMove[]>();
-  const clashCounters = new Map<string, number>();
-  for (const id of ids) clashDecks.set(id, shuffle(SHOWDOWN_MOVES, clashRng));
-  const nextClashMove = (id: string): ShowdownMove => {
-    const deck = clashDecks.get(id) ?? [...SHOWDOWN_MOVES];
-    const used = clashCounters.get(id) ?? 0;
-    clashCounters.set(id, used + 1);
-    return deck[used % deck.length] ?? 'jab';
-  };
 
   const initialHp: Record<string, number> = {};
   for (const id of ids) initialHp[id] = 100;
@@ -1110,7 +1136,7 @@ export function buildBrawlTimeline(
             topicTitle: round.topicTitle,
             attackerId: defenderId,
             defenderId: attackerId,
-            move: nextMove(defenderId),
+            move: 'jab',
           };
           events.push(prelude);
           defenderAttemptsScheduled++;
@@ -1121,7 +1147,7 @@ export function buildBrawlTimeline(
           plannedHits.push({
             time: startT + k * BRAWL_COMBO_GAP_MS,
             damage: parts[idx] ?? 1,
-            move: nextMove(attackerId),
+            move: 'jab',
             big: isBig,
             reaction: isBig ? bigReaction : 'stagger',
             counter: Boolean(prelude) && k === 0,
@@ -1183,7 +1209,7 @@ export function buildBrawlTimeline(
           topicTitle: round.topicTitle,
           attackerId: attacker,
           defenderId: defender,
-          move: nextMove(attacker),
+          move: 'jab',
         });
         return true;
       };
@@ -1311,8 +1337,8 @@ export function buildBrawlTimeline(
             topicTitle: round.topicTitle,
             fighterAId: first,
             fighterBId: second,
-            moveA: nextClashMove(first),
-            moveB: nextClashMove(second),
+            moveA: 'jab',
+            moveB: 'jab',
           });
           return;
         }
@@ -1332,6 +1358,33 @@ export function buildBrawlTimeline(
         const a2 = ids[(rot + 2) % n]!;
         const b2 = ids[(rot + 3) % n]!;
         if (a2 !== b2) scheduleClash(a2, b2);
+      }
+    }
+
+    // Provokation (Taunt): pro Runde eine rotierende Figur in einem freien
+    // Zeitfenster – rein visuelle Geste, unterbricht keine geplanten Schläge.
+    if (n >= 2) {
+      const taunter = ids[(round.round - 1) % n]!;
+      const from = winStart + 160;
+      const to = winEnd - 900;
+      if (to > from) {
+        const step = 100;
+        const offset = Math.floor(rng() * step);
+        for (let x = offset; x <= to - from; x += step) {
+          const t = Math.round(from + x);
+          if (busy.isFree(taunter, t - 120, t + 920)) {
+            busy.occupy(taunter, t - 120, t + 920);
+            events.push({
+              type: 'taunt',
+              time: t,
+              round: roundNo,
+              topicId: round.topicId,
+              topicTitle: round.topicTitle,
+              fighterId: taunter,
+            });
+            break;
+          }
+        }
       }
     }
 
@@ -1402,9 +1455,7 @@ export function buildBrawlTimeline(
 
   for (const ko of koInfo) {
     const attacker = sortedAliveByRank(ko.fighterId);
-    const move = attacker
-      ? (SHOWDOWN_MOVES[Math.floor(rng() * SHOWDOWN_MOVES.length)] ?? 'body_slam')
-      : null;
+    const move: ShowdownMove | null = attacker ? 'suplex' : null;
     koTimeById.set(ko.fighterId, ko.time);
     if (attacker) {
       busy.occupy(attacker, ko.time - 520, ko.time + 620);
@@ -1480,7 +1531,7 @@ export function buildBrawlTimeline(
             topicTitle: null,
             attackerId: a,
             defenderId: b,
-            move: nextMove(a),
+            move: 'jab',
           });
           scheduled = true;
         }
@@ -1538,6 +1589,132 @@ export function buildBrawlTimeline(
   });
 
   events.sort((a, b) => a.time - b.time);
+
+  /* ---------------- Faire Move-Zuordnung ---------------- */
+
+  type MoveSlot = {
+    fighterId: string;
+    time: number;
+    kind: 'hit_big' | 'hit' | 'block' | 'dodge' | 'clash' | 'ko';
+    set: (move: ShowdownMove) => void;
+  };
+  const slotsByFighter = new Map<string, MoveSlot[]>();
+  for (const id of ids) slotsByFighter.set(id, []);
+  const addSlot = (slot: MoveSlot): void => {
+    slotsByFighter.get(slot.fighterId)?.push(slot);
+  };
+  for (const ev of events) {
+    if (ev.type === 'hit') {
+      addSlot({
+        fighterId: ev.attackerId,
+        time: ev.time,
+        kind: ev.big ? 'hit_big' : 'hit',
+        set: (m) => {
+          ev.move = m;
+        },
+      });
+    } else if (ev.type === 'block' || ev.type === 'dodge') {
+      addSlot({
+        fighterId: ev.attackerId,
+        time: ev.time,
+        kind: ev.type,
+        set: (m) => {
+          ev.move = m;
+        },
+      });
+    } else if (ev.type === 'clash') {
+      addSlot({
+        fighterId: ev.fighterAId,
+        time: ev.time,
+        kind: 'clash',
+        set: (m) => {
+          ev.moveA = m;
+        },
+      });
+      addSlot({
+        fighterId: ev.fighterBId,
+        time: ev.time,
+        kind: 'clash',
+        set: (m) => {
+          ev.moveB = m;
+        },
+      });
+    } else if (ev.type === 'ko' && ev.attackerId) {
+      addSlot({
+        fighterId: ev.attackerId,
+        time: ev.time,
+        kind: 'ko',
+        set: (m) => {
+          ev.move = m;
+        },
+      });
+    }
+  }
+
+  const pickEvenly = <T,>(list: T[], count: number): T[] => {
+    if (count <= 0 || list.length === 0) return [];
+    if (count >= list.length) return [...list];
+    const out: T[] = [];
+    for (let k = 0; k < count; k++) {
+      const idx = Math.min(list.length - 1, Math.floor(((k + 0.5) * list.length) / count));
+      out.push(list[idx]!);
+    }
+    return out;
+  };
+
+  // Jede Figur erhält dieselbe Anzahl großer Signature-Moves (K.O.-Finisher
+  // zählen mit). Basis-Moves werden unter den übrigen eigenen Aktionen reihum
+  // aus einem gemischten Deck verteilt → pro Figur gleichmäßig (Differenz ≤ 1).
+  const slotCounts = ids.map((id) => slotsByFighter.get(id)?.length ?? 0);
+  const minSlots = slotCounts.length ? Math.min(...slotCounts) : 0;
+  const maxKo = ids.reduce(
+    (max, id) =>
+      Math.max(max, (slotsByFighter.get(id) ?? []).filter((s) => s.kind === 'ko').length),
+    0,
+  );
+  let bigQuota = Math.min(minSlots, Math.min(5, Math.floor(minSlots * 0.5)));
+  bigQuota = Math.max(bigQuota, Math.min(minSlots, maxKo));
+  for (const id of ids) {
+    const slots = slotsByFighter.get(id) ?? [];
+    const koSlots = slots.filter((s) => s.kind === 'ko');
+    const nonKo = slots.filter((s) => s.kind !== 'ko');
+    const wantBig = Math.min(slots.length, Math.max(bigQuota, koSlots.length));
+    const need = Math.max(0, wantBig - koSlots.length);
+    const chosen = new Set<MoveSlot>();
+    const tiers: MoveSlot[][] = [
+      nonKo.filter((s) => s.kind === 'hit_big'),
+      nonKo.filter((s) => s.kind === 'hit'),
+      nonKo.filter((s) => s.kind === 'clash'),
+      nonKo.filter((s) => s.kind === 'block' || s.kind === 'dodge'),
+    ];
+    let remaining = need;
+    for (const tier of tiers) {
+      if (remaining <= 0) break;
+      const avail = tier.filter((s) => !chosen.has(s));
+      const take = Math.min(remaining, avail.length);
+      for (const slot of pickEvenly(avail, take)) {
+        chosen.add(slot);
+        remaining--;
+      }
+    }
+    if (remaining > 0) {
+      for (const slot of pickEvenly(
+        nonKo.filter((s) => !chosen.has(s)),
+        remaining,
+      )) {
+        chosen.add(slot);
+        remaining--;
+      }
+    }
+    const bigDeck = shuffle(SHOWDOWN_BIG_MOVES, mulberry32(hashSeed(`${seed}:big:${id}`)));
+    const bigSlots = [...koSlots, ...nonKo.filter((s) => chosen.has(s))].sort(
+      (a, b) => a.time - b.time,
+    );
+    bigSlots.forEach((slot, i) => slot.set(bigDeck[i % bigDeck.length]!));
+    const baseDeck = shuffle(SHOWDOWN_BASE_MOVES, mulberry32(hashSeed(`${seed}:base:${id}`)));
+    const baseSlots = nonKo.filter((s) => !chosen.has(s)).sort((a, b) => a.time - b.time);
+    baseSlots.forEach((slot, i) => slot.set(baseDeck[i % baseDeck.length]!));
+  }
 
   /* ---------------- HP-Kurven (einzige Quelle für HUD) ---------------- */
 

@@ -10,6 +10,7 @@
  * Abspielsteuerung (Timing, Kommentator, Ton) liegt im React-Wrapper.
  */
 import { Application, Container, Graphics, Text, type Ticker } from 'pixi.js';
+import type { ShowdownMove } from '@wk/game-logic';
 
 export interface ResolvedFighter {
   partyId: string;
@@ -35,7 +36,13 @@ export interface ArenaRoundInfo {
 export interface ArenaController {
   setHp(hp: Record<string, number>): void;
   playRound(info: ArenaRoundInfo): void;
-  attack(attackerId: string, defenderId: string, damage: number, hpAfter: Record<string, number>): void;
+  attack(
+    attackerId: string,
+    defenderId: string,
+    damage: number,
+    hpAfter: Record<string, number>,
+    move?: ShowdownMove,
+  ): void;
   tie(fighterIds: string[], text: string): void;
   finale(hp: Record<string, number>): void;
   ko(fighterId: string, hpAfter: Record<string, number>): void;
@@ -70,6 +77,25 @@ function rand(min: number, max: number): number {
   return min + Math.random() * (max - min);
 }
 
+type ArenaAttackStyle = 'punch' | 'kick' | 'spin' | 'slam' | 'flip';
+
+/** 2D-Fallback: neue 3D-Moves auf vorhandene Pixi-Animationen abbilden. */
+const MOVE_FALLBACK_STYLE: Record<ShowdownMove, ArenaAttackStyle> = {
+  jab: 'punch',
+  hook: 'punch',
+  uppercut: 'punch',
+  kick: 'kick',
+  spin_kick: 'spin',
+  body_slam: 'slam',
+  roundhouse: 'spin',
+  backflip_kick: 'flip',
+  flying_knee: 'flip',
+  spinning_backfist: 'spin',
+  dropkick: 'slam',
+  superman_punch: 'flip',
+  suplex: 'slam',
+};
+
 interface FighterView {
   data: ResolvedFighter;
   colorNum: number;
@@ -89,7 +115,13 @@ interface FighterView {
   koDir: number;
   victory: boolean;
   victoryT: number;
-  attack: { targetX: number; targetY: number; t: number; side: 'L' | 'R' } | null;
+  attack: {
+    targetX: number;
+    targetY: number;
+    t: number;
+    side: 'L' | 'R';
+    style: ArenaAttackStyle;
+  } | null;
   wobbleT: number;
   hudG: Graphics;
   hudLabel: Text;
@@ -688,13 +720,29 @@ export async function createArena(
         v.attack.t += dt;
         const p = Math.min(1, v.attack.t / 0.38);
         const lunge = Math.sin(p * Math.PI);
+        const style = v.attack.style;
         const dx = v.attack.targetX - v.baseX;
         const dy = v.attack.targetY - v.baseY;
-        cx = v.baseX + dx * 0.3 * lunge;
-        cy = v.baseY + dy * 0.3 * lunge;
-        if (v.attack.side === 'R') grx += 30 * lunge;
-        else glx -= 30 * lunge;
-        gly -= 16 * lunge;
+        const lungeAmt = style === 'slam' ? 0.42 : style === 'flip' ? 0.36 : 0.3;
+        cx = v.baseX + dx * lungeAmt * lunge;
+        cy = v.baseY + dy * lungeAmt * lunge - (style === 'flip' ? lunge * 54 : 0);
+        if (style === 'kick') {
+          if (v.attack.side === 'R') grx += 38 * lunge;
+          else glx -= 38 * lunge;
+          gly -= 22 * lunge;
+        } else if (style === 'spin') {
+          frot += lunge * Math.PI * 2 * (v.attack.side === 'R' ? 1 : -1);
+          glx -= 16 * lunge;
+          grx += 16 * lunge;
+        } else if (style === 'slam' || style === 'flip') {
+          glx -= 20 * lunge;
+          grx += 20 * lunge;
+          gly -= 28 * lunge;
+        } else {
+          if (v.attack.side === 'R') grx += 30 * lunge;
+          else glx -= 30 * lunge;
+          gly -= 16 * lunge;
+        }
         if (p >= 1) {
           v.attack = null;
           cx = v.baseX;
@@ -815,23 +863,30 @@ export async function createArena(
       shake(2.5, 0.18);
     },
 
-    attack(attackerId, defenderId, damage, hpAfter) {
+    attack(attackerId, defenderId, damage, hpAfter, move) {
       if (destroyed) return;
       applyHp(hpAfter);
       const attacker = views.get(attackerId);
       const defender = views.get(defenderId);
       if (!attacker || !defender) return;
+      const style: ArenaAttackStyle = move ? (MOVE_FALLBACK_STYLE[move] ?? 'punch') : 'punch';
       if (!attacker.ko && !attacker.victory) {
         attacker.attack = {
           targetX: defender.baseX,
           targetY: defender.baseY,
           t: 0,
           side: defender.baseX >= attacker.baseX ? 'R' : 'L',
+          style,
         };
       }
-      if (!defender.ko) defender.wobbleT = 0.45;
+      if (!defender.ko) defender.wobbleT = style === 'slam' ? 0.62 : 0.45;
       const colors = [attacker.colorNum, defender.colorNum, 0xf5c542];
-      spawnHitBurst(defender.baseX, defender.baseY - 115, colors, 9);
+      spawnHitBurst(
+        defender.baseX,
+        defender.baseY - 115,
+        colors,
+        style === 'slam' || style === 'spin' ? 13 : 9,
+      );
       spawnFloatingText(
         `-${Math.max(1, Math.round(damage))}`,
         defender.baseX,
@@ -839,7 +894,7 @@ export async function createArena(
         0xf5c542,
         26,
       );
-      shake(7, 0.26);
+      shake(style === 'slam' ? 10 : 7, style === 'slam' ? 0.32 : 0.26);
 
       const phrases = attacker.data.catchphrases;
       if (phrases.length > 0) {

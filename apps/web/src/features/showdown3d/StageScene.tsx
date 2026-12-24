@@ -7,7 +7,7 @@ import { StageAssetsProvider, useStageGeometries } from './assets';
 import { FighterRig } from './Caricature';
 import { Ragdoll } from './Ragdoll';
 import { PlenaryHall } from '../plenary3d/PlenaryHall';
-import { BallotRain, Confetti, PaperBurstFx } from './Particles';
+import { BallotRain, Confetti, DustFx, PaperBurstFx } from './Particles';
 import { ImpactFx, VictoryStage } from './VictoryStage';
 import type { StageQuality } from './resolve';
 import { VICTORY_ORBIT_SPEED, VICTORY_ORBIT_START, type ShowdownWorld } from './stage';
@@ -77,22 +77,26 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
       );
     } else {
       const cam = world.camera;
-      const w = Math.min(1.18, Math.max(0, cam.focusStrength));
+      const w = Math.min(1.2, Math.max(0, cam.focusStrength));
       const f = cam.focus;
       const ws = cam.wideSide ?? 1;
       const wideX = ws * (1.05 + Math.sin(t * 0.11) * 0.42);
       const wideY = 4.05 + Math.sin(t * 0.19) * 0.24;
       const wideZ = 10.15 + Math.sin(t * 0.15) * 0.32;
       const shot = cam.shotKind;
-      const closeBase = shot === 'ko' ? 5.18 : shot === 'knockdown' ? 5.35 : 5.55;
+      const isKo = shot === 'ko';
+      const isKd = shot === 'knockdown';
+      const low = cam.lowAngle;
+      const closeBase = isKo ? 5.25 : isKd ? 5.35 : low ? 5.25 : 5.55;
       const closeDist = closeBase * portrait;
-      const closeY = (shot === 'ko' ? 2.3 : shot === 'knockdown' ? 2.5 : 2.85) +
-        (portrait - 1) * 0.85;
-      const orbit = shot === 'ko' ? Math.sin(t * 1.15) * 0.26 : 0;
-      const ang =
-        cam.side * (shot === 'ko' ? 0.48 : shot === 'knockdown' ? 0.38 : 0.28) + orbit;
-      const lookCloseX = f.x * 0.92;
-      const lookCloseZ = f.z * 0.92;
+      const closeY =
+        (isKo ? 1.3 : isKd ? 1.5 : low ? 1.75 : 2.85) + (portrait - 1) * 0.85;
+      // K.O./Knockdown: Echtzeit-Orbit um die fliegende/liegende Figur
+      const orbitStart = cam.side * 0.55;
+      const ang = isKo || isKd ? orbitStart + cam.orbitAngle : cam.side * 0.28;
+      const focusPull = isKo || isKd ? 1 : 0.92;
+      const lookCloseX = f.x * focusPull;
+      const lookCloseZ = f.z * focusPull;
       const closeX = lookCloseX + Math.sin(ang) * closeDist;
       const closeZ = lookCloseZ + Math.cos(ang) * closeDist;
       const wideXp = wideX + (portrait - 1) * 0.5 * ws;
@@ -100,15 +104,16 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
       const desiredY = wideY + (portrait - 1) * 0.5 + (closeY - (wideY + (portrait - 1) * 0.5)) * w;
       const desiredZ = wideZ * portrait + (closeZ - wideZ * portrait) * w;
       desiredPos.current.set(desiredX, desiredY, desiredZ);
+      const lookCloseY = isKo || isKd ? cam.targetY : low ? 1.36 : 1.2;
       desiredLook.current.set(
         lookCloseX * w,
-        1.32 + (1.2 - 1.32) * w,
+        1.32 + (lookCloseY - 1.32) * w,
         lookCloseZ * w,
       );
       // Kamera knapp außerhalb der Seile halten
       const rad = Math.hypot(desiredPos.current.x, desiredPos.current.z);
-      if (rad < 5.15 && rad > 1e-4) {
-        const k = 5.15 / rad;
+      if (rad < 5.0 && rad > 1e-4) {
+        const k = 5.0 / rad;
         desiredPos.current.x *= k;
         desiredPos.current.z *= k;
       }
@@ -122,7 +127,8 @@ function CameraRig({ world }: { world: ShowdownWorld }) {
       posRef.current.copy(desiredPos.current);
       lookRef.current.copy(desiredLook.current);
     } else {
-      const shotKick = !v && world.camera.shotKind === 'knockdown' ? 5.4 : 3.3;
+      const shot = world.camera.shotKind;
+      const shotKick = !v && shot === 'ko' ? 4.6 : !v && shot === 'knockdown' ? 5.6 : 3.3;
       const k = 1 - Math.exp(-delta * (v ? 2.1 : shotKick));
       posRef.current.lerp(desiredPos.current, k);
       lookRef.current.lerp(desiredLook.current, k);
@@ -357,6 +363,7 @@ function StageWorld({ world, quality, seed }: { world: ShowdownWorld; quality: S
       <VictoryStage world={world} />
       <ImpactFx world={world} />
       <PaperBurstFx world={world} />
+      <DustFx world={world} />
       <BallotRain world={world} seed={seed} />
       <Confetti world={world} seed={seed + 17} />
     </>

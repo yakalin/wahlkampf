@@ -78,12 +78,17 @@ function useRagdollMotion(cfg: RagdollConfig) {
       cfg.vy * (0.55 + 0.45 * k) + (rnd() - 0.5) * 0.7,
       cfg.vz * k + (rnd() - 0.5) * spread,
     ];
+    const spinK = cfg.style === 'ko_launch' ? 1.85 : cfg.style === 'knockdown' ? 1.55 : 0.9;
     const ang = (k: number): [number, number, number] => {
       if (cfg.style === 'ko_crumple') {
         // Sackt in sich zusammen: relativ wenig Drall, kippt seitlich weg.
         return [(rnd() - 0.5) * 1.2, (rnd() - 0.5) * 1.2, k * 1.4 + (rnd() - 0.5) * 1.0];
       }
-      return [(rnd() - 0.5) * 6 * k, (rnd() - 0.5) * 4 * k, (rnd() - 0.5) * 6 * k];
+      return [
+        (rnd() - 0.5) * 6 * k * spinK,
+        (rnd() - 0.5) * 4 * k * spinK,
+        (rnd() - 0.5) * 6 * k * spinK,
+      ];
     };
     return {
       pelvis: { linearVelocity: lin(1), angularVelocity: ang(0.8) },
@@ -216,17 +221,67 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
   const motion = useRagdollMotion(config);
   const asleepRef = useRef(false);
   const pilotRef = useRef<Group>(null);
+  const impactRef = useRef(false);
+  const bounceCountRef = useRef(0);
 
   useFrame((_, delta) => {
     const body = refs.pelvis.current;
+    const age = world.time - config.startedAt;
     if (body) {
       const t = body.translation();
+      const lv = body.linvel();
       const q = body.rotation();
       // Körper-Vorwärtsachse (+Z) projiziert auf den Boden → yaw für sauberes Aufstehen
       const fx = 2 * (q.x * q.z + q.w * q.y);
       const fz = 1 - 2 * (q.x * q.x + q.y * q.y);
       const yaw = Math.hypot(fx, fz) > 0.35 ? Math.atan2(fx, fz) : undefined;
       world.reportRagdollPelvis(data.partyId, t.x, t.y, t.z, yaw);
+      // Erster harter Aufprall (nach kurzem Flug): Staubwolke, Shake, dumpfer Sound
+      if (
+        !impactRef.current &&
+        age > 0.08 &&
+        t.y < 0.56 * s &&
+        (lv.y < -0.35 || age > 0.8)
+      ) {
+        impactRef.current = true;
+        const speed = Math.hypot(lv.x, lv.y, lv.z);
+        const power =
+          config.style === 'ko_crumple'
+            ? 0.9
+            : Math.max(0.85, Math.min(1.7, 0.9 + speed * 0.1));
+        world.reportRagdollImpact(t.x, t.z, power);
+      } else if (impactRef.current && bounceCountRef.current < 2 && age > 0.2) {
+        const speed = Math.hypot(lv.x, lv.y, lv.z);
+        if (lv.y > 0.9 && speed > 1.2) {
+          bounceCountRef.current++;
+          world.reportRagdollImpact(t.x, t.z, 0.7);
+        }
+      }
+    }
+
+    // Sicherheitsnetz: Ragdoll bleibt immer im Ring und nicht im Boden
+    const maxR = 4.12;
+    const minY = 0.07 * s;
+    for (const ref of Object.values(refs)) {
+      const b = ref.current;
+      if (!b) continue;
+      const p = b.translation();
+      const outside = Math.abs(p.x) > maxR || Math.abs(p.z) > maxR;
+      const tooLow = p.y < minY;
+      if (!outside && !tooLow) continue;
+      const lv = b.linvel();
+      const nx = Math.max(-maxR, Math.min(maxR, p.x));
+      const nz = Math.max(-maxR, Math.min(maxR, p.z));
+      const ny = Math.max(minY, p.y);
+      let vx = lv.x;
+      let vy = lv.y;
+      let vz = lv.z;
+      if (Math.abs(p.x) > maxR) vx = p.x > 0 && vx > 0 ? -vx * 0.45 : vx;
+      if (Math.abs(p.z) > maxR) vz = p.z > 0 && vz > 0 ? -vz * 0.45 : vz;
+      if (p.y < minY && vy < 0) vy = -vy * 0.25;
+      b.setTranslation({ x: nx, y: ny, z: nz }, true);
+      b.setLinvel({ x: vx, y: vy, z: vz }, true);
+      asleepRef.current = false;
     }
 
     // Sanfter Schub (z. B. beim Sieger-Ehren: wegräumen aus der Siegerbühne)
@@ -244,7 +299,6 @@ export function Ragdoll({ runtime, config, world, quality }: RagdollProps) {
 
     // K.O.-Ragdolls ruhig ablegen: bremsen und einschlafen lassen, damit sie
     // am Ende nicht zittern oder weiterrollen.
-    const age = world.time - config.startedAt;
     const settling = world.victory !== null || (config.getUpAt === null && age > 2.2);
     if (settling && !asleepRef.current) {
       const damp = Math.exp(-Math.max(0, Math.min(delta, 0.05)) * 4.2);

@@ -5,6 +5,7 @@ import {
   type BrawlHitEvent,
   type BrawlKoEvent,
   type BrawlStrikeEvent,
+  type BrawlTauntEvent,
   type BrawlTimeline,
   type BrawlTimelineEvent,
   type ShowdownKoStyle,
@@ -18,7 +19,13 @@ import {
   seededRandom,
   type StagedFighter,
 } from './resolve';
-import { CLIPS, GETUP_DURATION } from './moves';
+import {
+  BACKFLIP_DODGE_DURATION,
+  CLIPS,
+  GETUP_DURATION,
+  TAUNT_DURATION,
+  type TumbleArc,
+} from './moves';
 import { updateVictoryCues } from './victoryCues';
 import {
   BUILD_WIDTH,
@@ -97,10 +104,31 @@ interface PendingDefense {
   at: number;
   endAt: number;
   kind: 'block' | 'dodge';
+  /** Ausweich-Stil: normaler Schritt oder Rückwärts-Salto */
+  variant?: 'step' | 'backflip';
   attackerId: string;
   dodgeVx: number;
   dodgeVz: number;
   started: boolean;
+}
+
+export type SlowmoKind = 'none' | 'bounce' | 'counter' | 'knockdown' | 'ko';
+
+const SLOWMO_PRIORITY: Record<SlowmoKind, number> = {
+  none: 0,
+  bounce: 1,
+  counter: 1,
+  knockdown: 2,
+  ko: 3,
+};
+
+/** Aufwirbelnde Staubwolke bei Ragdoll-/Tumble-Aufprall (rein visuell). */
+export interface DustBurst {
+  start: number;
+  x: number;
+  z: number;
+  power: number;
+  seed: number;
 }
 
 /** Rein optischer Sprungbogen eines Angriffs (Sprungangriff/Flying Kick). */
@@ -156,6 +184,8 @@ export interface FighterRuntime {
   ko: boolean;
   /** Aktueller Sprungbogen (Sprungangriff/Flying Kick, rein optisch) */
   jump?: JumpArc | null;
+  /** Optischer Schleuderbogen (Uppercut/Suplex/…-Treffer, rein visuell) */
+  tumble: TumbleArc | null;
   /** Letzter Seil-Abpraller (Weltzeit) gegen Dauer-Flattern */
   lastBounceAt?: number;
   /** Laufende Annäherung an einen kommenden Schlag */
@@ -192,6 +222,14 @@ export interface CameraState {
   cutToken: number;
   /** Weitwinkel-Seite (wechselt bei Schnitten für abwechslungsreiche Totale) */
   wideSide: number;
+  /** Orbit-Winkel um das fliegende Ragdoll (Echtzeit, v. a. in Zeitlupe) */
+  orbitAngle: number;
+  /** Blickhöhe der Nah-/Verfolgungskamera */
+  targetY: number;
+  /** Tiefe Heldenkamera für große Moves */
+  lowAngle: boolean;
+  /** Figur, der die Kamera bei Knockdown/K.O. folgt */
+  followId: string | null;
 }
 
 export interface ImpactBurst {
@@ -230,9 +268,9 @@ const TRAVEL_LOOKAHEAD = 1.3;
 /** Rückprall an den Ringseilen (arcade-typisch federnd). */
 const ROPE_RESTITUTION = 0.82;
 /** Kollisionsauflösung: Iterationen und maximale Korrektur pro Frame/Paar. */
-const SEPARATION_ITERATIONS = 5;
-const SEPARATION_STIFFNESS = 0.7;
-const SEPARATION_MAX_STEP = 0.06;
+const SEPARATION_ITERATIONS = 12;
+const SEPARATION_STIFFNESS = 0.9;
+const SEPARATION_MAX_STEP = 0.12;
 
 const METRICS_CACHE = new WeakMap<object, FighterMetrics>();
 function metricsOf(rt: FighterRuntime): FighterMetrics {
@@ -253,6 +291,43 @@ const MOVE_HOP: Record<ShowdownMove, number> = {
   kick: 0.44,
   spin_kick: 0.62,
   body_slam: 0.58,
+  roundhouse: 0.52,
+  backflip_kick: 0.96,
+  flying_knee: 1.02,
+  spinning_backfist: 0.56,
+  dropkick: 0.86,
+  superman_punch: 1.06,
+  suplex: 0.46,
+};
+
+/** Startgeschwindigkeiten eines Ragdolls je Move (Multiplikator auf Basiswerte). */
+const MOVE_LAUNCH: Record<ShowdownMove, { speed: number; up: number }> = {
+  jab: { speed: 0.9, up: 0.85 },
+  hook: { speed: 1, up: 0.95 },
+  uppercut: { speed: 0.78, up: 1.55 },
+  kick: { speed: 1.05, up: 1 },
+  spin_kick: { speed: 1.18, up: 1.05 },
+  body_slam: { speed: 1.02, up: 1.12 },
+  roundhouse: { speed: 1.28, up: 1.08 },
+  backflip_kick: { speed: 0.95, up: 1.4 },
+  flying_knee: { speed: 1.12, up: 1.04 },
+  spinning_backfist: { speed: 1.24, up: 1.08 },
+  dropkick: { speed: 1.16, up: 0.96 },
+  superman_punch: { speed: 1.38, up: 0.92 },
+  suplex: { speed: 0.84, up: 1.48 },
+};
+
+/** Optischer Schleuderbogen für Treffer ohne Ragdoll (Stagger/Knockback). */
+const MOVE_TUMBLE: Partial<Record<ShowdownMove, { dur: number; height: number; spin: number }>> = {
+  uppercut: { dur: 0.82, height: 1.3, spin: -Math.PI * 2 },
+  suplex: { dur: 0.9, height: 1.42, spin: -Math.PI * 2 },
+  superman_punch: { dur: 0.78, height: 1.1, spin: -Math.PI * 2 },
+  flying_knee: { dur: 0.7, height: 0.95, spin: -Math.PI * 2 },
+  dropkick: { dur: 0.74, height: 0.9, spin: -Math.PI * 2 },
+  roundhouse: { dur: 0.66, height: 0.75, spin: -Math.PI * 2 },
+  backflip_kick: { dur: 0.7, height: 0.95, spin: -Math.PI * 2 },
+  spinning_backfist: { dur: 0.64, height: 0.7, spin: -Math.PI * 2 },
+  body_slam: { dur: 0.6, height: 0.65, spin: -Math.PI * 2 },
 };
 
 const wrapAngle = (a: number): number => {
@@ -290,9 +365,14 @@ export class ShowdownWorld {
     punch: 0,
     cutToken: 0,
     wideSide: 1,
+    orbitAngle: 0,
+    targetY: 1.2,
+    lowAngle: false,
+    followId: null,
   };
   bursts: ImpactBurst[] = [];
   paperBursts: PaperBurst[] = [];
+  dustBursts: DustBurst[] = [];
   ballotRainStart = -1;
   confettiStart = -1;
   victory: VictoryState | null = null;
@@ -307,14 +387,21 @@ export class ShowdownWorld {
   private eventIndex = 0;
   private cueIndex = 0;
   private hitStop = 0;
+  /** Restlaufzeit der Zeitlupe in Echtzeit-Sekunden */
   private slowmo = 0;
-  private slowmoCooldownUntil = 0;
+  private slowmoRate = 0.34;
+  private slowmoKind: SlowmoKind = 'none';
+  /** Echtzeit-Uhr (läuft auch in Zeitlupe/Hitstop weiter) */
+  private realTime = 0;
+  private slowmoCooldownReal = 0;
+  private nextBounceSlowmoAt = 0;
   private cuesFired = new Set<string>();
   private winnerSlots = new Map<string, { x: number; z: number }>();
   private ragdollToken = 0;
   private ragdollVersion = 0;
   private listeners = new Set<() => void>();
   private paperSeq = 0;
+  private dustSeq = 0;
   private ragdollPushes = new Map<string, RagdollPush>();
   private nextWideCutAt = 9;
 
@@ -347,6 +434,7 @@ export class ShowdownWorld {
         showPilotGear: false,
         ko: false,
         jump: null,
+        tumble: null,
         lastBounceAt: 0,
         approachFor: null,
         idleAngle: (hashString(`${seed}:angle:${f.partyId}`) % 628) / 100,
@@ -419,6 +507,52 @@ export class ShowdownWorld {
   /** Läuft gerade eine Zeitlupen-Sequenz (großer Treffer / K.O.)? */
   isSlowmo(): boolean {
     return this.slowmo > 0;
+  }
+
+  /** Art der aktuellen Zeitlupe (für Speedlines/Comic-Overlays). */
+  getSlowmoKind(): SlowmoKind {
+    return this.slowmo > 0 ? this.slowmoKind : 'none';
+  }
+
+  /** Aktuelle Zeitlupen-Rate (×1 = normal). */
+  getSlowmoRate(): number {
+    return this.slowmo > 0 ? this.slowmoRate : 1;
+  }
+
+  private enterSlowmo(kind: SlowmoKind, duration: number, rate: number): void {
+    const prio = SLOWMO_PRIORITY[kind];
+    const cur = this.slowmo > 0 ? SLOWMO_PRIORITY[this.slowmoKind] : 0;
+    if (prio > cur) {
+      this.slowmoKind = kind;
+      this.slowmo = Math.max(duration, this.slowmo > 0 ? Math.min(this.slowmo, duration) : 0);
+      this.slowmoRate = rate;
+    } else if (prio === cur && prio > 0) {
+      this.slowmo = Math.max(this.slowmo, duration);
+      this.slowmoRate = Math.min(this.slowmoRate, rate);
+    }
+  }
+
+  /** Aufprall eines Ragdolls/Tumbles (Staubwolke, Shake, Comic-Burst, dumpfer Sound). */
+  reportRagdollImpact(x: number, z: number, power: number): void {
+    const last = this.dustBursts[this.dustBursts.length - 1];
+    if (last && this.time - last.start < 0.14) return;
+    this.spawnDust(x, z, power);
+    this.camera.shake = Math.max(this.camera.shake, 0.62 * power);
+    this.camera.punch = Math.max(this.camera.punch, 0.32 * power);
+    this.spawnBurst(x, 0.32, z, '#f6e7c4', power > 1.15);
+    this.spawnPaperBurst(x, 0.42, z, '#f6e7c4', power > 1.15, power > 1.15 ? 14 : 7);
+    this.onCue?.('thud');
+  }
+
+  private spawnDust(x: number, z: number, power: number): void {
+    this.dustBursts.push({
+      start: this.time,
+      x,
+      z,
+      power,
+      seed: hashString(`${this.seed}:dust:${this.dustSeq++}`),
+    });
+    if (this.dustBursts.length > 6) this.dustBursts.shift();
   }
 
   /** Einmaliger, sanfter Schubs für ein liegendes Ragdoll (z. B. Sieger-Ehrung). */
@@ -752,11 +886,16 @@ export class ShowdownWorld {
     } else {
       sign = def.index % 2 === 0 ? 1 : -1;
     }
-    const dodgeSpeed = 3.5;
+    // Rückwärts-Salto als Ausweichmanöver (deterministisch, rein optisch)
+    const backflip =
+      kind === 'dodge' &&
+      hashString(`${this.seed}:dodge:${def.data.partyId}:${Math.round(strikeTime * 100)}`) % 10 < 7;
+    const dodgeSpeed = backflip ? 2.4 : 3.5;
     const defense: PendingDefense = {
       at: strikeTime - 0.16,
-      endAt: strikeTime + (kind === 'block' ? 0.36 : 0.4),
+      endAt: strikeTime + (kind === 'block' ? 0.36 : backflip ? BACKFLIP_DODGE_DURATION - 0.1 : 0.4),
       kind,
+      variant: backflip ? 'backflip' : 'step',
       attackerId,
       dodgeVx: perpX * sign * dodgeSpeed + dx * 0.2,
       dodgeVz: perpZ * sign * dodgeSpeed + dz * 0.2,
@@ -789,7 +928,9 @@ export class ShowdownWorld {
         this.camera.shotUntil = 0;
         this.camera.wideSide *= -1;
         this.camera.cutToken++;
-        this.nextWideCutAt = this.time + 7;
+        this.camera.lowAngle = false;
+        this.camera.followId = null;
+        this.nextWideCutAt = this.time + 6;
         break;
       case 'hit':
         this.fireHit(ev);
@@ -800,6 +941,9 @@ export class ShowdownWorld {
         break;
       case 'clash':
         this.fireClash(ev);
+        break;
+      case 'taunt':
+        this.fireTaunt(ev);
         break;
       case 'tie':
         this.triggerTie(ev.fighterIds);
@@ -813,6 +957,8 @@ export class ShowdownWorld {
         this.camera.shotUntil = this.time + 1.1;
         this.camera.wideSide *= -1;
         this.camera.cutToken++;
+        this.camera.lowAngle = false;
+        this.camera.followId = null;
         break;
       case 'ko':
         this.fireKo(ev);
@@ -849,6 +995,7 @@ export class ShowdownWorld {
       rt.actionEnd = null;
       rt.showPilotGear = false;
       rt.jump = null;
+      rt.tumble = null;
       rt.lastBounceAt = 0;
       rt.moveStart = null;
       rt.returnStarted = false;
@@ -884,11 +1031,15 @@ export class ShowdownWorld {
     this.camera.wideSide = 1;
     this.camera.sideTarget = 0;
     this.camera.punch = 0;
-    this.camera.shake = 0.14;
+    this.camera.shake = 0;
+    this.camera.orbitAngle = 0;
+    this.camera.targetY = 1.2;
+    this.camera.lowAngle = false;
+    this.camera.followId = null;
     this.ballotRainStart = -1;
     this.confettiStart = -1;
     this.ragdollPushes.clear();
-    this.nextWideCutAt = this.time + 9;
+    this.nextWideCutAt = this.time + 8;
   }
 
   private ensureAttackClip(atk: FighterRuntime, move: ShowdownMove): void {
@@ -934,6 +1085,7 @@ export class ShowdownWorld {
     def.goal = null;
     def.defenses = [];
     def.jump = null;
+    def.tumble = null;
 
     const height = def.data.appearance.height;
     const impactPos = {
@@ -942,51 +1094,65 @@ export class ShowdownWorld {
       z: (atk.pos.z + def.pos.z) / 2,
     };
     const side = ((atk.index % 2 === 0 ? 1 : -1) * 0.55 + clamp01((impactPos.x + 4) / 8) * 0.35 - 0.175) * 1.4;
+    const launch = MOVE_LAUNCH[ev.move] ?? { speed: 1, up: 1 };
+    const tumbleSpec = MOVE_TUMBLE[ev.move];
 
+    // Treffer-Freeze: Großtreffer/Konter frieren kurz ein (Comic-Freeze-Frame)
     this.hitStop = Math.max(
       this.hitStop,
-      ev.big ? 0.085 : ev.counter ? 0.055 : 0.034 + Math.min(0.015, ev.damage * 0.0015),
+      ev.big ? 0.11 : ev.counter ? 0.09 : 0.038 + Math.min(0.02, ev.damage * 0.002),
     );
     this.camera.shake = Math.max(
       this.camera.shake,
-      ev.big ? 1.05 : ev.counter ? 0.7 : 0.4,
+      ev.big ? 1.2 : ev.counter ? 0.8 : 0.44,
     );
-    this.camera.punch = Math.max(this.camera.punch, ev.big ? 0.85 : ev.counter ? 0.6 : 0.35);
+    this.camera.punch = Math.max(this.camera.punch, ev.big ? 0.95 : ev.counter ? 0.68 : 0.38);
     this.spawnBurst(
       impactPos.x,
       impactPos.y,
       impactPos.z,
       ev.big ? '#ffe07a' : ev.counter ? '#ffd166' : '#ffcf6a',
-      ev.big || ev.counter,
+      ev.big || ev.counter || Boolean(tumbleSpec),
     );
     if (ev.big) {
-      this.spawnPaperBurst(impactPos.x, impactPos.y + 0.15, impactPos.z, '#ffe07a', true, 22);
-    } else if (ev.counter) {
-      this.spawnPaperBurst(impactPos.x, impactPos.y, impactPos.z, '#ffd166', false, 9);
+      this.spawnPaperBurst(impactPos.x, impactPos.y + 0.15, impactPos.z, '#ffe07a', true, 28);
+    } else if (ev.counter || tumbleSpec) {
+      this.spawnPaperBurst(impactPos.x, impactPos.y, impactPos.z, '#ffd166', false, 11);
     }
 
-    // Schnellere Schnitte: Großtreffer/Kombo-Finale schneiden auf eine neue Einstellung
-    if (ev.big || (ev.comboIndex === ev.comboLength - 1 && ev.comboLength >= 2)) {
+    const isKnockdown = ev.big && ev.reaction === 'knockdown';
+    const isBigMove = Boolean(tumbleSpec);
+    const shotKind: CameraState['shotKind'] = isKnockdown ? 'knockdown' : 'action';
+
+    // Schnellere Schnitte: Großtreffer/Kombo-Finale/Signature-Move schneiden um
+    if (ev.big || isBigMove || (ev.comboIndex === ev.comboLength - 1 && ev.comboLength >= 2)) {
       this.camera.wideSide *= -1;
       this.camera.cutToken++;
     }
 
-    const isKnockdown = ev.big && ev.reaction === 'knockdown';
-    const shotKind: CameraState['shotKind'] = isKnockdown ? 'knockdown' : 'action';
     this.setCameraFocus(
       impactPos.x,
       impactPos.z,
-      ev.big ? 1.0 : ev.counter ? 0.78 : 0.48,
-      ev.big ? 1.55 : 1.0,
-      ev.big ? 3 : ev.counter ? 2.3 : 1.1,
+      ev.big ? 1.04 : isBigMove ? 0.82 : ev.counter ? 0.78 : 0.48,
+      ev.big ? 1.7 : isBigMove ? 1.05 : ev.counter ? 0.95 : 0.85,
+      ev.big ? 3 : isBigMove ? 2.4 : ev.counter ? 2.3 : 1.1,
       side,
       shotKind,
     );
+    if (isKnockdown) {
+      this.camera.followId = def.data.partyId;
+      this.camera.targetY = 1.15;
+      this.camera.orbitAngle = 0;
+      this.camera.lowAngle = true;
+    } else if (ev.big || isBigMove) {
+      this.camera.lowAngle = true;
+    }
 
     if (ev.big) {
-      if (this.time >= this.slowmoCooldownUntil) {
-        this.slowmo = Math.max(this.slowmo, isKnockdown ? 0.32 : 0.22);
-        this.slowmoCooldownUntil = this.time + (isKnockdown ? 1.0 : 0.7);
+      if (isKnockdown) {
+        this.enterSlowmo('knockdown', 1.2, 0.25);
+      } else if (ev.reaction === 'knockback' && this.realTime >= this.slowmoCooldownReal) {
+        this.enterSlowmo('knockdown', 0.55, 0.32);
       }
       if (isKnockdown) {
         def.velX = 0;
@@ -994,21 +1160,36 @@ export class ShowdownWorld {
         def.pending = [];
         def.defenses = [];
         def.goal = null;
-        this.spawnRagdoll(def, dir, 'knockdown', this.time + KNOCKDOWN_GETUP_SEC);
+        this.spawnRagdoll(def, dir, 'knockdown', this.time + KNOCKDOWN_GETUP_SEC + 0.15, ev.move);
         return;
       }
       if (ev.reaction === 'knockback') {
         // Kräftiger Rückstoß: fliegt oft bis in die Seile und federt dort zurück
-        const impulse = 7.2;
+        const impulse = 8.6 * launch.speed;
         def.velX = dir.x * impulse;
         def.velZ = dir.z * impulse;
-        def.friction = 11;
+        def.friction = 10.5;
         def.action = { type: 'hit', start: this.time, reaction: 'knockback', move: ev.move };
-        def.actionEnd = this.time + 0.86;
+        if (tumbleSpec) {
+          def.tumble = {
+            start: this.time,
+            dur: tumbleSpec.dur,
+            height: tumbleSpec.height * 0.82,
+            spin: tumbleSpec.spin,
+          };
+          def.actionEnd = this.time + Math.max(0.9, tumbleSpec.dur + 0.06);
+        } else {
+          def.actionEnd = this.time + 0.9;
+        }
         return;
       }
     }
-    const impulse = ev.reaction === 'knockback' ? 4.8 : 1.25;
+    if (ev.counter && this.realTime >= this.slowmoCooldownReal) {
+      // Konter-Moment: kurzer Slow-Mo-Funken nach dem Freeze
+      this.enterSlowmo('counter', 0.4, 0.42);
+      this.slowmoCooldownReal = this.realTime + 2.6;
+    }
+    const impulse = ev.reaction === 'knockback' ? 5.4 * launch.speed : 1.6;
     def.velX = dir.x * impulse;
     def.velZ = dir.z * impulse;
     def.friction = ev.reaction === 'knockback' ? 13.5 : 24;
@@ -1017,7 +1198,7 @@ export class ShowdownWorld {
       def.velZ = 0;
       def.pending = [];
       def.defenses = [];
-      this.spawnRagdoll(def, dir, 'knockdown', this.time + KNOCKDOWN_GETUP_SEC);
+      this.spawnRagdoll(def, dir, 'knockdown', this.time + KNOCKDOWN_GETUP_SEC, ev.move);
       return;
     }
     def.action = {
@@ -1026,7 +1207,18 @@ export class ShowdownWorld {
       reaction: ev.reaction === 'knockback' ? 'knockback' : 'stagger',
       move: ev.move,
     };
-    def.actionEnd = this.time + (ev.reaction === 'knockback' ? 0.84 : 0.46);
+    if (tumbleSpec) {
+      // Uppercut/Suplex & Co. schleudern auch ohne Ragdoll kurz in die Luft
+      def.tumble = {
+        start: this.time,
+        dur: tumbleSpec.dur,
+        height: tumbleSpec.height * (ev.reaction === 'knockback' ? 0.9 : 0.78),
+        spin: tumbleSpec.spin,
+      };
+      def.actionEnd = this.time + Math.max(ev.reaction === 'knockback' ? 0.84 : 0.46, tumbleSpec.dur + 0.06);
+    } else {
+      def.actionEnd = this.time + (ev.reaction === 'knockback' ? 0.84 : 0.46);
+    }
   }
 
   private fireStrikeReaction(ev: BrawlStrikeEvent): void {
@@ -1040,6 +1232,7 @@ export class ShowdownWorld {
     this.ensureAttackClip(atk, ev.move);
     this.startJump(atk, ev.move, this.time);
     def.jump = null;
+    def.tumble = null;
 
     const dx = def.pos.x - atk.pos.x;
     const dz = def.pos.z - atk.pos.z;
@@ -1079,8 +1272,12 @@ export class ShowdownWorld {
       );
     } else {
       if (def.action.type !== 'dodge') {
-        def.action = { type: 'dodge', start: this.time };
-        def.actionEnd = this.time + 0.46;
+        const backflip =
+          hashString(`${this.seed}:dodge:${def.data.partyId}:${Math.round(this.time * 100)}`) % 10 <
+          7;
+        const variant = backflip ? ('backflip' as const) : ('step' as const);
+        def.action = { type: 'dodge', start: this.time, variant };
+        def.actionEnd = this.time + (backflip ? BACKFLIP_DODGE_DURATION : 0.46);
         const perpX = -dir.z;
         const perpZ = dir.x;
         const radial = Math.hypot(def.pos.x, def.pos.z);
@@ -1091,8 +1288,9 @@ export class ShowdownWorld {
           sign = def.index % 2 === 0 ? 1 : -1;
         }
         const hasGoal = def.goal !== null;
-        def.velX = (hasGoal ? def.velX * 0.55 : 0) + perpX * sign * 3.4 * (hasGoal ? 0.45 : 1) + dir.x * 0.2;
-        def.velZ = (hasGoal ? def.velZ * 0.55 : 0) + perpZ * sign * 3.4 * (hasGoal ? 0.45 : 1) + dir.z * 0.2;
+        const speed = 3.4 * (backflip ? 0.68 : 1);
+        def.velX = (hasGoal ? def.velX * 0.55 : 0) + perpX * sign * speed * (hasGoal ? 0.45 : 1) + dir.x * 0.2;
+        def.velZ = (hasGoal ? def.velZ * 0.55 : 0) + perpZ * sign * speed * (hasGoal ? 0.45 : 1) + dir.z * 0.2;
         def.friction = hasGoal ? 24 : 15;
       }
       this.setCameraFocus(
@@ -1215,25 +1413,28 @@ export class ShowdownWorld {
     victim.pending = [];
     victim.defenses = [];
     victim.jump = null;
+    victim.tumble = null;
+    const move = ev.move ?? 'body_slam';
 
-    this.camera.shake = Math.max(this.camera.shake, 1.35);
+    this.camera.shake = Math.max(this.camera.shake, 1.55);
     this.camera.punch = 1;
     const fx = attacker ? (attacker.pos.x + victim.pos.x) / 2 : victim.pos.x;
     const fz = attacker ? (attacker.pos.z + victim.pos.z) / 2 : victim.pos.z;
     this.camera.focus = { x: fx, z: fz };
-    this.camera.focusStrength = 1.06;
+    this.camera.focusStrength = 1.12;
     this.camera.focusPriority = 5;
-    this.camera.focusUntil = this.time + 1.75;
+    this.camera.focusUntil = this.time + 2.2;
     this.camera.shotKind = 'ko';
-    this.camera.shotUntil = this.time + 1.75;
+    this.camera.shotUntil = this.time + 2.2;
+    this.camera.orbitAngle = 0;
+    this.camera.targetY = 1.2;
+    this.camera.lowAngle = true;
+    this.camera.followId = victim.data.partyId;
     const side = ((victim.index % 2 === 0 ? 1 : -1) * 0.65 + clamp01((victim.pos.x + 4) / 8) * 0.4 - 0.2) * 1.2;
     this.camera.sideTarget = Math.max(-1, Math.min(1, side));
     this.camera.cutToken++;
-    if (this.time >= this.slowmoCooldownUntil) {
-      this.slowmo = Math.max(this.slowmo, 0.62);
-      this.slowmoCooldownUntil = this.time + 1.2;
-    }
-    this.hitStop = Math.max(this.hitStop, 0.095);
+    this.enterSlowmo('ko', 1.7, 0.17);
+    this.hitStop = Math.max(this.hitStop, 0.12);
     this.spawnBurst(
       victim.pos.x,
       1.35 * victim.data.appearance.height,
@@ -1247,10 +1448,41 @@ export class ShowdownWorld {
       victim.pos.z,
       '#fff0b0',
       true,
-      28,
+      38,
     );
-    this.spawnRagdoll(victim, dir, ev.koStyle, null);
+    this.spawnRagdoll(victim, dir, ev.koStyle, null, move);
     if (this.ballotRainStart < 0) this.ballotRainStart = this.time;
+  }
+
+  /** Provokation: rein visuelle Geste (kein Schaden), wird bei Annäherung abgebrochen. */
+  private fireTaunt(ev: BrawlTauntEvent): void {
+    if (this.victory) return;
+    const rt = this.fighters.get(ev.fighterId);
+    if (!rt || rt.ragdoll || rt.ko || rt.travel) return;
+    if (
+      rt.action.type !== 'idle' &&
+      rt.action.type !== 'run'
+    ) {
+      return;
+    }
+    rt.goal = null;
+    rt.velX = 0;
+    rt.velZ = 0;
+    rt.friction = 24;
+    rt.action = { type: 'taunt', start: this.time };
+    rt.actionEnd = this.time + TAUNT_DURATION;
+    const opp = this.nearestOpponent(rt);
+    if (opp) rt.targetYaw = Math.atan2(opp.pos.x - rt.pos.x, opp.pos.z - rt.pos.z);
+    else rt.targetYaw = cameraFacingYaw(rt.pos.x, rt.pos.z);
+    this.setCameraFocus(
+      rt.pos.x,
+      rt.pos.z,
+      0.3,
+      0.7,
+      0.9,
+      rt.index % 2 === 0 ? 0.45 : -0.45,
+      'action',
+    );
   }
 
   private startVictory(winnerIds: string[]): void {
@@ -1285,6 +1517,15 @@ export class ShowdownWorld {
     this.camera.focusPriority = 0;
     this.camera.shotKind = 'none';
     this.camera.shotUntil = 0;
+    this.camera.lowAngle = false;
+    this.camera.followId = null;
+    this.camera.orbitAngle = 0;
+    this.camera.targetY = 1.2;
+    // Sieger-Animation läuft immer in Normaltempo
+    this.slowmo = 0;
+    this.slowmoKind = 'none';
+    this.slowmoRate = 0.34;
+    this.hitStop = 0;
     this.confettiStart = this.time;
     if (this.ballotRainStart < 0) this.ballotRainStart = this.time;
 
@@ -1317,6 +1558,7 @@ export class ShowdownWorld {
       rt.ragdoll = null;
       rt.showPilotGear = false;
       rt.jump = null;
+      rt.tumble = null;
       rt.lastBounceAt = 0;
       rt.yHop = 0;
       rt.approachFor = null;
@@ -1351,6 +1593,7 @@ export class ShowdownWorld {
       rt.velZ = 0;
       rt.yHop = 0;
       rt.jump = null;
+      rt.tumble = null;
       rt.pending = [];
       rt.defenses = [];
       rt.friction = 24;
@@ -1454,6 +1697,7 @@ export class ShowdownWorld {
     dir: { x: number; z: number },
     style: ShowdownKoStyle | 'knockdown',
     getUpAt: number | null,
+    move?: ShowdownMove | null,
   ): void {
     const token = ++this.ragdollToken;
     const seed = hashString(`${this.seed}:${rt.data.partyId}:${token}`);
@@ -1462,18 +1706,21 @@ export class ShowdownWorld {
     const ang = Math.atan2(dir.z, dir.x) + jitter;
     const dx = Math.cos(ang);
     const dz = Math.sin(ang);
+    const launch = move ? (MOVE_LAUNCH[move] ?? { speed: 1, up: 1 }) : { speed: 1, up: 1 };
     let speed: number;
     let up: number;
     if (style === 'knockdown') {
-      speed = 2.6;
-      up = 2.1;
+      speed = 3.8;
+      up = 3.3;
     } else if (style === 'ko_launch') {
-      speed = 5.4;
-      up = 3.5;
+      speed = 5.9;
+      up = 4.9;
     } else {
-      speed = 2.2;
-      up = 1.5;
+      speed = 2.5;
+      up = 2.1;
     }
+    speed *= launch.speed;
+    up *= launch.up;
     rt.ragdoll = {
       token,
       x: rt.pos.x,
@@ -1503,6 +1750,7 @@ export class ShowdownWorld {
     rt.velZ = 0;
     rt.yHop = 0;
     rt.jump = null;
+    rt.tumble = null;
     rt.gait.speed = 0;
     rt.gait.runBlend = 0;
     this.notifyRagdolls();
@@ -1512,6 +1760,7 @@ export class ShowdownWorld {
 
   advance(deltaReal: number): void {
     const real = Math.min(Math.max(deltaReal, 0), 0.2);
+    this.realTime += real;
     this.camera.shake = Math.max(0, this.camera.shake - real * 2.35);
     if (this.camera.focusStrength > 0 && this.time > this.camera.focusUntil) {
       this.camera.focusStrength = Math.max(0, this.camera.focusStrength - real * 1.7);
@@ -1522,6 +1771,26 @@ export class ShowdownWorld {
     }
     if (this.camera.shotKind !== 'none' && this.time > this.camera.shotUntil) {
       this.camera.shotKind = 'none';
+      this.camera.lowAngle = false;
+      this.camera.followId = null;
+    }
+    // Kamera verfolgt fliegende/liegende Figuren und orbitet in Echtzeit
+    if (this.camera.shotKind === 'ko' || this.camera.shotKind === 'knockdown') {
+      this.camera.orbitAngle +=
+        real * (this.camera.shotKind === 'ko' ? 0.95 : 0.55) * (this.victory ? 0 : 1);
+      if (this.camera.followId) {
+        const v = this.fighters.get(this.camera.followId);
+        if (v?.ragdoll) {
+          const [px, py, pz] = v.ragdollPelvis;
+          const k = Math.min(1, real * 8);
+          this.camera.focus.x += (px - this.camera.focus.x) * k;
+          this.camera.focus.z += (pz - this.camera.focus.z) * k;
+          const wantY = Math.max(0.95, Math.min(2.5, py + 0.35));
+          this.camera.targetY += (wantY - this.camera.targetY) * Math.min(1, real * 5);
+        } else if (v && !v.ragdoll) {
+          this.camera.followId = null;
+        }
+      }
     }
     this.camera.side +=
       (this.camera.sideTarget - this.camera.side) * Math.min(1, real * 4.5);
@@ -1530,13 +1799,17 @@ export class ShowdownWorld {
     let dt: number;
     if (this.hitStop > 0) {
       this.hitStop = Math.max(0, this.hitStop - real);
-      this.lastRate = this.speed * (this.slowmo > 0 ? 0.34 : 1);
+      this.lastRate = this.speed * (this.slowmo > 0 ? this.slowmoRate : 1);
       dt = 0;
     } else {
       let rate = this.speed;
       if (this.slowmo > 0) {
         this.slowmo = Math.max(0, this.slowmo - real);
-        rate *= 0.34;
+        rate *= this.slowmoRate;
+        if (this.slowmo <= 0) {
+          this.slowmoKind = 'none';
+          this.slowmoRate = 0.34;
+        }
       }
       this.lastRate = rate;
       dt = real * rate;
@@ -1569,11 +1842,14 @@ export class ShowdownWorld {
     if (this.paperBursts.length > 0) {
       this.paperBursts = this.paperBursts.filter((b) => this.time - b.start < 1.5);
     }
+    if (this.dustBursts.length > 0) {
+      this.dustBursts = this.dustBursts.filter((b) => this.time - b.start < 1.6);
+    }
 
     // Regelmäßiger Schnitt zurück auf eine Weitwinkel-Totale (Weitwinkel ↔ Close-up)
     if (!this.victory && this.time >= this.nextWideCutAt) {
       if (this.camera.focusStrength > 0.35 && this.time < this.camera.focusUntil) {
-        this.nextWideCutAt = this.time + 1.2;
+        this.nextWideCutAt = this.time + 1.0;
       } else {
         this.camera.wideSide *= -1;
         this.camera.cutToken++;
@@ -1582,8 +1858,10 @@ export class ShowdownWorld {
         this.camera.focusPriority = 0;
         this.camera.shotKind = 'none';
         this.camera.shotUntil = 0;
+        this.camera.lowAngle = false;
+        this.camera.followId = null;
         this.camera.shake = Math.max(this.camera.shake, 0.12);
-        this.nextWideCutAt = this.time + 7.5;
+        this.nextWideCutAt = this.time + 5.5;
       }
     }
 
@@ -1619,6 +1897,11 @@ export class ShowdownWorld {
     }
     const next = rt.pending.find((p) => !p.launched);
     if (!next) return;
+    if (rt.action.type === 'taunt' && this.time >= next.approachAt - 0.05) {
+      // Provokation weicht einer anstehenden Annäherung
+      rt.action = { type: 'idle', start: this.time };
+      rt.actionEnd = null;
+    }
     const tgt = this.fighters.get(next.targetId);
     if (this.time >= next.attackStart) {
       if (rt.ragdoll || rt.ko || this.victory) return;
@@ -1711,6 +1994,7 @@ export class ShowdownWorld {
       // Deckung/Ausweichen soll den Angreifer nicht vom Ziel wegreißen.
       if (rt.pending.length === 0) rt.goal = null;
       d.started = true;
+      rt.tumble = null;
       if (d.kind === 'block') {
         rt.action = { type: 'guard', start: this.time };
         rt.actionEnd = Math.max(d.endAt + 0.12, this.time + 0.42);
@@ -1718,8 +2002,12 @@ export class ShowdownWorld {
         rt.velZ *= 0.2;
         rt.friction = 26;
       } else {
-        rt.action = { type: 'dodge', start: this.time };
-        rt.actionEnd = Math.max(d.endAt + 0.08, this.time + 0.44);
+        const backflip = d.variant === 'backflip';
+        rt.action = { type: 'dodge', start: this.time, variant: backflip ? 'backflip' : 'step' };
+        rt.actionEnd = Math.max(
+          d.endAt + 0.08,
+          this.time + (backflip ? BACKFLIP_DODGE_DURATION : 0.44),
+        );
         const hasGoal = rt.goal !== null;
         rt.velX = (hasGoal ? rt.velX * 0.55 : 0) + d.dodgeVx * (hasGoal ? 0.45 : 1);
         rt.velZ = (hasGoal ? rt.velZ * 0.55 : 0) + d.dodgeVz * (hasGoal ? 0.45 : 1);
@@ -1962,6 +2250,7 @@ export class ShowdownWorld {
           rt.defenses = [];
           rt.approachFor = null;
           rt.ko = false;
+          rt.tumble = null;
           rt.gait.speed = 0;
           rt.gait.runBlend = 0;
           rt.gait.dirX = 0;
@@ -1972,6 +2261,15 @@ export class ShowdownWorld {
         continue;
       }
       if (rt.ko) continue;
+
+      // Landung eines Schleuderbogens (Tumble): Staubwolke + dumpfer Aufprall
+      if (rt.tumble && this.time >= rt.tumble.start + rt.tumble.dur) {
+        rt.tumble = null;
+        this.spawnDust(rt.pos.x, rt.pos.z, 0.85);
+        this.camera.shake = Math.max(this.camera.shake, 0.42);
+        this.spawnBurst(rt.pos.x, 0.28, rt.pos.z, '#f4e6c8', false);
+        this.onCue?.('thud');
+      }
 
       starts.set(rt.data.partyId, { x: rt.pos.x, z: rt.pos.z });
 
@@ -2047,6 +2345,11 @@ export class ShowdownWorld {
               this.spawnPaperBurst(cl.x, hy, cl.z, '#cfe8ff', false, 6);
               this.camera.shake = Math.max(this.camera.shake, 0.34);
               this.onCue?.('rope');
+              // Gelegentlicher Seil-Abpraller in Zeitlupe (nur bei hohem Tempo)
+              if (preSpeed > 4.2 && this.realTime >= this.nextBounceSlowmoAt) {
+                this.nextBounceSlowmoAt = this.realTime + 4.2;
+                this.enterSlowmo('bounce', 0.62, 0.3);
+              }
             }
           } else {
             rt.velX *= 0.7;

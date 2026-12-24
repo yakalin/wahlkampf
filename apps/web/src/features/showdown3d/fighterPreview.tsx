@@ -91,6 +91,7 @@ function buildRuntime(fighter: StagedFighter, index: number): FighterRuntime {
     lastHitDir: null,
     showPilotGear: false,
     ko: false,
+    tumble: null,
     approachFor: null,
     idleAngle: 0,
     idleRadius: 1.5,
