@@ -18,3 +18,10 @@ zuverlässig geparst, daher lokale TTF-Dateien.)
 
 Kopiert aus der lokalen DejaVu-Installation (`dejavu-fonts-2.37`). Die UI-Schriften der Seite
 (Inter, Fraunces, Press Start 2P) kommen weiterhin über `@fontsource` aus dem App-Bundle.
+
+## Plenarsaal (`features/plenary3d`)
+
+Der gemeinsame Plenarsaal für Tour-Welt und Showdown („features/plenary3d/**“) ist vollständig
+prozedural aus Three.js-Geometrie aufgebaut. Es werden keine externen Modelle, Texturen oder
+Assets geladen; alle Materialfarben und kleinen Canvas-Texturen (Himmel, Anzeigetafel) entstehen
+zur Laufzeit im Code. Eine Dateiablage unter `assets/3d/plenary/` ist daher nicht erforderlich.
