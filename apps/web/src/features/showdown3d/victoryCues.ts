@@ -15,8 +15,12 @@ export interface VictoryCueContext {
 export const HEAT_PUMP_LANDINGS = [0.9, 1.45, 2.0, 2.55, 3.1] as const;
 /** Einschlagzeitpunkt des Mietendeckels (auch in RentCapSmash.tsx verwendet). */
 export const RENT_CAP_SLAM_AT = 1.72;
-/** Fallzeitpunkte der beiden trockenen „Wumms“-Puffs (auch in MemoryGap.tsx verwendet). */
-export const MEMORY_GAP_POPS = [4.05, 4.6] as const;
+/** Piraten-Scholz: Augenklappe, Hut-Anflug/-Landung (auch in PirateScholz.tsx verwendet). */
+export const PIRATE_PATCH_AT = 0.78;
+export const PIRATE_HAT_AT = 1.32;
+export const PIRATE_HAT_LAND = 1.54;
+/** Zeitpunkte der beiden trockenen „WUMMS!“-Puffs (auch in PirateScholz.tsx verwendet). */
+export const PIRATE_POPS = [4.05, 4.6] as const;
 
 export function updateVictoryCues(
   template: VictoryTemplate,
@@ -47,17 +51,23 @@ export function updateVictoryCues(
     cueOnce('jet-approach', elapsed >= 0.1, 'jet');
     cueOnce('cabin-door', elapsed >= 1.15, 'door');
     [1.78, 2.12, 2.46, 2.8].forEach((bt, i) => cueOnce(`board-${i}`, elapsed >= bt, 'poof'));
-    cueOnce('jet-takeoff', elapsed >= 3.55, 'jet');
+    cueOnce('jet-takeoff', elapsed >= 3.75, 'jet');
   } else if (template === 'money_rain') {
     cueOnce('cash-start', elapsed >= 0.2, 'cash');
     cueOnce('case-thud', elapsed >= 1.25, 'thud');
+    cueOnce('files-thud', elapsed >= 1.92, 'thud');
     cueOnce('cash-mid', elapsed >= 2.0, 'cash');
     [2.55, 3.15, 3.75, 4.35].forEach((st, i) => cueOnce(`stamp-${i}`, elapsed >= st, 'stamp'));
     cueOnce('cash-late', elapsed >= 4.0, 'cash');
   } else if (template === 'pirate_patch') {
-    cueOnce('fog-in', elapsed >= 0.12, 'fog');
-    [0.55, 1.15, 1.8, 2.5].forEach((pt, i) => cueOnce(`paper-${i}`, elapsed >= pt, 'paper'));
-    MEMORY_GAP_POPS.forEach((pt, i) => cueOnce(`drypop-${i}`, elapsed >= pt, 'drypop'));
+    cueOnce('gull-1', elapsed >= 0.4, 'gull');
+    cueOnce('flag', elapsed >= 0.22, 'paper');
+    cueOnce('patch', elapsed >= PIRATE_PATCH_AT, 'poof');
+    cueOnce('hat-bell', elapsed >= PIRATE_HAT_LAND, 'shipBell');
+    cueOnce('chest', elapsed >= 2.0, 'pop');
+    cueOnce('coins', elapsed >= 2.25, 'cash');
+    cueOnce('gull-2', elapsed >= 2.85, 'gull');
+    PIRATE_POPS.forEach((pt, i) => cueOnce(`drypop-${i}`, elapsed >= pt, 'drypop'));
   } else if (template === 'heat_pump_rain') {
     cueOnce('fan-whirr', elapsed >= 0.15, 'fan');
     HEAT_PUMP_LANDINGS.forEach((lt, i) => cueOnce(`pump-thud-${i}`, elapsed >= lt, 'clank'));

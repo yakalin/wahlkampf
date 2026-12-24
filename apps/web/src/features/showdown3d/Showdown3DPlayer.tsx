@@ -489,6 +489,12 @@ export function Showdown3DPlayer({
         case 'lidSlam':
           sfx.lidSlam();
           break;
+        case 'gull':
+          sfx.gull();
+          break;
+        case 'shipBell':
+          sfx.shipBell();
+          break;
         case 'heart':
           sfx.heart();
           break;

@@ -5,6 +5,7 @@
  *   ?template=deportation_flight|money_rain|pirate_patch|heat_pump_rain|rent_cap_smash
  *   &party=afd|cdu-csu|spd|gruene|linke   (alternativ zur Vorlage)
  *   &quality=low|high                     (Standard: low)
+ *   &t=<sekunden>                         (optional: eingefrorener Zeitpunkt für Dev-Screenshots)
  *
  * Startet direkt in der Victory-Phase mit einem Sieger aus dem Content-Pack.
  */
@@ -18,9 +19,9 @@ import '@fontsource/press-start-2p';
 import '../../../styles.css';
 import type { BrawlTimeline, BrawlVictoryEvent } from '@wk/game-logic';
 import type { ContentBundle, VictoryTemplate } from '@wk/content-schema';
-import { ShowdownWorld, VICTORY_ANIM_SEC } from '../stage';
+import { ShowdownWorld, VICTORY_ANIM_SEC, type RagdollConfig } from '../stage';
 import { StageScene } from '../StageScene';
-import type { StageQuality, StagedFighter } from '../resolve';
+import { MODEL_SCALE, type StageQuality, type StagedFighter } from '../resolve';
 import { SatireBadge, ShoutBubble } from './VictorySpeech';
 
 const TEMPLATE_TO_PARTY: Record<string, string> = {
@@ -35,6 +36,8 @@ const params = new URLSearchParams(window.location.search);
 const requestedTemplate = params.get('template') ?? 'money_rain';
 const requestedParty = params.get('party');
 const quality: StageQuality = params.get('quality') === 'high' ? 'high' : 'low';
+const frozenTimeParam = params.get('t');
+const frozenTime = frozenTimeParam !== null && Number.isFinite(Number(frozenTimeParam)) ? Math.max(0, Number(frozenTimeParam)) : null;
 
 function toStaged(bundle: ContentBundle): StagedFighter[] {
   const partyById = new Map(bundle.parties.map((p) => [p.id, p]));
@@ -99,6 +102,86 @@ function buildPreviewWorld(bundle: ContentBundle): { world: ShowdownWorld; winne
       hipX: 0.12,
     };
   }
+  // Endzustand der Runde 5 simulieren: Nur die Sieger:in steht, alle anderen liegen als
+  // Ragdoll am Boden (so lassen sich auch die gegnerbezogenen Requisiten prüfen).
+  const orbitStart = 0.55;
+  const cosA = Math.cos(orbitStart);
+  const sinA = Math.sin(orbitStart);
+  const loserSlots: Array<[number, number]> = [
+    [-2.35, -0.45],
+    [2.3, -0.35],
+    [-1.6, 0.65],
+    [1.65, 0.72],
+  ];
+  let loserIdx = 0;
+  for (const rt of world.fighters.values()) {
+    if (rt.data.partyId === winner.partyId) continue;
+    const slot = loserSlots[loserIdx % loserSlots.length] ?? [-2, -0.4];
+    const lx = slot[0];
+    const lz = slot[1];
+    const wx = lx * cosA + lz * sinA;
+    const wz = -lx * sinA + lz * cosA;
+    const scale = (rt.data.appearance.height || 1) * MODEL_SCALE;
+    const cfg: RagdollConfig = {
+      token: 900 + loserIdx,
+      x: wx,
+      z: wz,
+      yaw: 0.3 + loserIdx * 1.15,
+      vx: 0,
+      vy: 0.4,
+      vz: 0,
+      style: 'ko_crumple',
+      getUpAt: null,
+      seed: 4711 + loserIdx * 97,
+      scale,
+      startedAt: 0,
+    };
+    rt.pos = { x: wx, z: wz };
+    rt.yaw = cfg.yaw;
+    rt.targetYaw = cfg.yaw;
+    rt.ko = true;
+    rt.action = { type: 'down', start: 0 };
+    rt.ragdoll = cfg;
+    rt.ragdollPelvis = [wx, 0.35, wz];
+    rt.ragdollYaw = cfg.yaw;
+    loserIdx++;
+  }
+  if (frozenTime !== null) {
+    // Exakter Zeitpunkt für reproduzierbare Dev-Screenshots: Zustand vorab durchrechnen,
+    // dann die Weltuhr anhalten (Physik/Ragdolls laufen weiter und kommen zur Ruhe).
+    world.advance(0.001);
+    const startSec = world.victory?.startSec ?? 0;
+    let remaining = Math.max(0, frozenTime - (world.time - startSec));
+    while (remaining > 1e-4) {
+      const step = Math.min(0.05, remaining);
+      world.advance(step);
+      remaining -= step;
+    }
+    if (world.victory) world.time = world.victory.startSec + frozenTime;
+    world.lastRate = 1;
+    world.advance = (deltaReal: number) => {
+      const real = Math.min(Math.max(deltaReal, 0), 0.2);
+      world.camera.shake = Math.max(0, world.camera.shake - real * 2.35);
+    };
+    // In der eingefrorenen Vorschau bleiben die Nicht-Sieger unsichtbar (K.O.-Pose),
+    // damit die Requisiten der Sieger-Animation frei geprüft werden können.
+    let hiddenIdx = 0;
+    for (const rt of world.fighters.values()) {
+      if (rt.data.partyId === winner.partyId) continue;
+      const slot = loserSlots[hiddenIdx % loserSlots.length] ?? [-2, -0.4];
+      const lx = slot[0];
+      const lz = slot[1];
+      const wx = lx * cosA + lz * sinA;
+      const wz = -lx * sinA + lz * cosA;
+      rt.ragdoll = null;
+      rt.ko = true;
+      rt.action = { type: 'down', start: 0 };
+      rt.pos = { x: wx, z: wz };
+      rt.ragdollPelvis = [wx, 0.28, wz];
+      rt.yaw = 0.3 + hiddenIdx * 1.15;
+      hiddenIdx++;
+    }
+  }
   return { world, winner };
 }
 
@@ -127,8 +210,8 @@ function PreviewOverlay({ world, winner }: { world: ShowdownWorld; winner: Stage
   return (
     <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden font-sans text-ink">
       {!triumph ? (
-        <div className="absolute inset-x-0 top-[14%] z-20 flex justify-center px-3">
-          <div className="max-w-[92%] rounded-2xl border border-accent/50 bg-[#060b1b]/85 px-5 py-2.5 text-center shadow-[0_0_42px_-10px_var(--color-accent)] backdrop-blur-sm">
+        <div className="absolute inset-x-0 top-[max(10%,calc(env(safe-area-inset-top,0px)+0.75rem))] z-20 flex justify-center px-3 sm:top-[14%]">
+          <div className="max-w-[92%] rounded-2xl border border-accent/50 bg-[#060b1b]/85 px-4 py-2 text-center shadow-[0_0_42px_-10px_var(--color-accent)] backdrop-blur-sm sm:px-5 sm:py-2.5">
             <div className="text-sm font-semibold sm:text-lg">{winner.name}</div>
             <div className="mt-0.5 font-arcade text-[clamp(0.55rem,1.5vw,1rem)] leading-relaxed text-accent">
               {victory.caption}
@@ -136,8 +219,8 @@ function PreviewOverlay({ world, winner }: { world: ShowdownWorld; winner: Stage
           </div>
         </div>
       ) : (
-        <div className="absolute inset-x-0 top-[15%] z-20 flex justify-center px-3">
-          <div className="rounded-2xl border border-accent/55 bg-[#060b1b]/82 px-6 py-3 text-center shadow-[0_0_50px_-10px_var(--color-accent)] backdrop-blur-sm">
+        <div className="absolute inset-x-0 top-[max(10%,calc(env(safe-area-inset-top,0px)+0.75rem))] z-20 flex justify-center px-3 sm:top-[15%]">
+          <div className="rounded-2xl border border-accent/55 bg-[#060b1b]/82 px-5 py-2.5 text-center shadow-[0_0_50px_-10px_var(--color-accent)] backdrop-blur-sm sm:px-6 sm:py-3">
             <div className="font-arcade text-[clamp(0.7rem,2vw,1.25rem)] leading-relaxed text-accent">
               SIEGER!
             </div>

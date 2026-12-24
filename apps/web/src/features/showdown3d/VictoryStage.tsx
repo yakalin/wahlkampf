@@ -6,7 +6,7 @@ import { hashString, seededRandom } from './resolve';
 import { VICTORY_ORBIT_SPEED, VICTORY_ORBIT_START, type ShowdownWorld } from './stage';
 import { DeportationFlight } from './victory/DeportationFlight';
 import { HeatPumpRain } from './victory/HeatPumpRain';
-import { MemoryGap } from './victory/MemoryGap';
+import { PirateScholz } from './victory/PirateScholz';
 import { MoneyRain } from './victory/MoneyRain';
 import { RentCapSmash } from './victory/RentCapSmash';
 
@@ -969,7 +969,7 @@ export const VictoryStage = memo(function VictoryStage({ world }: { world: Showd
       {/* Runde 4: parteispezifische Satire-Animationen */}
       <DeportationFlight world={world} />
       <MoneyRain world={world} />
-      <MemoryGap world={world} />
+      <PirateScholz world={world} />
       <HeatPumpRain world={world} />
       <RentCapSmash world={world} />
     </group>

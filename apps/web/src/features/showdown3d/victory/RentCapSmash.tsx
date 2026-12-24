@@ -1,7 +1,8 @@
 /**
  * rent_cap_smash – Satire-Requisite: ein gigantischer Topfdeckel („MIETENDECKEL“)
- * kracht auf ein Modell-Hochhaus mit Mietpreis-Schildern. Schilder purzeln herunter,
- * TikTok-artige Herzen steigen auf, dazu der Views-Zähler im Overlay. Rein visuell.
+ * kracht oben auf ein Modell-Hochhaus mit Mietpreis-Schildern. Schilder purzeln
+ * herunter, TikTok-artige Herzen steigen auf, dazu der Views-Zähler im Overlay.
+ * Rein visuell – kein Mini-Gegner, alle Requisiten sauber getrennt.
  */
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -10,14 +11,23 @@ import { useStageGeometries } from '../assets';
 import { hashString, seededRandom } from '../resolve';
 import { VICTORY_ORBIT_SPEED, VICTORY_ORBIT_START, type ShowdownWorld } from '../stage';
 import { RENT_CAP_SLAM_AT } from '../victoryCues';
-import { makeSoftBlobTexture, makeTextPlate } from './helpers';
+import { makeCanvasTexture, makeSoftBlobTexture, makeTextPlate, roundedRect, useStageAspect } from './helpers';
 
-const BUILDING = { x: 1.78, z: -0.12 };
-const BUILDING_TOP = 1.98;
-const LID_REST_Y = BUILDING_TOP + 0.08;
-const LID_HOVER_Y = 3.02;
+/* Hochhaus (lokal, Ursprung = Bodenmitte) */
+const BODY_H = 1.78;
+const ROOF_TOP = 1.84;
+const BODY_W = 0.8;
+const BODY_D = 0.66;
+const LID_R = 1.0;
+const LID_H = 0.3;
 const TAG_COUNT = 5;
 const HEART_COUNT = 14;
+
+/* Layout (Frame +z zeigt zur Kamera) */
+const LANDSCAPE = { x: 1.98, z: -0.35, scale: 1 };
+const PORTRAIT = { x: 0.36, z: -0.72, scale: 0.62 };
+/** Landepositionen der fünf Schilder (x-Offset relativ zum Haus, in Reihenfolge). */
+const TAG_LAND_OFFSETS = [-0.86, -0.38, 0.1, 0.58, 1.06] as const;
 
 const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
 const easeOutCubic = (u: number): number => 1 - Math.pow(1 - u, 3);
@@ -30,35 +40,75 @@ const easeOutBack = (u: number): number => {
 
 const TAG_TEXTS = ['MIETE ↑', '12,50', 'MIETE ↑', '15,00', 'MIETE ↑'] as const;
 const TAG_OFFSETS: Array<[number, number]> = [
-  [-0.27, 1.62],
-  [0.16, 1.38],
-  [-0.08, 1.0],
-  [0.27, 0.74],
-  [-0.24, 0.48],
+  [-0.15, 1.54],
+  [0.15, 1.24],
+  [-0.15, 0.94],
+  [0.15, 0.65],
+  [-0.15, 0.38],
 ];
 const HEART_COLORS = ['#ff5d8f', '#ff8fab', '#ffffff', '#7fd4ff', '#ff4f7a'];
 
+function makeImpactTexture(): THREE.CanvasTexture {
+  return makeCanvasTexture(512, 512, (ctx) => {
+    ctx.clearRect(0, 0, 512, 512);
+    ctx.save();
+    ctx.translate(256, 256);
+    // Strahlenstern
+    ctx.beginPath();
+    const spikes = 14;
+    for (let i = 0; i < spikes * 2; i++) {
+      const a = (i / (spikes * 2)) * Math.PI * 2;
+      const r = i % 2 === 0 ? 236 : 142;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#ffd166';
+    ctx.fill();
+    ctx.lineWidth = 16;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#0b1020';
+    ctx.stroke();
+    ctx.rotate(-0.08);
+    ctx.font = '900 112px Impact, "Arial Black", Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 20;
+    ctx.strokeStyle = '#0b1020';
+    ctx.strokeText('KLONK!', 0, 4);
+    ctx.fillStyle = '#b3261e';
+    ctx.fillText('KLONK!', 0, 4);
+    ctx.restore();
+  });
+}
+
 export const RentCapSmash = memo(function RentCapSmash({ world }: { world: ShowdownWorld }) {
   const geoms = useStageGeometries();
+  const aspect = useStageAspect();
+  const portrait = aspect < 0.85;
   const frameRef = useRef<THREE.Group>(null);
   const buildingRef = useRef<THREE.Group>(null);
   const lidRef = useRef<THREE.Group>(null);
   const tagRefs = useRef<Array<THREE.Mesh | null>>([]);
   const heartRefs = useRef<Array<THREE.Group | null>>([]);
-  const dustRingRef = useRef<THREE.Mesh>(null);
-  const dustCloudRef = useRef<THREE.Mesh>(null);
-  const firedRef = useRef<Record<string, boolean>>({});
+  const roofRingRef = useRef<THREE.Mesh>(null);
+  const dustRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const impactRef = useRef<THREE.Mesh>(null);
+  const firedRef = useRef(false);
 
   const tagTexs = useMemo(
     () =>
       TAG_TEXTS.map((text, i) =>
         makeTextPlate(text, {
           width: 256,
-          height: 108,
+          height: 112,
           background: '#fff3d1',
           border: '#c94a3d',
           color: i % 2 === 0 ? '#b3261e' : '#1d3557',
-          fontSize: 50,
+          fontSize: 52,
           radius: 14,
         }),
       ),
@@ -66,36 +116,78 @@ export const RentCapSmash = memo(function RentCapSmash({ world }: { world: Showd
   );
   const lidLabelTex = useMemo(
     () =>
-      makeTextPlate('MIETENDECKEL', {
-        width: 1024,
-        height: 224,
-        background: '#b3261e',
-        border: '#f7e6b0',
-        color: '#fff7ec',
-        fontSize: 124,
-        radius: 28,
+      makeCanvasTexture(1024, 220, (ctx) => {
+        ctx.clearRect(0, 0, 1024, 220);
+        ctx.fillStyle = '#b3261e';
+        ctx.fillRect(0, 0, 1024, 220);
+        ctx.strokeStyle = '#f7e6b0';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(0, 14);
+        ctx.lineTo(1024, 14);
+        ctx.moveTo(0, 206);
+        ctx.lineTo(1024, 206);
+        ctx.stroke();
+        const text = 'MIETENDECKEL';
+        let size = 120;
+        ctx.font = `900 ${size}px Inter, system-ui, sans-serif`;
+        while (ctx.measureText(text).width > 950 && size > 46) {
+          size -= 4;
+          ctx.font = `900 ${size}px Inter, system-ui, sans-serif`;
+        }
+        ctx.fillStyle = '#fff7ec';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 512, 112);
       }),
     [],
   );
-  const dustTex = useMemo(() => makeSoftBlobTexture('214, 202, 176', 0.9), []);
+  const dustTex = useMemo(() => makeSoftBlobTexture('232, 220, 196', 0.92), []);
+  const impactTex = useMemo(() => makeImpactTexture(), []);
   useEffect(
     () => () => {
       tagTexs.forEach((t) => t.dispose());
       lidLabelTex.dispose();
       dustTex.dispose();
+      impactTex.dispose();
     },
-    [tagTexs, lidLabelTex, dustTex],
+    [tagTexs, lidLabelTex, dustTex, impactTex],
+  );
+
+  const customGeos = useMemo(() => {
+    // Gebogene Beschriftung direkt auf der Deckelwand (kein schwebendes Schild)
+    const labelBand = new THREE.CylinderGeometry(
+      LID_R + 0.012,
+      LID_R + 0.012,
+      0.21,
+      32,
+      1,
+      true,
+      -0.72,
+      1.44,
+    );
+    const rim = new THREE.TorusGeometry(LID_R, 0.035, 8, 36);
+    const ring = new THREE.RingGeometry(0.62, 0.84, 36);
+    return { labelBand, rim, ring };
+  }, []);
+  useEffect(
+    () => () => {
+      customGeos.labelBand.dispose();
+      customGeos.rim.dispose();
+      customGeos.ring.dispose();
+    },
+    [customGeos],
   );
 
   const heartSeeds = useMemo(() => {
     const rnd = seededRandom(hashString(`mietendeckel:${world.seed}`));
     return Array.from({ length: HEART_COUNT }, (_, i) => ({
       phase: i / HEART_COUNT + rnd() * 0.06,
-      x: BUILDING.x + (rnd() - 0.35) * 2.1,
-      z: 0.25 + (rnd() - 0.5) * 1.0,
-      sway: 0.1 + rnd() * 0.18,
+      dx: (rnd() - 0.5) * 1.65,
+      dz: 0.18 + rnd() * 0.65,
+      sway: 0.08 + rnd() * 0.14,
       freq: 1.2 + rnd() * 1.5,
-      scale: 0.75 + rnd() * 0.55,
+      scale: 0.7 + rnd() * 0.5,
       color: HEART_COLORS[i % HEART_COLORS.length] ?? '#ff5d8f',
     }));
   }, [world.seed]);
@@ -103,85 +195,107 @@ export const RentCapSmash = memo(function RentCapSmash({ world }: { world: Showd
   const tagFallSeeds = useMemo(() => {
     const rnd = seededRandom(hashString(`tags:${world.seed}`));
     return Array.from({ length: TAG_COUNT }, (_, i) => ({
-      vx: (i % 2 === 0 ? -1 : 1) * (0.55 + rnd() * 0.55),
-      vy: 0.55 + rnd() * 0.55,
-      vz: 0.35 + rnd() * 0.55,
-      spinX: (rnd() - 0.5) * 9,
-      spinZ: (rnd() - 0.5) * 11,
-      landY: 0.12 + rnd() * 0.04,
+      vy: 0.5 + rnd() * 0.4,
+      spinX: (rnd() - 0.5) * 8,
+      spinZ: (rnd() - 0.5) * 10,
+      yaw: (rnd() - 0.5) * 0.8,
+      zOff: 0.46 + (i % 3) * 0.16,
     }));
   }, []);
 
-  useFrame(() => {
+  const dustSeeds = useMemo(
+    () => [
+      { dx: -0.55, dz: 0.28, r: 0.7 },
+      { dx: 0.52, dz: 0.3, r: 0.75 },
+      { dx: -0.38, dz: -0.32, r: 0.65 },
+      { dx: 0.42, dz: -0.28, r: 0.7 },
+    ],
+    [],
+  );
+
+  useFrame((_, delta) => {
     const v = world.victory;
     const frame = frameRef.current;
     if (!frame) return;
     if (!v || v.template !== 'rent_cap_smash') {
       frame.visible = false;
+      firedRef.current = false;
       return;
     }
     frame.visible = true;
     const t = world.time - v.startSec;
+    const orbit = t * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
     frame.position.set(v.center.x, 0, v.center.z);
-    frame.rotation.y = t * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
+    frame.rotation.y = orbit;
 
-    // Modell-Hochhaus ploppt zu Beginn aus dem Boden
+    const L = portrait ? PORTRAIT : LANDSCAPE;
+    const bs = L.scale;
+
+    // Hochhaus ploppt zu Beginn aus dem Boden
     const building = buildingRef.current;
     let buildingY = 0;
+    let roofTop = ROOF_TOP * bs;
     if (building) {
-      const rise = clamp01((t - 0.08) / 0.56);
-      buildingY = rise >= 1 ? 0 : -2.35 * (1 - easeOutBack(rise));
+      const rise = clamp01((t - 0.08) / 0.54);
+      buildingY = rise >= 1 ? 0 : -2.35 * bs * (1 - easeOutBack(rise));
       building.visible = rise > 0.01;
-      building.position.set(BUILDING.x, buildingY, BUILDING.z);
       let squash = 0;
       if (t >= RENT_CAP_SLAM_AT) {
         const d = t - RENT_CAP_SLAM_AT;
-        squash = Math.exp(-d * 5.5) * Math.cos(d * 19) * 0.14;
+        squash = Math.exp(-d * 6.2) * Math.cos(d * 18) * 0.1;
       }
-      building.scale.set(1 + squash * 0.45, 1 - squash, 1 + squash * 0.45);
+      building.position.set(L.x, buildingY, L.z);
+      building.scale.set(bs * (1 + squash * 0.32), bs * (1 - squash), bs * (1 + squash * 0.32));
+      roofTop = ROOF_TOP * bs * (1 - squash) + buildingY;
     }
 
-    // Riesiger Topfdeckel
+    // Riesiger Topfdeckel (Ursprung = Unterkante)
     const lid = lidRef.current;
     if (lid) {
-      const appear = clamp01((t - 0.05) / 0.6);
+      const appear = clamp01((t - 0.44) / 0.62);
       if (appear <= 0) {
         lid.visible = false;
       } else {
         lid.visible = true;
-        let y = LID_HOVER_Y;
-        let rotX = 0.03;
+        const hoverY = roofTop + 0.22;
+        let y = hoverY;
+        let x = L.x;
+        let rotX = 0;
         let rotZ = 0;
-        let x = BUILDING.x;
-        if (t < 0.72) {
-          y = 5.6 + (LID_HOVER_Y - 5.6) * easeOutCubic(t / 0.72);
-          rotZ = Math.sin(t * 5) * 0.06;
+        if (t < 1.06) {
+          // Deckel schwebt von oben herein
+          y = 3.55 + (hoverY - 3.55) * easeOutCubic(clamp01((t - 0.44) / 0.62));
+          rotZ = Math.sin(t * 5.2) * 0.05 * (1 - appear);
+          rotX = 0.04 * (1 - appear);
         } else if (t < 1.36) {
-          y = LID_HOVER_Y + Math.sin((t - 0.72) * 4.2) * 0.05;
-          rotZ = Math.sin(t * 3.1) * 0.03;
-          rotX = 0.03 + Math.sin(t * 2.4) * 0.015;
+          y = hoverY + Math.sin((t - 1.06) * 4.4) * 0.035;
+          rotZ = Math.sin(t * 3.1) * 0.02;
+          rotX = 0.025 + Math.sin(t * 2.4) * 0.015;
         } else if (t < 1.62) {
           // Ausholen: Deckel hebt sich zitternd
           const u = (t - 1.36) / 0.26;
-          y = LID_HOVER_Y + easeOutCubic(u) * 0.34;
-          x = BUILDING.x + Math.sin(t * 52) * 0.035;
-          rotZ = Math.sin(t * 46) * 0.025;
+          y = hoverY + easeOutCubic(u) * 0.1;
+          x = L.x + Math.sin(t * 54) * 0.028;
+          rotZ = Math.sin(t * 48) * 0.022;
         } else if (t < RENT_CAP_SLAM_AT) {
-          const u = (t - 1.62) / (RENT_CAP_SLAM_AT - 1.62);
-          y = LID_HOVER_Y + 0.34 + (LID_REST_Y - (LID_HOVER_Y + 0.34)) * easeInQuad(u);
-          rotZ = Math.sin(t * 60) * 0.02;
+          // Einschlag: Deckel kracht oben aufs Haus
+          const u = clamp01((t - 1.62) / (RENT_CAP_SLAM_AT - 1.62));
+          y = hoverY + 0.1 + (roofTop - (hoverY + 0.1)) * easeInQuad(u);
+          rotZ = Math.sin(t * 62) * 0.018;
         } else {
           const d = t - RENT_CAP_SLAM_AT;
-          if (!firedRef.current[`${v.startSec}`]) {
-            firedRef.current[`${v.startSec}`] = true;
+          if (!firedRef.current) {
+            firedRef.current = true;
             world.camera.shake = Math.max(world.camera.shake, 0.55);
           }
-          y = LID_REST_Y + Math.exp(-d * 7) * Math.abs(Math.sin(d * 17)) * 0.07;
-          rotZ = Math.sin(d * 18) * 0.03 * Math.exp(-d * 4);
-          rotX = 0.03;
+          const bounce = Math.exp(-d * 8) * Math.abs(Math.sin(d * 17)) * 0.04;
+          y = roofTop + bounce;
+          rotZ = Math.sin(d * 18) * 0.024 * Math.exp(-d * 4.5);
+          rotX = 0.015;
         }
-        lid.position.set(x, y, BUILDING.z);
-        lid.rotation.set(rotX, Math.sin(t * 1.6) * 0.025, rotZ);
+        lid.position.set(x, y, L.z);
+        lid.rotation.set(rotX, Math.sin(t * 1.3) * 0.018, rotZ);
+        lid.scale.setScalar(bs);
       }
     }
 
@@ -191,72 +305,102 @@ export const RentCapSmash = memo(function RentCapSmash({ world }: { world: Showd
       if (!tag) continue;
       const off = TAG_OFFSETS[i] ?? [0, 1];
       const fp = tagFallSeeds[i]!;
-      const rise = clamp01((t - 0.1) / 0.56);
+      const rise = clamp01((t - 0.1) / 0.54);
       if (rise <= 0.01) {
         tag.visible = false;
         continue;
       }
+      tag.scale.setScalar(bs);
       if (t < RENT_CAP_SLAM_AT) {
         tag.visible = true;
-        const dangle = Math.sin(t * 2.8 + i * 1.3) * 0.08;
+        const dangle = Math.sin(t * 2.8 + i * 1.3) * 0.07;
         tag.position.set(
-          BUILDING.x + off[0] + (1 - easeOutBack(rise)) * 0,
-          buildingY + off[1],
-          BUILDING.z + 0.405,
+          L.x + off[0] * bs,
+          buildingY + off[1] * bs,
+          L.z + (BODY_D / 2 + 0.026) * bs,
         );
-        tag.rotation.set(0, Math.sin(t * 1.7 + i) * 0.14, dangle);
-        tag.scale.setScalar(1);
+        tag.rotation.set(0, Math.sin(t * 1.7 + i) * 0.12, dangle);
       } else {
         tag.visible = true;
         const d = t - RENT_CAP_SLAM_AT;
-        const startY = off[1];
-        const x0 = BUILDING.x + off[0];
-        const z0 = BUILDING.z + 0.405;
-        const y = startY + fp.vy * d - 5.4 * d * d;
-        const landed = y <= fp.landY;
-        const landT = landed ? Math.max(0, (fp.vy + Math.sqrt(Math.max(0, fp.vy * fp.vy + 4 * 5.4 * (startY - fp.landY)))) / (2 * 5.4)) : d;
-        const dt = landed ? landT : d;
-        tag.position.set(
-          x0 + fp.vx * dt,
-          landed ? fp.landY : y,
-          z0 + fp.vz * dt,
+        const startY = off[1] * bs;
+        const x0 = L.x + off[0] * bs;
+        const z0 = L.z + (BODY_D / 2 + 0.026) * bs;
+        const landY = 0.078 * bs;
+        const yRaw = startY + fp.vy * d - 5.4 * d * d;
+        const settled = yRaw <= landY;
+        const landT = Math.max(
+          0.01,
+          (fp.vy + Math.sqrt(Math.max(0, fp.vy * fp.vy + 4 * 5.4 * (startY - landY)))) / (2 * 5.4),
         );
-        if (landed) {
-          tag.rotation.set(-Math.PI / 2 + 0.08, Math.sin(i) * 0.6, fp.spinZ * 0.12);
+        const uH = easeOutCubic(clamp01(d / landT));
+        const targetX = L.x + (TAG_LAND_OFFSETS[i] ?? 0) * bs;
+        const targetZ = L.z + (BODY_D / 2 + fp.zOff) * bs;
+        tag.position.set(
+          x0 + (targetX - x0) * uH,
+          settled ? landY : yRaw,
+          z0 + (targetZ - z0) * uH,
+        );
+        if (settled) {
+          // lesbar schräg aufgestellt, nicht im Boden
+          tag.rotation.set(-0.7, fp.yaw * 0.5, fp.spinZ * 0.04);
         } else {
-          tag.rotation.set(fp.spinX * d, Math.sin(d * 5 + i) * 0.5, fp.spinZ * d);
+          tag.rotation.set(fp.spinX * d, fp.yaw + d * 2.4, fp.spinZ * d);
         }
       }
     }
 
-    // Staub-/Druckwelle am Boden beim Einschlag
+    // Staub-/Druckwelle auf dem Dach beim Einschlag
     const sd = t - RENT_CAP_SLAM_AT;
-    if (dustRingRef.current) {
-      const ring = dustRingRef.current;
-      if (sd < 0 || sd > 0.9) ring.visible = false;
+    if (roofRingRef.current) {
+      const ring = roofRingRef.current;
+      if (sd < 0 || sd > 0.75) ring.visible = false;
       else {
         ring.visible = true;
-        ring.position.set(BUILDING.x, 0.035, BUILDING.z);
-        const u = sd / 0.9;
-        ring.scale.setScalar(1 + u * 2.6);
+        ring.position.set(L.x, roofTop + 0.015, L.z);
+        const u = sd / 0.75;
+        ring.scale.setScalar(bs * (0.95 + u * 1.75));
         const mat = ring.material as THREE.MeshBasicMaterial;
-        mat.opacity = (1 - u) * 0.7;
+        mat.opacity = (1 - u) * 0.72;
       }
     }
-    if (dustCloudRef.current) {
-      const cloud = dustCloudRef.current;
-      if (sd < 0 || sd > 0.75) cloud.visible = false;
+    for (let i = 0; i < dustSeeds.length; i++) {
+      const dust = dustRefs.current[i];
+      const s = dustSeeds[i]!;
+      if (!dust) continue;
+      if (sd < 0 || sd > 0.7) {
+        dust.visible = false;
+        continue;
+      }
+      dust.visible = true;
+      const u = sd / 0.7;
+      const e = easeOutCubic(u);
+      dust.position.set(
+        L.x + s.dx * bs * (1 + e * 0.9),
+        roofTop + 0.16 * bs + e * 0.28,
+        L.z + (BODY_D / 2 + s.dz) * bs,
+      );
+      dust.scale.setScalar(bs * (0.55 + e * 0.85) * s.r);
+      dust.rotation.z = (i - 1.5) * 0.5 + u * (i % 2 === 0 ? 0.7 : -0.7);
+      const mat = dust.material as THREE.MeshBasicMaterial;
+      mat.opacity = (1 - u) * 0.82;
+    }
+    if (impactRef.current) {
+      const imp = impactRef.current;
+      if (sd < 0 || sd > 0.42) imp.visible = false;
       else {
-        cloud.visible = true;
-        const u = sd / 0.75;
-        cloud.position.set(BUILDING.x - 0.6 - u * 0.5, 0.55 + u * 0.35, BUILDING.z + 0.25);
-        cloud.scale.set(1.3 + u * 1.5, 1.0 + u * 1.2, 1);
-        const mat = cloud.material as THREE.MeshBasicMaterial;
-        mat.opacity = (1 - u) * 0.7;
+        imp.visible = true;
+        const u = sd / 0.42;
+        const pop = sd < 0.12 ? easeOutBack(sd / 0.12) : 1;
+        imp.position.set(L.x + 0.12 * bs, roofTop + 0.5 * bs, L.z + 1.08 * bs);
+        imp.scale.setScalar(bs * 0.78 * Math.max(0.001, pop * (1 - Math.max(0, u - 0.65) * 0.8)));
+        const mat = imp.material as THREE.MeshBasicMaterial;
+        mat.opacity = 1 - Math.max(0, (u - 0.55) / 0.45);
       }
     }
 
     // TikTok-artige Herzen steigen auf
+    const heartBaseY = ROOF_TOP * bs + 0.16;
     for (let i = 0; i < HEART_COUNT; i++) {
       const h = heartRefs.current[i];
       if (!h) continue;
@@ -267,33 +411,35 @@ export const RentCapSmash = memo(function RentCapSmash({ world }: { world: Showd
       h.visible = true;
       const s = heartSeeds[i]!;
       const life = (((t - 1.86) * 0.34 + s.phase) % 1 + 1) % 1;
-      const y = 2.08 + life * 1.7;
-      const x = s.x + Math.sin(t * s.freq + i) * s.sway;
-      const z = s.z + Math.cos(t * s.freq * 0.7 + i * 1.3) * 0.12;
+      const y = heartBaseY + life * 1.5;
+      const x = L.x + s.dx * bs + Math.sin(t * s.freq + i) * s.sway;
+      const z = L.z + s.dz * bs + Math.cos(t * s.freq * 0.7 + i * 1.3) * 0.1;
       h.position.set(x, y, z);
       const pop = Math.min(1, life * 6) * Math.min(1, (1 - life) * 3.2);
-      h.scale.setScalar(Math.max(0.001, s.scale * pop * 1.05));
+      h.scale.setScalar(Math.max(0.001, s.scale * pop * bs));
       h.rotation.y = Math.sin(t * 1.6 + i) * 0.45;
       h.rotation.z = Math.sin(t * 2.2 + i) * 0.16;
       const mesh = h.children[0] as THREE.Mesh | undefined;
       const basic = mesh?.material as THREE.MeshBasicMaterial | undefined;
       if (basic) basic.color.set(s.color);
     }
+    void delta;
   });
 
   return (
     <group ref={frameRef} visible={false}>
       {/* Modell-Hochhaus */}
-      <group ref={buildingRef} position={[BUILDING.x, 0, BUILDING.z]} visible={false}>
-        <mesh geometry={geoms.box} position={[0, 0.99, 0]} scale={[0.86, 1.98, 0.72]}>
+      <group ref={buildingRef} position={[LANDSCAPE.x, 0, LANDSCAPE.z]} visible={false}>
+        {/* Fassade */}
+        <mesh geometry={geoms.box} position={[0, BODY_H / 2, 0]} scale={[BODY_W, BODY_H, BODY_D]}>
           <meshStandardMaterial color="#dccdb8" roughness={0.72} />
         </mesh>
         {/* Sockel */}
-        <mesh geometry={geoms.box} position={[0, 0.09, 0]} scale={[0.98, 0.18, 0.84]}>
+        <mesh geometry={geoms.box} position={[0, 0.07, 0]} scale={[BODY_W + 0.12, 0.14, BODY_D + 0.1]}>
           <meshStandardMaterial color="#7a6f62" roughness={0.7} />
         </mesh>
-        {/* Dachkante */}
-        <mesh geometry={geoms.box} position={[0, 1.96, 0]} scale={[0.94, 0.1, 0.8]}>
+        {/* Dachplatte */}
+        <mesh geometry={geoms.box} position={[0, BODY_H + 0.03, 0]} scale={[BODY_W + 0.12, 0.06, BODY_D + 0.12]}>
           <meshStandardMaterial color="#b8a88f" roughness={0.65} />
         </mesh>
         {/* Fensterfront */}
@@ -302,10 +448,10 @@ export const RentCapSmash = memo(function RentCapSmash({ world }: { world: Showd
             const lit = (row + col) % 3 === 0;
             return (
               <mesh
-                key={`${row}-${col}`}
+                key={`w-${row}-${col}`}
                 geometry={geoms.box}
-                position={[(col - 1) * 0.24, 0.42 + row * 0.33, 0.365]}
-                scale={[0.15, 0.2, 0.025]}
+                position={[(col - 1) * 0.21, 0.42 + row * 0.31, BODY_D / 2 + 0.008]}
+                scale={[0.135, 0.17, 0.022]}
               >
                 <meshStandardMaterial
                   color={lit ? '#ffe28a' : '#384a66'}
@@ -318,14 +464,22 @@ export const RentCapSmash = memo(function RentCapSmash({ world }: { world: Showd
             );
           }),
         )}
+        {/* Seitenfenster links */}
+        {Array.from({ length: 4 }, (_, row) =>
+          [-0.14, 0.14].map((dz) => (
+            <mesh
+              key={`s-${row}-${dz}`}
+              geometry={geoms.box}
+              position={[-BODY_W / 2 - 0.008, 0.5 + row * 0.32, dz]}
+              scale={[0.022, 0.17, 0.13]}
+            >
+              <meshStandardMaterial color="#384a66" roughness={0.25} metalness={0.2} emissive="#12203a" emissiveIntensity={0.15} />
+            </mesh>
+          )),
+        )}
         {/* Hauseingang */}
-        <mesh geometry={geoms.box} position={[0, 0.27, 0.37]} scale={[0.24, 0.34, 0.03]}>
+        <mesh geometry={geoms.box} position={[0, 0.26, BODY_D / 2 + 0.012]} scale={[0.2, 0.3, 0.026]}>
           <meshStandardMaterial color="#4b3524" roughness={0.6} />
-        </mesh>
-        {/* kleines Schild „MODELLBAU“ */}
-        <mesh position={[0, 2.12, 0.36]} scale={[1, 1, 1]}>
-          <planeGeometry args={[0.6, 0.15]} />
-          <meshBasicMaterial color="#c94a3d" toneMapped={false} />
         </mesh>
       </group>
 
@@ -338,41 +492,53 @@ export const RentCapSmash = memo(function RentCapSmash({ world }: { world: Showd
           }}
           visible={false}
         >
-          <planeGeometry args={[0.56, 0.235]} />
+          <planeGeometry args={[0.44, 0.19]} />
           <meshBasicMaterial map={tagTexs[i]} transparent side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
         </mesh>
       ))}
 
       {/* Riesiger Mietendeckel (Topfdeckel) */}
-      <group ref={lidRef} visible={false} position={[BUILDING.x, LID_HOVER_Y, BUILDING.z]}>
-        <mesh geometry={geoms.cylinder} scale={[1.38, 0.085, 1.38]}>
-          <meshStandardMaterial color="#cfd8e4" roughness={0.3} metalness={0.55} />
+      <group ref={lidRef} visible={false} position={[LANDSCAPE.x, ROOF_TOP + 0.54, LANDSCAPE.z]}>
+        {/* Deckelkörper */}
+        <mesh geometry={geoms.cylinder} position={[0, LID_H / 2, 0]} scale={[LID_R, LID_H, LID_R]}>
+          <meshStandardMaterial color="#b3261e" roughness={0.4} metalness={0.3} />
         </mesh>
-        <mesh geometry={geoms.torus} position={[0, 0.055, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.38, 1.38, 0.4]}>
-          <meshStandardMaterial color="#8c9cb0" roughness={0.35} metalness={0.55} />
+        {/* Metallrand oben */}
+        <mesh geometry={customGeos.rim} position={[0, LID_H, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <meshStandardMaterial color="#d5dde8" roughness={0.3} metalness={0.58} />
+        </mesh>
+        {/* Gebogene Beschriftung am Deckelrand */}
+        <mesh geometry={customGeos.labelBand} position={[0, LID_H * 0.52, 0]}>
+          <meshStandardMaterial map={lidLabelTex} roughness={0.45} metalness={0.1} />
         </mesh>
         {/* Deckelknauf */}
-        <mesh geometry={geoms.cylinder} position={[0, 0.19, 0]} scale={[0.11, 0.18, 0.11]}>
+        <mesh geometry={geoms.cylinder} position={[0, LID_H + 0.075, 0]} scale={[0.07, 0.15, 0.07]}>
           <meshStandardMaterial color="#6d7a8c" roughness={0.4} metalness={0.45} />
         </mesh>
-        <mesh geometry={geoms.sphere} position={[0, 0.3, 0]} scale={[0.22, 0.12, 0.22]}>
+        <mesh geometry={geoms.sphere} position={[0, LID_H + 0.18, 0]} scale={[0.18, 0.1, 0.18]}>
           <meshStandardMaterial color="#2b3547" roughness={0.35} metalness={0.35} />
-        </mesh>
-        {/* Beschriftung am Deckelrand */}
-        <mesh position={[0, 0.0, 1.39]}>
-          <planeGeometry args={[1.95, 0.42]} />
-          <meshBasicMaterial map={lidLabelTex} transparent depthWrite={false} toneMapped={false} />
         </mesh>
       </group>
 
-      {/* Staub-/Druckwelle */}
-      <mesh ref={dustRingRef} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.55, 0.78, 36]} />
-        <meshBasicMaterial color="#e2d6ba" transparent opacity={0.6} depthWrite={false} side={THREE.DoubleSide} />
+      {/* Druckwelle auf dem Dach */}
+      <mesh ref={roofRingRef} geometry={customGeos.ring} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
+        <meshBasicMaterial color="#fff1cf" transparent opacity={0.6} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
-      <mesh ref={dustCloudRef} visible={false}>
+      {dustSeeds.map((_, i) => (
+        <mesh
+          key={`dust-${i}`}
+          ref={(el) => {
+            dustRefs.current[i] = el;
+          }}
+          visible={false}
+        >
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial map={dustTex} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
+      <mesh ref={impactRef} visible={false}>
         <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={dustTex} transparent opacity={0.6} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial map={impactTex} transparent depthWrite={false} toneMapped={false} />
       </mesh>
 
       {/* Herzen */}

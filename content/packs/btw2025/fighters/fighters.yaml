@@ -7,7 +7,7 @@
     build: slim
     skin: "#f1c7a5"
     hair_style: receding
-    hair_color: "#d6d3ce"
+    hair_color: "#c4c1bb"
     glasses: rimless
     facial_hair: none
     outfit: suit
@@ -81,9 +81,9 @@
     - text: "Punktlandung im Plenarsaal!"
   victory:
     template: pirate_patch
-    caption: "Erst Erinnerungslücke, dann Doppel-Wumms!"
-    shout: "Ich habe daran keine Erinnerung."
-    shout_source: "Aussage vor dem Cum-Ex-Untersuchungsausschuss Hamburg, 2021–2024 [PRÜFEN: genaue Sitzung]"
+    caption: "Piraten-Scholz: Augenklappe auf, Doppel-Wumms!"
+    shout: "Bin gespannt auf die Memes."
+    shout_source: "Scholz auf X (@Bundeskanzler), 04.09.2023, Foto mit Augenklappe nach Joggingunfall"
     satire: true
 - id: "habeck"
   party: "gruene"

@@ -157,32 +157,78 @@ export function victoryPose(t: number, template: VictoryTemplate = 'generic_danc
       return p;
     }
     case 'pirate_patch': {
-      // Scholz: stoisches Achselzucken, Erinnerungslücke, danach trockene Nicksalven
+      // Piraten-Scholz: rechte Hand führt die Augenklappe ans rechte Auge,
+      // setzt den Dreispitz auf, dann stolze Pose mit zwei trockenen Nicksalven.
       const p = baseGuardPose();
-      const pulse = (center: number, width: number): number =>
-        Math.max(0, 1 - Math.abs(t - center) / width);
-      const shrug = Math.max(pulse(1.25, 0.42), pulse(2.8, 0.42), pulse(4.35, 0.42));
-      const nod = (center: number): number => {
-        // kurzer Nicksalven (drei kleine Nicks) um den Wumms-Zeitpunkt
-        if (t < center - 0.14 || t > center + 0.34) return 0;
-        return Math.max(0, Math.sin(((t - (center - 0.14)) / 0.48) * Math.PI * 3)) *
-          (1 - clamp01((t - (center - 0.14)) / 0.48));
-      };
-      p.offset.y = shrug * 0.035;
-      p.rot.torso = [0.01, Math.sin(t * 0.8) * 0.04, 0];
-      p.rot.head = [
-        -0.04 + Math.sin(t * 0.9) * 0.03 + (nod(4.05) + nod(4.55)) * 0.25,
-        Math.sin(t * 1.1) * 0.09,
-        Math.sin(t * 1.3) * 0.1,
+      const v = (arr: number[]): [number, number, number] => [arr[0] ?? 0, arr[1] ?? 0, arr[2] ?? 0];
+      const mix = (a: number[], b: number[], u: number): [number, number, number] => [
+        lerp(a[0] ?? 0, b[0] ?? 0, u),
+        lerp(a[1] ?? 0, b[1] ?? 0, u),
+        lerp(a[2] ?? 0, b[2] ?? 0, u),
       ];
-      p.rot.armR = [-0.35 - shrug * 0.16, 0.1, 0.58 + shrug * 0.42];
-      p.rot.forearmR = [-1.15 - shrug * 0.18, 0, 0.25];
-      p.rot.armL = [-0.35 - shrug * 0.16, -0.1, -0.58 - shrug * 0.42];
-      p.rot.forearmL = [-1.15 - shrug * 0.18, 0, -0.25];
-      p.rot.legR = [-0.05, 0.05, 0.12];
-      p.rot.shinR = [0.1, 0, 0];
-      p.rot.legL = [-0.05, -0.05, -0.12];
-      p.rot.shinL = [0.1, 0, 0];
+      const restArmR = v([-0.32, 0.06, 0.24]);
+      const restForeR = v([-0.28, 0, 0.08]);
+      const eyeArm = v([-1.52, 0.46, -0.29]);
+      const eyeFore = v([-1.22, -0.45, -0.7]);
+      const hatArm = v([-2.2, -0.5, 0.63]);
+      const hatFore = v([-1.26, -0.34, -0.64]);
+      const hipArmR = v([-0.59, -0.71, 0.22]);
+      const hipForeR = v([-2.79, 0.47, 0.33]);
+      const restArmL = v([-0.32, -0.06, -0.24]);
+      const restForeL = v([-0.28, 0, -0.08]);
+      const hipArmL = v([-0.56, 0.54, -0.33]);
+      const hipForeL = v([-2.66, -0.37, -0.24]);
+
+      const toEye = clamp01((t - 0.2) / 0.36) * (1 - clamp01((t - 0.84) / 0.2));
+      const toHat = clamp01((t - 1.0) / 0.3) * (1 - clamp01((t - 1.58) / 0.26));
+      const toHip = clamp01((t - 1.84) / 0.34);
+
+      let armR = mix(restArmR, eyeArm, toEye);
+      let foreR = mix(restForeR, eyeFore, toEye);
+      armR = mix(armR, hatArm, toHat);
+      foreR = mix(foreR, hatFore, toHat);
+      armR = mix(armR, hipArmR, toHip);
+      foreR = mix(foreR, hipForeR, toHip);
+
+      const nodAt = (center: number): number => {
+        if (t < center - 0.06 || t > center + 0.34) return 0;
+        const u = (t - (center - 0.06)) / 0.4;
+        return Math.sin(u * Math.PI * 2) * Math.max(0, 1 - u);
+      };
+      const nod = nodAt(4.05) + nodAt(4.6);
+      const popPulse =
+        Math.max(0, 1 - Math.abs(t - 4.05) / 0.2) + Math.max(0, 1 - Math.abs(t - 4.6) / 0.2);
+      const sway = Math.sin(t * 1.15);
+      const hold = clamp01((t - 1.9) / 0.3);
+
+      p.offset.x = sway * 0.012 * hold;
+      p.offset.y = Math.sin(t * 2.0) * 0.012 * hold - nod * 0.018 - popPulse * 0.022;
+      p.rot.pelvis = [0, 0, 0];
+      p.rot.torso = [
+        lerp(0.02, -0.07, hold) + nod * 0.04 + popPulse * 0.045,
+        sway * 0.05 * hold,
+        0,
+      ];
+      p.rot.head = [
+        -0.03 * hold + Math.sin(t * 1.1) * 0.025 * hold + nod * 0.26,
+        -0.04 * toEye + 0.04 * toHat + sway * 0.04 * hold,
+        0.035 * toEye,
+      ];
+      armR[2] += popPulse * 0.12;
+      foreR[0] -= popPulse * 0.14;
+      p.rot.armR = armR;
+      p.rot.forearmR = foreR;
+      const armL = mix(restArmL, hipArmL, toHip);
+      const foreL = mix(restForeL, hipForeL, toHip);
+      armL[2] -= popPulse * 0.12;
+      foreL[0] -= popPulse * 0.14;
+      p.rot.armL = armL;
+      p.rot.forearmL = foreL;
+      // lockere Schrittstellung
+      p.rot.legR = [-0.06, 0.06, 0.14];
+      p.rot.shinR = [0.11, 0, 0];
+      p.rot.legL = [-0.06, -0.06, -0.14];
+      p.rot.shinL = [0.11, 0, 0];
       return p;
     }
     case 'heat_pump_rain': {

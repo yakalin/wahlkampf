@@ -1,7 +1,8 @@
 /**
  * heat_pump_rain – Satire-Requisite: Wärmepumpen „regnen“ vom Himmel und plumpsen
- * (ohne Verletzung, reiner Slapstick) auf den Boden bzw. auf Mini-Gegner. Habeck
- * erklärt daneben mit Philosophen-Geste. Rein visuell.
+ * (ohne Verletzung, reiner Slapstick) neben am Boden liegende Figuren bzw. auf den
+ * Ringboden. Habeck erklärt daneben mit Philosophen-Geste. Rein visuell – keine
+ * Mini-Gegner, echte Ragdoll-Positionen werden nur lesend genutzt.
  */
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -9,136 +10,177 @@ import * as THREE from 'three';
 import { useStageGeometries } from '../assets';
 import { VICTORY_ORBIT_SPEED, VICTORY_ORBIT_START, type ShowdownWorld } from '../stage';
 import { HEAT_PUMP_LANDINGS } from '../victoryCues';
-import { makeSoftBlobTexture } from './helpers';
+import { makeSoftBlobTexture, useStageAspect } from './helpers';
 
-const UNITS: Array<{ x: number; z: number; yaw: number; onMini: boolean; spin: number }> = [
-  { x: -2.62, z: -0.2, yaw: 0.18, onMini: false, spin: 1 },
-  { x: -1.45, z: 0.35, yaw: -0.14, onMini: true, spin: -1 },
-  { x: 1.45, z: 0.42, yaw: 0.1, onMini: false, spin: 1 },
-  { x: 2.42, z: -0.22, yaw: -0.18, onMini: true, spin: -1 },
-  { x: -2.15, z: 0.72, yaw: 0.28, onMini: false, spin: 1 },
+const UNITS: Array<{ x: number; z: number; yaw: number; spin: number; target: boolean }> = [
+  { x: -2.2, z: 0.1, yaw: 0.18, spin: 1, target: false },
+  { x: -1.45, z: 0.35, yaw: -0.14, spin: -1, target: true },
+  { x: 1.35, z: 0.78, yaw: 0.1, spin: 1, target: false },
+  { x: 2.42, z: -0.22, yaw: -0.18, spin: -1, target: true },
+  { x: -1.2, z: 0.78, yaw: 0.28, spin: 1, target: false },
 ];
 
-const MINI_REST_SCALE = 0.55;
 const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const clampN = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
 export const HeatPumpRain = memo(function HeatPumpRain({ world }: { world: ShowdownWorld }) {
   const geoms = useStageGeometries();
+  const aspect = useStageAspect();
+  const portrait = aspect < 0.85;
   const frameRef = useRef<THREE.Group>(null);
   const unitRefs = useRef<Array<THREE.Group | null>>([]);
   const fanRefs = useRef<Array<THREE.Group | null>>([]);
-  const miniRefs = useRef<Array<THREE.Group | null>>([]);
   const heatRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const puffRefs = useRef<Array<THREE.Mesh | null>>([]);
   const fanAngle = useRef(0);
+  const targetIds = useRef<Array<string | null>>([null, null, null, null, null]);
+  const targetsReady = useRef(false);
 
   const heatTex = useMemo(() => makeSoftBlobTexture('255, 255, 255', 0.75), []);
-  useEffect(() => () => heatTex.dispose(), [heatTex]);
-
-  const miniColors = useMemo(() => {
-    const losers = Array.from(world.fighters.values()).filter(
-      (rt) => !world.victory?.winnerIds.includes(rt.data.partyId),
-    );
-    const fallback = ['#3f5fa8', '#c94a3d', '#4b8a5b', '#7a6fa8'];
-    return [losers[1]?.data.color ?? losers[0]?.data.color ?? fallback[0]!, losers[2]?.data.color ?? losers[0]?.data.color ?? fallback[1]!];
-  }, [world]);
-
-  const miniSeeds = useMemo(() => {
-    return UNITS.filter((u) => u.onMini).map((u, i) => ({
-      x: u.x,
-      z: u.z,
-      landAt: HEAT_PUMP_LANDINGS[i === 0 ? 1 : 3] ?? 1.45,
-      color: miniColors[i % Math.max(1, miniColors.length)] ?? '#4b6fa8',
-      wobble: i + 1,
-    }));
-  }, [miniColors]);
+  const dustTex = useMemo(() => makeSoftBlobTexture('226, 216, 196', 0.9), []);
+  useEffect(
+    () => () => {
+      heatTex.dispose();
+      dustTex.dispose();
+    },
+    [heatTex, dustTex],
+  );
 
   const driftSeeds = useMemo(
     () => UNITS.map((_, i) => ({ dx: (i % 2 === 0 ? 1 : -1) * (0.08 + i * 0.02) })),
     [],
   );
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const v = world.victory;
     const frame = frameRef.current;
     if (!frame) return;
     if (!v || v.template !== 'heat_pump_rain') {
       frame.visible = false;
+      targetsReady.current = false;
+      targetIds.current = [null, null, null, null, null];
       return;
     }
     frame.visible = true;
     const t = world.time - v.startSec;
+    const orbit = t * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
     frame.position.set(v.center.x, 0, v.center.z);
-    frame.rotation.y = t * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
+    frame.rotation.y = orbit;
 
-    // Mini-Gegner werden von den Pumpen geplättet (Slapstick, keine Verletzung)
-    for (let i = 0; i < miniSeeds.length; i++) {
-      const mini = miniRefs.current[i];
-      if (!mini) continue;
-      const s = miniSeeds[i]!;
-      const active = t >= s.landAt - 0.6;
-      mini.visible = active;
-      if (!active) continue;
-      let sy = 1;
-      if (t >= s.landAt) {
-        const d = t - s.landAt;
-        const wob = Math.exp(-d * 5) * Math.cos(d * 16) * 0.12;
-        sy = MINI_REST_SCALE + Math.exp(-d * 6) * (1 - MINI_REST_SCALE) + wob;
-      }
-      const pre = clamp01((t - (s.landAt - 0.6)) / 0.18);
-      mini.scale.set(1 + (1 - sy) * 0.22, sy * pre, 1 + (1 - sy) * 0.22);
-      // Arme wedeln hilflos
-      const arm = Math.sin(t * 14 + s.wobble) * 0.35;
-      for (const child of mini.children) {
-        if (child.userData.arm) child.rotation.z = child.userData.arm * (0.6 + arm);
+    const uScale = portrait ? 0.6 : 1;
+    const posScale = portrait ? 0.62 : 1;
+
+    // Echte, am Boden liegende Figuren als Referenz für zwei Pumpen wählen
+    if (!targetsReady.current) {
+      const losers = Array.from(world.fighters.values()).filter(
+        (rt) => !v.winnerIds.includes(rt.data.partyId) && (rt.ragdoll || rt.ko),
+      );
+      if (losers.length > 0 || t > 0.25) {
+        const sorted = [...losers].sort((a, b) => {
+          const da = Math.hypot(a.pos.x - v.center.x, a.pos.z - v.center.z);
+          const db = Math.hypot(b.pos.x - v.center.x, b.pos.z - v.center.z);
+          return db - da;
+        });
+        let next = 0;
+        for (let i = 0; i < UNITS.length; i++) {
+          if (!UNITS[i]?.target) continue;
+          const rt = sorted[next];
+          targetIds.current[i] = rt ? rt.data.partyId : null;
+          if (rt) next++;
+        }
+        targetsReady.current = true;
       }
     }
 
-    // Wärmepumpen fallen und bleiben liegen
-    fanAngle.current += 0.055;
+    const toFrameLocal = (wx: number, wz: number): { x: number; z: number } => {
+      const dx = wx - v.center.x;
+      const dz = wz - v.center.z;
+      return {
+        x: dx * Math.cos(orbit) - dz * Math.sin(orbit),
+        z: dx * Math.sin(orbit) + dz * Math.cos(orbit),
+      };
+    };
+
+    const targetBase = (i: number): { x: number; z: number } => {
+      const cfg = UNITS[i]!;
+      const fallback = { x: cfg.x * posScale, z: cfg.z * (portrait ? 0.55 : 1) };
+      const id = cfg.target ? targetIds.current[i] : null;
+      if (!id) return fallback;
+      const rt = world.fighters.get(id);
+      if (!rt || (!rt.ragdoll && !rt.ko)) return fallback;
+      const px = rt.ragdoll ? rt.ragdollPelvis[0] : rt.pos.x;
+      const pz = rt.ragdoll ? rt.ragdollPelvis[2] : rt.pos.z;
+      // neben der liegenden Figur, auf der vom Sieger abgewandten Seite
+      const side = px >= v.center.x ? 1 : -1;
+      const local = toFrameLocal(px + side * 0.68, pz + 0.06);
+      const maxX = portrait ? 1.85 : 3.12;
+      let lx = clampN(local.x, -maxX, maxX);
+      const lz = clampN(local.z, -1.25, 1.05);
+      if (Math.abs(lx) < 0.95) lx = (lx >= 0 ? 1 : -1) * 0.98;
+      return { x: lx, z: lz };
+    };
+
+    fanAngle.current += delta * 3.3;
+
     for (let i = 0; i < UNITS.length; i++) {
       const unit = unitRefs.current[i];
       if (!unit) continue;
       const cfg = UNITS[i]!;
       const landAt = HEAT_PUMP_LANDINGS[i] ?? 1.0;
       const startAt = landAt - 0.62;
+      const base = targetBase(i);
       if (t < startAt) {
         unit.visible = false;
-        continue;
-      }
-      unit.visible = true;
-      const restY = cfg.onMini ? 0.65 : 0.235;
-      let y = restY;
-      let rotZ = 0;
-      let rotY = cfg.yaw;
-      if (t < landAt) {
-        const u = clamp01((t - startAt) / 0.62);
-        y = 5.4 - (5.4 - restY) * u * u;
-        rotZ = Math.sin(u * Math.PI * 2.5) * 0.12 * (1 - u * 0.5);
-        rotY = cfg.yaw + u * 0.35 * (cfg.spin > 0 ? 1 : -1);
       } else {
-        const d = t - landAt;
-        const bounce = Math.exp(-d * 6) * Math.abs(Math.sin(d * 15)) * 0.22;
-        y = restY + bounce;
-        rotZ = Math.sin(d * 13) * 0.045 * Math.exp(-d * 4);
-      }
-      const scalePop = t < landAt ? 1 : 1 + Math.exp(-(t - landAt) * 8) * 0.08;
-      unit.position.set(cfg.x + (t < landAt ? driftSeeds[i]!.dx * (1 - (t - startAt) / 0.62) : 0), y, cfg.z);
-      unit.rotation.set(0, rotY, rotZ);
-      unit.scale.set(scalePop, 2 - scalePop, scalePop);
+        unit.visible = true;
+        const restY = 0.235 * uScale;
+        let y = restY;
+        let rotZ = 0;
+        let rotY = cfg.yaw;
+        if (t < landAt) {
+          const u = clamp01((t - startAt) / 0.62);
+          y = 5.4 - (5.4 - restY) * u * u;
+          rotZ = Math.sin(u * Math.PI * 2.5) * 0.12 * (1 - u * 0.5);
+          rotY = cfg.yaw + u * 0.35 * (cfg.spin > 0 ? 1 : -1);
+        } else {
+          const d = t - landAt;
+          const bounce = Math.exp(-d * 6) * Math.abs(Math.sin(d * 15)) * 0.22 * uScale;
+          y = restY + bounce;
+          rotZ = Math.sin(d * 13) * 0.045 * Math.exp(-d * 4);
+        }
+        const scalePop = t < landAt ? 1 : 1 + Math.exp(-(t - landAt) * 8) * 0.08;
+        const drift = t < landAt ? driftSeeds[i]!.dx * (1 - (t - startAt) / 0.62) : 0;
+        unit.position.set(base.x + drift, y, base.z);
+        unit.rotation.set(0, rotY, rotZ);
+        unit.scale.set(uScale * scalePop, uScale * (2 - scalePop), uScale * scalePop);
 
-      const fan = fanRefs.current[i];
-      if (fan) fan.rotation.z = fanAngle.current * (cfg.spin > 0 ? 1 : -1) * (t > landAt ? 3.2 : 1.6);
-      const heat = heatRefs.current[i];
-      if (heat) {
-        const d = t - landAt;
-        heat.visible = d > 0.1;
-        if (heat.visible) {
-          const cycle = ((d * 0.85 + i * 0.3) % 1 + 1) % 1;
-          heat.position.set(cfg.x - 0.12, y + 0.34 + cycle * 0.55, cfg.z + 0.05);
-          heat.scale.set(0.34 + cycle * 0.35, 0.5 + cycle * 0.45, 1);
-          heat.rotation.z = Math.sin(t * 3 + i) * 0.25;
-          const mat = heat.material as THREE.MeshBasicMaterial;
-          mat.opacity = Math.sin(cycle * Math.PI) * 0.32;
+        const fan = fanRefs.current[i];
+        if (fan) fan.rotation.z = fanAngle.current * (cfg.spin > 0 ? 1 : -1) * (t > landAt ? 3.2 : 1.6);
+        const heat = heatRefs.current[i];
+        if (heat) {
+          const d = t - landAt;
+          heat.visible = d > 0.1;
+          if (heat.visible) {
+            const cycle = ((d * 0.85 + i * 0.3) % 1 + 1) % 1;
+            heat.position.set(base.x - 0.12 * uScale, y + 0.34 * uScale + cycle * 0.55, base.z + 0.05);
+            heat.scale.set((0.34 + cycle * 0.35) * uScale, (0.5 + cycle * 0.45) * uScale, 1);
+            heat.rotation.z = Math.sin(t * 3 + i) * 0.25;
+            const mat = heat.material as THREE.MeshBasicMaterial;
+            mat.opacity = Math.sin(cycle * Math.PI) * 0.32;
+          }
+        }
+        const puff = puffRefs.current[i];
+        if (puff) {
+          const d = t - landAt;
+          if (d < 0 || d > 0.5) puff.visible = false;
+          else {
+            puff.visible = true;
+            const u = d / 0.5;
+            puff.position.set(base.x, 0.09, base.z);
+            puff.scale.setScalar(uScale * (0.7 + u * 1.0));
+            const mat = puff.material as THREE.MeshBasicMaterial;
+            mat.opacity = (1 - u) * 0.7;
+          }
         }
       }
     }
@@ -146,44 +188,6 @@ export const HeatPumpRain = memo(function HeatPumpRain({ world }: { world: Showd
 
   return (
     <group ref={frameRef} visible={false}>
-      {/* Mini-Gegner unter den Pumpen */}
-      {miniSeeds.map((s, i) => (
-        <group
-          key={i}
-          ref={(el) => {
-            miniRefs.current[i] = el;
-          }}
-          position={[s.x, 0.01, s.z + 0.02]}
-          visible={false}
-        >
-          <mesh geometry={geoms.torso} position={[0, 0.26, 0]} scale={[0.47, 0.7, 0.47]}>
-            <meshStandardMaterial color={s.color} roughness={0.6} />
-          </mesh>
-          <mesh geometry={geoms.sphere} position={[0, 0.6, 0]} scale={[0.145, 0.15, 0.145]}>
-            <meshStandardMaterial color="#f1c7a5" roughness={0.65} />
-          </mesh>
-          {/* verdutzte Augen */}
-          {[-0.055, 0.055].map((x) => (
-            <mesh key={x} geometry={geoms.sphere} position={[x, 0.64, 0.13]} scale={[0.026, 0.034, 0.02]}>
-              <meshStandardMaterial color="#1a1f2e" roughness={0.4} />
-            </mesh>
-          ))}
-          {/* hilflos wedelnde Arme */}
-          {[-1, 1].map((side) => (
-            <mesh
-              key={side}
-              geometry={geoms.box}
-              position={[side * 0.26, 0.36, 0.02]}
-              rotation={[0, 0, side * 0.9]}
-              scale={[0.055, 0.3, 0.055]}
-              userData={{ arm: side }}
-            >
-              <meshStandardMaterial color={s.color} roughness={0.6} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-
       {/* Wärmepumpen */}
       {UNITS.map((cfg, i) => (
         <group
@@ -191,7 +195,7 @@ export const HeatPumpRain = memo(function HeatPumpRain({ world }: { world: Showd
           ref={(el) => {
             unitRefs.current[i] = el;
           }}
-          position={[cfg.x, cfg.onMini ? 0.65 : 0.235, cfg.z]}
+          position={[cfg.x, 0.235, cfg.z]}
           visible={false}
         >
           {/* Gehäuse */}
@@ -259,6 +263,21 @@ export const HeatPumpRain = memo(function HeatPumpRain({ world }: { world: Showd
             depthWrite={false}
             blending={THREE.AdditiveBlending}
           />
+        </mesh>
+      ))}
+
+      {/* kleine Staubwolken beim Aufprall */}
+      {UNITS.map((_, i) => (
+        <mesh
+          key={`puff-${i}`}
+          ref={(el) => {
+            puffRefs.current[i] = el;
+          }}
+          visible={false}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial map={dustTex} transparent opacity={0.6} depthWrite={false} toneMapped={false} />
         </mesh>
       ))}
     </group>

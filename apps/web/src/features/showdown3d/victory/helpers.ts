@@ -2,7 +2,13 @@
  * Kleine Zeichen-Helfer für die Satire-Requisiten der Sieger-Animationen.
  * Alle Texturen werden prozedural auf Canvas gezeichnet (keine externen Assets).
  */
+import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+
+/** Seitenverhältnis des aktuellen Canvas (Breite / Höhe) – für responsive Requisiten-Layouts. */
+export function useStageAspect(): number {
+  return useThree((s) => s.size.width / Math.max(1, s.size.height));
+}
 
 export function makeCanvasTexture(
   width: number,
@@ -130,38 +136,5 @@ export function makeFantasyBillTexture(): THREE.CanvasTexture {
     ctx.fillText('WAHLKAMPF-TALER', 146, 72);
     ctx.font = '700 16px Inter, system-ui, sans-serif';
     ctx.fillText('FANTASIE-SCHEIN', 140, 98);
-  });
-}
-
-/** Scribble-Notizzettel für die Erinnerungslücke. */
-export function makeNoteTexture(): THREE.CanvasTexture {
-  return makeCanvasTexture(192, 240, (ctx) => {
-    ctx.fillStyle = '#f7f3e3';
-    ctx.fillRect(0, 0, 192, 240);
-    ctx.strokeStyle = '#c9c2a6';
-    ctx.lineWidth = 2;
-    for (let y = 44; y < 228; y += 22) {
-      ctx.beginPath();
-      ctx.moveTo(14, y);
-      ctx.lineTo(178, y);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#c94a3d';
-    ctx.fillRect(0, 0, 192, 26);
-    ctx.strokeStyle = '#39445e';
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    for (let row = 0; row < 5; row++) {
-      const y = 60 + row * 24;
-      ctx.beginPath();
-      ctx.moveTo(18, y);
-      ctx.bezierCurveTo(54, y - 9, 82, y + 9, 112, y - 2);
-      ctx.bezierCurveTo(134, y - 8, 152, y + 6, 174, y);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#c94a3d';
-    ctx.font = '900 58px Inter, system-ui, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('?', 176, 224);
   });
 }

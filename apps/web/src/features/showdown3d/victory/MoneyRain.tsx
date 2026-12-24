@@ -1,7 +1,8 @@
 /**
  * money_rain – Satire-Requisite: Merz mit offenen Armen, es regnet Fantasie-Scheine
- * („WAHLKAMPF-TALER“, ausdrücklich kein Euro-Motiv). Aktenkoffer plumpst, ein Gegner
- * bekommt Aktenstapel und Stempeluhr ab. Rein visuell.
+ * („WAHLKAMPF-TALER“, ausdrücklich kein Euro-Motiv). Aktenkoffer plumpst, ein
+ * Aktenstapel landet auf einer am Boden liegenden Figur (echte Ragdoll-Position,
+ * keine Mini-Gegner). Stempeluhr stempelt im Takt. Rein visuell.
  */
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -9,30 +10,53 @@ import * as THREE from 'three';
 import { useStageGeometries } from '../assets';
 import { hashString, seededRandom } from '../resolve';
 import { VICTORY_ORBIT_SPEED, VICTORY_ORBIT_START, type ShowdownWorld } from '../stage';
-import { makeCanvasTexture, makeFantasyBillTexture, makeTextPlate } from './helpers';
+import { makeCanvasTexture, makeFantasyBillTexture, makeTextPlate, useStageAspect } from './helpers';
 
 const BILL_COUNT = 110;
 
-const easeOutBack = (u: number): number => {
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+const LANDSCAPE = {
+  caseX: 2.32,
+  caseZ: 0.15,
+  caseScale: 1,
+  stampX: -1.92,
+  stampZ: -0.42,
+  stampScale: 1,
+  fallbackX: -2.55,
+  fallbackZ: 0.25,
+  billSpread: 1,
 };
+const PORTRAIT = {
+  caseX: 0.78,
+  caseZ: -0.35,
+  caseScale: 0.68,
+  stampX: -0.84,
+  stampZ: -0.4,
+  stampScale: 0.66,
+  fallbackX: -0.52,
+  fallbackZ: -0.35,
+  billSpread: 0.55,
+};
+
 const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
 
 const STAMP_TIMES = [2.55, 3.15, 3.75, 4.35] as const;
+const FILES_DROP_START = 1.5;
+const FILES_DROP_AT = 1.92;
 
 export const MoneyRain = memo(function MoneyRain({ world }: { world: ShowdownWorld }) {
   const geoms = useStageGeometries();
+  const aspect = useStageAspect();
+  const portrait = aspect < 0.85;
   const frameRef = useRef<THREE.Group>(null);
   const billsRef = useRef<THREE.InstancedMesh>(null);
   const caseRef = useRef<THREE.Group>(null);
   const caseLidRef = useRef<THREE.Group>(null);
-  const miniRef = useRef<THREE.Group>(null);
   const filesRef = useRef<THREE.Group>(null);
+  const stampRef = useRef<THREE.Group>(null);
   const stampArmRef = useRef<THREE.Group>(null);
   const cardRef = useRef<THREE.Mesh>(null);
   const clockHandRef = useRef<THREE.Mesh>(null);
+  const filesTargetId = useRef<string | null>(null);
 
   const billTex = useMemo(() => makeFantasyBillTexture(), []);
   const clockTex = useMemo(
@@ -99,14 +123,6 @@ export const MoneyRain = memo(function MoneyRain({ world }: { world: ShowdownWor
     });
   }, [world.seed]);
 
-  const miniColor = useMemo(() => {
-    const losers = Array.from(world.fighters.values()).filter(
-      (rt) => !world.victory?.winnerIds.includes(rt.data.partyId),
-    );
-    const raw = losers[0]?.data.color ?? '#4b6fa8';
-    return raw === '#000000' ? '#5b6b82' : raw;
-  }, [world]);
-
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const color = useMemo(() => new THREE.Color(), []);
 
@@ -116,12 +132,16 @@ export const MoneyRain = memo(function MoneyRain({ world }: { world: ShowdownWor
     if (!frame) return;
     if (!v || v.template !== 'money_rain') {
       frame.visible = false;
+      filesTargetId.current = null;
       return;
     }
     frame.visible = true;
     const elapsed = world.time - v.startSec;
+    const orbit = elapsed * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
     frame.position.set(v.center.x, 0, v.center.z);
-    frame.rotation.y = elapsed * VICTORY_ORBIT_SPEED + VICTORY_ORBIT_START;
+    frame.rotation.y = orbit;
+
+    const L = portrait ? PORTRAIT : LANDSCAPE;
 
     // Geldregen
     const mesh = billsRef.current;
@@ -134,20 +154,21 @@ export const MoneyRain = memo(function MoneyRain({ world }: { world: ShowdownWor
           const cycle = 4.3 / s.speed;
           const local = (elapsed + s.phase * cycle) % cycle;
           const u = local / cycle;
-          const fallY = 5.05 * (1 - u) + 0.06;
+          const fallY = 5.05 * (1 - u) + 0.025;
           const swayX = Math.sin(elapsed * s.freq + s.phase * 17) * s.sway;
-          const x = s.x + swayX;
-          const z = s.z + Math.cos(elapsed * s.freq * 0.7 + s.phase * 11) * s.sway * 0.55;
+          const x = s.x * L.billSpread + swayX;
+          const z = s.z * (portrait ? 0.75 : 1) + Math.cos(elapsed * s.freq * 0.7 + s.phase * 11) * s.sway * 0.55;
           dummy.position.set(x, fallY, z);
           const spin = elapsed * 2.2 + i;
           if (u > 0.9) {
-            // flach auf dem Boden liegen
+            // flach auf dem Boden liegen (lesbar, leicht über dem Boden)
             const flat = clamp01((u - 0.9) / 0.08);
             dummy.rotation.set(
-              Math.PI / 2 + Math.sin(spin) * 0.2 * (1 - flat),
+              -Math.PI / 2 + Math.sin(spin) * 0.2 * (1 - flat),
               s.tilt,
               s.tilt * 0.7,
             );
+            dummy.position.y = fallY + 0.02;
           } else {
             dummy.rotation.set(
               spin * s.spinX + s.tilt,
@@ -170,24 +191,26 @@ export const MoneyRain = memo(function MoneyRain({ world }: { world: ShowdownWor
     if (kase) {
       const fallStart = 0.72;
       const landAt = fallStart + 0.46;
+      const restY = 0.27 * L.caseScale;
       if (elapsed < fallStart) {
         kase.visible = false;
       } else {
         kase.visible = true;
-        let y = 0.27;
+        let y = restY;
         let roll = 0.25;
         if (elapsed < landAt) {
           const u = (elapsed - fallStart) / 0.46;
-          y = 5.0 - 4.73 * u * u;
+          y = 5.0 - (5.0 - restY) * u * u;
           roll = 0.25 + u * 2.4;
         } else {
           const t2 = elapsed - landAt;
-          const bounce = Math.exp(-t2 * 6) * Math.abs(Math.sin(t2 * 15)) * 0.3;
-          y = 0.27 + bounce;
+          const bounce = Math.exp(-t2 * 6) * Math.abs(Math.sin(t2 * 15)) * 0.3 * L.caseScale;
+          y = restY + bounce;
           roll = Math.sin(t2 * 12) * 0.05 * Math.exp(-t2 * 4);
         }
-        kase.position.set(2.32, y, 0.15);
+        kase.position.set(L.caseX, y, L.caseZ);
         kase.rotation.set(0.04, -0.3, roll);
+        kase.scale.setScalar(L.caseScale);
       }
     }
     if (caseLidRef.current) {
@@ -195,40 +218,79 @@ export const MoneyRain = memo(function MoneyRain({ world }: { world: ShowdownWor
       caseLidRef.current.rotation.x = -open;
     }
 
-    // Mini-Gegner links, dem die Akten auf den Kopf plumpsen
-    const mini = miniRef.current;
-    if (mini) {
-      const dropAt = 1.9;
-      const incoming = elapsed >= dropAt - 0.4 && elapsed < dropAt;
-      const squash = elapsed >= dropAt ? Math.exp(-(elapsed - dropAt) * 5) : 0;
-      const preDrop = clamp01((elapsed - (dropAt - 0.4)) / 0.4);
-      const yScale = elapsed >= dropAt ? 1 - 0.38 * Math.exp(-(elapsed - dropAt) * 3) * Math.abs(Math.cos((elapsed - dropAt) * 9)) : 1;
-      mini.visible = elapsed > 0.2;
-      mini.position.set(-2.72, 0.02, 0.25);
-      mini.scale.set(1 + squash * 0.12, yScale, 1 + squash * 0.12);
-      void incoming;
-      void preDrop;
-      if (filesRef.current) {
-        const dropStart = dropAt - 0.4;
-        if (elapsed < dropStart) {
-          filesRef.current.visible = false;
-        } else {
-          filesRef.current.visible = true;
-          let fy: number;
-          if (elapsed < dropAt) {
-            const u = (elapsed - dropStart) / 0.4;
-            fy = 4.6 - 3.95 * u * u;
-          } else {
-            const t2 = elapsed - dropAt;
-            fy = 0.68 + Math.exp(-t2 * 7) * Math.abs(Math.sin(t2 * 16)) * 0.12;
-          }
-          filesRef.current.position.set(0, fy, 0);
-          filesRef.current.rotation.y = Math.sin(elapsed * 3) * 0.08;
+    // Aktenstapel landet auf einer echten, am Boden liegenden Figur
+    if (filesTargetId.current === null && elapsed > 0.15) {
+      let bestId: string | null = null;
+      let bestScore = -Infinity;
+      for (const rt of world.fighters.values()) {
+        if (v.winnerIds.includes(rt.data.partyId)) continue;
+        if (!rt.ragdoll && !rt.ko) continue;
+        const px = rt.ragdoll ? rt.ragdollPelvis[0] : rt.pos.x;
+        const pz = rt.ragdoll ? rt.ragdollPelvis[2] : rt.pos.z;
+        const dx = px - v.center.x;
+        const dz = pz - v.center.z;
+        const lx = dx * Math.cos(orbit) - dz * Math.sin(orbit);
+        const lz = dx * Math.sin(orbit) + dz * Math.cos(orbit);
+        let score = Math.min(2.2, Math.abs(lx)) + lz * 1.2 + (rt.ragdoll ? 0.35 : 0);
+        // nicht hinter Stempeluhr, Koffer oder Sieger:in verstecken
+        if (Math.abs(lx - L.stampX) < 0.8 && Math.abs(lz - L.stampZ) < 0.8) score -= 2;
+        if (Math.abs(lx - L.caseX) < 0.8 && Math.abs(lz - L.caseZ) < 0.8) score -= 2;
+        if (Math.abs(lx) < 0.75 && Math.abs(lz) < 0.75) score -= 2;
+        if (!rt.ragdoll && !rt.ko) score -= 5;
+        if (score > bestScore) {
+          bestScore = score;
+          bestId = rt.data.partyId;
         }
+      }
+      filesTargetId.current = bestId;
+    }
+
+    const files = filesRef.current;
+    if (files) {
+      const dropStart = FILES_DROP_START;
+      if (elapsed < dropStart) {
+        files.visible = false;
+      } else {
+        files.visible = true;
+        const targetRt = filesTargetId.current ? world.fighters.get(filesTargetId.current) : undefined;
+        let tx = L.fallbackX;
+        let tz = L.fallbackZ;
+        let targetBaseY = 0.2;
+        if (targetRt) {
+          if (targetRt.ragdoll) {
+            tx = targetRt.ragdollPelvis[0];
+            tz = targetRt.ragdollPelvis[2];
+            targetBaseY = Math.max(0.22, targetRt.ragdollPelvis[1] + 0.2);
+          } else if (targetRt.ko) {
+            tx = targetRt.pos.x;
+            tz = targetRt.pos.z;
+            targetBaseY = 0.24;
+          }
+        }
+        // Weltziel in Frame-Koordinaten umrechnen (Frame dreht mit der Kamera)
+        const dx = tx - v.center.x;
+        const dz = tz - v.center.z;
+        const lx = dx * Math.cos(orbit) - dz * Math.sin(orbit);
+        const lz = dx * Math.sin(orbit) + dz * Math.cos(orbit);
+        let fy: number;
+        if (elapsed < FILES_DROP_AT) {
+          const u = clamp01((elapsed - dropStart) / (FILES_DROP_AT - dropStart));
+          fy = 4.8 - (4.8 - targetBaseY) * u * u;
+        } else {
+          const t2 = elapsed - FILES_DROP_AT;
+          fy = targetBaseY + Math.exp(-t2 * 7) * Math.abs(Math.sin(t2 * 16)) * 0.12;
+        }
+        files.position.set(lx, fy, lz);
+        files.rotation.y = Math.sin(elapsed * 3) * 0.08;
       }
     }
 
-    // Stempeluhr links: Arm schlägt im Takt, Karte kommt heraus
+    // Stempeluhr: Arm schlägt im Takt, Karte kommt heraus
+    const stamp = stampRef.current;
+    if (stamp) {
+      stamp.position.set(L.stampX, 0, L.stampZ);
+      stamp.scale.setScalar(L.stampScale);
+    }
     if (stampArmRef.current) {
       let pulse = 0;
       for (const st of STAMP_TIMES) {
@@ -274,7 +336,7 @@ export const MoneyRain = memo(function MoneyRain({ world }: { world: ShowdownWor
       </instancedMesh>
 
       {/* Aktenkoffer */}
-      <group ref={caseRef} visible={false} position={[2.32, 0.27, 0.15]}>
+      <group ref={caseRef} visible={false} position={[LANDSCAPE.caseX, 0.27, LANDSCAPE.caseZ]}>
         <mesh geometry={geoms.box} scale={[0.72, 0.48, 0.26]}>
           <meshStandardMaterial color="#6b4226" roughness={0.55} metalness={0.08} />
         </mesh>
@@ -294,40 +356,26 @@ export const MoneyRain = memo(function MoneyRain({ world }: { world: ShowdownWor
         ))}
       </group>
 
-      {/* Mini-Gegner mit Aktenstapel */}
-      <group ref={miniRef} position={[-2.72, 0.02, 0.25]} scale={[1, 1, 1]}>
-        <mesh geometry={geoms.torso} position={[0, 0.32, 0]} scale={[0.5, 0.75, 0.5]}>
-          <meshStandardMaterial color={miniColor} roughness={0.55} />
-        </mesh>
-        <mesh geometry={geoms.sphere} position={[0, 0.72, 0]} scale={[0.16, 0.17, 0.16]}>
-          <meshStandardMaterial color="#f1c7a5" roughness={0.6} />
-        </mesh>
-        {/* überraschtes Gesicht */}
-        {[-0.06, 0.06].map((x) => (
-          <mesh key={x} geometry={geoms.sphere} position={[x, 0.76, 0.145]} scale={[0.025, 0.035, 0.02]}>
-            <meshStandardMaterial color="#1a1f2e" roughness={0.4} />
+      {/* Aktenstapel (Landeposition folgt der liegenden Figur) */}
+      <group ref={filesRef} visible={false}>
+        {[0, 1, 2].map((i) => (
+          <mesh
+            key={i}
+            geometry={geoms.box}
+            position={[(i % 2 === 0 ? 1 : -1) * 0.025, 0.05 + i * 0.1, 0]}
+            rotation={[0, (i - 1) * 0.12, 0]}
+            scale={[0.52, 0.1, 0.38]}
+          >
+            <meshStandardMaterial color={i % 2 === 0 ? '#e4dcc4' : '#cfd8e4'} roughness={0.65} />
           </mesh>
         ))}
-        <group ref={filesRef} visible={false}>
-          {[0, 1, 2].map((i) => (
-            <mesh
-              key={i}
-              geometry={geoms.box}
-              position={[(i % 2 === 0 ? 1 : -1) * 0.025, i * 0.1, 0]}
-              rotation={[0, (i - 1) * 0.12, 0]}
-              scale={[0.52, 0.1, 0.38]}
-            >
-              <meshStandardMaterial color={i % 2 === 0 ? '#e4dcc4' : '#cfd8e4'} roughness={0.65} />
-            </mesh>
-          ))}
-          <mesh geometry={geoms.box} position={[0, 0.03, 0.196]} scale={[0.16, 0.06, 0.02]}>
-            <meshStandardMaterial color="#c94a3d" roughness={0.5} />
-          </mesh>
-        </group>
+        <mesh geometry={geoms.box} position={[0, 0.14, 0.196]} scale={[0.16, 0.06, 0.02]}>
+          <meshStandardMaterial color="#c94a3d" roughness={0.5} />
+        </mesh>
       </group>
 
       {/* Stempeluhr */}
-      <group position={[-1.92, 0, -0.42]} rotation={[0, 0.18, 0]}>
+      <group ref={stampRef} position={[LANDSCAPE.stampX, 0, LANDSCAPE.stampZ]} rotation={[0, 0.18, 0]}>
         <mesh geometry={geoms.box} position={[0, 0.08, 0]} scale={[0.46, 0.16, 0.36]}>
           <meshStandardMaterial color="#5e6a7d" roughness={0.45} metalness={0.45} />
         </mesh>
