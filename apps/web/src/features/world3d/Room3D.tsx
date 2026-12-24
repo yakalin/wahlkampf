@@ -136,8 +136,8 @@ export const Room3D = memo(function Room3D({
           <meshBasicMaterial color={color} transparent opacity={0.55} />
         </mesh>
       ))}
-      <mesh position={[0, 0.035, -31.9]}>
-        <planeGeometry args={[10.6, 12.6]} />
+      <mesh position={[0, 0.045, -31.9]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[10.4, 13.2]} />
         <meshBasicMaterial color={color} transparent opacity={0.055} blending={2} depthWrite={false} />
       </mesh>
 
