@@ -82,3 +82,13 @@ quiz:
 next_topics:
   - wirtschaft
   - digitales
+hotspots:
+  - prop: "wind"
+    label: "Windrad"
+    scene: 2
+  - prop: "solar"
+    label: "Solarpanel"
+    scene: 3
+  - prop: "grid"
+    label: "Strommast"
+    scene: 4

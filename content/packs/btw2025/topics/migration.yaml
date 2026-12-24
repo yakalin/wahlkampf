@@ -73,3 +73,13 @@ quiz:
 next_topics:
   - wirtschaft
   - rente
+hotspots:
+  - prop: "globe"
+    label: "Weltkugel"
+    scene: 3
+  - prop: "suitcase"
+    label: "Koffer"
+    scene: 2
+  - prop: "board"
+    label: "Wegweiser"
+    scene: 1

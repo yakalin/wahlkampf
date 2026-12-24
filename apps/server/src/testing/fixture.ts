@@ -51,6 +51,7 @@ export function buildTestBundle(): ContentBundle {
         },
         theses: ['these-a', 'these-b'],
         quiz: ['quiz-choice', 'quiz-estimate'],
+        hotspots: [{ prop: 'turm', label: 'Turm', scene: 0 }],
       },
     ],
     theses: [

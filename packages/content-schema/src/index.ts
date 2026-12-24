@@ -253,6 +253,22 @@ export type Scene = z.infer<typeof SceneSchema>;
 /* Themen, Thesen, Quiz                                                */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Anklickbare Requisite in einem Themenraum (Immersion): verweist auf eine
+ * existierende Intro-Szene, deren Inhalt (inkl. Quellenangabe) als Comic-
+ * Sprechblase erscheint. So werden keine neuen Fakten behauptet – nur
+ * vorhandene, geprüfte Inhalte wiederverwendet.
+ */
+export const HotspotSchema = z.object({
+  /** Requisiten-Schlüssel im 3D-Raum (z. B. "wind", "solar", "servers") */
+  prop: id,
+  /** Kurzes Label für die Tastatur-/2D-Liste */
+  label: z.string().min(1).max(40),
+  /** 0-basierter Index in `topic.intro.scenes` */
+  scene: z.number().int().nonnegative(),
+});
+export type Hotspot = z.infer<typeof HotspotSchema>;
+
 export const TopicSchema = z.object({
   id,
   title: z.string(),
@@ -265,6 +281,8 @@ export const TopicSchema = z.object({
   quiz: z.array(id).default([]),
   /** Optionale Folgeräume für verzweigte Touren (nur Empfehlung der Reihenfolge) */
   next_topics: z.array(id).default([]),
+  /** Entdeckbare Requisiten im 3D-Raum (Verweis auf Intro-Szenen) */
+  hotspots: z.array(HotspotSchema).max(4).default([]),
 });
 export type Topic = z.infer<typeof TopicSchema>;
 

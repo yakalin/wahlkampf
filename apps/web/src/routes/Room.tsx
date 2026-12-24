@@ -10,6 +10,7 @@ import { IntroPlayer } from '../features/intro-player/IntroPlayer';
 import { QuizCard } from '../features/questions/QuizCard';
 import { ThesisCard } from '../features/questions/ThesisCard';
 import { TopicComplete } from '../features/room/TopicComplete';
+import { RoomImmersion } from '../features/room/immersion/RoomImmersion';
 import { getNextOpenFrom, getTourTopics } from '../features/hall/tour';
 import { topicGlyph } from '../features/hall/topicIcon';
 import { useStation, useWorld } from '../features/world3d/store';
@@ -180,41 +181,31 @@ function RoomContent({ topic }: { topic: Topic }) {
         )}
       >
         {/* Kopfzeile */}
-        <div
-          className={cx(
-            'mb-4 flex flex-wrap items-center justify-between gap-3',
-            worldOn && 'wk-poster-panel rounded-2xl px-4 py-2.5',
-          )}
-        >
+        <div className="wk-poster-panel mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 sm:px-4">
           <TravelLink
             to="/tour"
-            className="inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-surface px-2.5 py-1 text-xs font-bold uppercase tracking-[0.1em] text-ink shadow-[2px_2px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:bg-surface-2 hover:shadow-[4px_4px_0_0_#1a140e]"
           >
             <span aria-hidden="true">←</span> Eingangshalle
           </TravelLink>
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+          <span className="hidden text-[0.66rem] font-bold uppercase tracking-[0.18em] text-muted sm:inline">
             Rundgang · Themenraum
           </span>
         </div>
 
-        <div
-          className={cx(
-            'mb-5 flex items-center gap-3.5',
-            worldOn && 'wk-poster-panel rounded-2xl px-4 py-3',
-          )}
-        >
+        <div className="wk-poster-panel mb-4 flex items-center gap-3.5 rounded-2xl px-4 py-3">
           <span
             aria-hidden="true"
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-2xl ring-1 ring-line"
-            style={{ background: 'color-mix(in srgb, var(--topic) 22%, transparent)' }}
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-[2.5px] border-ink text-2xl shadow-[2px_2px_0_0_#1a140e]"
+            style={{ background: 'color-mix(in srgb, var(--topic) 28%, var(--color-surface))' }}
           >
             {topicGlyph(topic.icon)}
           </span>
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
+            <h1 className="font-display text-2xl leading-tight tracking-tight text-ink sm:text-3xl">
               {topic.title}
             </h1>
-            <p className="text-sm text-muted">
+            <p className="text-sm font-bold text-muted">
               {topic.subtitle}
               {thesisSet === 'core' ? ' · Express (Kernthesen)' : ''}
             </p>
@@ -223,38 +214,41 @@ function RoomContent({ topic }: { topic: Topic }) {
 
         {/* Phasen-Schritte */}
         <ol
-          className={cx(
-            'mb-6 flex flex-wrap items-center gap-1.5 text-xs sm:gap-2',
-            worldOn &&
-              'w-fit rounded-full border-2 border-ink bg-surface/95 px-3 py-2 shadow-[3px_3px_0_0_var(--color-ink)] backdrop-blur-sm',
-          )}
+          className="mb-5 flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl border-[3px] border-ink bg-[#fffbf0] px-2 py-2 text-[0.68rem] shadow-[4px_4px_0_0_#1a140e] sm:mb-6 sm:gap-2 sm:px-3 sm:text-xs"
           aria-label="Fortschritt im Raum"
         >
           {steps.map((step, i) => {
             const active = phaseRank === step.rank;
             const passed = phaseRank > step.rank || phase === 'done';
             return (
-              <li key={step.label} className="flex items-center gap-1.5 sm:gap-2">
-                {i > 0 && <span aria-hidden="true" className="h-px w-3 bg-line sm:w-5" />}
+              <li key={step.label} className="flex items-center gap-1 sm:gap-2">
+                {i > 0 && <span aria-hidden="true" className="h-0.5 w-2 rounded-full bg-ink/40 sm:w-5" />}
                 <span
                   aria-current={active ? 'step' : undefined}
                   className={cx(
-                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold ring-1 transition sm:px-3',
+                    'inline-flex items-center gap-1 rounded-lg border-2 px-2 py-1 font-bold transition sm:gap-1.5 sm:px-3',
                     active
-                      ? 'text-[#0b1020] ring-transparent'
+                      ? 'border-ink bg-pop-yellow text-ink shadow-[2px_2px_0_0_#1a140e]'
                       : passed
-                        ? 'bg-surface text-ink ring-line'
-                        : 'text-muted ring-line',
+                        ? 'border-ink bg-surface text-ink shadow-[2px_2px_0_0_rgba(26,20,14,0.35)]'
+                        : 'border-ink/35 bg-surface/70 text-muted',
                   )}
-                  style={active ? { background: 'var(--topic)' } : undefined}
                 >
-                  {passed ? <span aria-hidden="true">✓</span> : <span aria-hidden="true">{i + 1}</span>}
+                  {passed ? (
+                    <span aria-hidden="true">✓</span>
+                  ) : (
+                    <span aria-hidden="true" className="font-display leading-none">
+                      {i + 1}
+                    </span>
+                  )}
                   {step.label}
                 </span>
               </li>
             );
           })}
         </ol>
+
+        <RoomImmersion topic={topic} phase={phase} quizIndex={quizIndex} thesisIndex={thesisIndex} />
 
         <AnimatePresence mode="wait" initial={false}>
           {phase === 'intro' && (
@@ -271,7 +265,7 @@ function RoomContent({ topic }: { topic: Topic }) {
           {phase === 'quiz' && currentQuiz && (
             <motion.div key={`quiz-${currentQuiz.id}`} {...phaseMotion}>
               {quizzes.length > 1 && (
-                <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[var(--topic)]">
+                <p className="mb-3 inline-block rounded-md border-2 border-ink bg-pop-yellow px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-ink shadow-[2px_2px_0_0_#1a140e]">
                   Wissensfrage {quizIndex + 1} von {quizzes.length}
                 </p>
               )}
@@ -296,14 +290,18 @@ function RoomContent({ topic }: { topic: Topic }) {
 
           {phase === 'weight' && (
             <motion.div key="weight" {...phaseMotion}>
-              <section className="wk-card rounded-[var(--radius-card)] p-5 sm:p-7">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--topic)]">
+              <section className="wk-card relative rounded-[1.4rem] p-5 sm:p-7">
+                <div
+                  aria-hidden="true"
+                  className="wk-tape pointer-events-none absolute -top-3 left-6 h-5 w-16 -rotate-3 rounded-[2px] border-2 border-ink"
+                />
+                <p className="wk-sticker inline-flex items-center rounded-md px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em]">
                   Fast geschafft
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-semibold text-ink sm:text-3xl">
+                <h2 className="mt-3 font-display text-2xl text-ink sm:text-3xl">
                   Themengewichtung
                 </h2>
-                <p className="mt-2 leading-relaxed text-muted">
+                <p className="mt-2 font-medium leading-relaxed text-muted">
                   Du hast alle Thesen zu „{topic.title}“ beantwortet. Optional kannst du dieses Thema
                   für deine Auswertung stärker gewichten.
                 </p>
@@ -313,33 +311,33 @@ function RoomContent({ topic }: { topic: Topic }) {
                   role="switch"
                   aria-checked={weighted}
                   onClick={() => toggleWeight(topic.id)}
-                  className="mt-6 flex w-full items-center justify-between gap-4 rounded-xl border-2 border-ink/35 bg-surface-2 px-5 py-4 text-left transition hover:border-ink/70"
+                  className="mt-6 flex w-full items-center justify-between gap-4 rounded-xl border-[2.5px] border-ink bg-surface px-5 py-4 text-left shadow-[4px_4px_0_0_#1a140e] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#1a140e]"
                   style={
                     weighted
                       ? {
-                          boxShadow: '0 0 0 1px var(--topic), 0 0 32px -14px var(--topic)',
-                          background: 'color-mix(in srgb, var(--topic) 14%, transparent)',
+                          background: 'color-mix(in srgb, var(--topic) 18%, var(--color-surface))',
+                          boxShadow: '5px 5px 0 0 #1a140e',
                         }
                       : undefined
                   }
                 >
                   <span>
-                    <span className="block font-semibold text-ink">
+                    <span className="block font-bold text-ink">
                       Dieses Thema ist mir besonders wichtig
                     </span>
-                    <span className="mt-1 block text-xs text-muted">
+                    <span className="mt-1 block text-xs font-bold text-muted">
                       Zählt bei der Auswertung doppelt.
                     </span>
                   </span>
                   <span
                     aria-hidden="true"
-                    className="relative h-7 w-12 shrink-0 rounded-full transition-colors"
-                    style={{ background: weighted ? 'var(--topic)' : 'rgba(26,20,14,0.18)' }}
+                    className="relative h-7 w-12 shrink-0 rounded-full border-2 border-ink transition-colors"
+                    style={{ background: weighted ? 'var(--topic)' : 'var(--color-bg-2)' }}
                   >
                     <span
                       className={cx(
-                        'absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all',
-                        weighted ? 'left-6' : 'left-1',
+                        'absolute top-0.5 h-5 w-5 rounded-full border-2 border-ink bg-surface shadow-[1.5px_1.5px_0_0_#1a140e] transition-all',
+                        weighted ? 'left-6' : 'left-0.5',
                       )}
                     />
                   </span>
@@ -353,6 +351,7 @@ function RoomContent({ topic }: { topic: Topic }) {
                       setThesisIndex(Math.max(0, theses.length - 1));
                       setPhase('theses');
                     }}
+                    className="rounded-xl"
                   >
                     <span aria-hidden="true">←</span> Zurück zu den Thesen
                   </Button>
@@ -360,11 +359,7 @@ function RoomContent({ topic }: { topic: Topic }) {
                     type="button"
                     size="lg"
                     onClick={finishRoom}
-                    style={{
-                      background: 'var(--topic)',
-                      color: '#0b1020',
-                      boxShadow: '0 0 28px -8px var(--topic)',
-                    }}
+                    className="rounded-xl"
                   >
                     Raum abschließen <span aria-hidden="true">→</span>
                   </Button>

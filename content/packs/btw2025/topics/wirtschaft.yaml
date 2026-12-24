@@ -80,3 +80,13 @@ quiz:
 next_topics:
   - klima
   - sicherheit
+hotspots:
+  - prop: "chart"
+    label: "Balkendiagramm"
+    scene: 2
+  - prop: "coins"
+    label: "Münzstapel"
+    scene: 4
+  - prop: "euro"
+    label: "Euro-Münze"
+    scene: 3

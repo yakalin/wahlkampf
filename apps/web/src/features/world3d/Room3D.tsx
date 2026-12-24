@@ -1,7 +1,13 @@
-import { memo } from 'react';
+import { memo, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 import type { Topic } from '@wk/content-schema';
+import { useImmersion } from '../room/immersion/store';
 import { getDoorSlot } from './layout';
 import { ThemedProps, propVariantForTopic } from './props';
+import { RoomAmbience } from './rooms/ambience';
+import { RoomProgress } from './rooms/progress';
+import { RoomHotspotProvider } from './rooms/shared';
 
 function AccentStrips({ color }: { color: string }) {
   return (
@@ -36,6 +42,49 @@ export const Room3D = memo(function Room3D({
   const color = topic.color;
   const variant = propVariantForTopic(topic.id);
   const letter = (topic.title.trim().charAt(0) || '?').toUpperCase();
+
+  // Lichtstimmung je Phase/Szene: sanft verschobene Lichtpunkte statt Kamerafahrt.
+  const phase = useImmersion((s) => s.phase);
+  const sceneIndex = useImmersion((s) => s.sceneIndex);
+  const roomLightRef = useRef<THREE.PointLight>(null);
+  const warmLightRef = useRef<THREE.PointLight>(null);
+  const lightPos = useMemo(() => new THREE.Vector3(0, 6.4, -31), []);
+  const warmPos = useMemo(() => new THREE.Vector3(0, 4.2, -37.4), []);
+  const lightTarget = useMemo(() => new THREE.Vector3(0, 6.4, -31), []);
+  const warmTarget = useMemo(() => new THREE.Vector3(0, 4.2, -37.4), []);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(0.25, delta);
+    const quiz = phase === 'quiz';
+    const theses = phase === 'theses' || phase === 'weight';
+    const done = phase === 'done';
+    lightTarget.set(
+      0,
+      quiz ? 6.0 : theses ? 6.5 : 6.4,
+      quiz ? -33.5 : theses ? -29.5 : done ? -34.5 : -31,
+    );
+    warmTarget.set(
+      phase === 'intro' ? Math.sin(sceneIndex * 1.15) * 0.7 : 0,
+      quiz ? 4.0 : done ? 4.0 : 4.2,
+      quiz ? -37.0 : done ? -36.7 : -37.4,
+    );
+    lightPos.x = THREE.MathUtils.damp(lightPos.x, lightTarget.x, 1.8, dt);
+    lightPos.y = THREE.MathUtils.damp(lightPos.y, lightTarget.y, 1.8, dt);
+    lightPos.z = THREE.MathUtils.damp(lightPos.z, lightTarget.z, 1.8, dt);
+    warmPos.x = THREE.MathUtils.damp(warmPos.x, warmTarget.x, 1.8, dt);
+    warmPos.y = THREE.MathUtils.damp(warmPos.y, warmTarget.y, 1.8, dt);
+    warmPos.z = THREE.MathUtils.damp(warmPos.z, warmTarget.z, 1.8, dt);
+    if (roomLightRef.current) {
+      roomLightRef.current.position.copy(lightPos);
+      const target = quiz ? 21 : theses ? 15.5 : done ? 24 : 18;
+      roomLightRef.current.intensity = THREE.MathUtils.damp(roomLightRef.current.intensity, target, 2.4, dt);
+    }
+    if (warmLightRef.current) {
+      warmLightRef.current.position.copy(warmPos);
+      const target = quiz ? 10 : theses ? 7 : done ? 12 : 8;
+      warmLightRef.current.intensity = THREE.MathUtils.damp(warmLightRef.current.intensity, target, 2.4, dt);
+    }
+  });
 
   return (
     <group position={slot.doorPosition} rotation={[0, slot.rotationY, 0]}>
@@ -143,11 +192,29 @@ export const Room3D = memo(function Room3D({
 
       <AccentStrips color={color} />
 
-      <ThemedProps variant={variant} color={color} letter={letter} />
+      <RoomHotspotProvider hotspots={topic.hotspots} color={color}>
+        <ThemedProps variant={variant} color={color} letter={letter} />
+      </RoomHotspotProvider>
+      <RoomAmbience variant={variant} />
+      <RoomProgress color={color} />
 
-      {/* Raumlicht in Themenfarbe */}
-      <pointLight position={[0, 6.4, -31]} color={color} intensity={18} distance={26} decay={2} />
-      <pointLight position={[0, 4.2, -37.4]} color="#ffe6c4" intensity={8} distance={15} decay={2} />
+      {/* Raumlicht in Themenfarbe (Intensität/Position je Phase sanft verschoben) */}
+      <pointLight
+        ref={roomLightRef}
+        position={[0, 6.4, -31]}
+        color={color}
+        intensity={18}
+        distance={26}
+        decay={2}
+      />
+      <pointLight
+        ref={warmLightRef}
+        position={[0, 4.2, -37.4]}
+        color="#ffe6c4"
+        intensity={8}
+        distance={15}
+        decay={2}
+      />
     </group>
   );
 });

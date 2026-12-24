@@ -34,6 +34,7 @@ const topic = (id: string, theses: string[]): Topic => ({
   theses,
   quiz: [],
   next_topics: [],
+  hotspots: [],
 });
 
 const thesis = (id: string, topicId: string): Thesis => ({

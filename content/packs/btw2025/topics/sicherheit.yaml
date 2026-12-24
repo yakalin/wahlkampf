@@ -82,3 +82,13 @@ quiz:
 next_topics:
   - wirtschaft
   - digitales
+hotspots:
+  - prop: "shield"
+    label: "Schild"
+    scene: 2
+  - prop: "tower"
+    label: "Funkturm"
+    scene: 3
+  - prop: "helm"
+    label: "Helm"
+    scene: 4

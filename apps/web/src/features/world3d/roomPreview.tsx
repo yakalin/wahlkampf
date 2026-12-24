@@ -9,6 +9,9 @@
  *   &q=low|high         Qualität (Standard: high)
  *   &hud=0|1            Bedienleiste (Standard: 1)
  *   &shell=0|1          Raumhülle an/aus (Standard: 1)
+ *   &phase=intro|quiz|theses|weight|done   Immersions-Phase (Standard: intro)
+ *   &scene=<n>          0-basierte Intro-Szene (Standard: 0)
+ *   &answers=<n>        beantwortete Thesen für die Fortschritts-Leuchten (Standard: 0)
  *
  * Tastatur: ←/→ Kamera wechseln, 1..6 direkt, H Hülle umschalten.
  */
@@ -22,6 +25,7 @@ import { fetchBundle, makeContentApi } from '../../lib/content';
 import { getTourTopics } from '../hall/tour';
 import { getDoorSlot, roomLocalToWorld, type Vec3 } from './layout';
 import { Room3D } from './Room3D';
+import { useImmersion, type RoomPhase } from '../room/immersion/store';
 
 interface View {
   label: string;
@@ -40,6 +44,17 @@ const VIEWS: View[] = [
 ];
 
 const params = new URLSearchParams(window.location.search);
+
+const PHASES: RoomPhase[] = ['intro', 'quiz', 'theses', 'weight', 'done'];
+
+function parsePhase(raw: string | null): RoomPhase {
+  return PHASES.includes(raw as RoomPhase) ? (raw as RoomPhase) : 'intro';
+}
+
+function parseIntParam(raw: string | null, fallback: number, min: number, max: number): number {
+  const n = raw === null ? NaN : parseInt(raw, 10);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
 
 function parseVec(keys: [string, string, string]): Vec3 | null {
   const raw = keys.map((k) => params.get(k));
@@ -69,15 +84,36 @@ function Preview({
   topicId,
   viewIndex,
   custom,
+  phase,
+  scene,
+  answers,
 }: {
   bundle: ContentBundle;
   topicId: string;
   viewIndex: number;
   custom: { position: Vec3; target: Vec3 } | null;
+  phase: RoomPhase;
+  scene: number;
+  answers: number;
 }) {
   const topics = useMemo(() => getTourTopics(bundle, null), [bundle]);
   const topic = topics.find((t) => t.id === topicId) ?? topics[0];
   const index = topic ? topics.indexOf(topic) : 0;
+  const sync = useImmersion((s) => s.sync);
+
+  useEffect(() => {
+    if (!topic) return;
+    sync({
+      topicId: topic.id,
+      phase,
+      sceneIndex: scene,
+      quizIndex: 0,
+      thesisIndex: 0,
+      thesisTotal: 5,
+      answeredCount: answers,
+    });
+  }, [sync, topic, phase, scene, answers]);
+
   if (!topic) return null;
   const slot = getDoorSlot(index, topics.length);
   const view = custom ?? VIEWS[Math.max(0, Math.min(VIEWS.length - 1, viewIndex))] ?? VIEWS[0]!;
@@ -107,6 +143,11 @@ function App() {
     return Number.isFinite(n) ? Math.max(0, Math.min(VIEWS.length - 1, n)) : 0;
   });
   const [hud, setHud] = useState(params.get('hud') !== '0');
+  const [phase, setPhase] = useState<RoomPhase>(() => parsePhase(params.get('phase')));
+  const [scene, setScene] = useState(() => parseIntParam(params.get('scene'), 0, 0, 20));
+  const [answers, setAnswers] = useState(() => parseIntParam(params.get('answers'), 0, 0, 8));
+  const activeHotspot = useImmersion((s) => s.activeHotspot);
+  const discovered = useImmersion((s) => s.discovered);
   const custom = useMemo(() => {
     const position = parseVec(['px', 'py', 'pz']);
     const target = parseVec(['tx', 'ty', 'tz']);
@@ -124,6 +165,9 @@ function App() {
   }, []);
 
   const topics = useMemo(() => (bundle ? getTourTopics(bundle, null) : []), [bundle]);
+  const topic = topics.find((t) => t.id === topicId) ?? topics[0];
+  const maxScene = Math.max(0, (topic?.intro.scenes.length ?? 1) - 1);
+  const clampedScene = Math.min(scene, maxScene);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -133,7 +177,13 @@ function App() {
         const i = Number(e.key) - 1;
         if (i < VIEWS.length) setViewIndex(i);
       } else if (e.key === 'h' || e.key === 'H') setHud((v) => !v);
-      else if (e.key === 't' || e.key === 'T') {
+      else if (e.key === 'p' || e.key === 'P') {
+        setPhase((p) => PHASES[(PHASES.indexOf(p) + 1) % PHASES.length] ?? 'intro');
+      } else if (e.key === 's' || e.key === 'S') {
+        setScene((s) => (s + 1) % Math.max(1, maxScene + 1));
+      } else if (e.key === 'a' || e.key === 'A') {
+        setAnswers((a) => (a + 1) % 6);
+      } else if (e.key === 't' || e.key === 'T') {
         const idx = topics.findIndex((t) => t.id === topicId);
         const next = topics[(idx + 1) % Math.max(1, topics.length)];
         if (next) setTopicId(next.id);
@@ -141,9 +191,7 @@ function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [topics, topicId]);
-
-  const topic = topics.find((t) => t.id === topicId) ?? topics[0];
+  }, [topics, topicId, maxScene]);
 
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
@@ -162,7 +210,15 @@ function App() {
           }}
         >
           <Suspense fallback={null}>
-            <Preview bundle={bundle} topicId={topic.id} viewIndex={viewIndex} custom={custom} />
+            <Preview
+              bundle={bundle}
+              topicId={topic.id}
+              viewIndex={viewIndex}
+              custom={custom}
+              phase={phase}
+              scene={clampedScene}
+              answers={answers}
+            />
           </Suspense>
         </Canvas>
       )}
@@ -189,6 +245,55 @@ function App() {
           <span style={{ padding: '6px 10px', borderRadius: 999, background: 'rgba(10,16,30,0.72)' }}>
             Blick {custom ? 'frei' : `${viewIndex + 1}/${VIEWS.length}`}: {custom ? 'px/py/pz' : VIEWS[viewIndex]?.label}
           </span>
+          <span style={{ padding: '6px 10px', borderRadius: 999, background: 'rgba(10,16,30,0.72)' }}>
+            Hotspots: {discovered.length}/{topic?.hotspots.length ?? 0}
+            {activeHotspot ? ` · aktiv: ${activeHotspot}` : ' · klickbar im 3D'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPhase((p) => PHASES[(PHASES.indexOf(p) + 1) % PHASES.length] ?? 'intro')}
+            style={{
+              padding: '6px 10px',
+              borderRadius: 999,
+              border: '1px solid rgba(255,255,255,0.16)',
+              background: 'rgba(92,200,255,0.28)',
+              color: '#e7edf9',
+              fontSize: 12,
+              cursor: 'pointer',
+            }}
+          >
+            Phase: {phase}
+          </button>
+          <button
+            type="button"
+            onClick={() => setScene((s) => (clampedScene + 1) % (maxScene + 1))}
+            style={{
+              padding: '6px 10px',
+              borderRadius: 999,
+              border: '1px solid rgba(255,255,255,0.16)',
+              background: 'rgba(92,200,255,0.28)',
+              color: '#e7edf9',
+              fontSize: 12,
+              cursor: 'pointer',
+            }}
+          >
+            Szene: {clampedScene + 1}/{maxScene + 1}
+          </button>
+          <button
+            type="button"
+            onClick={() => setAnswers((a) => (a + 1) % 6)}
+            style={{
+              padding: '6px 10px',
+              borderRadius: 999,
+              border: '1px solid rgba(255,255,255,0.16)',
+              background: 'rgba(92,200,255,0.28)',
+              color: '#e7edf9',
+              fontSize: 12,
+              cursor: 'pointer',
+            }}
+          >
+            Thesen beantwortet: {answers}/5
+          </button>
           {custom ? null : VIEWS.map((v, i) => (
             <button
               key={v.label}

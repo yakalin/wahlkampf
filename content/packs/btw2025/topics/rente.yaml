@@ -82,3 +82,13 @@ quiz:
 next_topics:
   - wirtschaft
   - migration
+hotspots:
+  - prop: "clock"
+    label: "Uhr"
+    scene: 2
+  - prop: "stairs"
+    label: "Generationentreppe"
+    scene: 3
+  - prop: "piggy"
+    label: "Sparschwein"
+    scene: 4

@@ -44,6 +44,15 @@ export function validateBundle(b: ContentBundle): string[] {
     if (coreCount === 0) err(`Thema ${t.id}: mindestens eine Kernthese (core: true) nötig`);
     for (const q of t.quiz) if (!quizIds.has(q)) err(`Thema ${t.id}: unbekannte Quizfrage "${q}"`);
     for (const n of t.next_topics) if (!topicIds.has(n)) err(`Thema ${t.id}: unbekanntes Folgethema "${n}"`);
+    const hotspotProps = new Set<string>();
+    t.hotspots.forEach((h, i) => {
+      if (hotspotProps.has(h.prop)) err(`Thema ${t.id}: doppelter Hotspot "${h.prop}"`);
+      hotspotProps.add(h.prop);
+      if (h.scene >= t.intro.scenes.length)
+        err(
+          `Thema ${t.id}: Hotspot "${h.prop}" verweist auf Szene ${i + 1} außerhalb der ${t.intro.scenes.length} Intro-Szenen`,
+        );
+    });
     t.intro.scenes.forEach((s, i) => {
       if ('source' in s) src(`Thema ${t.id} Szene ${i + 1}`, s.source);
       if (s.type === 'text' && s.kind === 'fact' && !s.source)

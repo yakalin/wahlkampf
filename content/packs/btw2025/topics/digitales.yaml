@@ -73,3 +73,13 @@ quiz:
 next_topics:
   - klima
   - sicherheit
+hotspots:
+  - prop: "servers"
+    label: "Serverrack"
+    scene: 2
+  - prop: "monitor"
+    label: "Bildschirm"
+    scene: 3
+  - prop: "coffee"
+    label: "Kaffeetasse"
+    scene: 1

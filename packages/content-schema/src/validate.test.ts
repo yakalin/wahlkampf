@@ -189,6 +189,31 @@ describe('validateBundle', () => {
     ).toBe(true);
   });
 
+  it('akzeptiert Hotspots mit gültigem Szenenverweis', () => {
+    const b = makeBundle();
+    b.topics[0]!.hotspots = [{ prop: 'wind', label: 'Windrad', scene: 0 }];
+    expect(validateBundle(b)).toEqual([]);
+  });
+
+  it('erkennt Hotspot mit Szenenverweis außerhalb der Intro-Szenen', () => {
+    const b = makeBundle();
+    b.topics[0]!.hotspots = [{ prop: 'wind', label: 'Windrad', scene: 3 }];
+    expect(
+      validateBundle(b).some(
+        (e) => e.includes('Hotspot "wind"') && e.includes('außerhalb der 1 Intro-Szenen'),
+      ),
+    ).toBe(true);
+  });
+
+  it('erkennt doppelte Hotspot-Requisiten', () => {
+    const b = makeBundle();
+    b.topics[0]!.hotspots = [
+      { prop: 'wind', label: 'Windrad', scene: 0 },
+      { prop: 'wind', label: 'Zweites Windrad', scene: 0 },
+    ];
+    expect(validateBundle(b).some((e) => e.includes('doppelter Hotspot "wind"'))).toBe(true);
+  });
+
   it('erkennt ungleiche Anzahl Kämpfer-Sprüche', () => {
     const b = makeBundle();
     b.fighters[0]!.catchphrases.push({ text: 'Noch ein zweiter Spruch!' });
