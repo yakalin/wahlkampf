@@ -287,3 +287,35 @@ Regeln für die Texte (Einfache Sprache, NICHT die strengere „Leichte Sprache�
   Originals bleiben erhalten. Neutralität und Kontroversität bleiben: Pro/Contra gleich viele Punkte, gleiche
   Argumente, gleich fair formuliert.
 - du-Form, sachlich-freundlich, keine Kindersprache.
+
+## Runde 12 – Neue Themenräume & Diskussionsimpulse
+
+Specs: `docs/SPEC-NEUE-RAEUME.md` und `docs/SPEC-DISKUSSION.md` (beide lesen). Entscheidungen des Auftraggebers:
+- Neue Räume **Wohnen & Mieten** (`wohnen`), **Gesundheit & Pflege** (`gesundheit`), **Europa & Außenpolitik**
+  (`europa`) – alle drei, je ein Agent.
+- Halle: **Variante A** (Bogen bis ±60°, Raum-Korridore gestaffelt). Wahlkampf: **dynamische Rundenlänge**
+  (erledigt: `defaultRoundMs` in `packages/game-logic`). Host-Vorauswahl: die 6 bisherigen Räume
+  (`pack.default_topics`, erledigt).
+- These „Große Wohnungskonzerne sollen vergesellschaftet werden.“ (`rente-05`) **wandert in den Raum Wohnen**;
+  Rente bekommt eine neue fünfte These.
+- Diskussion: Argumente **gestuft** (paarweise Pro/Contra) mit „Alles zeigen“; Methode **Positionslinie** als Option;
+  **Handy-Rollenkarten** schon jetzt.
+
+Vom Hauptagenten gebaut (feste Schnittstellen dieser Runde):
+- Schema: `thesis.discussion = { questions: string[1–3, ≤140 Zeichen], perspectives?: {role ≤48, prompt ≤160}[2–4] }`;
+  `pro`/`contra`-Einträge sind `string | { text, source?, kind?: fact|demand|interpretation }` – immer über
+  `toArgument(a)` aus `@wk/content-schema` lesen. `kind: fact` braucht `source`. Einfache Sprache: `EasyThesis`
+  kann `discussion.questions`/`perspectives` (gleiche Anzahl wie Original) und Argumente (gleiche Anzahl) vereinfachen.
+  `contentLint()` meldet Balance (pro ≠ contra), mögliche Suggestivfragen und Thesen ohne Leitfragen
+  (`pnpm content:report`).
+- Protokoll: `SessionOptions.discussionMethod: 'open' | 'line' | 'perspectives'` (Standard `open`, jederzeit
+  änderbar, reine Anzeige). `pack.default_topics` (Vorauswahl Host-Setup).
+- 3D: je neuer Raum eine Datei `apps/web/src/features/world3d/rooms/topics/<id>.tsx` mit `<Id>Props({color})`,
+  `<Id>Ambience()` und `<ID>_SPEC: RoomSpec` (Quiz-Requisite + Hotspot-Anker) – bereits in `props.tsx`,
+  `rooms/ambience.tsx`, `rooms/viewpoints.ts` eingehängt (Stub mit Platzhalter-Würfel).
+- Content je Raum in eigenen Dateien (der Loader liest alle YAML eines Ordners): `topics/<id>.yaml`,
+  `theses/<id>.yaml`, `positions/<id>.yaml`, `quiz/<id>.yaml`, `sources/<id>.yaml`, `easy/<id>.yaml`.
+- E2E-Port per `E2E_PORT` (Standard 3111) – in parallelen Worktrees immer einen eigenen Port setzen.
+
+Arbeitsweise: Jeder Agent arbeitet in einem **eigenen git-Worktree** (Pfad im Auftrag), nicht im Hauptordner.
+Nicht committen. Eigene Ports für Screenshot-Server (im Auftrag genannt).

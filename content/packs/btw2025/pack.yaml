@@ -16,5 +16,13 @@ topics:
   - rente
   - sicherheit
   - digitales
+# Vorauswahl im Gruppenmodus (Host-Setup) – weitere Räume sind zuwählbar
+default_topics:
+  - migration
+  - wirtschaft
+  - klima
+  - rente
+  - sicherheit
+  - digitales
 disclaimer: "Keine Wahlempfehlung: Dieses Angebot dient der politischen Orientierung und unterstützt die eigene Meinungsbildung, ohne eine Partei zu empfehlen."
 review_status: draft

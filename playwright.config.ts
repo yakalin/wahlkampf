@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+/** Port des Test-Servers – per E2E_PORT änderbar (parallele Worktrees). */
+const PORT = Number(process.env.E2E_PORT ?? 3111);
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 120_000,
@@ -8,7 +11,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:3111',
+    baseURL: `http://127.0.0.1:${PORT}`,
     headless: true,
     reducedMotion: 'reduce',
     trace: 'retain-on-failure',
@@ -21,8 +24,8 @@ export default defineConfig({
   },
   webServer: {
     command:
-      'pnpm content:build && pnpm --filter @wk/web build && pnpm --filter @wk/server build && PORT=3111 node apps/server/dist/index.js',
-    url: 'http://127.0.0.1:3111/api/health',
+      `pnpm content:build && pnpm --filter @wk/web build && pnpm --filter @wk/server build && PORT=${PORT} node apps/server/dist/index.js`,
+    url: `http://127.0.0.1:${PORT}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     stdout: 'pipe',
