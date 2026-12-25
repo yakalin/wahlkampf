@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/f752f13e-9aeb-468b-a895-ec444a68c0e6
 
 
 
-**Unser Ziel:** Politik erlebbar machen, Nichtwählende zum Wählen bringen und die Demokratie stärken. Bei der
+**Unser Ziel:** Politik erlebbar machen, die Wahlbeteiligung erhöhen und die Demokratie stärken. Bei der
 Bundestagswahl 2025 haben über 10 Millionen Wahlberechtigte nicht gewählt
 ([Bundeswahlleiterin](https://www.bundeswahlleiterin.de/info/presse/mitteilungen/bundestagswahl-2025/29_25_endgueltiges-ergebnis.html):
 60.510.631 Wahlberechtigte, 49.928.653 Wählende).
