@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { estimateDurationSeconds, type SessionOptions } from '@wk/protocol';
 import { useContent } from '../../lib/content';
 import { Button, Card, cx } from '../../ui';
+import { DISCUSSION_METHODS } from './discussionControl';
 import { useHostStore } from './hostStore';
 
 /** Zielkorridor des Gruppenmodus: 15–30 Minuten. */
@@ -69,7 +70,8 @@ export function HostSetup() {
   const [revote, setRevote] = useState(false);
   const [discussionSeconds, setDiscussionSeconds] = useState(60);
   const [discussion, setDiscussion] = useState(true);
-  const [discussionMethod] = useState<SessionOptions['discussionMethod']>('open');
+  const [discussionMethod, setDiscussionMethod] =
+    useState<SessionOptions['discussionMethod']>('open');
   const [plainLanguage, setPlainLanguage] = useState(false);
   const [minGroupSize, setMinGroupSize] = useState(5);
   const [fighterMode, setFighterMode] = useState<'person' | 'logo'>('person');
@@ -323,6 +325,47 @@ export function HostSetup() {
                 <option value={300}>5 Minuten</option>
               </select>
             </div>
+            <fieldset disabled={!discussion} className={cx(!discussion && 'opacity-50')}>
+              <legend className="mb-1 font-semibold">Diskussionsmethode</legend>
+              <p className="mb-2 text-sm text-muted">
+                Struktur der Diskussionsrunde – auch während der Session änderbar.
+              </p>
+              <div className="space-y-2">
+                {DISCUSSION_METHODS.map((m) => {
+                  const active = discussionMethod === m.value;
+                  return (
+                    <label
+                      key={m.value}
+                      className={cx(
+                        'flex items-start gap-3 rounded-xl border-2 p-3 transition',
+                        active
+                          ? 'border-ink bg-surface-2 shadow-[3px_3px_0_0_var(--color-ink)]'
+                          : 'border-ink/30 bg-surface hover:border-ink/60 hover:bg-surface-2',
+                        !discussion ? 'cursor-not-allowed' : 'cursor-pointer',
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="discussion-method"
+                        value={m.value}
+                        checked={active}
+                        onChange={() => setDiscussionMethod(m.value)}
+                        className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+                      />
+                      <span>
+                        <span className="block font-semibold">{m.label}</span>
+                        <span className="mt-0.5 block text-sm text-muted">{m.hint}</span>
+                        {m.roomHint && (
+                          <span className="mt-1 block text-xs font-semibold text-kind-demand">
+                            {m.roomHint}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
           </Card>
 
           <Card className="space-y-5">

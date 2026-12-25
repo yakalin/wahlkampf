@@ -21,6 +21,7 @@ import { hostIntroController } from '../introControl';
 import { useIntroSceneIndex } from '../../room/immersion/useIntroScene';
 import { roomHotspotAnchor, roomHotspotSide } from '../../world3d/rooms/viewpoints';
 import { useArrived } from '../../world3d/transition';
+import { useFrameInset } from '../../world3d/useFrameInset';
 import { stationForHostPhase } from '../useHostWorld';
 import { topicGlyph } from '../../hall/topicIcon';
 import { HostDiscussion } from '../HostDiscussion';
@@ -129,6 +130,7 @@ export function HostWorldStage({
   const introActive = phase.type === 'intro' && !!topic && arrived;
   const sceneIndex = useIntroSceneIndex(introActive, scenes);
   const headerRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   /* Entwurfs-Hinweis oben (wie im Solo-Raum) und Kopfzeilenhöhe als CSS-Variablen */
   useEffect(() => {
@@ -180,6 +182,13 @@ export function HostWorldStage({
   const focusPropSide = topic && focusProp ? roomHotspotSide(topic.id, focusProp) : null;
   const panelSide: 'left' | 'right' =
     focusPropSide === 'left' ? 'right' : focusPropSide === 'right' ? 'left' : 'right';
+
+  /* Runde 12: Die Diskussionsphase nutzt ein Nebenpanel rechts; die 3D-Welt rückt per
+     Frame-Inset in den freien Bereich links, damit die Raum-Requisiten sichtbar bleiben. */
+  const isDiscussion = phase.type === 'discussion';
+  const sidePanel = focus || isDiscussion;
+  const side: 'left' | 'right' = focus ? panelSide : 'right';
+  useFrameInset(panelRef, 'right', isDiscussion && arrived);
 
   const phaseMotion = reduced
     ? {
@@ -235,8 +244,8 @@ export function HostWorldStage({
     <div
       className="wk-overlay-root wk-room-shell wk-host-shell fixed inset-0 overflow-hidden"
       data-room-phase={phase.type}
-      data-panel-mode={focus ? 'focus' : 'big'}
-      data-panel-side={focus ? panelSide : undefined}
+      data-panel-mode={sidePanel ? 'focus' : 'big'}
+      data-panel-side={sidePanel ? side : undefined}
       data-host-phase={phase.type}
       style={themeStyle}
     >
@@ -274,12 +283,16 @@ export function HostWorldStage({
       <div
         className={cx(
           'wk-room-panel-layer',
-          focus ? 'is-focus' : 'is-big',
-          focus && (panelSide === 'left' ? 'is-side-left' : 'is-side-right'),
+          sidePanel ? 'is-focus' : 'is-big',
+          sidePanel && (side === 'left' ? 'is-side-left' : 'is-side-right'),
         )}
       >
         <motion.div
+          ref={panelRef}
           layout={!reduced}
+          style={
+            isDiscussion ? { width: 'min(100%, clamp(500px, 48vw, 800px))' } : undefined
+          }
           transition={
             reduced
               ? { duration: 0 }
@@ -289,8 +302,8 @@ export function HostWorldStage({
                 }
           }
           data-world-block
-          data-mode={focus ? 'focus' : 'big'}
-          data-side={focus ? panelSide : undefined}
+          data-mode={sidePanel ? 'focus' : 'big'}
+          data-side={sidePanel ? side : undefined}
           data-tail={focus ? 'focus' : undefined}
           className="wk-room-panel wk-host-panel wk-poster-panel"
         >

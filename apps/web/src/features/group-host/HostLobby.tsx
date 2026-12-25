@@ -5,6 +5,7 @@ import * as QRCode from 'qrcode';
 import type { PublicSessionState } from '@wk/protocol';
 import { Button, Card, cx } from '../../ui';
 import { useWorld } from '../world3d/store';
+import { discussionMethodLabel } from './discussionControl';
 import { useHostStore } from './hostStore';
 
 /** Beobachtet die globale 3D-Klasse (WorldCanvas setzt `html.wk-3d` bei aktiver Szene). */
@@ -39,6 +40,13 @@ function useWideViewport(): boolean {
   return wide;
 }
 
+function discussionSummary(opts: PublicSessionState['options']): string {
+  if (opts.discussion === false) return 'aus';
+  const time =
+    opts.discussionSeconds === 0 ? 'ohne Timer' : `${Math.round(opts.discussionSeconds / 60)} Min.`;
+  return `${time} · ${discussionMethodLabel(opts.discussionMethod)}`;
+}
+
 function OptionSummary({ session }: { session: PublicSessionState }) {
   const opts = session.options;
   return (
@@ -50,14 +58,7 @@ function OptionSummary({ session }: { session: PublicSessionState }) {
       <span>Wissensfragen: {opts.quiz ? 'an' : 'aus'}</span>
       <span>Zweitabstimmung: {opts.revote ? 'an' : 'aus'}</span>
       <span>Mindestgruppe: {opts.minGroupSize}</span>
-      <span>
-        Diskussion:{' '}
-        {opts.discussion === false
-          ? 'aus'
-          : opts.discussionSeconds === 0
-            ? 'ohne Timer'
-            : `${Math.round(opts.discussionSeconds / 60)} Min.`}
-      </span>
+      <span>Diskussion: {discussionSummary(opts)}</span>
     </div>
   );
 }
@@ -305,14 +306,7 @@ export function HostLobby({ session }: { session: PublicSessionState }) {
           <span>Wissensfragen: {opts.quiz ? 'an' : 'aus'}</span>
           <span>Zweitabstimmung: {opts.revote ? 'an' : 'aus'}</span>
           <span>Mindestgruppe: {opts.minGroupSize}</span>
-          <span>
-            Diskussion:{' '}
-            {opts.discussion === false
-              ? 'aus'
-              : opts.discussionSeconds === 0
-                ? 'ohne Timer'
-                : `${Math.round(opts.discussionSeconds / 60)} Min.`}
-          </span>
+          <span>Diskussion: {discussionSummary(opts)}</span>
         </Card>
       </div>
 
