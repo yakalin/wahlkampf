@@ -9,20 +9,28 @@ import { RoomAmbience } from './rooms/ambience';
 import { RoomProgress } from './rooms/progress';
 import { RoomHotspotProvider } from './rooms/shared';
 
-function AccentStrips({ color }: { color: string }) {
+function CorridorAccents({ color, length }: { color: string; length: number }) {
+  const stripLength = Math.max(2, length - 3);
   return (
     <>
       {[-1, 1].map((side) => (
-        <group key={side}>
-          <mesh position={[side * 1.47, 3.25, -12]}>
-            <boxGeometry args={[0.05, 0.08, 21]} />
-            <meshBasicMaterial color={color} transparent opacity={0.5} />
-          </mesh>
-          <mesh position={[side * 5.86, 4.1, -31.75]}>
-            <boxGeometry args={[0.08, 0.14, 13.6]} />
-            <meshBasicMaterial color={color} transparent opacity={0.45} />
-          </mesh>
-        </group>
+        <mesh key={side} position={[side * 1.47, 3.25, -length / 2]}>
+          <boxGeometry args={[0.05, 0.08, stripLength]} />
+          <meshBasicMaterial color={color} transparent opacity={0.5} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+function RoomAccents({ color }: { color: string }) {
+  return (
+    <>
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 5.86, 4.1, -31.75]}>
+          <boxGeometry args={[0.08, 0.14, 13.6]} />
+          <meshBasicMaterial color={color} transparent opacity={0.45} />
+        </mesh>
       ))}
     </>
   );
@@ -86,30 +94,41 @@ export const Room3D = memo(function Room3D({
     }
   });
 
+  const corridorLength = slot.corridorLength;
+  const corridorStripCount = Math.max(2, Math.round(corridorLength / 5));
+  const corridorStrips = Array.from(
+    { length: corridorStripCount },
+    (_, i) => (-corridorLength * (i + 0.5)) / corridorStripCount,
+  );
+
   return (
     <group position={slot.doorPosition} rotation={[0, slot.rotationY, 0]}>
-      {/* Gang von der Hallentür in den Raum */}
-      <mesh position={[0, -0.06, -12]}>
-        <boxGeometry args={[3.1, 0.12, 24]} />
+      {/* Gang von der Hallentür in den Raum (Länge je Raum gestaffelt) */}
+      <mesh position={[0, -0.06, -corridorLength / 2]}>
+        <boxGeometry args={[3.1, 0.12, corridorLength]} />
         <meshStandardMaterial color="#f1d4a4" roughness={0.8} metalness={0.12} />
       </mesh>
-      <mesh position={[0, 3.92, -12]}>
-        <boxGeometry args={[3.3, 0.18, 24]} />
+      <mesh position={[0, 3.92, -corridorLength / 2]}>
+        <boxGeometry args={[3.3, 0.18, corridorLength]} />
         <meshStandardMaterial color="#9edcff" roughness={0.9} />
       </mesh>
       {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * 1.62, 1.95, -12]}>
-          <boxGeometry args={[0.24, 4.0, 24]} />
+        <mesh key={side} position={[side * 1.62, 1.95, -corridorLength / 2]}>
+          <boxGeometry args={[0.24, 4.0, corridorLength]} />
           <meshStandardMaterial color="#ffe9c4" roughness={0.85} />
         </mesh>
       ))}
-      {[-4, -9, -14, -19, -23].map((z) => (
+      {corridorStrips.map((z) => (
         <mesh key={z} position={[0, 3.78, z]}>
           <boxGeometry args={[1.5, 0.06, 0.12]} />
           <meshBasicMaterial color={color} transparent opacity={0.75} />
         </mesh>
       ))}
+      <CorridorAccents color={color} length={corridorLength} />
 
+      {/* Raum: gleichen lokalen Koordinaten (Leinwand z≈−38.9); der Ursprung ist mit dem
+          gestaffelten Gang nach außen verschoben. */}
+      <group position={[0, 0, -slot.roomOriginOffset]}>
       {/* Raumhülle */}
       <mesh position={[0, -0.06, -31.75]}>
         <boxGeometry args={[12.4, 0.12, 15.6]} />
@@ -190,7 +209,7 @@ export const Room3D = memo(function Room3D({
         <meshBasicMaterial color={color} transparent opacity={0.055} blending={2} depthWrite={false} />
       </mesh>
 
-      <AccentStrips color={color} />
+      <RoomAccents color={color} />
 
       <RoomHotspotProvider hotspots={topic.hotspots} color={color}>
         <ThemedProps variant={variant} color={color} letter={letter} />
@@ -215,6 +234,7 @@ export const Room3D = memo(function Room3D({
         distance={15}
         decay={2}
       />
+      </group>
     </group>
   );
 });

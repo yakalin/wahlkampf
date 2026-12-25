@@ -2,7 +2,7 @@
  * Geometrie- & Kamera-Layout der zusammenhängenden 3D-Welt („Wahlkampf“).
  *
  * Ein einziger Weltraum entlang eines Pfades:
- *   Vorplatz (z ≈ 32) → Portal → Eingangshalle (Halbkreis mit 5 Thementüren)
+ *   Vorplatz (z ≈ 32) → Portal → Eingangshalle (Halbkreis mit Themen-Türen, 6–9)
  *   → radiale Themenräume hinter den Türen → Seitenportal → Korridor → Plenarsaal.
  *
  * Alle Werte sind reine Zahlen (kein Three-Import), damit Layout, Kamera-Schiene und
@@ -36,8 +36,18 @@ export const HALL_WALL_RADIUS = 16.4;
 export const HALL_WALL_HEIGHT = 9.8;
 /** Winkelbereich der Türen (Grad, 0 = geradeaus nach -z). */
 export const HALL_DOOR_SPREAD_DEG = 37;
-/** Bei 6+ Themen (30-Thesen-Pack) weiter gefächert, damit die Räume nicht überlappen. */
+/** Bei 6 Themen: wie bisher etwas weiter gefächert. */
 export const HALL_DOOR_SPREAD_WIDE_DEG = 40;
+/** Maximaler Winkelbereich bei 9 Türen (Variante A: ±60° ≈ 15° Abstand). */
+export const HALL_DOOR_SPREAD_MAX_DEG = 60;
+/** Minimaler Winkelabstand zwischen benachbarten Türen ab 7 Türen. */
+export const HALL_DOOR_MIN_SPACING_DEG = 15;
+/** Breite des Türblatts bzw. der Wandöffnung. */
+export const DOOR_WIDTH = 3.2;
+/** Breite des sichtbaren Türrahmens (Pfosten außen) – max. Platzbedarf einer Tür. */
+export const DOOR_FRAME_WIDTH = 3.78;
+/** Breite von Sockel und Schild (etwas schmaler als der Rahmen, damit bei 15° ein Spalt bleibt). */
+export const DOOR_OUTER_WIDTH = 3.7;
 /** Seitenportal zum Plenarsaal (Grad). */
 export const PLENARY_PORTAL_ANGLE_DEG = 74;
 export const PLENARY_PORTAL_WIDTH = 3.6;
@@ -48,8 +58,20 @@ export const PLENARY_CORRIDOR_END_X = 34;
 /** Korridorachse = Weltposition des Plenarsaal-Ursprungs (Tor liegt bei x=34, z=Korridorachse). */
 export const PLENARY_CORRIDOR_Z = PLENARY_GROUP_ORIGIN[2];
 
-/** Ganglänge vom Hallentor bis zum Raum. */
+/**
+ * Ganglänge vom Hallentor bis zum Raum (Basismaß, entspricht dem Ursprung der lokalen
+ * Raumkoordinaten: Leinwand bei z ≈ −38.9 usw.). Benachbarte Räume werden abwechselnd
+ * 24 m / 34 m tief gestaffelt, damit sich die 12 m breiten Räume nicht durchdringen.
+ */
 export const ROOM_CORRIDOR_LENGTH = 24;
+/** Längerer Nachbargang (Staffelung). */
+export const ROOM_CORRIDOR_LONG = 34;
+/**
+ * Bei 9 Türen (±60°): Der äußerste Gang streift tangential den Plenarsaal (Kreis um
+ * [56, −8], Radius 22). Mit 24/34 m läge der Raum (Breite 12 m) mitten im Saal; erst
+ * ab 50 m beginnt er jenseits des Tangentialbereichs und bleibt frei vom Plenarsaal.
+ */
+export const ROOM_CORRIDOR_OUTER_9 = 50;
 /** Raumtiefe (lokal) und Maße. */
 export const ROOM_DEPTH = 15.5;
 export const ROOM_HALF_WIDTH = 6;
@@ -65,22 +87,73 @@ export const ENTRANCE_CAMERA: CameraPreset = {
   target: [-5, 7.0, -4],
 };
 
+/**
+ * Hallenkamera: etwas weiter hinten (an der Rückwand) und mit türzahl-/seitenverhältnis-
+ * abhängigem Blickwinkel (`hallFovDeg`), damit auch bei 9 Türen (±60°) alle Türen im Bild
+ * sind – auf 390×844 hochkant entsprechend weiter.
+ */
 export const HALL_CAMERA: CameraPreset = {
-  position: [0, 3.15, -0.3],
-  target: [0, 2.95, -17.5],
+  position: [0, 3.25, 1.05],
+  target: [0, 3.0, -15.5],
 };
+
+/** Minimaler vertikaler Blickwinkel der Halle (wie bisher). */
+export const HALL_MIN_FOV_DEG = 56;
 
 /* ------------------------------------------------------------------ */
 /* Türen / Räume                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Winkelbereich der Türanordnung: 6 Türen wie bisher (±40°), 7–9 mit 15° Abstand bis ±60°. */
+export function hallDoorSpreadDeg(count: number): number {
+  if (count <= 1) return 0;
+  if (count <= 5) return HALL_DOOR_SPREAD_DEG;
+  if (count === 6) return HALL_DOOR_SPREAD_WIDE_DEG;
+  return Math.min(
+    HALL_DOOR_SPREAD_MAX_DEG,
+    ((count - 1) * HALL_DOOR_MIN_SPACING_DEG) / 2,
+  );
+}
+
 export function hallDoorAnglesDeg(count: number): number[] {
   if (count <= 0) return [];
   if (count === 1) return [0];
-  const spread = count >= 6 ? HALL_DOOR_SPREAD_WIDE_DEG : HALL_DOOR_SPREAD_DEG;
+  const spread = hallDoorSpreadDeg(count);
   const out: number[] = [];
   for (let i = 0; i < count; i++) {
     out.push(-spread + (i * 2 * spread) / (count - 1));
+  }
+  return out;
+}
+
+/**
+ * Ganglänge eines Raums: benachbarte Räume abwechselnd 24 m / 34 m (index-gerade = kurz),
+ * damit versetzte Nachbarräume sich nicht durchdringen. Bei 9 Türen sind die äußersten
+ * Räume (±60°) auf 50 m verlängert (Abstand zum Plenarsaal; Nachbar bleibt 34 m).
+ */
+export function roomCorridorLength(index: number, total: number): number {
+  if (total <= 0) return ROOM_CORRIDOR_LENGTH;
+  const i = Math.max(0, Math.min(index, total - 1));
+  const angles = hallDoorAnglesDeg(total);
+  const angle = Math.abs(angles[i] ?? 0);
+  if (total >= 9 && angle >= 58) return ROOM_CORRIDOR_OUTER_9;
+  return i % 2 === 0 ? ROOM_CORRIDOR_LENGTH : ROOM_CORRIDOR_LONG;
+}
+
+/**
+ * Säulen zwischen den Türen (und ggf. zum Plenarsaal-Portal). Ab 7 Türen (15° Abstand)
+ * ist zwischen den Schildern kein Platz mehr für freistehende Säulen – sie würden die
+ * Schilder verdecken; deshalb nur noch in breiten Lücken (z. B. letzte Tür → Portal,
+ * ab 24° Abstand) aufstellen. Bei 6 Türen bleibt die bisherige Aufstellung (±16°/34°).
+ */
+export function hallColumnAnglesDeg(count: number): number[] {
+  const centers = [...hallDoorAnglesDeg(count), PLENARY_PORTAL_ANGLE_DEG].sort((a, b) => a - b);
+  const minGap = count >= 7 ? 24 : 8;
+  const out: number[] = [];
+  for (let i = 1; i < centers.length; i++) {
+    const a = centers[i - 1];
+    const b = centers[i];
+    if (a !== undefined && b !== undefined && b - a > minGap) out.push((a + b) / 2);
   }
   return out;
 }
@@ -97,14 +170,23 @@ export interface DoorSlot {
   inward: Vec3;
   /** Drehung der Tür-/Raumgruppe um Y. */
   rotationY: number;
-  /** Lokale z-Position, an der der Raum beginnt (negativ). */
+  /** Ganglänge von der Hallentür bis zum Raumbeginn (Weltmeter). */
+  corridorLength: number;
+  /**
+   * Versatz des Raum-Ursprungs gegenüber der Tür entlang `outward`
+   * (= corridorLength − ROOM_CORRIDOR_LENGTH). Die lokalen Raumkoordinaten (Leinwand bei
+   * z ≈ −38.9) bleiben unverändert; nur der Ursprung rückt mit dem längeren Gang nach außen.
+   */
+  roomOriginOffset: number;
+  /** Lokale z-Position (Türkoordinaten), an der der Raum beginnt (negativ). */
   roomStartZ: number;
   roomEndZ: number;
 }
 
 export function getDoorSlot(index: number, total: number): DoorSlot {
   const angles = hallDoorAnglesDeg(total);
-  const angleDeg = angles[Math.max(0, Math.min(index, angles.length - 1))] ?? 0;
+  const safeIndex = Math.max(0, Math.min(index, Math.max(0, angles.length - 1)));
+  const angleDeg = angles[safeIndex] ?? 0;
   const a = (angleDeg * Math.PI) / 180;
   const sin = Math.sin(a);
   const cos = Math.cos(a);
@@ -113,6 +195,7 @@ export function getDoorSlot(index: number, total: number): DoorSlot {
     0,
     HALL_CENTER[2] - cos * HALL_DOOR_RADIUS,
   ];
+  const corridorLength = roomCorridorLength(safeIndex, total);
   return {
     index,
     angleDeg,
@@ -121,8 +204,10 @@ export function getDoorSlot(index: number, total: number): DoorSlot {
     outward: [sin, 0, -cos],
     inward: [-sin, 0, cos],
     rotationY: -a,
-    roomStartZ: -ROOM_CORRIDOR_LENGTH,
-    roomEndZ: -ROOM_CORRIDOR_LENGTH - ROOM_DEPTH,
+    corridorLength,
+    roomOriginOffset: corridorLength - ROOM_CORRIDOR_LENGTH,
+    roomStartZ: -corridorLength,
+    roomEndZ: -corridorLength - ROOM_DEPTH,
   };
 }
 
@@ -136,30 +221,67 @@ export function plenaryPortalPosition(): Vec3 {
 }
 
 export function roomCameraPreset(slot: DoorSlot): CameraPreset {
-  const add = (local: Vec3, y: number): Vec3 => [
-    slot.doorPosition[0] + slot.outward[0] * -local[2],
-    y,
-    slot.doorPosition[2] + slot.outward[2] * -local[2],
-  ];
   return {
-    position: add(ROOM_CAMERA_LOCAL.position, ROOM_CAMERA_LOCAL.position[1]),
-    target: add(ROOM_CAMERA_LOCAL.target, ROOM_CAMERA_LOCAL.target[1]),
+    position: roomLocalToWorld(slot, ROOM_CAMERA_LOCAL.position),
+    target: roomLocalToWorld(slot, ROOM_CAMERA_LOCAL.target),
   };
 }
 
 /** Lokale Raumkoordinate (x rechts, y hoch, z negativ = tief im Raum) → Welt. */
 export function roomLocalToWorld(slot: DoorSlot, [x, y, z]: Vec3): Vec3 {
-  const sin = Math.sin(slot.angleRad);
-  const cos = Math.cos(slot.angleRad);
   // Rotation um Y mit rotationY = -angleRad, plus Verschiebung zum Türpunkt.
-  // lokal (x, y, z) → (x*cos(-a) + z*sin(-a), y, -x*sin(-a) + z*cos(-a))
+  // Der Raum-Ursprung ist bei gestaffelten Gängen um `roomOriginOffset` nach außen gerückt;
+  // in Türkoordinaten entspricht das zTür = z − roomOriginOffset (negativ = nach außen).
+  const zDoor = z - slot.roomOriginOffset;
   const cosR = Math.cos(slot.rotationY);
   const sinR = Math.sin(slot.rotationY);
   return [
-    slot.doorPosition[0] + x * cosR + z * sinR,
+    slot.doorPosition[0] + x * cosR + zDoor * sinR,
     y,
-    slot.doorPosition[2] - x * sinR + z * cosR,
+    slot.doorPosition[2] - x * sinR + zDoor * cosR,
   ];
+}
+
+/**
+ * Benötigter horizontaler Tangens (halber Bildwinkel) der Hallenkamera, damit alle Türen
+ * inkl. Rahmen/Schilder im Bild liegen. Berücksichtigt die äußersten Tür-Ecken.
+ */
+export function hallRequiredHalfHTan(count: number): number {
+  const cam = HALL_CAMERA.position;
+  const angles = hallDoorAnglesDeg(count);
+  let maxTan = 0;
+  for (const angleDeg of angles) {
+    const a = (angleDeg * Math.PI) / 180;
+    const doorX = HALL_CENTER[0] + Math.sin(a) * HALL_DOOR_RADIUS;
+    const doorZ = HALL_CENTER[2] - Math.cos(a) * HALL_DOOR_RADIUS;
+    const cosR = Math.cos(-a);
+    const sinR = Math.sin(-a);
+    // Relevante äußere Ecken der Tür (Sockel/Schild/Rahmen) in lokalen x/z.
+    for (const lx of [-DOOR_OUTER_WIDTH / 2, DOOR_OUTER_WIDTH / 2, -DOOR_FRAME_WIDTH / 2, DOOR_FRAME_WIDTH / 2]) {
+      for (const lz of [-0.3, 0.7]) {
+        const wx = doorX + lx * cosR + lz * sinR;
+        const wz = doorZ - lx * sinR + lz * cosR;
+        const forward = cam[2] - wz;
+        if (forward <= 0.1) continue;
+        const t = Math.abs(wx - cam[0]) / forward;
+        if (t > maxTan) maxTan = t;
+      }
+    }
+  }
+  return maxTan;
+}
+
+/**
+ * Vertikaler Blickwinkel der Hallenkamera für das Seitenverhältnis und die Türzahl.
+ * Landschaft: 6 Türen ≈ 56°, 9 Türen ≈ 80°; Hochkant (390×844) entsprechend weiter,
+ * damit alle Türen sichtbar bleiben.
+ */
+export function hallFovDeg(aspect: number, count: number): number {
+  const safeAspect = Number.isFinite(aspect) && aspect > 0.2 ? aspect : 16 / 9;
+  const tanHalfH = hallRequiredHalfHTan(Math.max(1, count)) * 1.06;
+  const tanHalfV = tanHalfH / safeAspect;
+  const fov = (2 * Math.atan(tanHalfV) * 180) / Math.PI;
+  return Math.max(HALL_MIN_FOV_DEG, Math.min(160, fov));
 }
 
 /* ------------------------------------------------------------------ */
@@ -235,7 +357,8 @@ function routeFromHallToStation(station: Station, orderedTopicIds: string[]): Ve
       const doorFloor = slot.doorPosition;
       const front: Vec3 = [doorFloor[0] - out[0] * 3.4, 3.1, doorFloor[2] - out[2] * 3.4];
       const door: Vec3 = [doorFloor[0], 3.05, doorFloor[2]];
-      const inside: Vec3 = [doorFloor[0] + out[0] * 6.5, 3.0, doorFloor[2] + out[2] * 6.5];
+      const insideAt = Math.min(6.5, slot.corridorLength * 0.5);
+      const inside: Vec3 = [doorFloor[0] + out[0] * insideAt, 3.0, doorFloor[2] + out[2] * insideAt];
       const cam = roomCameraPreset(slot).position;
       return [hub, front, door, inside, cam];
     }
@@ -323,10 +446,30 @@ export function buildTravelPath(
   if (slot) {
     const door = slot.doorPosition;
     const out = slot.outward;
-    const inside: Vec3 = [door[0] + out[0] * 7.0, 3.05, door[2] + out[2] * 7.0];
+    const insideAt = Math.min(7.0, slot.corridorLength * 0.5);
+    const inside: Vec3 = [door[0] + out[0] * insideAt, 3.05, door[2] + out[2] * insideAt];
     const doorPoint: Vec3 = [door[0], 3.05, door[2]];
     const front: Vec3 = [door[0] - out[0] * 3.4, 3.1, door[2] - out[2] * 3.4];
-    return buildPath([currentPosition, inside, doorPoint, front, hub, ...toRoute.slice(1)]);
+    // Aus dem Raum heraus zuerst mittig durch den Raumzugang (kein Schnitt durch die
+    // Eingangswand, besonders bei langen/versetzten Gängen).
+    const dx = currentPosition[0] - door[0];
+    const dz = currentPosition[2] - door[2];
+    const along = dx * out[0] + dz * out[2];
+    const exitInsideRoom = along > slot.corridorLength + 0.3;
+    const entrance: Vec3 = [
+      door[0] + out[0] * (slot.corridorLength + 0.8),
+      3.05,
+      door[2] + out[2] * (slot.corridorLength + 0.8),
+    ];
+    return buildPath([
+      currentPosition,
+      ...(exitInsideRoom ? [entrance] : []),
+      inside,
+      doorPoint,
+      front,
+      hub,
+      ...toRoute.slice(1),
+    ]);
   }
 
   // 2) Im Plenarsaalkorridor / Plenarsaal? → zurück durch das Seitenportal in die Halle.
@@ -373,10 +516,11 @@ function findRoomSlotForPosition(pos: Vec3, total: number): DoorSlot | null {
     const dz = pos[2] - slot.doorPosition[2];
     const along = dx * slot.outward[0] + dz * slot.outward[2];
     const lateral = Math.abs(dx * slot.outward[2] - dz * slot.outward[0]);
-    const inCorridor = along > -0.5 && along <= ROOM_CORRIDOR_LENGTH + 0.5 && lateral < 2.2;
+    const corridorLength = slot.corridorLength;
+    const inCorridor = along > -0.5 && along <= corridorLength + 0.5 && lateral < 2.2;
     const inRoom =
-      along > ROOM_CORRIDOR_LENGTH - 0.5 &&
-      along < ROOM_CORRIDOR_LENGTH + ROOM_DEPTH + 2 &&
+      along > corridorLength - 0.5 &&
+      along < corridorLength + ROOM_DEPTH + 2 &&
       lateral < ROOM_HALF_WIDTH + 1.2;
     if (!inCorridor && !inRoom) continue;
     if (!best || along > best.score) best = { slot, score: along };

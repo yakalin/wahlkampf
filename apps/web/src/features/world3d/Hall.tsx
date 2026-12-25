@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import type { Topic } from '@wk/content-schema';
 import {
+  DOOR_OUTER_WIDTH,
+  DOOR_WIDTH,
   HALL_CENTER,
   HALL_DOOR_RADIUS,
   HALL_WALL_HEIGHT,
@@ -13,12 +15,12 @@ import {
   PLENARY_PORTAL_WIDTH,
   getDoorSlot,
   hallDoorAnglesDeg,
+  hallColumnAnglesDeg,
   plenaryPortalPosition,
 } from './layout';
 import { FONT_FRAUNCES, FONT_INTER } from './Sky';
 import { useWorld } from './store';
 
-const DOOR_WIDTH = 3.2;
 const DOOR_HEIGHT = 4.9;
 const RAIL_RADIUS = 16.4;
 
@@ -254,7 +256,7 @@ function HallDoor({
       </mesh>
       {/* Sockel */}
       <mesh position={[0, 0.09, 0.2]}>
-        <boxGeometry args={[3.9, 0.18, 0.9]} />
+        <boxGeometry args={[DOOR_OUTER_WIDTH, 0.18, 0.9]} />
         <meshStandardMaterial color="#d99a5e" roughness={0.7} metalness={0.2} />
       </mesh>
 
@@ -304,10 +306,10 @@ function HallDoor({
 
       {/* Schild mit Titel */}
       <mesh position={[0, 5.78, 0.28]}>
-        <boxGeometry args={[3.85, 1.2, 0.18]} />
+        <boxGeometry args={[DOOR_OUTER_WIDTH, 1.2, 0.18]} />
         <meshStandardMaterial color="#fffdf6" roughness={0.55} metalness={0.25} />
       </mesh>
-      <mesh position={[-1.78, 5.78, 0.38]}>
+      <mesh position={[-DOOR_OUTER_WIDTH / 2 + 0.12, 5.78, 0.38]}>
         <boxGeometry args={[0.08, 0.92, 0.05]} />
         <meshBasicMaterial color={color} />
       </mesh>
@@ -315,7 +317,7 @@ function HallDoor({
         position={[0.04, 5.78, 0.39]}
         font={FONT_INTER}
         fontSize={0.31}
-        maxWidth={3.2}
+        maxWidth={DOOR_OUTER_WIDTH - 0.55}
         lineHeight={1.16}
         textAlign="center"
         anchorX="center"
@@ -348,7 +350,7 @@ function HallDoor({
         onPointerOut={onOut}
         onClick={onClick}
       >
-        <planeGeometry args={[4.3, 7.1]} />
+        <planeGeometry args={[DOOR_OUTER_WIDTH, 7.1]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} side={2} />
       </mesh>
     </group>
@@ -482,19 +484,7 @@ export const Hall = memo(function Hall({
   const openings = useMemo(() => buildOpenings(topics.length), [topics.length]);
   const segments = useMemo(() => buildWallSegments(openings), [openings]);
 
-  const columnAngles = useMemo(() => {
-    const centers = [
-      ...hallDoorAnglesDeg(topics.length),
-      PLENARY_PORTAL_ANGLE_DEG,
-    ].sort((a, b) => a - b);
-    const mids: number[] = [];
-    for (let i = 1; i < centers.length; i++) {
-      const a = centers[i - 1];
-      const b = centers[i];
-      if (a !== undefined && b !== undefined && b - a > 8) mids.push((a + b) / 2);
-    }
-    return mids;
-  }, [topics.length]);
+  const columnAngles = useMemo(() => hallColumnAnglesDeg(topics.length), [topics.length]);
 
   const oculusFloor = useMemo(() => [0, 0.02, -7.5] as const, []);
 

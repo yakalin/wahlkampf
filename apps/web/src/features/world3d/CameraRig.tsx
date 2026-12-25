@@ -22,6 +22,7 @@ import {
   getDoorSlot,
   HALL_CENTER,
   HALL_DOOR_RADIUS,
+  hallFovDeg,
   roomLocalToWorld,
   stationKey,
   stationPreset,
@@ -46,9 +47,13 @@ const MAX_YAW_RATE = (70 * Math.PI) / 180; // harte Obergrenze der Blickdrehung 
 const PLAN_YAW_RATE = MAX_YAW_RATE * 0.85; // Planungsreserve für das Geschwindigkeitsprofil
 const PLAN_TANGENT_RATE = 1.8; // rad/s, ab der eine Kurve die Fahrt verlangsamt
 
-/** Ruhe-FOV je Station: die Sitze-Ansicht braucht ein weites Objektiv (abhängig vom Seitenverhältnis). */
-function restFovFor(station: Station, aspect: number): number {
+/**
+ * Ruhe-FOV je Station: die Halle braucht je Türzahl und Seitenverhältnis ein weites
+ * Objektiv (alle Türen im Bild), die Sitze-Ansicht ebenfalls (abhängig vom Seitenverhältnis).
+ */
+function restFovFor(station: Station, aspect: number, doorCount: number): number {
   if (station.kind === 'plenary' && station.view === 'seats') return plenarySeatsFov(aspect);
+  if (station.kind === 'hall') return hallFovDeg(aspect, doorCount);
   return BASE_FOV;
 }
 
@@ -415,7 +420,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       baseTarget.current.copy(endTarget);
       currentTarget.current.copy(endTarget);
       camera.position.copy(endPos);
-      camera.fov = restFovFor(station, camera.aspect);
+      camera.fov = restFovFor(station, camera.aspect, ids.length);
       camera.updateProjectionMatrix();
       camera.lookAt(endTarget);
       camera.updateMatrixWorld();
@@ -509,7 +514,7 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       startQuat,
       endQuat,
       startFov: camera.fov,
-      endFov: restFovFor(station, camera.aspect),
+      endFov: restFovFor(station, camera.aspect, ids.length),
       targetStation: station,
       targetKey: key,
       gates,
@@ -656,7 +661,11 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
       if (atEnd) {
         travelRef.current = null;
         camera.position.copy(travel.endPos);
-        camera.fov = restFovFor(travel.targetStation, camera.aspect);
+        camera.fov = restFovFor(
+          travel.targetStation,
+          camera.aspect,
+          orderedTopicIdsRef.current.length,
+        );
         camera.updateProjectionMatrix();
         camera.quaternion.copy(travel.endQuat);
         camera.updateMatrixWorld();
@@ -784,7 +793,9 @@ export default function CameraRig({ bundle }: { bundle: ContentBundle }) {
     camera.lookAt(tmp.look);
     // Ruhe-FOV der aktuellen Station (auch nach Resize/Seitenverhältnis-Wechsel) weich nachführen.
     // Im Raum gilt zusätzlich der Phasen-FOV (inkl. Hochformat-Ausgleich).
-    const restFov = roomPhaseFov ?? restFovFor(stationRef.current, camera.aspect);
+    const restFov =
+      roomPhaseFov ??
+      restFovFor(stationRef.current, camera.aspect, orderedTopicIdsRef.current.length);
     if (Math.abs(camera.fov - restFov) > 0.01) {
       const nextFov = reduced
         ? restFov
