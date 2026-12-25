@@ -86,27 +86,27 @@
   program:
     - party: cdu-csu
       position: disagree
-      justification: "CDU und CSU bekennen sich laut Wahlprogramm klar zur Europäischen Union und wollen sie handlungsfähiger machen; eine Volksabstimmung über einen Austritt sieht das Programm nicht vor. [PRÜFEN]"
+      justification: "CDU und CSU wollen laut Wahlprogramm, dass das ausverhandelte Mercosur-Abkommen zügig in Kraft tritt und dabei faire Wettbewerbsbedingungen für die Landwirtschaft gesichert sind."
       source: cdu-wahlprogramm-2025
       last_updated: 2026-12-25
     - party: afd
       position: agree
-      justification: "Die AfD will laut Wahlprogramm die EU durch einen Bund europäischer Nationen ersetzen und fordert Volksabstimmungen nach Schweizer Vorbild; über Grundgesetzänderungen soll das Volk entscheiden. [PRÜFEN]"
+      justification: "Die AfD kritisiert laut Wahlprogramm, das Mercosur-Abkommen schade der deutschen Landwirtschaft und erschwere die Nahrungsmittelversorgung aus eigener Kraft; das spricht gegen ein Inkrafttreten in der vorliegenden Form. [PRÜFEN]"
       source: afd-wahlprogramm-2025
       last_updated: 2026-12-25
     - party: spd
       position: disagree
-      justification: "Die SPD will laut Wahlprogramm die EU stärken und weiterentwickeln; eine Volksabstimmung über einen Austritt fordert sie nicht. [PRÜFEN]"
+      justification: "Die SPD nennt laut Wahlprogramm das EU-Mercosur-Abkommen ausdrücklich einen wichtigen Meilenstein für Partnerschaften und will faire Handelsabkommen mit sozialen, Umwelt- und Klimastandards schneller abschließen."
       source: spd-wahlprogramm-2025
       last_updated: 2026-12-25
     - party: gruene
-      position: disagree
-      justification: "Die Grünen bekennen sich laut Wahlprogramm zur EU und streben eine föderale Europäische Republik an; eine Austrittsabstimmung sehen sie nicht vor. [PRÜFEN]"
+      position: neutral
+      justification: "Das Wahlprogramm der Grünen nennt das Mercosur-Abkommen nicht ausdrücklich; es verlangt für Handelsabkommen rechtsverbindliche und einklagbare soziale, ökologische und Klimastandards sowie die Verankerung des Pariser Klimaabkommens. [PRÜFEN]"
       source: gruene-wahlprogramm-2025
       last_updated: 2026-12-25
     - party: linke
-      position: disagree
-      justification: "Die Linke will die EU laut Wahlprogramm demokratisieren und friedlich reformieren und fordert EU-weite Volksentscheide; ein nationales Austrittsreferendum nennt sie nicht. [PRÜFEN]"
+      position: agree
+      justification: "Die Linke lehnt laut Wahlprogramm Freihandelsabkommen als falschen Weg ab und fordert starke soziale und ökologische Standards in Handelsabkommen. [PRÜFEN]"
       source: linke-wahlprogramm-2025
       last_updated: 2026-12-25
   votes: []

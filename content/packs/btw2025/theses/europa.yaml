@@ -98,35 +98,38 @@
 - id: "europa-04"
   core: false
   topic: "europa"
-  statement: "Über einen Austritt Deutschlands aus der Europäischen Union soll das Volk abstimmen."
-  explainer: "Die EU-Mitgliedschaft ist im Grundgesetz verankert. Ein Austritt würde eine Änderung des Grundgesetzes voraussetzen; dafür sind in Bundestag und Bundesrat Zwei-Drittel-Mehrheiten nötig. Ob das Volk darüber abstimmen soll, ist umstritten."
+  statement: "Das EU-Mercosur-Abkommen soll nicht in Kraft treten."
+  explainer: "Die EU und die Mercosur-Staaten Argentinien, Brasilien, Paraguay und Uruguay haben im Januar 2026 ein Partnerschaftsabkommen und ein Interims-Handelsabkommen unterzeichnet. Der Handelsteil gilt seit Mai 2026 vorläufig; das umfassendere Partnerschaftsabkommen ist noch nicht in Kraft, weil unter anderem das Europäische Parlament zustimmen muss und der Europäische Gerichtshof angerufen wurde. Der Bundestag hat dem Vertragsgesetz im November 2026 zugestimmt. Umstritten ist, ob das Abkommen in der vorliegenden Form in Kraft treten soll."
   pro:
-    - "Andere Staaten haben ihre Bürgerinnen und Bürger über die EU-Mitgliedschaft abstimmen lassen, etwa das Vereinigte Königreich 2016."
-    - "Befürworter wollen über grundlegende Fragen der EU-Mitgliedschaft direkt abstimmen lassen."
-    - "Eine Volksabstimmung könnte die Debatte über Souveränität und europäische Integration sichtbar machen."
+    - "Solange der Europäische Gerichtshof die Vereinbarkeit mit den EU-Verträgen prüft, sollte das Abkommen nicht endgültig in Kraft treten."
+    - "Kritiker befürchten, dass zusätzliche Agrareinfuhren die bäuerliche Landwirtschaft in Europa unter Druck setzen."
+    - "Umwelt- und Verbraucherschutzorganisationen warnen vor mehr Abholzung und geringeren Sozial- und Umweltstandards."
   contra:
-    - text: "Artikel 23 des Grundgesetzes verpflichtet den Bund, an der Entwicklung der Europäischen Union mitzuwirken."
-      source: eu-gg-23
+    - text: "Nach Angaben der Bundesregierung könnten EU-Exporteure durch den Abbau von Mercosur-Zöllen jährlich mehr als 4 Milliarden Euro einsparen."
+      source: eu-mercosur-stand
       kind: fact
-    - "Ein Austritt würde Binnenmarkt, Reisefreiheit und gemeinsame Handelsregeln infrage stellen."
-    - "Kritiker sehen in einem Austrittsreferendum wirtschaftliche Unsicherheit und eine Schwächung Europas."
+    - text: "Nach Darstellung der Bundesregierung sind sensible Sektoren wie die Landwirtschaft umfassend geschützt."
+      source: eu-mercosur-stand
+      kind: fact
+    - "Ein Stopp des Abkommens könnte die Glaubwürdigkeit der EU als verlässlicher Handelspartner schwächen."
   sources:
-    - eu-gg-79
-    - eu-gg-23
+    - eu-mercosur-abkommen
+    - eu-mercosur-stand
+    - eu-mercosur-bundestag
   discussion:
     questions:
-      - "Welche Fragen der EU-Mitgliedschaft sind so grundlegend, dass das Volk entscheiden sollte?"
-      - "Was müsste eine Volksabstimmung über einen EU-Austritt klären?"
-      - "Wie wirken sich Referenden auf die politische Stabilität aus?"
+      - "Welche Standards sollte ein Handelsabkommen der EU mit Südamerika verbindlich festschreiben?"
+      - "Wie lässt sich zwischen neuen Exportmärkten und dem Schutz der Landwirtschaft abwägen?"
+      - "Welche Rolle sollte das ausstehende Gutachten des Europäischen Gerichtshofs für das Inkrafttreten spielen?"
     perspectives:
-      - role: "Exportunternehmerin"
-        prompt: "Was wäre für deinen Betrieb mit einem EU-Austritt Deutschlands verbunden?"
-      - role: "Studentin mit Erasmus-Erfahrung"
-        prompt: "Was würdest du verlieren, wenn Deutschland die EU verließe?"
-      - role: "Landwirt"
-        prompt: "Welche Rolle spielen EU-Agrarförderung und Binnenmarkt für deinen Betrieb?"
-      - role: "Bürgermeisterin einer Grenzregion"
-        prompt: "Was verändert sich in deiner Stadt, wenn Deutschland die EU verlässt?"
+      - role: "Landwirtin in Deutschland"
+        prompt: "Welche Folgen hätte das Abkommen für deinen Betrieb?"
+      - role: "Beschäftigte in der Exportindustrie"
+        prompt: "Welche Chancen und Risiken siehst du in neuen Absatzmärkten?"
+      - role: "Umweltschützerin in Brasilien"
+        prompt: "Was müsste das Abkommen für den Regenwald und die lokale Bevölkerung sicherstellen?"
+      - role: "Verbraucherin in Deutschland"
+        prompt: "Worauf würdest du bei Lebensmitteln aus Südamerika achten?"
 - id: "europa-05"
   core: false
   topic: "europa"
