@@ -1,0 +1,160 @@
+- id: "europa-01"
+  core: false
+  topic: "europa"
+  statement: "In der EU-Außen- und Sicherheitspolitik sollen künftig Mehrheitsentscheidungen der Mitgliedstaaten ausreichen statt Einstimmigkeit."
+  explainer: "In der Gemeinsamen Außen- und Sicherheitspolitik der EU müssen die Mitgliedstaaten grundsätzlich einstimmig entscheiden. Einzelne Staaten können Vorhaben damit blockieren. Befürworter von Mehrheitsentscheidungen wollen die EU handlungsfähiger machen, Kritiker warnen vor einem Verlust nationaler Souveränität."
+  pro:
+    - "Die EU könnte mit einer Stimme sprechen, statt sich auf den kleinsten gemeinsamen Nenner einigen zu müssen."
+    - "Mehrheitsentscheidungen könnten es der EU erleichtern, in Krisen schnell und geschlossen zu handeln."
+    - "Einzelne Mitgliedstaaten könnten gemeinsame Beschlüsse dann nicht mehr allein blockieren."
+  contra:
+    - "Außen- und Sicherheitspolitik berührt den Kern nationaler Souveränität; Staaten müssten Beschlüsse mittragen, die sie ablehnen."
+    - "Kleinere Mitgliedstaaten könnten bei Mehrheitsentscheidungen überstimmt werden."
+    - "Wer eine gemeinsame Außen- oder Militärpolitik ablehnt, verliert mit Mehrheitsentscheidungen sein Vetorecht."
+  sources:
+    - eu-vertrag-eu
+  discussion:
+    questions:
+      - "Welche Entscheidungen in der EU-Außenpolitik sollten einstimmig bleiben – und welche nicht?"
+      - "Wie verändert sich die Rolle Deutschlands, wenn Mehrheitsentscheidungen möglich sind?"
+      - "Wie lässt sich zwischen Handlungsfähigkeit und nationalen Vetorechten abwägen?"
+    perspectives:
+      - role: "Diplomatin in einem kleinen EU-Land"
+        prompt: "Was bedeutet es für dein Land, wenn es bei außenpolitischen Beschlüssen überstimmt werden kann?"
+      - role: "Mitarbeiter im Europäischen Auswärtigen Dienst"
+        prompt: "Wie erlebst du Blockaden, wenn alle 27 Mitgliedstaaten zustimmen müssen?"
+      - role: "Bundestagsabgeordnete"
+        prompt: "Wann sollte das nationale Parlament bei europäischer Außenpolitik mitentscheiden?"
+      - role: "Friedensforscherin"
+        prompt: "Welche Chancen und Risiken hat schnelleres Entscheiden in Sicherheitsfragen?"
+- id: "europa-02"
+  core: true
+  topic: "europa"
+  statement: "Die Ukraine soll Mitglied der Europäischen Union werden, sobald sie die Beitrittskriterien erfüllt."
+  explainer: "Die Ukraine ist seit Juni 2022 EU-Beitrittskandidat. Die EU verlangt für eine Mitgliedschaft unter anderem Demokratie, Rechtsstaatlichkeit und eine funktionierende Marktwirtschaft. Umstritten ist, ob und wie schnell ein Beitritt kommen soll."
+  pro:
+    - text: "Die EU hat der Ukraine im Juni 2022 den Status eines Beitrittskandidaten verliehen."
+      source: eu-ukraine-kandidat
+      kind: fact
+    - "Ein EU-Beitritt könnte die Ukraine politisch und wirtschaftlich absichern."
+    - "Die Erweiterung kann Stabilität und demokratische Reformen in der Nachbarschaft fördern."
+  contra:
+    - text: "Für jeden EU-Beitritt müssen die Kopenhagener Kriterien erfüllt sein, darunter Rechtsstaatlichkeit und eine wettbewerbsfähige Marktwirtschaft."
+      source: eu-kopenhagen-kriterien
+      kind: fact
+    - "Solange der Krieg läuft, sind Reformen und Grenzfragen schwer planbar."
+    - "Eine schnelle Aufnahme könnte die EU finanziell und institutionell überfordern."
+  sources:
+    - eu-ukraine-kandidat
+    - eu-kopenhagen-kriterien
+  discussion:
+    questions:
+      - "Welche Kriterien sollte die Ukraine vor einem EU-Beitritt erfüllen?"
+      - "Welche Zwischenschritte sind zwischen Kandidatenstatus und Mitgliedschaft denkbar?"
+      - "Wie wirkt sich eine EU-Erweiterung auf Sicherheit und Wohlstand in Europa aus?"
+    perspectives:
+      - role: "Studentin mit Erasmus-Erfahrung"
+        prompt: "Was bedeutet dir die europäische Idee, und wie blickst du auf Beitrittsländer?"
+      - role: "Landwirtin in der Ukraine"
+        prompt: "Was würde eine EU-Mitgliedschaft für deinen Betrieb verändern?"
+      - role: "Bürgermeister einer Grenzregion"
+        prompt: "Welche Fragen entstehen in deiner Region durch eine neue EU-Außengrenze?"
+      - role: "Unternehmerin in Deutschland"
+        prompt: "Welche Chancen und Risiken siehst du in einem erweiterten EU-Binnenmarkt?"
+- id: "europa-03"
+  core: true
+  topic: "europa"
+  statement: "Die EU soll gemeinsame Schulden aufnehmen, um damit Verteidigungsausgaben zu finanzieren."
+  explainer: "Gemeinsame EU-Schulden bedeuten, dass die EU als Ganzes Kredite aufnimmt, statt dass jeder Mitgliedstaat seine Verteidigung allein finanziert. Für die Corona-Krise nahm die EU erstmals in großem Umfang gemeinsame Anleihen auf. Ob das auch für Verteidigung gelten soll, ist umstritten."
+  pro:
+    - text: "Für NextGenerationEU nimmt die EU-Kommission im Namen der EU Kredite am Kapitalmarkt auf."
+      source: eu-nextgeneration
+      kind: fact
+    - "Gemeinsame Finanzierung könnte europäische Verteidigungsprojekte bündeln und nationale Haushalte entlasten."
+    - "Große Investitionen lassen sich über längere Laufzeiten auf viele Schultern verteilen."
+  contra:
+    - text: "Nach Artikel 125 AEUV haftet die EU nicht für die Schulden einzelner Mitgliedstaaten."
+      source: eu-vertrag-aeuv
+      kind: fact
+    - "Kritiker warnen vor einer dauerhaften Schuldenunion und gemeinsamer Haftung."
+    - "Mehr gemeinsame Schulden könnten den Druck erhöhen, Verteidigung dauerhaft über Kredite zu finanzieren."
+  sources:
+    - eu-nextgeneration
+    - eu-vertrag-aeuv
+  discussion:
+    questions:
+      - "Sollte Verteidigung national oder europäisch finanziert werden?"
+      - "Welche Folgen haben gemeinsame EU-Schulden für öffentliche Haushalte?"
+      - "Welche Regeln sollte es für Rückzahlung und Kontrolle geben?"
+    perspectives:
+      - role: "Steuerzahlerin mit kleinem Einkommen"
+        prompt: "Was bedeutet eine gemeinsame Haftung für Schulden für deinen Haushalt?"
+      - role: "Beschäftigte in der Rüstungsindustrie"
+        prompt: "Wie wirkt sich europäische Verteidigungsfinanzierung auf deinen Arbeitsplatz aus?"
+      - role: "Kommunalpolitiker"
+        prompt: "Konkurrieren Verteidigungsausgaben bei dir mit anderen Investitionen?"
+      - role: "Studentin aus einem hoch verschuldeten EU-Land"
+        prompt: "Welche Rolle spielt europäische Solidarität für dich?"
+- id: "europa-04"
+  core: false
+  topic: "europa"
+  statement: "Über einen Austritt Deutschlands aus der Europäischen Union soll das Volk abstimmen."
+  explainer: "Die EU-Mitgliedschaft ist im Grundgesetz verankert. Ein Austritt würde eine Änderung des Grundgesetzes voraussetzen; dafür sind in Bundestag und Bundesrat Zwei-Drittel-Mehrheiten nötig. Ob das Volk darüber abstimmen soll, ist umstritten."
+  pro:
+    - "Andere Staaten haben ihre Bürgerinnen und Bürger über die EU-Mitgliedschaft abstimmen lassen, etwa das Vereinigte Königreich 2016."
+    - "Befürworter wollen über grundlegende Fragen der EU-Mitgliedschaft direkt abstimmen lassen."
+    - "Eine Volksabstimmung könnte die Debatte über Souveränität und europäische Integration sichtbar machen."
+  contra:
+    - text: "Artikel 23 des Grundgesetzes verpflichtet den Bund, an der Entwicklung der Europäischen Union mitzuwirken."
+      source: eu-gg-23
+      kind: fact
+    - "Ein Austritt würde Binnenmarkt, Reisefreiheit und gemeinsame Handelsregeln infrage stellen."
+    - "Kritiker sehen in einem Austrittsreferendum wirtschaftliche Unsicherheit und eine Schwächung Europas."
+  sources:
+    - eu-gg-79
+    - eu-gg-23
+  discussion:
+    questions:
+      - "Welche Fragen der EU-Mitgliedschaft sind so grundlegend, dass das Volk entscheiden sollte?"
+      - "Was müsste eine Volksabstimmung über einen EU-Austritt klären?"
+      - "Wie wirken sich Referenden auf die politische Stabilität aus?"
+    perspectives:
+      - role: "Exportunternehmerin"
+        prompt: "Was wäre für deinen Betrieb mit einem EU-Austritt Deutschlands verbunden?"
+      - role: "Studentin mit Erasmus-Erfahrung"
+        prompt: "Was würdest du verlieren, wenn Deutschland die EU verließe?"
+      - role: "Landwirt"
+        prompt: "Welche Rolle spielen EU-Agrarförderung und Binnenmarkt für deinen Betrieb?"
+      - role: "Bürgermeisterin einer Grenzregion"
+        prompt: "Was verändert sich in deiner Stadt, wenn Deutschland die EU verlässt?"
+- id: "europa-05"
+  core: false
+  topic: "europa"
+  statement: "Deutschland soll die Mittel für Entwicklungszusammenarbeit deutlich kürzen."
+  explainer: "Deutschland unterstützt Länder des Globalen Südens mit öffentlichen Entwicklungsleistungen. International ist ein Ziel von 0,7 Prozent des Bruttonationaleinkommens vereinbart. Ob angesichts knapper Haushalte gekürzt oder mehr investiert werden soll, ist umstritten."
+  pro:
+    - "Angesichts knapper Haushaltsmittel soll Deutschland bei der Entwicklungszusammenarbeit Prioritäten setzen."
+    - "Befürworter wollen Entwicklungsgelder stärker an deutsche Sicherheits- und Wirtschaftsinteressen knüpfen."
+    - "Sachleistungen und streng kontrollierte Projekte sollen Finanzleistungen ersetzen."
+  contra:
+    - text: "Das international vereinbarte Ziel für öffentliche Entwicklungsleistungen liegt bei 0,7 Prozent des Bruttonationaleinkommens."
+      source: eu-bmz-oda
+      kind: fact
+    - "Kürzungen treffen Projekte gegen Armut, Hunger und Krankheit."
+    - "Kritiker warnen, dass Einsparungen langfristig Flucht und Instabilität verstärken können."
+  sources:
+    - eu-bmz-oda
+  discussion:
+    questions:
+      - "Welche Aufgaben sollte deutsche Entwicklungszusammenarbeit vorrangig erfüllen?"
+      - "Wie lassen sich Haushaltskonsolidierung und internationale Verantwortung verbinden?"
+      - "Welche Rolle sollten deutsche Wirtschafts- und Sicherheitsinteressen in der Entwicklungspolitik spielen?"
+    perspectives:
+      - role: "Landwirtin in einer Partnerregion"
+        prompt: "Was würde eine Kürzung deutscher Entwicklungsgelder bei dir vor Ort verändern?"
+      - role: "Mitarbeiterin einer Hilfsorganisation"
+        prompt: "Welche Projekte wären von Einsparungen besonders betroffen?"
+      - role: "Steuerzahler"
+        prompt: "Welche Prioritäten sollte der Bundeshaushalt aus deiner Sicht setzen?"
+      - role: "Unternehmer in Deutschland"
+        prompt: "Welche Chancen und Risiken haben Entwicklungspartnerschaften für die Wirtschaft?"

@@ -1,0 +1,179 @@
+# Einfache Sprache – Entwurf (redaktionell prüfen)
+topic: europa
+title: "Europa und Außenpolitik"
+subtitle: "Union, Erweiterung, Entwicklung"
+scenes:
+  - scene: 0
+    title: "Europa und Außenpolitik"
+    subtitle: "Union, Erweiterung, Entwicklung"
+    narration: "Willkommen im Themenraum Europa und Außenpolitik. Wie soll die Europäische Union handeln? Gemeinsam, erweitert und in der Welt?"
+  - scene: 1
+    heading: "Worum es geht"
+    text: "Die Europäische Union (EU) bestimmt viel in Deutschland mit. Das gilt zum Beispiel für den Binnenmarkt (gemeinsamer Markt der EU), den Außenhandel und den Klimaschutz. Menschen streiten darüber, wie groß die EU sein soll und wie sie entscheidet."
+    narration: "Europa und Außenpolitik betreffen Handel, Sicherheit und Zusammenarbeit. Wie weit soll die EU gehen? Und wie soll sie in der Welt auftreten?"
+  - scene: 2
+    label: "Mitgliedstaaten hat die Europäische Union"
+    narration: "Der Europäischen Union gehören 27 Staaten an."
+  - scene: 3
+    title: "Mitgliedstaaten der Europäischen Union"
+    narration: "Die EU begann 1957 mit 6 Staaten. Bis 2013 wuchs sie auf 28 Staaten. Seit 2020 sind es 27 Staaten."
+  - scene: 4
+    label: "des Bruttonationaleinkommens ist das international vereinbarte Ziel für öffentliche Entwicklungsleistungen (ODA)."
+    narration: "International gilt das Ziel: 0,7 Prozent der Wirtschaftsleistung für Entwicklung. Deutschland erreichte 2025 nach vorläufigen Zahlen 0,56 Prozent."
+  - scene: 5
+    heading: "Einordnung"
+    text: "Menschen streiten über Tempo und Tiefe der europäischen Einigung. Einige wollen mehr Mehrheitsentscheidungen und gemeinsame Finanzierung. Andere betonen die Souveränität der Mitgliedstaaten. Auch Erweiterung, Verteidigung und Entwicklungszusammenarbeit sind umstritten."
+    narration: "Wie eng Europa zusammenarbeiten soll und welche Rolle die EU in der Welt spielt, bewerten Menschen unterschiedlich."
+  - scene: 6
+    heading: "Positionen im Spektrum"
+    items:
+      - label: "Nationale Souveränität"
+        text: "Entscheidungen möglichst bei den Mitgliedstaaten lassen. Zuständigkeiten zurückgeben und einen Austritt prüfen."
+      - label: "Reform und Erweiterung"
+        text: "Die EU handlungsfähiger machen. Neue Mitglieder schrittweise aufnehmen. Verteidigung gemeinsam organisieren."
+      - label: "Gemeinsames Europa"
+        text: "Das Europäische Parlament und gemeinsame Finanzinstrumente stärken. Außenpolitik und Entwicklungspolitik europäisch abstimmen."
+    narration: "Die Positionen reichen von nationaler Souveränität über Reform und Erweiterung bis zu einem stärker vereinten Europa."
+  - scene: 7
+    heading: "Weiter geht es"
+    text: "Gleich kommen 5 Thesen zu Europa und Außenpolitik."
+    narration: "Bild dir deine eigene Meinung. Gleich kommen 5 Thesen zu Europa und Außenpolitik."
+theses:
+  - id: europa-01
+    statement: "In der Außen- und Sicherheitspolitik der EU sollen künftig Mehrheitsentscheidungen der Mitgliedstaaten reichen statt Einstimmigkeit."
+    explainer: "In der Außen- und Sicherheitspolitik der EU müssen alle Mitgliedstaaten zustimmen. Ein einzelnes Land kann damit Entscheidungen blockieren. Mehrheitsentscheidungen sollen die EU handlungsfähiger machen. Kritiker sehen darin einen Verlust von Souveränität."
+    pro:
+      - "Die EU könnte mit einer Stimme sprechen. Sie müsste sich nicht auf das Kleinste einigen, dem alle zustimmen."
+      - "Mit Mehrheitsentscheidungen kann die EU in Krisen schneller und gemeinsamer handeln."
+      - "Ein einzelnes Land kann gemeinsame Beschlüsse dann nicht mehr allein blockieren."
+    contra:
+      - "Außen- und Sicherheitspolitik ist für jedes Land sehr wichtig. Länder müssten dann Beschlüsse mittragen, die sie ablehnen."
+      - "Kleinere Mitgliedstaaten könnten überstimmt werden."
+      - "Wer eine gemeinsame Außen- oder Militärpolitik ablehnt, verliert sein Vetorecht (Einspruchsrecht)."
+    discussion:
+      questions:
+        - "Welche Entscheidungen in der EU-Außenpolitik sollen einstimmig bleiben? Welche nicht?"
+        - "Wie ändert sich die Rolle Deutschlands, wenn Mehrheitsentscheidungen möglich sind?"
+        - "Wie kann man Handlungsfähigkeit und Einspruchsrechte der Länder abwägen?"
+      perspectives:
+        - role: "Diplomatin in einem kleinen EU-Land"
+          prompt: "Was bedeutet es für dein Land, wenn es bei außenpolitischen Beschlüssen überstimmt wird?"
+        - role: "Mitarbeiter im Europäischen Auswärtigen Dienst"
+          prompt: "Wie erlebst du Blockaden, wenn alle 27 Mitgliedstaaten zustimmen müssen?"
+        - role: "Bundestagsabgeordnete"
+          prompt: "Wann sollte der Bundestag bei europäischer Außenpolitik mitentscheiden?"
+        - role: "Friedensforscherin"
+          prompt: "Welche Chancen und Risiken hat schnelleres Entscheiden in Sicherheitsfragen?"
+  - id: europa-02
+    statement: "Die Ukraine soll Mitglied der Europäischen Union (EU) werden. Vorher muss sie die Beitrittskriterien erfüllen. Das sind die Bedingungen für einen Beitritt."
+    explainer: "Die Ukraine ist seit Juni 2022 Beitrittskandidat der EU. Die EU verlangt unter anderem Demokratie, Rechtsstaatlichkeit und eine funktionierende Wirtschaft. Es ist umstritten, ob und wie schnell die Ukraine Mitglied werden soll."
+    pro:
+      - "Die EU hat der Ukraine im Juni 2022 den Status als Beitrittskandidat gegeben."
+      - "Eine EU-Mitgliedschaft könnte die Ukraine politisch und wirtschaftlich absichern."
+      - "Neue Mitglieder können Stabilität und Demokratie in der Nachbarschaft fördern."
+    contra:
+      - "Für einen EU-Beitritt müssen die Kopenhagener Kriterien erfüllt sein. Das sind die Bedingungen für einen EU-Beitritt. Dazu gehören Rechtsstaatlichkeit und eine wettbewerbsfähige Wirtschaft."
+      - "Solange Krieg ist, sind Reformen und Grenzfragen schwer zu planen."
+      - "Ein schneller Beitritt könnte die EU finanziell und institutionell überfordern."
+    discussion:
+      questions:
+        - "Welche Bedingungen sollte die Ukraine vor einem EU-Beitritt erfüllen?"
+        - "Welche Zwischenschritte sind zwischen Kandidatenstatus und Mitgliedschaft möglich?"
+        - "Wie wirkt sich eine EU-Erweiterung auf Sicherheit und Wohlstand in Europa aus?"
+      perspectives:
+        - role: "Studentin mit Erasmus-Erfahrung"
+          prompt: "Was bedeutet dir die europäische Idee? Wie blickst du auf Beitrittsländer?"
+        - role: "Landwirtin in der Ukraine"
+          prompt: "Was würde eine EU-Mitgliedschaft für deinen Betrieb verändern?"
+        - role: "Bürgermeister einer Grenzregion"
+          prompt: "Welche Fragen entstehen in deiner Region durch eine neue EU-Außengrenze?"
+        - role: "Unternehmerin in Deutschland"
+          prompt: "Welche Chancen und Risiken siehst du in einem erweiterten EU-Binnenmarkt?"
+  - id: europa-03
+    statement: "Die EU soll gemeinsame Schulden aufnehmen. Mit dem Geld sollen Verteidigungsausgaben finanziert werden."
+    explainer: "Bei gemeinsamen EU-Schulden nimmt die EU als Ganzes Kredite auf. Jeder Mitgliedstaat finanziert seine Verteidigung dann nicht mehr allein. In der Corona-Krise hat die EU zum ersten Mal in großem Umfang gemeinsame Anleihen aufgenommen. Ob das auch für Verteidigung gelten soll, ist umstritten."
+    pro:
+      - "Für das Programm NextGenerationEU nimmt die EU-Kommission für die EU Kredite auf."
+      - "Gemeinsame Finanzierung könnte europäische Verteidigungsprojekte bündeln. Sie könnte nationale Haushalte entlasten."
+      - "Große Investitionen lassen sich über lange Zeit auf viele Schultern verteilen."
+    contra:
+      - "In Artikel 125 des AEUV (EU-Vertragswerk) steht: Die EU haftet nicht für die Schulden einzelner Mitgliedstaaten."
+      - "Kritiker warnen vor einer dauerhaften Schuldenunion und gemeinsamer Haftung."
+      - "Mehr gemeinsame Schulden könnten den Druck erhöhen, Verteidigung dauerhaft mit Krediten zu finanzieren."
+    discussion:
+      questions:
+        - "Soll Verteidigung national oder europäisch finanziert werden?"
+        - "Welche Folgen haben gemeinsame EU-Schulden für die öffentlichen Haushalte?"
+        - "Welche Regeln soll es für Rückzahlung und Kontrolle geben?"
+      perspectives:
+        - role: "Steuerzahlerin mit kleinem Einkommen"
+          prompt: "Was bedeutet eine gemeinsame Haftung für Schulden für deinen Haushalt?"
+        - role: "Beschäftigte in der Rüstungsindustrie"
+          prompt: "Wie wirkt sich europäische Verteidigungsfinanzierung auf deinen Arbeitsplatz aus?"
+        - role: "Kommunalpolitiker"
+          prompt: "Konkurrieren Verteidigungsausgaben bei dir mit anderen Investitionen?"
+        - role: "Studentin aus einem hoch verschuldeten EU-Land"
+          prompt: "Welche Rolle spielt europäische Solidarität für dich?"
+  - id: europa-04
+    statement: "Das Volk soll über einen Austritt Deutschlands aus der Europäischen Union abstimmen."
+    explainer: "Die EU-Mitgliedschaft steht im Grundgesetz. Für einen Austritt müsste das Grundgesetz geändert werden. Dafür braucht es in Bundestag und Bundesrat eine Zwei-Drittel-Mehrheit. Ob das Volk über einen Austritt abstimmen soll, ist umstritten."
+    pro:
+      - "Andere Länder haben das Volk über die EU abstimmen lassen. Zum Beispiel Großbritannien im Jahr 2016."
+      - "Befürworter wollen das Volk über grundlegende Fragen der EU-Mitgliedschaft abstimmen lassen."
+      - "Eine Volksabstimmung könnte die Debatte über Souveränität und Europa sichtbar machen."
+    contra:
+      - "Artikel 23 des Grundgesetzes verpflichtet den Bund, an der Entwicklung der EU mitzuwirken."
+      - "Ein Austritt würde Binnenmarkt, Reisefreiheit und gemeinsame Handelsregeln infrage stellen."
+      - "Kritiker sehen in einer Austrittsabstimmung wirtschaftliche Unsicherheit und eine Schwächung Europas."
+    discussion:
+      questions:
+        - "Welche Fragen zur EU-Mitgliedschaft sind so wichtig, dass das Volk entscheiden sollte?"
+        - "Was müsste eine Volksabstimmung über einen EU-Austritt klären?"
+        - "Wie wirken sich Volksabstimmungen auf die politische Stabilität aus?"
+      perspectives:
+        - role: "Exportunternehmerin"
+          prompt: "Was wäre für deinen Betrieb mit einem EU-Austritt Deutschlands verbunden?"
+        - role: "Studentin mit Erasmus-Erfahrung"
+          prompt: "Was würdest du verlieren, wenn Deutschland die EU verließe?"
+        - role: "Landwirt"
+          prompt: "Welche Rolle spielen EU-Agrarförderung und Binnenmarkt für deinen Betrieb?"
+        - role: "Bürgermeisterin einer Grenzregion"
+          prompt: "Was verändert sich in deiner Stadt, wenn Deutschland die EU verlässt?"
+  - id: europa-05
+    statement: "Deutschland soll die Mittel für Entwicklungszusammenarbeit deutlich kürzen."
+    explainer: "Deutschland unterstützt ärmere Länder mit öffentlichen Entwicklungsleistungen. International gilt das Ziel: 0,7 Prozent des Bruttonationaleinkommens. Es ist umstritten, ob Deutschland bei knappen Haushalten kürzen oder mehr investieren soll."
+    pro:
+      - "Bei knappen Haushaltsmitteln soll Deutschland bei der Entwicklungszusammenarbeit Schwerpunkte setzen."
+      - "Befürworter wollen Entwicklungsgelder stärker an deutsche Sicherheits- und Wirtschaftsinteressen binden."
+      - "Sachleistungen und streng kontrollierte Projekte sollen Finanzhilfen ersetzen."
+    contra:
+      - "Das international vereinbarte Ziel für öffentliche Entwicklungsleistungen liegt bei 0,7 Prozent des Bruttonationaleinkommens."
+      - "Kürzungen treffen Projekte gegen Armut, Hunger und Krankheit."
+      - "Kritiker warnen: Einsparungen können langfristig Flucht und Instabilität verstärken."
+    discussion:
+      questions:
+        - "Welche Aufgaben soll die deutsche Entwicklungszusammenarbeit zuerst erfüllen?"
+        - "Wie lassen sich Haushaltskonsolidierung und internationale Verantwortung verbinden?"
+        - "Welche Rolle sollen deutsche Wirtschafts- und Sicherheitsinteressen in der Entwicklungspolitik spielen?"
+      perspectives:
+        - role: "Landwirtin in einer Partnerregion"
+          prompt: "Was würde eine Kürzung deutscher Entwicklungsgelder bei dir vor Ort verändern?"
+        - role: "Mitarbeiterin einer Hilfsorganisation"
+          prompt: "Welche Projekte wären von Einsparungen besonders betroffen?"
+        - role: "Steuerzahler"
+          prompt: "Welche Prioritäten sollte der Bundeshaushalt aus deiner Sicht setzen?"
+        - role: "Unternehmer in Deutschland"
+          prompt: "Welche Chancen und Risiken haben Entwicklungspartnerschaften für die Wirtschaft?"
+quiz:
+  - id: europa-q1
+    question: "Wie viele Mitgliedstaaten hat die Europäische Union?"
+    options:
+      - "27"
+      - "26"
+      - "28"
+      - "30"
+    explanation: "Der Europäischen Union gehören 27 Mitgliedstaaten an."
+  - id: europa-q2
+    question: "Wie hoch ist das international vereinbarte Ziel für öffentliche Entwicklungsleistungen?"
+    explanation: "Die OECD-Geberländer wollen 0,7 Prozent ihres Bruttonationaleinkommens für öffentliche Entwicklungsleistungen ausgeben."
+    unit: "%"

@@ -1,0 +1,140 @@
+- thesis: europa-01
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: "CDU und CSU wollen die EU laut Wahlprogramm nach innen und außen handlungsfähiger machen und die Institutionen reformieren; Mehrheitsentscheidungen in der Außen- und Sicherheitspolitik nennen sie nicht ausdrücklich. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: disagree
+      justification: "Die AfD lehnt laut Wahlprogramm die Vergemeinschaftung der Europäischen Außen- und Sicherheitspolitik ab und will die Souveränität der Mitgliedstaaten in einem Bund europäischer Nationen wahren. [PRÜFEN]"
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: agree
+      justification: "Die SPD will laut Wahlprogramm das Einstimmigkeitsprinzip im Europäischen Rat und im Ministerrat durch Mehrheitsentscheidungen ablösen."
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: agree
+      justification: "Die Grünen wollen laut Wahlprogramm das Einstimmigkeitsprinzip in allen Politikbereichen – auch in der Gemeinsamen Außen- und Sicherheitspolitik – durch Mehrheitsentscheidungen ersetzen."
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: neutral
+      justification: "Die Linke fordert laut Wahlprogramm ein stärkeres Europäisches Parlament und EU-weite Volksentscheide; zur Einstimmigkeit im Rat und zu Mehrheitsentscheidungen in der Außenpolitik äußert sie sich nicht ausdrücklich. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: europa-02
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: "CDU und CSU halten einen EU-Beitritt der Ukraine laut Wahlprogramm für sicherheits- und geopolitisch interessant; vor einem Beitritt müssen alle Kriterien vollständig erfüllt sein."
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: disagree
+      justification: "Die AfD sieht die Zukunft der Ukraine laut Wahlprogramm als neutralen Staat außerhalb von NATO und EU."
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: agree
+      justification: "Die SPD will laut Wahlprogramm, dass die Ukraine und Moldau Teil der EU werden; die Kopenhagener Kriterien müssen erfüllt sein."
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: agree
+      justification: "Die Grünen unterstützen laut Wahlprogramm den Beitrittswunsch der Ukraine, sofern alle Beitrittskandidaten die notwendigen Kriterien erfüllen."
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: neutral
+      justification: "Die Linke fordert laut Wahlprogramm eine solidarische EU-Erweiterung unter sozialen, ökologischen und demokratischen Standards und Beitrittshilfen; die Ukraine nennt sie dabei nicht ausdrücklich. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: europa-03
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: "CDU und CSU erteilen laut Wahlprogramm allen Formen einer Haftung Deutschlands für Schulden anderer Staaten eine klare Absage und wollen die Stabilitätsunion stärken."
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: disagree
+      justification: "Die AfD lehnt laut Wahlprogramm die Euro-Transferunion und vertragswidrige Schuldenaufnahmen ab und will Deutschland aus dem Euro-System führen. [PRÜFEN]"
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: neutral
+      justification: "Die SPD will laut Wahlprogramm eine europäische Verteidigungsunion mit gemeinsamer Beschaffung und abgestimmten Investitionen aufbauen; gemeinsame EU-Schulden fordert das Wahlprogramm nicht ausdrücklich. [PRÜFEN]"
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: agree
+      justification: "Die Grünen wollen laut Wahlprogramm Investitionen in Sicherheit und Verteidigung europäisch gemeinsam stemmen, verweisen auf bewährte gemeinsame europäische Anleihen und wollen höhere Verteidigungsausgaben über Kreditaufnahme finanzieren. [PRÜFEN]"
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: disagree
+      justification: "Die Linke lehnt laut Wahlprogramm mehr Geld für Aufrüstung und eine Militarisierung Europas ab. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: europa-04
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: "CDU und CSU bekennen sich laut Wahlprogramm klar zur Europäischen Union und wollen sie handlungsfähiger machen; eine Volksabstimmung über einen Austritt sieht das Programm nicht vor. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: agree
+      justification: "Die AfD will laut Wahlprogramm die EU durch einen Bund europäischer Nationen ersetzen und fordert Volksabstimmungen nach Schweizer Vorbild; über Grundgesetzänderungen soll das Volk entscheiden. [PRÜFEN]"
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: disagree
+      justification: "Die SPD will laut Wahlprogramm die EU stärken und weiterentwickeln; eine Volksabstimmung über einen Austritt fordert sie nicht. [PRÜFEN]"
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: disagree
+      justification: "Die Grünen bekennen sich laut Wahlprogramm zur EU und streben eine föderale Europäische Republik an; eine Austrittsabstimmung sehen sie nicht vor. [PRÜFEN]"
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: disagree
+      justification: "Die Linke will die EU laut Wahlprogramm demokratisieren und friedlich reformieren und fordert EU-weite Volksentscheide; ein nationales Austrittsreferendum nennt sie nicht. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: europa-05
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: "CDU und CSU wollen die Entwicklungspolitik laut Wahlprogramm stärker an eigenen Interessen ausrichten und humanitäre Hilfe mit Entwicklungszusammenarbeit zusammenführen; eine deutliche Kürzung der Mittel fordert das Programm nicht ausdrücklich. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: agree
+      justification: "Die AfD will die Mittel für Entwicklungszusammenarbeit laut Wahlprogramm aufgrund der Haushaltslage deutlich reduzieren."
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: disagree
+      justification: "Die SPD will laut Wahlprogramm die Entwicklungszusammenarbeit verstärken und mindestens 0,7 Prozent des Bruttonationaleinkommens für öffentliche Entwicklungsleistungen bereitstellen."
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: disagree
+      justification: "Die Grünen wollen laut Wahlprogramm die international vereinbarte Quote von 0,7 Prozent für Entwicklungszusammenarbeit einhalten und 0,2 Prozent für die am wenigsten entwickelten Länder bereitstellen."
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: disagree
+      justification: "Die Linke fordert laut Wahlprogramm eine verlässliche Mindestfinanzierung der Entwicklungszusammenarbeit von 0,7 Prozent und will die Kürzungen der vergangenen Jahre umkehren."
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
