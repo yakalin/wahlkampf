@@ -1,0 +1,26 @@
+- id: "europa-q1"
+  topic: "europa"
+  type: choice
+  question: "Wie viele Mitgliedstaaten hat die Europäische Union?"
+  options:
+    - "27"
+    - "26"
+    - "28"
+    - "30"
+  correct: 0
+  explanation: "Der Europäischen Union gehören 27 Mitgliedstaaten an."
+  source: eu-mitgliedstaaten
+  time_limit: 20
+- id: "europa-q2"
+  topic: "europa"
+  type: estimate
+  question: "Wie hoch ist das international vereinbarte Ziel für öffentliche Entwicklungsleistungen (ODA-Quote)?"
+  answer: 0.7
+  min: 0
+  max: 2
+  step: 0.1
+  unit: "%"
+  tolerance: 0.1
+  explanation: "Die OECD-Geberländer haben sich das Ziel gesetzt, 0,7 Prozent ihres Bruttonationaleinkommens für öffentliche Entwicklungsleistungen einzusetzen."
+  source: eu-bmz-oda
+  time_limit: 25

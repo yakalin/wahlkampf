@@ -1,0 +1,95 @@
+id: "europa"
+title: "Europa & Außenpolitik"
+subtitle: "Union, Erweiterung, Entwicklung"
+color: "#d6336c"
+icon: "europa"
+intro:
+  scenes:
+    - type: title
+      duration: 5
+      title: "Europa & Außenpolitik"
+      subtitle: "Union, Erweiterung, Entwicklung"
+      narration: "Willkommen im Themenraum Europa und Außenpolitik. Wie soll die Europäische Union handeln – gemeinsam, erweitert und in der Welt?"
+    - type: text
+      duration: 8
+      kind: context
+      heading: "Worum es geht"
+      text: "Die Europäische Union bestimmt einen Großteil der deutschen Politik mit: Binnenmarkt, Außenhandel, Klimaschutz und Außenpolitik. Zugleich wird über Erweiterung, Entscheidungsregeln und die Rolle Europas in der Welt gestritten."
+      narration: "Europa und Außenpolitik betreffen Handel, Sicherheit und Zusammenarbeit. Wie weit soll die EU gehen, und wie soll sie in der Welt auftreten?"
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "27"
+      label: "Mitgliedstaaten hat die Europäische Union"
+      source: eu-mitgliedstaaten
+      narration: "Der Europäischen Union gehören 27 Mitgliedstaaten an."
+    - type: chart
+      duration: 8
+      chart: bar
+      title: "Mitgliedstaaten der Europäischen Union"
+      unit: "Staaten"
+      source: eu-erweiterung
+      data:
+        - label: "1957"
+          value: 6
+        - label: "1995"
+          value: 15
+        - label: "2004"
+          value: 25
+        - label: "2013"
+          value: 28
+        - label: "2020"
+          value: 27
+      narration: "Die EU begann 1957 mit sechs Gründungsstaaten. Nach mehreren Erweiterungen hatte sie 2013 28 Mitglieder. Seit dem Austritt des Vereinigten Königreichs 2020 sind es 27."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "0,7 %"
+      label: "des Bruttonationaleinkommens ist das international vereinbarte Ziel für öffentliche Entwicklungsleistungen (ODA)"
+      source: eu-bmz-oda
+      narration: "International ist ein Ziel von 0,7 Prozent der Wirtschaftsleistung für öffentliche Entwicklungsleistungen vereinbart. Deutschland erreichte 2025 nach vorläufigen Berechnungen 0,56 Prozent."
+    - type: text
+      duration: 8
+      kind: interpretation
+      heading: "Einordnung"
+      text: "Über Tempo und Tiefe der europäischen Integration wird kontrovers gestritten: Mehr Mehrheitsentscheidungen und gemeinsame Finanzierung stehen neben der Betonung nationaler Souveränität. Auch Erweiterung, Verteidigung und Entwicklungszusammenarbeit sind politisch umstritten."
+      narration: "Wie eng Europa zusammenarbeiten soll und welche Rolle die EU in der Welt spielt, wird unterschiedlich bewertet."
+    - type: positions
+      duration: 10
+      heading: "Positionen im Spektrum"
+      items:
+        - label: "Nationale Souveränität"
+          text: "Entscheidungen möglichst bei den Mitgliedstaaten belassen, EU-Kompetenzen zurückführen und Austrittsschritte prüfen."
+        - label: "Reform und Erweiterung"
+          text: "EU handlungsfähiger machen, Beitrittskandidaten schrittweise aufnehmen und Verteidigung gemeinsam organisieren."
+        - label: "Gemeinsames Europa"
+          text: "EU-Parlament und gemeinsame Finanzinstrumente stärken, Außenpolitik und Entwicklungspolitik europäisch abstimmen."
+      narration: "Die Positionen reichen von nationaler Souveränität über Reform und Erweiterung bis zu einem stärker integrierten Europa."
+    - type: text
+      duration: 6
+      kind: context
+      heading: "Überleitung"
+      text: "Gleich folgen fünf Thesen zu Europa und Außenpolitik."
+      narration: "Bild dir deine eigene Meinung! Gleich folgen fünf Thesen zu Europa und Außenpolitik."
+theses:
+  - europa-01
+  - europa-02
+  - europa-03
+  - europa-04
+  - europa-05
+quiz:
+  - europa-q1
+  - europa-q2
+next_topics:
+  - wirtschaft
+  - sicherheit
+hotspots:
+  - prop: "stars"
+    label: "Sternenkreis"
+    scene: 2
+  - prop: "well"
+    label: "Brunnen"
+    scene: 4
+  - prop: "table"
+    label: "Verhandlungstisch"
+    scene: 6
