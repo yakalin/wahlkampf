@@ -315,7 +315,7 @@ function MigrationAmbience() {
         seed={37}
         count={34}
         bounds={{ x: [-5.2, 5.2], y: [0.5, 5.6], z: [-38.2, -29] }}
-        colors={['#ddd6fe', '#fff6e0', '#a78bfa']}
+        colors={['#fae8ff', '#fff6e0', '#e879f9']}
         size={0.22}
         opacity={0.85}
         mode="drift"

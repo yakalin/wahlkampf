@@ -50,6 +50,11 @@ export const DOOR_FRAME_WIDTH = 3.78;
 export const DOOR_OUTER_WIDTH = 3.7;
 /** Seitenportal zum Plenarsaal (Grad). */
 export const PLENARY_PORTAL_ANGLE_DEG = 74;
+/**
+ * Mindestabstand (Grad) der äußersten rechten Tür zum Plenar-Portal. Das Portal hat einen
+ * breiten Rahmen/Schild; bei 14° (Tür bei 60°) standen Tür und Portal ineinander.
+ */
+export const HALL_DOOR_PORTAL_CLEARANCE_DEG = 22;
 export const PLENARY_PORTAL_WIDTH = 3.6;
 export const PLENARY_PORTAL_HEIGHT = 5.2;
 /** Korridorlänge vom Hallenportal bis zum Plenarsaal. */
@@ -115,15 +120,43 @@ export function hallDoorSpreadDeg(count: number): number {
   );
 }
 
+/**
+ * Versatz des Türbogens (Grad, negativ = nach links). Das Plenar-Portal liegt nur rechts
+ * (74°); bei vielen Türen rückt der Bogen deshalb nach links, sodass die rechte Tür
+ * höchstens bei 74° − 22° = 52° steht (9 Türen: −68° … +52°).
+ */
+export function hallDoorArcOffsetDeg(count: number): number {
+  if (count < 7) return 0;
+  const maxRight = PLENARY_PORTAL_ANGLE_DEG - HALL_DOOR_PORTAL_CLEARANCE_DEG;
+  return Math.min(0, maxRight - hallDoorSpreadDeg(count));
+}
+
 export function hallDoorAnglesDeg(count: number): number[] {
   if (count <= 0) return [];
   if (count === 1) return [0];
   const spread = hallDoorSpreadDeg(count);
+  const offset = hallDoorArcOffsetDeg(count);
   const out: number[] = [];
   for (let i = 0; i < count; i++) {
-    out.push(-spread + (i * 2 * spread) / (count - 1));
+    out.push(-spread + (i * 2 * spread) / (count - 1) + offset);
   }
   return out;
+}
+
+/** Hallenkamera für `count` Türen: gleiche Position, Blick zur Mitte des (ggf. versetzten) Bogens. */
+export function hallCameraPreset(count: number): CameraPreset {
+  const yaw = (hallDoorArcOffsetDeg(count) * Math.PI) / 180;
+  if (yaw === 0) return HALL_CAMERA;
+  const [px, py, pz] = HALL_CAMERA.position;
+  const dx = HALL_CAMERA.target[0] - px;
+  const dz = HALL_CAMERA.target[2] - pz;
+  // Drehung um Y: Winkel wie bei den Türen (0 = −z, positiv = nach rechts/+x)
+  const c = Math.cos(yaw);
+  const sn = Math.sin(yaw);
+  return {
+    position: HALL_CAMERA.position,
+    target: [px + dx * c - dz * sn, HALL_CAMERA.target[1], pz + dx * sn + dz * c],
+  };
 }
 
 /**
@@ -136,7 +169,8 @@ export function roomCorridorLength(index: number, total: number): number {
   const i = Math.max(0, Math.min(index, total - 1));
   const angles = hallDoorAnglesDeg(total);
   const angle = Math.abs(angles[i] ?? 0);
-  if (total >= 9 && angle >= 58) return ROOM_CORRIDOR_OUTER_9;
+  // Nur auf der Portalseite (rechts) relevant; seit dem Bogenversatz (rechts max. 52°) i. d. R. ungenutzt.
+  if (total >= 9 && (angles[i] ?? 0) >= 58 && angle >= 58) return ROOM_CORRIDOR_OUTER_9;
   return i % 2 === 0 ? ROOM_CORRIDOR_LENGTH : ROOM_CORRIDOR_LONG;
 }
 
@@ -247,7 +281,14 @@ export function roomLocalToWorld(slot: DoorSlot, [x, y, z]: Vec3): Vec3 {
  * inkl. Rahmen/Schilder im Bild liegen. Berücksichtigt die äußersten Tür-Ecken.
  */
 export function hallRequiredHalfHTan(count: number): number {
-  const cam = HALL_CAMERA.position;
+  const preset = hallCameraPreset(count);
+  const cam = preset.position;
+  // Blickrichtung (horizontal) der Kamera – Tangens relativ dazu messen
+  const vx = preset.target[0] - cam[0];
+  const vz = preset.target[2] - cam[2];
+  const vl = Math.hypot(vx, vz) || 1;
+  const fx = vx / vl;
+  const fz = vz / vl;
   const angles = hallDoorAnglesDeg(count);
   let maxTan = 0;
   for (const angleDeg of angles) {
@@ -261,9 +302,11 @@ export function hallRequiredHalfHTan(count: number): number {
       for (const lz of [-0.3, 0.7]) {
         const wx = doorX + lx * cosR + lz * sinR;
         const wz = doorZ - lx * sinR + lz * cosR;
-        const forward = cam[2] - wz;
+        const rx = wx - cam[0];
+        const rz = wz - cam[2];
+        const forward = rx * fx + rz * fz;
         if (forward <= 0.1) continue;
-        const t = Math.abs(wx - cam[0]) / forward;
+        const t = Math.abs(rx * fz - rz * fx) / forward;
         if (t > maxTan) maxTan = t;
       }
     }
@@ -298,7 +341,7 @@ export function stationPreset(station: Station, orderedTopicIds: string[]): Came
     case 'entrance':
       return ENTRANCE_CAMERA;
     case 'hall':
-      return HALL_CAMERA;
+      return hallCameraPreset(Math.max(1, orderedTopicIds.length));
     case 'room': {
       const total = Math.max(1, orderedTopicIds.length);
       const slot = getDoorSlot(topicSlotIndex(station.topicId, orderedTopicIds), total);

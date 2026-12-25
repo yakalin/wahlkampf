@@ -713,10 +713,10 @@ function Wegweiser({ position }: { position: Vec3 }) {
       </mesh>
       <mesh position={[0, 3.1, 0]}>
         <sphereGeometry args={[0.11, 12, 10]} />
-        <meshStandardMaterial color="#c4b5fd" metalness={0.35} roughness={0.4} emissive="#8b5cf6" emissiveIntensity={0.2} />
+        <meshStandardMaterial color="#f0abfc" metalness={0.35} roughness={0.4} emissive="#c026d3" emissiveIntensity={0.2} />
       </mesh>
-      <ArrowBoard direction={1} position={[0, 2.62, 0.09]} color="#c4b5fd" boardRef={boardARef} />
-      <ArrowBoard direction={-1} position={[0, 2.08, 0.09]} color="#8b5cf6" boardRef={boardBRef} />
+      <ArrowBoard direction={1} position={[0, 2.62, 0.09]} color="#f0abfc" boardRef={boardARef} />
+      <ArrowBoard direction={-1} position={[0, 2.08, 0.09]} color="#c026d3" boardRef={boardBRef} />
     </group>
   );
 }
@@ -770,7 +770,7 @@ function MigrationProps() {
         </mesh>
         <mesh position={[0, 0.3, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.73, 0.03, 8, 32]} />
-          <meshStandardMaterial color="#a78bfa" roughness={0.4} metalness={0.35} emissive="#7c3aed" emissiveIntensity={0.2} />
+          <meshStandardMaterial color="#e879f9" roughness={0.4} metalness={0.35} emissive="#a21caf" emissiveIntensity={0.2} />
         </mesh>
         <mesh position={[0, 0.95, 0]}>
           <cylinderGeometry args={[0.11, 0.16, 1.25, 12]} />
@@ -801,7 +801,7 @@ function MigrationProps() {
             </mesh>
             <mesh rotation={[Math.PI / 2.6, 0.3, 0]}>
               <torusGeometry args={[1.28, 0.035, 6, 44]} />
-              <meshStandardMaterial color="#c4b5fd" metalness={0.6} roughness={0.35} emissive="#8b5cf6" emissiveIntensity={0.4} />
+              <meshStandardMaterial color="#f0abfc" metalness={0.6} roughness={0.35} emissive="#c026d3" emissiveIntensity={0.4} />
             </mesh>
           </group>
         </group>
@@ -811,27 +811,27 @@ function MigrationProps() {
         <group ref={suitcaseRef}>
           <mesh position={[0, 0.47, 0]}>
             <boxGeometry args={[1.6, 0.94, 0.62]} />
-            <meshStandardMaterial color="#5b21b6" roughness={0.55} metalness={0.12} />
+            <meshStandardMaterial color="#86198f" roughness={0.55} metalness={0.12} />
           </mesh>
           {([-0.35, 0.35] as const).map((x) => (
             <mesh key={x} position={[x, 0.47, 0.32]}>
               <boxGeometry args={[0.09, 0.94, 0.04]} />
-              <meshStandardMaterial color="#c4b5fd" roughness={0.5} />
+              <meshStandardMaterial color="#f0abfc" roughness={0.5} />
             </mesh>
           ))}
           {/* aufgesetzter kleiner Koffer */}
           <group position={[0.08, 1.29, 0.02]} rotation={[0, 0.28, 0]}>
             <mesh>
               <boxGeometry args={[1.25, 0.68, 0.52]} />
-              <meshStandardMaterial color="#7c3aed" roughness={0.5} metalness={0.14} />
+              <meshStandardMaterial color="#a21caf" roughness={0.5} metalness={0.14} />
             </mesh>
             <mesh position={[0, 0.34, 0]}>
               <torusGeometry args={[0.2, 0.045, 8, 16, Math.PI]} />
-              <meshStandardMaterial color="#c4b5fd" roughness={0.4} />
+              <meshStandardMaterial color="#f0abfc" roughness={0.4} />
             </mesh>
             <mesh position={[0, 0, 0.27]}>
               <boxGeometry args={[1.05, 0.07, 0.03]} />
-              <meshStandardMaterial color="#a78bfa" roughness={0.45} />
+              <meshStandardMaterial color="#e879f9" roughness={0.45} />
             </mesh>
           </group>
         </group>
@@ -842,7 +842,7 @@ function MigrationProps() {
       </HotspotTarget>
       <mesh position={[0, 0.07, -38.9]}>
         <boxGeometry args={[10.8, 0.12, 0.08]} />
-        <meshBasicMaterial ref={stripRef} color="#8b5cf6" transparent opacity={0.55} />
+        <meshBasicMaterial ref={stripRef} color="#c026d3" transparent opacity={0.55} />
       </mesh>
     </group>
   );

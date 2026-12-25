@@ -196,18 +196,19 @@ describe('Eingangshalle 6–9 Türen (Variante A)', () => {
     }
   });
 
-  it('7–9 Türen sind gleichmäßig bis ±60° verteilt', () => {
+  it('7–9 Türen: 15° Abstand, Bogen nach links versetzt, rechts ≥ 22° Abstand zum Plenar-Portal', () => {
     for (const count of [7, 8, 9] as const) {
       const angles = hallDoorAnglesDeg(count);
-      expect(angles[0]).toBeCloseTo(-angles[angles.length - 1]!, 6);
-      expect(angles[angles.length - 1]).toBeLessThanOrEqual(60 + 1e-9);
       const spacing = angles[1]! - angles[0]!;
       expect(spacing).toBeGreaterThanOrEqual(15 - 1e-9);
+      expect(angles[angles.length - 1]! - angles[0]!).toBeLessThanOrEqual(120 + 1e-9);
+      // Plenar-Portal (74°): Tür und Portal dürfen nicht ineinander stehen
+      expect(PLENARY_PORTAL_ANGLE_DEG - angles[angles.length - 1]!).toBeGreaterThanOrEqual(22 - 1e-9);
+      expect(angles[0]).toBeGreaterThanOrEqual(-70);
     }
     const angles9 = hallDoorAnglesDeg(9);
-    expect(angles9[0]).toBeCloseTo(-60, 6);
-    expect(angles9[8]).toBeCloseTo(60, 6);
-    expect(angles9[1]! - angles9[0]!).toBeCloseTo(15, 6);
+    expect(angles9[0]).toBeCloseTo(-68, 6);
+    expect(angles9[8]).toBeCloseTo(52, 6);
   });
 
   it.each(counts)('Türen, Schilder und Säulen überlappen nicht (%i Türen)', (count) => {
@@ -291,13 +292,14 @@ describe('Eingangshalle 6–9 Türen (Variante A)', () => {
     }
   });
 
-  it('gestaffelte Gänge: 24/34 m abwechselnd, äußere bei 9 Türen länger', () => {
+  it('gestaffelte Gänge: 24/34 m abwechselnd', () => {
     const lengths = (count: number) =>
       Array.from({ length: count }, (_, i) => getDoorSlot(i, count).corridorLength);
     expect(lengths(6)).toEqual([24, 34, 24, 34, 24, 34]);
     expect(lengths(7)).toEqual([24, 34, 24, 34, 24, 34, 24]);
     expect(lengths(8)).toEqual([24, 34, 24, 34, 24, 34, 24, 34]);
-    expect(lengths(9)).toEqual([50, 34, 24, 34, 24, 34, 24, 34, 50]);
+    // Seit dem Bogenversatz (rechts max. 52°) braucht kein Gang mehr 50 m wegen des Plenarsaals
+    expect(lengths(9)).toEqual([24, 34, 24, 34, 24, 34, 24, 34, 24]);
     // Benachbarte Gänge unterscheiden sich (Versatz), keine zwei langen Nachbarn.
     for (const count of counts) {
       const l = lengths(count);

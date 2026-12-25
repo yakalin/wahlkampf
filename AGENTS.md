@@ -225,8 +225,10 @@ Runde 12 (erledigt): **Drei neue Räume + gestufte Diskussion** (Specs `docs/SPE
 `wohnen-05`; Rente bekam `rente-06`), `gesundheit`, `europa` – Content je Raum in eigenen Dateien
 (`topics|theses|positions|quiz|sources|easy/<id>.yaml`), 3D je Raum in `world3d/rooms/topics/<id>.tsx`
 (Requisiten, Ambiente, `<ID>_SPEC`); `propVariantForTopic` ordnet neue Räume vor den alten Regeln zu. Halle für 6–9
-Türen (Variante A: Bogen bis ±60°, Korridore gestaffelt 24/34 m, äußerste bei 9 Türen 50 m wegen Plenarsaal,
-Hallen-FOV nach Türzahl, `layout.test.ts`). Wahlkampf: `defaultRoundMs` (8,4 s bis 6 Runden, mind. 6 s → ≤ 90 s).
+Türen (Variante A: 15° Abstand, ab 7 Türen Bogen nach links versetzt – rechte Tür ≤ 52°, ≥ 22° Abstand zum
+Plenar-Portal bei 74°, 9 Türen: −68° … +52°; Hallenkamera blickt zur Bogenmitte, `hallCameraPreset`; Korridore
+gestaffelt 24/34 m; Hallen-FOV nach Türzahl, `layout.test.ts`). Themenfarben: Migration Fuchsia (vorher Violett,
+zu nah an Rente-Blau), Wohnen Ziegelrot, Gesundheit Grasgrün, Europa Pink. Wahlkampf: `defaultRoundMs` (8,4 s bis 6 Runden, mind. 6 s → ≤ 90 s).
 Diskussion: Schema `thesis.discussion` (Leitfragen/Rollen), Argumente optional `{text, source, kind}` (lesen über
 `toArgument`), Leitfragen für alle 45 Thesen; Host-Unterschritte (`group-host/discussionControl.ts`, Leitfrage →
 Pro/Contra paarweise mit Seed → Rollen, „Alles zeigen“, Methoden `open|line|perspectives`), Handy: Leitfrage +
