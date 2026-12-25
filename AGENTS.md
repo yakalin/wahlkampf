@@ -193,8 +193,18 @@ Fallbacks: kein WebGL → 2D-PixiJS, Reduced Motion → statische Rundenkarten; 
 
 ## 7. Arbeitsweise mit Sub-Agents
 
-Der Auftraggeber möchte, dass Teilaufgaben an **DeepSeek-Subagents** gehen:
-Modell `opencode-go/deepseek-v4.1-flash` (Agent-Typ `general`). Bewährtes Vorgehen:
+Der Auftraggeber möchte, dass größere Teilaufgaben an **DeepSeek-Subagents** gehen:
+Modell `opencode-go/deepseek-v4.1-flash` (Agent-Typ `general`).
+
+**Nur dort Subagents einsetzen, wo es sich lohnt.** Kleine, überschaubare Aufgaben direkt selbst erledigen –
+z. B. einzelne Bugfixes, kleine UI-/CSS-Korrekturen, eine neue Option, Textänderungen, Specs/Doku, Änderungen in
+wenigen Dateien. Ein Subagent kostet Briefing, Einarbeitung und Nachprüfung; das lohnt sich nur bei:
+- umfangreichen, klar abgrenzbaren Paketen (z. B. ein neuer 3D-Raum, eine große Komponente, viel Content),
+- mehreren unabhängigen Teilaufgaben, die parallel laufen können,
+- langen Iterationen mit visueller Prüfung (Screenshots), die viel Kontext verbrauchen würden.
+Im Zweifel: selbst machen, wenn es voraussichtlich schneller geht als Briefing + Prüfung.
+
+Bewährtes Vorgehen, wenn Subagents sinnvoll sind:
 1. Gemeinsame Grundlagen/Schnittstellen selbst bauen und committen (Schema, Protokoll, Stubs mit stabilen Props).
 2. `docs/AGENT-BRIEFING.md` um einen Abschnitt „Runde N“ ergänzen (Feedback, Entscheidungen, neue Schnittstellen).
 3. Agents parallel starten, jeder mit **klar abgegrenztem Datei-Besitz**, „nicht committen“, Abschluss-Checks
