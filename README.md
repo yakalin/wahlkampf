@@ -11,9 +11,10 @@
 
 ## Trailer
 
-[![Wahlkampf-Trailer: Comic-Figuren vor blauem Strahlenhintergrund, Text „Wahlkampf! Geh wählen!“](docs/media/wahlkampf-trailer.jpg)](docs/media/wahlkampf-trailer.mp4)
 
-▶ **[Trailer ansehen](docs/media/wahlkampf-trailer.mp4)** (45 s, mit Ton)
+https://github.com/user-attachments/assets/cd5b4816-f1b6-45ce-a06a-68542ae22a03
+
+
 
 **Unser Ziel:** Nichtwählende zum Wählen bringen, die Wahlbeteiligung erhöhen und die Demokratie stärken. Bei der
 Bundestagswahl 2025 haben über 10 Millionen Wahlberechtigte nicht gewählt
