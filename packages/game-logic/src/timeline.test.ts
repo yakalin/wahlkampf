@@ -549,6 +549,52 @@ describe('buildBrawlTimeline', () => {
     expect(overlaps).toEqual([]);
   });
 
+  it('Runde 12: 7–9 Themen – dynamische Rundenlänge, ≤ 90 s, Endstand = Prozente, keine Überlappung', () => {
+    const extra: ShowdownTopicInput[] = [
+      { id: 'wohnen', title: 'Wohnen & Mieten' },
+      { id: 'gesundheit', title: 'Gesundheit & Pflege' },
+      { id: 'europa', title: 'Europa & Außenpolitik' },
+    ];
+    let r = 777;
+    const rnd = () => (r = (r * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const overlaps: string[] = [];
+    for (const count of [7, 8, 9]) {
+      const t = [...topics, ...extra].slice(0, count);
+      for (let k = 0; k < 15; k++) {
+        const n = 2 + Math.floor(rnd() * 4);
+        const fighters: ShowdownFighterInput[] = Array.from({ length: n }, (_, i) => {
+          const byTopic: Record<string, number | null> = {};
+          for (const topic of t) byTopic[topic.id] = Math.round(rnd() * 1000) / 10;
+          const vals = Object.values(byTopic) as number[];
+          const percent = Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
+          return { partyId: `f${i}`, percent, byTopic };
+        });
+        const { script, timeline } = timelineFor(fighters, `${count}-${k}`, t);
+        expect(script.rounds.length).toBeGreaterThanOrEqual(count);
+        expect(timeline.roundMs).toBeLessThan(8400);
+        expect(timeline.roundMs).toBeGreaterThanOrEqual(6000);
+        expect(timeline.durationMs, `${count} Themen #${k}`).toBeLessThanOrEqual(90_000);
+        for (const f of fighters) {
+          expect(hpAt(timeline, f.partyId, timeline.roundsEndMs)).toBe(Math.round(f.percent!));
+        }
+        const hits = hitsOf(timeline);
+        for (const h of hits) {
+          expect(h.time).toBeLessThan(timeline.introMs + (h.round ?? 0) * timeline.roundMs);
+        }
+        for (const a of hits) {
+          for (const b of hits) {
+            if (a === b || a.comboId === b.comboId) continue;
+            const shared = [a.attackerId, a.defenderId].some((id) => id === b.attackerId || id === b.defenderId);
+            if (shared && Math.abs(a.time - b.time) < 250) overlaps.push(`${count}/#${k} ${a.time}/${b.time}`);
+          }
+        }
+      }
+    }
+    expect(overlaps).toEqual([]);
+    // Bis 6 Themen bleibt alles wie bisher
+    expect(timelineFor(five).timeline.roundMs).toBe(8400);
+  });
+
   it('alle Parteien ohne Wertung → Timeline ohne Sieger, alle werden K.O. gespielt', () => {
     const unranked: ShowdownFighterInput[] = [
       { partyId: 'a', percent: null, byTopic: { klima: null } },

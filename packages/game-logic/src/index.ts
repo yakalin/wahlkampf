@@ -691,7 +691,11 @@ export interface BrawlTimelineOptions {
   seed?: number | string;
   /** Einzug (ms), Standard 5200 */
   introMs?: number;
-  /** Dauer eines Themen-Abschnitts (ms), Standard 8400 */
+  /**
+   * Dauer eines Themen-Abschnitts (ms). Standard: aus der Rundenzahl abgeleitet
+   * (`defaultRoundMs`) – 8400 bei ≤ 6 Runden, darüber kürzer (mind. 6000), damit der
+   * Wahlkampf auch mit 7–9 Themen ≤ 90 s bleibt.
+   */
   roundMs?: number;
   /** Auszählungs-/Finale-Übergang (ms), Standard 2400 */
   finaleLeadMs?: number;
@@ -881,6 +885,17 @@ const BRAWL_DEFAULTS = {
   outroMs: 4600,
 } as const;
 
+/** Gesamtbudget der Themenrunden (ms) – entspricht 6 Runden à 8400 ms. */
+export const BRAWL_ROUNDS_BUDGET_MS = 6 * BRAWL_DEFAULTS.roundMs;
+/** Untergrenze einer Themenrunde (ms) – darunter werden Laufwege/Knockdowns zu eng. */
+export const BRAWL_MIN_ROUND_MS = 6000;
+
+/** Standard-Rundenlänge für `rounds` Themenrunden (Runde 12: dynamisch statt fest). */
+export function defaultRoundMs(rounds: number): number {
+  if (rounds <= 0) return BRAWL_DEFAULTS.roundMs;
+  return Math.max(BRAWL_MIN_ROUND_MS, Math.min(BRAWL_DEFAULTS.roundMs, Math.round(BRAWL_ROUNDS_BUDGET_MS / rounds)));
+}
+
 /** Abstand der Schläge innerhalb einer Kombo (ms) – Runde 7: schneller. */
 export const BRAWL_COMBO_GAP_MS = 300;
 
@@ -1028,7 +1043,7 @@ export function buildBrawlTimeline(
   const seed = String(options.seed ?? script.seed);
   const rng = mulberry32(hashSeed(`${seed}:brawl-timeline`));
   const introMs = options.introMs ?? BRAWL_DEFAULTS.introMs;
-  const roundMs = options.roundMs ?? BRAWL_DEFAULTS.roundMs;
+  const roundMs = options.roundMs ?? defaultRoundMs(script.rounds.length);
   const finaleLeadMs = options.finaleLeadMs ?? BRAWL_DEFAULTS.finaleLeadMs;
   const koLeadMs = options.koLeadMs ?? BRAWL_DEFAULTS.koLeadMs;
   const koGapMs = options.koGapMs ?? BRAWL_DEFAULTS.koGapMs;
