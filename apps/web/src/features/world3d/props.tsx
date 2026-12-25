@@ -5,6 +5,9 @@ import * as THREE from 'three';
 import { FONT_FRAUNCES } from './Sky';
 import { inIntroScene, isQuizPhase, useRoomRuntime } from '../room/immersion/runtime';
 import { HotspotTarget } from './rooms/shared';
+import { WohnenProps } from './rooms/topics/wohnen';
+import { GesundheitProps } from './rooms/topics/gesundheit';
+import { EuropaProps } from './rooms/topics/europa';
 
 export type PropVariant =
   | 'klima'
@@ -13,14 +16,21 @@ export type PropVariant =
   | 'rente'
   | 'digitales'
   | 'sicherheit'
+  | 'wohnen'
+  | 'gesundheit'
+  | 'europa'
   | 'generic';
 
 export function propVariantForTopic(topicId: string): PropVariant {
   const id = topicId.toLowerCase();
+  // Runde 12: neue Räume zuerst – „gesundheit“ landete sonst bei den Renten-Requisiten.
+  if (/(wohnen|wohnung|miete|housing|bauen)/.test(id)) return 'wohnen';
+  if (/(gesundheit|health|pflege|kranken)/.test(id)) return 'gesundheit';
+  if (/(europa|europe|aussen|außen|foreign)/.test(id)) return 'europa';
   if (/(klima|climate|energie|energy|umwelt)/.test(id)) return 'klima';
   if (/(wirtschaft|econom|finanz|steuer|finance)/.test(id)) return 'wirtschaft';
   if (/(migration|flucht|zuwander|integration)/.test(id)) return 'migration';
-  if (/(rente|sozial|pension|gesundheit|health)/.test(id)) return 'rente';
+  if (/(rente|sozial|pension)/.test(id)) return 'rente';
   if (/(digital|bildung|education|techno)/.test(id)) return 'digitales';
   if (/(sicherheit|security|verteidigung|defence|defense|milit)/.test(id)) return 'sicherheit';
   return 'generic';
@@ -2014,6 +2024,12 @@ export function ThemedProps({
       return <DigitalesProps />;
     case 'sicherheit':
       return <SicherheitProps />;
+    case 'wohnen':
+      return <WohnenProps color={color} />;
+    case 'gesundheit':
+      return <GesundheitProps color={color} />;
+    case 'europa':
+      return <EuropaProps color={color} />;
     default:
       return <GenericProps color={color} letter={letter} />;
   }

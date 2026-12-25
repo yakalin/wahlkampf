@@ -7,6 +7,9 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { PropVariant } from '../props';
+import { WohnenAmbience } from './topics/wohnen';
+import { GesundheitAmbience } from './topics/gesundheit';
+import { EuropaAmbience } from './topics/europa';
 import { inIntroScene, isQuizPhase, useRoomRuntime } from '../../room/immersion/runtime';
 
 type Bounds = {
@@ -550,6 +553,12 @@ export function RoomAmbience({ variant }: { variant: PropVariant }) {
       return <DigitalesAmbience />;
     case 'sicherheit':
       return <SicherheitAmbience />;
+    case 'wohnen':
+      return <WohnenAmbience />;
+    case 'gesundheit':
+      return <GesundheitAmbience />;
+    case 'europa':
+      return <EuropaAmbience />;
     default:
       return null;
   }

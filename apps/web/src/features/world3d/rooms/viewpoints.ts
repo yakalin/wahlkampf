@@ -12,6 +12,9 @@
  */
 import type { RoomPhase } from '../../room/immersion/store';
 import type { Vec3 } from '../layout';
+import { WOHNEN_SPEC } from './topics/wohnen';
+import { GESUNDHEIT_SPEC } from './topics/gesundheit';
+import { EUROPA_SPEC } from './topics/europa';
 
 export interface RoomViewpoint {
   position: Vec3;
@@ -26,7 +29,7 @@ export interface RoomViewState {
   activeHotspot: string | null;
 }
 
-interface HotspotAnchor {
+export interface HotspotAnchor {
   /** Blickpunkt (Mitte der Requisite) in lokalen Raumkoordinaten */
   point: Vec3;
   /** Abstand der Kamera davor (Standard 5.4) */
@@ -35,7 +38,7 @@ interface HotspotAnchor {
   inset?: number;
 }
 
-interface RoomSpec {
+export interface RoomSpec {
   /** Requisite für die Quiz-Nahaufnahme */
   quiz: string;
   /** Hotspot-Schlüssel → Ankerpunkt */
@@ -124,6 +127,10 @@ const ROOM_SPECS: Record<string, RoomSpec> = {
       tower: { point: [4.45, 2.75, -32.7], distance: 7.8 },
     },
   },
+  // Runde 12: neue Räume – Specs liegen bei den Requisiten (rooms/topics/<id>.tsx)
+  wohnen: WOHNEN_SPEC,
+  gesundheit: GESUNDHEIT_SPEC,
+  europa: EUROPA_SPEC,
 };
 
 /**
