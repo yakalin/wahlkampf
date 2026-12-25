@@ -3,6 +3,7 @@ import { useContent } from '../../lib/content';
 import { Card } from '../../ui';
 import { OwnAnswer } from './OwnAnswer';
 import { answerKey, usePlayerStore } from './playerStore';
+import { pickPerspective } from './perspective';
 import { formatClock, useCountdown } from '../group-host/useCountdown';
 
 export function PlayerLobby({ session }: { session: PublicSessionState }) {
@@ -69,6 +70,8 @@ export function PlayerBetween({
 }) {
   const { thesis: getThesis } = useContent();
   const answers = usePlayerStore((s) => s.answers);
+  const session = usePlayerStore((s) => s.session);
+  const self = usePlayerStore((s) => s.self);
   const thesis = getThesis(phase.thesisId);
   const countdown = useCountdown(phase.type === 'discussion' ? phase.endsAt : null);
   const round: 1 | 2 = phase.type === 'reveal' ? phase.round : 1;
@@ -91,14 +94,45 @@ export function PlayerBetween({
     );
   }
 
+  const firstQuestion = thesis?.discussion?.questions[0];
+  const perspectives = thesis?.discussion?.perspectives ?? [];
+  const method = session?.options.discussionMethod ?? 'open';
+  // Rollenkarte nur clientseitig aus Teilnehmer-ID + These (kein Server-Zustand, keine
+  // Verknüpfung mit Antworten); bei „Offen“ als „Deine Perspektive“, bei „Perspektivwechsel“ als Rolle.
+  const role =
+    perspectives.length > 0 && (method === 'perspectives' || method === 'open') && self
+      ? pickPerspective(self.participantId, phase.thesisId, perspectives)
+      : null;
+
   return (
     <div className="space-y-5 py-4">
       <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Diskussion</p>
-        <h1 className="mt-2 text-3xl font-semibold">Diskutiert mit!</h1>
-        <p className="mt-2 text-muted">
-          Vergleicht eure Argumente in der Gruppe – schaut auf den großen Bildschirm.
-        </p>
+        {firstQuestion ? (
+          <>
+            <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+              Leitfrage
+            </p>
+            <h1
+              data-testid="player-discussion-question"
+              className="mt-1 text-2xl font-semibold leading-snug"
+            >
+              {firstQuestion}
+            </h1>
+          </>
+        ) : (
+          <>
+            <h1 className="mt-2 text-3xl font-semibold">Diskutiert mit!</h1>
+            <p className="mt-2 text-muted">
+              Vergleicht eure Argumente in der Gruppe – schaut auf den großen Bildschirm.
+            </p>
+          </>
+        )}
+        {method === 'line' && (
+          <p className="mt-2 text-sm text-muted">
+            Stell dich im Raum auf die Positionslinie – der große Bildschirm zeigt sie.
+          </p>
+        )}
         {countdown.active && (
           <p
             role="timer"
@@ -109,6 +143,19 @@ export function PlayerBetween({
           </p>
         )}
       </div>
+      {role && (
+        <section
+          data-testid="player-perspective"
+          aria-label={method === 'perspectives' ? 'Deine Rolle' : 'Deine Perspektive'}
+          className="rounded-2xl border-2 border-ink bg-surface p-4 shadow-[3px_3px_0_0_#1a140e]"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+            {method === 'perspectives' ? 'Deine Rolle' : 'Deine Perspektive'}
+          </p>
+          <p className="mt-1 text-xl font-semibold leading-snug">{role.role}</p>
+          <p className="mt-1 leading-snug text-muted">{role.prompt}</p>
+        </section>
+      )}
       <OwnAnswer value={value} round={round} thesisStatement={thesis?.statement} />
       <Card className="text-center text-sm text-muted">
         Deine Antwort siehst nur du auf deinem Gerät – auf dem großen Bildschirm erscheinen nur anonyme

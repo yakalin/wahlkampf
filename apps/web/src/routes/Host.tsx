@@ -8,6 +8,7 @@ import { HostStage } from '../features/group-host/HostStage';
 import { useHostStore } from '../features/group-host/hostStore';
 import { useHostWorld } from '../features/group-host/useHostWorld';
 import { hostIntroController } from '../features/group-host/introControl';
+import { hostDiscussionController } from '../features/group-host/discussionControl';
 import { useWorld } from '../features/world3d/store';
 import { useSessionPlainLanguage } from '../lib/plainLanguage';
 import { useContent } from '../lib/content';
@@ -48,8 +49,10 @@ export default function Host() {
   const canAdvance =
     !!session && !!phase && phase.type !== 'lobby' && phase.type !== 'ended' && !ended;
 
-  // Eine Taste für alles: Im Intro erst durch alle Szenen blättern, danach die Session weiterschalten.
+  // Eine Taste für alles: Im Intro erst durch alle Szenen blättern, in der Diskussion durch
+  // die Unterschritte; danach die Session weiterschalten.
   const isIntro = phase?.type === 'intro';
+  const isDiscussion = phase?.type === 'discussion';
   const stepForward = useCallback(() => {
     if (isIntro) {
       if (hostIntroController.current?.next()) return;
@@ -57,8 +60,14 @@ export default function Host() {
       // als „Intro überspringen“ werten
       if (!hostIntroController.current && useWorld.getState().travelling) return;
     }
+    if (isDiscussion) {
+      const controller = hostDiscussionController.current;
+      // Panel noch nicht bereit (Kamerafahrt/Übergang): Tastendruck überspringt nichts
+      if (!controller) return;
+      if (controller.next()) return;
+    }
     void advance();
-  }, [isIntro, advance]);
+  }, [isIntro, isDiscussion, advance]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -66,13 +75,15 @@ export default function Host() {
       const isSpace = e.code === 'Space' || e.key === ' ';
       const isRight = e.key === 'ArrowRight';
       const isLeft = e.key === 'ArrowLeft';
-      // ← blättert im Intro eine Szene zurück (sonst ohne Funktion)
-      if (isLeft && isIntro && hostIntroController.current) {
+      // ← blättert im Intro und in der Diskussion einen Schritt zurück (sonst ohne Funktion)
+      if (isLeft && (isIntro || isDiscussion)) {
         const target = e.target as HTMLElement | null;
         if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA') return;
+        const controller = isIntro ? hostIntroController.current : hostDiscussionController.current;
+        if (!controller) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        hostIntroController.current.prev();
+        controller.prev();
         return;
       }
       if (!isSpace && !isRight) return;
@@ -93,7 +104,7 @@ export default function Host() {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [stepForward, acting, canAdvance, isIntro]);
+  }, [stepForward, acting, canAdvance, isIntro, isDiscussion]);
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) {

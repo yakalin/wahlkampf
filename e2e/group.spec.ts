@@ -7,6 +7,59 @@ async function clickAdvance(host: Page): Promise<void> {
   await button.click();
 }
 
+async function hostStepNumber(host: Page): Promise<string> {
+  return host.locator('.wk-host-bar strong').innerText();
+}
+
+/**
+ * Diskussionsphase des Hosts durchlaufen: ←/→ blättern durch die Unterschritte,
+ * beim ersten Mal zusätzlich „Alles zeigen“ (nächster Tastendruck → nächste Phase).
+ * Inhalte sind frei (Leitfragen/Rollen können fehlen) – geprüft wird nur die Struktur.
+ */
+async function completeDiscussion(host: Page, exerciseShowAll: boolean): Promise<void> {
+  const panel = host.getByTestId('discussion-panel');
+  await expect(panel).toBeVisible();
+  await expect(host.locator('p').filter({ hasText: /^Diskussion ·/ })).toBeVisible();
+  const phaseStep = await hostStepNumber(host);
+
+  // ← am ersten Teilschritt bleibt beim ersten Teilschritt
+  await expect(panel).toHaveAttribute('data-discussion-index', '0');
+  await host.keyboard.press('ArrowLeft');
+  await expect(panel).toHaveAttribute('data-discussion-index', '0');
+
+  if (exerciseShowAll) {
+    // Ein Teilschritt vor, mit ← wieder zurück
+    await clickAdvance(host);
+    await expect(panel).toHaveAttribute('data-discussion-index', '1');
+    await host.keyboard.press('ArrowLeft');
+    await expect(panel).toHaveAttribute('data-discussion-index', '0');
+
+    // „Alles zeigen“ blendet alles ein; der nächste Tastendruck schaltet die Session weiter
+    await host.getByTestId('discussion-show-all').click();
+    await expect(panel).toHaveAttribute('data-discussion-all', 'true');
+    await host.keyboard.press('ArrowRight');
+    await expect(panel).toHaveCount(0);
+    await expect.poll(() => hostStepNumber(host)).not.toBe(phaseStep);
+    return;
+  }
+
+  // Weitere Teilschritte mit „Weiter“ durchblättern, bis die nächste Phase kommt
+  for (let guard = 0; guard < 40; guard++) {
+    if ((await hostStepNumber(host)) !== phaseStep) break;
+    const indexBefore = await panel.getAttribute('data-discussion-index');
+    await clickAdvance(host);
+    await expect
+      .poll(async () => {
+        if ((await hostStepNumber(host)) !== phaseStep) return 'next-phase';
+        const indexAfter = await panel.getAttribute('data-discussion-index').catch(() => null);
+        return indexAfter !== indexBefore ? `step:${indexAfter}` : 'unchanged';
+      })
+      .not.toBe('unchanged');
+  }
+  await expect.poll(() => hostStepNumber(host)).not.toBe(phaseStep);
+  await expect(panel).toHaveCount(0);
+}
+
 test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Wahlkampf und Summary', async ({
   browser,
   page: host,
@@ -33,6 +86,7 @@ test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Wahlkampf und Summa
     await expect(host.getByRole('radio', { name: /Kernthesen/ })).toBeChecked();
     await expect(host.getByRole('checkbox', { name: /Zweitabstimmung/ })).not.toBeChecked();
     await expect(host.locator('#discussion-seconds')).toHaveValue('60');
+    await expect(host.getByRole('radio', { name: /Offene Diskussion/ })).toBeChecked();
 
     // Nur einen Raum auswählen
     for (const t of bundle.topics.slice(1)) {
@@ -57,6 +111,7 @@ test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Wahlkampf und Summa
     const code = (await codeEl.innerText()).replace(/\s+/g, '').toUpperCase();
     expect(code).toMatch(/^[A-Z2-9]{6}$/);
     const origin = new URL(host.url()).origin;
+    await expect(host.getByText(/Diskussion: 1 Min\. · Offen/)).toBeVisible();
 
     /* --------------------------- Teilnehmende treten bei --------------------- */
     const players: Page[] = [];
@@ -123,10 +178,9 @@ test('Gruppe: Host + 3 Teilnehmende spielen eine Session mit Wahlkampf und Summa
       const revealText = await host.locator('body').innerText();
       for (const nickname of nicknames) expect(revealText).not.toContain(nickname);
 
-      // Diskussion (Host schaltet direkt weiter)
+      // Diskussion: gestufte Teilschritte (Frage/Argumente/Rollen), ← zurück, danach nächste Phase
       await clickAdvance(host);
-      await expect(host.locator('p').filter({ hasText: /^Diskussion ·/ })).toBeVisible();
-      await clickAdvance(host);
+      await completeDiscussion(host, i === 0);
     }
 
     /* ------------------------------- Showdown ------------------------------- */

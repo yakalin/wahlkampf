@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { AnswerValue, Thesis } from '@wk/content-schema';
-import { AnswerScale, Button, SourceRef, cx } from '../../ui';
+import { AnswerScale, Button, KindBadge, SourceRef, cx } from '../../ui';
 import { toArgument } from '@wk/content-schema';
 
 export function ThesisCard({
@@ -128,14 +128,25 @@ export function ThesisCard({
                   compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg',
                 )}
               >
-                {thesis.pro.map((arg, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span aria-hidden="true" className="mt-0.5 font-bold text-ink">
-                      +
-                    </span>
-                    <span>{toArgument(arg).text}</span>
-                  </li>
-                ))}
+                {thesis.pro.map((arg, i) => {
+                  const a = toArgument(arg);
+                  return (
+                    <li key={i} className="flex gap-2">
+                      <span aria-hidden="true" className="mt-0.5 font-bold text-ink">
+                        +
+                      </span>
+                      <span className="min-w-0">
+                        <span>{a.text}</span>
+                        {(a.kind || a.source) && (
+                          <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                            {a.kind && <KindBadge kind={a.kind} />}
+                            {a.source && <SourceRef id={a.source} />}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
             <div
@@ -153,17 +164,69 @@ export function ThesisCard({
                   compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg',
                 )}
               >
-                {thesis.contra.map((arg, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span aria-hidden="true" className="mt-0.5 font-bold text-ink">
-                      −
-                    </span>
-                    <span>{toArgument(arg).text}</span>
-                  </li>
-                ))}
+                {thesis.contra.map((arg, i) => {
+                  const a = toArgument(arg);
+                  return (
+                    <li key={i} className="flex gap-2">
+                      <span aria-hidden="true" className="mt-0.5 font-bold text-ink">
+                        −
+                      </span>
+                      <span className="min-w-0">
+                        <span>{a.text}</span>
+                        {(a.kind || a.source) && (
+                          <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                            {a.kind && <KindBadge kind={a.kind} />}
+                            {a.source && <SourceRef id={a.source} />}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
+
+          {thesis.discussion && thesis.discussion.questions.length > 0 && (
+            <details className="group rounded-xl border-[2.5px] border-ink bg-[#fff8e0] shadow-[3px_3px_0_0_#1a140e]">
+              <summary
+                className={cx(
+                  'flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3.5 py-2 font-bold text-ink transition hover:bg-surface-2 [&::-webkit-details-marker]:hidden',
+                  compact ? 'text-sm' : 'text-base sm:text-lg',
+                )}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true">💭</span> Zum Weiterdenken
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="text-muted transition-transform duration-200 group-open:rotate-180"
+                >
+                  ▾
+                </span>
+              </summary>
+              <div className="border-t-2 border-dashed border-ink/30 px-3.5 py-3">
+                <ul
+                  className={cx(
+                    'space-y-2 font-medium leading-snug text-ink',
+                    compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg',
+                  )}
+                >
+                  {thesis.discussion.questions.map((q, i) => (
+                    <li key={i} className="flex gap-2">
+                      <span aria-hidden="true" className="font-bold text-accent">
+                        {i + 1}.
+                      </span>
+                      <span>{q}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs text-muted">
+                  Offene Fragen für die Diskussion – es gibt keine richtige Antwort.
+                </p>
+              </div>
+            </details>
+          )}
 
           {thesis.sources.length > 0 && (
             <div>
