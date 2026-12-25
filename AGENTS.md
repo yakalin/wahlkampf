@@ -206,7 +206,19 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ---
 
-## 8. Stand (Runde 10) & offene Punkte
+## 8. Stand (Runde 11) & offene Punkte
+
+Runde 11 (erledigt): **Einfache Sprache** – je Thema `content/packs/btw2025/easy/<thema>.yaml` (Schema
+`EasyTopicSchema`, Prüfung in `validate.ts`, Anwendung `applyEasyLanguage` in `packages/content-schema/src/easy.ts`);
+`ContentProvider` tauscht Texte zentral (`plainLanguage`, `plainLanguageAvailable` in `useContent()`), fehlende
+Fassungen → Original. Solo-Schalter neben dem 3D-Schalter (`lib/plainLanguage.ts`, lokal gespeichert), Gruppe:
+Session-Option `plainLanguage` (Setup + Host-Leiste, gilt für Beamer und Handys). Thesen in Einfacher Sprache
+müssen dieselbe Aussage/Richtung behalten (Matching!). Außerdem: Host-Intro mit einer Taste durchblättern
+(`group-host/introControl.ts`), Diskussionsrunden abschaltbar (`options.discussion`), 3D-Bild rückt neben Panels
+(`world3d/FrameInsetSync.tsx`, `useFrameInset`). Specs für die nächsten Runden: `docs/SPEC-DISKUSSION.md`,
+`docs/SPEC-NEUE-RAEUME.md`.
+Offen: Einfache-Sprache-Texte redaktionell prüfen (Entwurf); Parteipositions-Begründungen in der Auswertung sind
+noch nicht vereinfacht.
 
 Runde 10 (erledigt): **3D-Welt im Gruppen-Host** (`/host`). Station kommt aus der Session-Phase statt aus der URL
 (`group-host/useHostWorld.ts`: Setup/Lobby → Vorplatz, Themenphasen → Raum inkl. Immersions-Sync, Wahlkampf →
