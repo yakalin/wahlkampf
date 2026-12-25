@@ -1,0 +1,145 @@
+- id: gesundheit-01
+  core: true
+  topic: gesundheit
+  statement: Die gesetzliche Krankenversicherung soll zu einer Bürgerversicherung ausgebaut werden, in die auch Privatversicherte und Beamte einzahlen.
+  explainer: Heute bestehen gesetzliche und private Krankenversicherung nebeneinander. Eine Bürgerversicherung würde alle Menschen in ein gemeinsames, einkommensabhängiges System einbeziehen. Befürworter erhoffen sich gleichen Zugang und eine breitere Finanzierung; Gegner verweisen auf Wahlfreiheit, eigene Tarife und Übergangskosten.
+  pro:
+    - "Gutverdienende, Beamte und Selbstständige würden sich nicht mehr aus dem gemeinsamen Solidarausgleich heraushalten können."
+    - "Wenn auch Beamte, Selbstständige und Privatversicherte einzahlen, verteilen sich die Kosten der Krankenversicherung auf mehr Schultern."
+    - "Ein gemeinsames System erleichtert den Zugang zur Versorgung und macht den Wechsel der Versicherungsform überflüssig."
+  contra:
+    - "Die private Krankenversicherung bildet Rücklagen für das Alter und trägt über höhere Honorare zur Finanzierung vieler Arztpraxen bei."
+    - "Mit einer Bürgerversicherung würden eigene Tarife und Wahlmöglichkeiten der Privatversicherten entfallen."
+    - "Ein Systemwechsel kann hohe Übergangskosten und zusätzliche Bürokratie verursachen."
+  sources:
+    - ges-bmg-gkv-versicherte
+    - ges-pkv-branchenzahlen-2025
+    - ges-sgb-v
+  discussion:
+    questions:
+      - "Was würde sich für dich persönlich ändern, wenn es nur eine Krankenversicherung gäbe?"
+      - "Welche Rolle sollen private Zusatzversicherungen in einem gemeinsamen System spielen?"
+      - "Wer sollte die Übergangskosten eines Systemwechsels tragen?"
+    perspectives:
+      - role: "Angestellte mit gesetzlicher Kasse"
+        prompt: "Was wäre dir bei einer einheitlichen Krankenversicherung besonders wichtig?"
+      - role: "Selbstständige mit privater Versicherung"
+        prompt: "Welche Leistungen und Wahlmöglichkeiten möchtest du behalten?"
+      - role: "Hausärztin auf dem Land"
+        prompt: "Wie müsste eine Reform die Versorgung vor Ort stärken?"
+- id: gesundheit-02
+  core: true
+  topic: gesundheit
+  statement: Die Krankenhausreform des Bundes von 2024 soll grundlegend geändert werden, damit kleine Kliniken auf dem Land erhalten bleiben.
+  explainer: Die 2024 beschlossene Krankenhausreform führt bundesweit Leistungsgruppen, Qualitätsvorgaben und eine Vorhaltefinanzierung ein. Die Länder planen die Krankenhäuser weiterhin, müssen dabei aber die Vorgaben des Bundes beachten. Umstritten ist, ob die Reform die Qualität stärkt oder ländliche Kliniken unter Druck setzt.
+  pro:
+    - "Bundesweit einheitliche Mindestvorgaben passen nicht immer zu dünn besiedelten Regionen."
+    - "Die Länder tragen die Investitionskosten und kennen die regionale Versorgung; deshalb sollten sie die Planung ohne bundesweite Vorgaben steuern."
+    - "Kleine Kliniken sichern die wohnortnahe Grund- und Notfallversorgung; eine weitere Konzentration kann längere Wege bedeuten."
+  contra:
+    - "Die Reform soll Qualität und Spezialisierung sichern; eine grundlegende Änderung könnte diesen Prozess verzögern."
+    - "Ohne bundesweite Vorgaben könnten Länder aus Kostengründen Klinikstandorte streichen."
+    - "Unterschiedliche Landesregeln könnten die Versorgung unübersichtlicher machen und Qualitätsstandards verwässern."
+  sources:
+    - ges-khvvg-2024
+    - ges-destatis-krankenhaeuser-2024
+  discussion:
+    questions:
+      - "Wie weit darf eine Klinik von deinem Wohnort entfernt sein, damit du sie im Notfall erreichst?"
+      - "Was ist dir wichtiger: wohnortnahe Grundversorgung oder hochspezialisierte Zentren?"
+      - "Welche Rolle sollten die Länder bei der Krankenhausplanung spielen?"
+    perspectives:
+      - role: "Pflegekraft im ländlichen Krankenhaus"
+        prompt: "Was würde eine Schließung oder Umwandlung deiner Klinik für dich und die Patientinnen und Patienten bedeuten?"
+      - role: "Patient mit seltenem Eingriff"
+        prompt: "Welche Vorteile siehst du in einem spezialisierten Zentrum?"
+      - role: "Klinikbetreiberin in einer Großstadt"
+        prompt: "Wie wirkt sich die Reform auf Auslastung und Qualität deines Hauses aus?"
+- id: gesundheit-03
+  core: false
+  topic: gesundheit
+  statement: Die 2024 eingeführte Teillegalisierung von Cannabis soll zurückgenommen werden.
+  explainer: Seit April 2024 erlaubt das Cannabisgesetz Erwachsenen den begrenzten Besitz und Anbau von Cannabis für den Eigenkonsum sowie den gemeinschaftlichen Anbau in Vereinen. Befürworter sehen darin einen Schritt aus der Kriminalisierung und mehr Jugend- und Gesundheitsschutz; Gegner warnen vor gesundheitlichen Risiken, besonders für Jugendliche, und wollen die Freigabe zurücknehmen.
+  pro:
+    - "Cannabis kann besonders bei Jugendlichen die Gehirnentwicklung beeinträchtigen und psychische Probleme verstärken."
+    - "Die Freigabe hat den Schwarzmarkt nach Einschätzung von Kritikern nicht zurückgedrängt."
+    - "Ein Verbot schützt Kinder und Jugendliche besser vor Konsum und Werbung."
+  contra:
+    - "Die Legalisierung entkriminalisiert Konsumentinnen und Konsumenten und schafft kontrollierte Regeln."
+    - "Verbote haben den Schwarzmarkt nicht beseitigt; kontrollierte Abgabe kann Qualität und Jugendschutz verbessern."
+    - "Erwachsene sollen selbst über ihren Konsum entscheiden dürfen, solange sie andere nicht gefährden."
+  sources:
+    - ges-kcang-2024
+  discussion:
+    questions:
+      - "Welche Regeln im Umgang mit Cannabis hältst du für wirksam, um Jugendliche zu schützen?"
+      - "Wie sollte die Gesellschaft mit Konsum umgehen, der als riskant gilt?"
+      - "Welche Erfahrungen gibt es mit Verboten und kontrollierter Abgabe?"
+    perspectives:
+      - role: "Jugendliche in der Großstadt"
+        prompt: "Wie erlebst du Konsum und Verfügbarkeit von Cannabis in deinem Umfeld?"
+      - role: "Suchtberaterin"
+        prompt: "Was brauchen Menschen mit riskantem Konsum, um Hilfe zu bekommen?"
+      - role: "Polizist im Streifendienst"
+        prompt: "Welche Folgen hat die Legalisierung für Kontrollen und Schwarzmarkt?"
+- id: gesundheit-04
+  core: false
+  topic: gesundheit
+  statement: Die Pflegeversicherung soll zu einer Vollversicherung ausgebaut werden, die alle pflegebedingten Kosten übernimmt.
+  explainer: Die Pflegeversicherung trägt heute nur einen Teil der Pflegekosten. Im Heim zahlen Pflegebedürftige einen Eigenanteil aus Pflege, Unterkunft und Verpflegung sowie Investitionskosten. Eine Pflegevollversicherung würde alle pflegebedingten Kosten übernehmen; umstritten ist, wie sie finanziert werden soll.
+  pro:
+    - "Pflegebedürftigkeit darf nicht zum Armutsrisiko werden; hohe Eigenanteile belasten viele Familien."
+    - text: "Im Juli 2026 betrug der durchschnittliche Eigenanteil im ersten Jahr im Pflegeheim 3.364 Euro pro Monat."
+      source: ges-vdek-eigenanteile-2026
+      kind: fact
+    - "Eine Vollversicherung würde Eigenanteile abbauen und Pflegebedürftige sowie pflegende Angehörige entlasten."
+  contra:
+    - "Eine Vollversicherung würde zusätzliche Beitrags- oder Steuermittel in erheblichem Umfang binden."
+    - "Steigende Pflegekosten würden vollständig auf die Beitragszahlenden verlagert, auch auf jüngere Generationen."
+    - "Ein Umbau könnte die bestehende private Pflegevorsorge und Wahlmöglichkeiten verdrängen."
+  sources:
+    - ges-vdek-eigenanteile-2026
+    - ges-destatis-pflege-2025
+    - ges-sgb-xi
+  discussion:
+    questions:
+      - "Wie viel der Pflegekosten sollte ein Mensch im Heim selbst tragen?"
+      - "Wer sollte die Kosten einer Pflegevollversicherung vor allem bezahlen?"
+      - "Was würde eine Vollversicherung für pflegende Angehörige ändern?"
+    perspectives:
+      - role: "Pflegende Angehörige"
+        prompt: "Wie wirkt sich der Eigenanteil auf die Pflege und das Familienbudget aus?"
+      - role: "Pflegekraft im Heim"
+        prompt: "Was würde eine Vollversicherung für deine Arbeit und die Versorgung ändern?"
+      - role: "Beitragszahlerin mit mittlerem Einkommen"
+        prompt: "Wie viel zusätzliche Beiträge wärst du für eine umfassende Pflegeversicherung bereit zu zahlen?"
+- id: gesundheit-05
+  core: false
+  topic: gesundheit
+  statement: Die pflegebedingten Eigenanteile in der stationären Pflege sollen gesetzlich auf höchstens 1.000 Euro im Monat begrenzt werden.
+  explainer: Pflegebedürftige in Heimen zahlen nach den Leistungen der Pflegekasse einen Eigenanteil. Der Eigenanteil besteht aus dem pflegebedingten Anteil, Unterkunft und Verpflegung sowie Investitionskosten. Vorgeschlagen wird eine Obergrenze von 1.000 Euro pro Monat für den pflegebedingten Anteil vor. Ob ein solcher Deckel die Betroffenen wirksam entlastet oder zu höheren Beiträgen und Steuerbelastungen führt, ist umstritten.
+  pro:
+    - text: "Im Juli 2026 lag der durchschnittliche Eigenanteil im ersten Heimjahr bei 3.364 Euro pro Monat; der einrichtungseinheitliche Eigenanteil für die Pflege betrug 1.775 Euro."
+      source: ges-vdek-eigenanteile-2026
+      kind: fact
+    - "Ein Deckel macht die Kosten im Pflegeheim planbarer und verhindert, dass Menschen auf Sozialhilfe angewiesen sind."
+    - "Die Entlastung kommt direkt bei Pflegebedürftigen und ihren Familien an."
+  contra:
+    - "Ein gesetzlicher Deckel verursacht zusätzliche Kosten, die über Beiträge oder Steuern finanziert werden müssen."
+    - "Die Deckelung bekämpft nur die Folgen, nicht die Ursachen steigender Pflegekosten."
+    - "Die Länder und Kommunen könnten stärker belastet werden, wenn mehr Menschen Unterstützung benötigen."
+  sources:
+    - ges-vdek-eigenanteile-2026
+    - ges-sgb-xi
+  discussion:
+    questions:
+      - "Welche Höhe von Eigenanteilen findest du im Pflegeheim angemessen – und warum?"
+      - "Wer sollte die Kosten tragen, die über eine solche Obergrenze hinausgehen?"
+      - "Welche Kosten sollten Pflegebedürftige selbst tragen und welche die Gesellschaft?"
+    perspectives:
+      - role: "Bewohnerin eines Pflegeheims"
+        prompt: "Was bedeutet der Eigenanteil für deine finanzielle Sicherheit?"
+      - role: "Steuerzahler mit mittlerem Einkommen"
+        prompt: "Wie stehst du zu höheren Steuern für einen Pflegekosten-Deckel?"
+      - role: "Heimleitung"
+        prompt: "Wie würde eine Obergrenze die Finanzierung und Ausstattung des Heims beeinflussen?"

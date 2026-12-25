@@ -1,0 +1,140 @@
+- thesis: gesundheit-01
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU halten laut Wahlprogramm an der Dualität von gesetzlicher und privater Krankenversicherung fest.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: neutral
+      justification: Das AfD-Wahlprogramm äußert sich nicht ausdrücklich zu einer Bürgerversicherung; es will Kranken- und Pflegeversicherung zusammenlegen und die Beiträge stabilisieren. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm ein solidarisches System einer Bürgerversicherung schaffen, an dem alle beteiligt sind.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: agree
+      justification: Die Grünen streben laut Wahlprogramm eine Bürgerversicherung an, die auch Privatversicherte in den solidarischen Finanzausgleich einbezieht.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm eine solidarische Gesundheits- und Pflegeversicherung für alle, in die auch Privatversicherte einzahlen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: gesundheit-02
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm Fehlsteuerungen der Krankenhausreform korrigieren, die Planungshoheit der Länder wahren und einen kalten Strukturwandel verhindern.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: agree
+      justification: Die AfD hält die Krankenhausreform laut Wahlprogramm für ungeeignet und fordert die Abschaffung der Fallpauschalen; eine grundlegende Änderung entspricht ihrer Kritik. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: disagree
+      justification: Die SPD hat die Krankenhausreform laut Wahlprogramm durchgesetzt und will die Qualität der Versorgung in den Krankenhäusern weiter verbessern.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: disagree
+      justification: Die Grünen wollen die Krankenhausreform laut Wahlprogramm weiter vorantreiben und gemeinsam mit den Ländern umsetzen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: agree
+      justification: Die Linke lehnt die Krankenhausreform der Ampel laut Wahlprogramm ab, weil sie kleine Kliniken gefährdet, und will die Fallpauschalen abschaffen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: gesundheit-03
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen laut Wahlprogramm das Cannabisgesetz der Ampel abschaffen und die Legalisierung zurücknehmen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: agree
+      justification: Die AfD will die Freigabe des Cannabiskonsums außerhalb medizinischer Indikationen laut Wahlprogramm umgehend zurücknehmen.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: disagree
+      justification: Die SPD will laut Wahlprogramm die Voraussetzungen für eine europarechtskonforme Legalisierung von Cannabis schaffen.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: disagree
+      justification: Die Grünen halten laut Wahlprogramm am Ziel des Verkaufs von Cannabis in lizenzierten Fachgeschäften fest und wollen die Legalisierung nicht zurücknehmen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: disagree
+      justification: Die Linke fordert laut Wahlprogramm eine vollständige Legalisierung von Cannabis.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: gesundheit-04
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU wollen die Pflege laut Wahlprogramm aus gesetzlicher Pflegeversicherung, betrieblicher Mitfinanzierung, Steuermitteln und privater Vorsorge finanzieren, nicht aus einer Vollversicherung.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: neutral
+      justification: Das AfD-Wahlprogramm nennt keine Pflegevollversicherung; es will Kranken- und Pflegeversicherung zusammenführen und die häusliche Pflege besser honorieren. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: neutral
+      justification: Die SPD will laut Wahlprogramm gesetzliche und private Pflegeversicherung in einem gemeinsamen System zusammenführen und die Eigenanteile auf 1.000 Euro begrenzen, nicht alle Pflegekosten vollständig übernehmen. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: neutral
+      justification: Die Grünen wollen laut Wahlprogramm eine Pflegebürgerversicherung mit Ausgleich zwischen gesetzlicher und privater Pflegeversicherung, nennen aber keine Vollversicherung für alle Pflegekosten. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: agree
+      justification: Die Linke will laut Wahlprogramm eine Pflegevollversicherung einführen, die alle Pflegekosten trägt und Eigenanteile langfristig abschafft.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: gesundheit-05
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: CDU und CSU wollen finanzielle Belastungen der Pflegebedürftigen laut Wahlprogramm bestmöglich abfedern, nennen aber keine Obergrenze von 1.000 Euro. [PRÜFEN]
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: neutral
+      justification: Das AfD-Wahlprogramm nennt keine Obergrenze für Eigenanteile; es setzt auf eine höhere finanzielle Honorierung der häuslichen Pflege. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: agree
+      justification: Die SPD will laut Wahlprogramm die hohen Eigenanteile in der stationären Langzeitpflege durch eine Begrenzung auf 1.000 Euro pro Monat deutlich reduzieren.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: neutral
+      justification: Die Grünen wollen laut Wahlprogramm die Pflege bezahlbar halten und Pflegebedürftige vor dem Gang zur Sozialhilfe schützen, nennen aber keine feste Obergrenze von 1.000 Euro. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm, die Eigenanteile zu senken, zu deckeln und mit der Pflegevollversicherung langfristig abzuschaffen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []

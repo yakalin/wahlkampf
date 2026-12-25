@@ -1,0 +1,26 @@
+- id: "gesundheit-q1"
+  topic: "gesundheit"
+  type: choice
+  question: "Welche beiden Versicherungsarten bestehen in Deutschland nebeneinander?"
+  options:
+    - "Gesetzliche und private Krankenversicherung"
+    - "Gesetzliche und betriebliche Krankenversicherung"
+    - "Private und staatliche Krankenversicherung"
+    - "Kommunale und private Krankenversicherung"
+  correct: 0
+  explanation: "Neben der gesetzlichen Krankenversicherung (GKV) gibt es die private Krankenversicherung (PKV). Wer als Beschäftigte oder Beschäftigter über der Jahresarbeitsentgeltgrenze verdient, kann zwischen beiden Systemen wählen."
+  source: ges-bmg-gkv-versicherte
+  time_limit: 20
+- id: "gesundheit-q2"
+  topic: "gesundheit"
+  type: estimate
+  question: "Wie viele Menschen waren Ende 2025 in Deutschland pflegebedürftig?"
+  answer: 6.4
+  min: 2
+  max: 10
+  step: 0.1
+  unit: "Millionen"
+  tolerance: 0.3
+  explanation: "Ende 2025 waren nach der Pflegestatistik 6,4 Millionen Menschen pflegebedürftig. Das waren 740.000 mehr als Ende 2023."
+  source: ges-destatis-pflege-2025
+  time_limit: 25
