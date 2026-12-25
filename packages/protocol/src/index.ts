@@ -41,6 +41,12 @@ export const SessionOptionsSchema = z.object({
   discussion: z.boolean().default(true),
   /** Dauer der Diskussionsphase in Sekunden (0 = ohne Timer) */
   discussionSeconds: z.number().int().min(0).max(1800).default(60),
+  /**
+   * Methode der Diskussionsphase (reine Host-/Handy-Anzeige, jederzeit änderbar):
+   * open = Leitfrage → Argumentpaare → Rollen; line = Positionslinie im Raum, danach Argumente;
+   * perspectives = startet mit Rollenkarten, Handys zeigen je eine zufällige Rolle.
+   */
+  discussionMethod: z.enum(['open', 'line', 'perspectives']).default('open'),
   /** Texte in Einfacher Sprache (Beamer und alle Handys; jederzeit umschaltbar) */
   plainLanguage: z.boolean().default(false),
   /** Optional nur eine Auswahl an Themen (Default: alle in Pack-Reihenfolge) */

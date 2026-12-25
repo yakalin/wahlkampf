@@ -4,7 +4,19 @@
  * Wissensfragen ersetzt sind, sofern eine vereinfachte Fassung vorliegt. IDs, Zahlen, Quellen,
  * Diagrammdaten, Parteipositionen und richtige Antworten bleiben unverändert.
  */
-import type { ContentBundle, EasyScene, Quiz, Scene, Thesis, Topic } from './index.ts';
+import type { ContentBundle, EasyScene, Quiz, Scene, Thesis, ThesisArgument, Topic } from './index.ts';
+import { toArgument } from './index.ts';
+
+/** Vereinfachte Argumente übernehmen Quelle/Einordnung des Originals (gleiche Position). */
+function applyArguments(orig: ThesisArgument[], easy: ThesisArgument[] | undefined): ThesisArgument[] {
+  if (!easy || easy.length !== orig.length) return easy ?? orig;
+  return orig.map((o, i) => {
+    const e = toArgument(easy[i]!);
+    const base = toArgument(o);
+    if (typeof o === 'string' && e.source === undefined && e.kind === undefined) return e.text;
+    return { ...base, ...e, source: e.source ?? base.source, kind: e.kind ?? base.kind };
+  });
+}
 
 function applyScene(scene: Scene, easy: EasyScene | undefined): Scene {
   if (!easy) return scene;
@@ -59,8 +71,22 @@ export function applyEasyLanguage(bundle: ContentBundle): ContentBundle {
       ...t,
       statement: e.statement,
       explainer: e.explainer ?? t.explainer,
-      pro: e.pro ?? t.pro,
-      contra: e.contra ?? t.contra,
+      pro: applyArguments(t.pro, e.pro),
+      contra: applyArguments(t.contra, e.contra),
+      discussion: t.discussion
+        ? {
+            questions:
+              e.discussion?.questions && e.discussion.questions.length === t.discussion.questions.length
+                ? e.discussion.questions
+                : t.discussion.questions,
+            perspectives:
+              t.discussion.perspectives &&
+              e.discussion?.perspectives &&
+              e.discussion.perspectives.length === t.discussion.perspectives.length
+                ? e.discussion.perspectives
+                : t.discussion.perspectives,
+          }
+        : t.discussion,
     };
   });
 

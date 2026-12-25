@@ -60,12 +60,16 @@ export function HostSetup() {
   const error = useHostStore((s) => s.error);
 
   const allTopicIds = useMemo(() => bundle.topics.map((t) => t.id), [bundle.topics]);
-  const [selectedTopics, setSelectedTopics] = useState<Set<string>>(() => new Set(allTopicIds));
+  // Vorauswahl: pack.default_topics (hält die Standard-Session kurz, wenn das Pack viele Räume hat)
+  const [selectedTopics, setSelectedTopics] = useState<Set<string>>(
+    () => new Set(bundle.pack.default_topics?.filter((id) => allTopicIds.includes(id)) ?? allTopicIds),
+  );
   const [thesisSet, setThesisSet] = useState<'core' | 'all'>('core');
   const [quiz, setQuiz] = useState(true);
   const [revote, setRevote] = useState(false);
   const [discussionSeconds, setDiscussionSeconds] = useState(60);
   const [discussion, setDiscussion] = useState(true);
+  const [discussionMethod] = useState<SessionOptions['discussionMethod']>('open');
   const [plainLanguage, setPlainLanguage] = useState(false);
   const [minGroupSize, setMinGroupSize] = useState(5);
   const [fighterMode, setFighterMode] = useState<'person' | 'logo'>('person');
@@ -84,10 +88,22 @@ export function HostSetup() {
       fighterMode,
       discussion,
       discussionSeconds,
+      discussionMethod,
       plainLanguage,
       topics: selectedTopicIds,
     }),
-    [minGroupSize, revote, thesisSet, quiz, fighterMode, discussion, discussionSeconds, plainLanguage, selectedTopicIds],
+    [
+      minGroupSize,
+      revote,
+      thesisSet,
+      quiz,
+      fighterMode,
+      discussion,
+      discussionSeconds,
+      discussionMethod,
+      plainLanguage,
+      selectedTopicIds,
+    ],
   );
 
   const estimatedSeconds = useMemo(

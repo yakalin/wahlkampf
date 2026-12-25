@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { AnswerValue, Thesis } from '@wk/content-schema';
 import { AnswerScale, Button, SourceRef, cx } from '../../ui';
+import { toArgument } from '@wk/content-schema';
 
 export function ThesisCard({
   thesis,
@@ -132,7 +133,7 @@ export function ThesisCard({
                     <span aria-hidden="true" className="mt-0.5 font-bold text-ink">
                       +
                     </span>
-                    <span>{arg}</span>
+                    <span>{toArgument(arg).text}</span>
                   </li>
                 ))}
               </ul>
@@ -157,7 +158,7 @@ export function ThesisCard({
                     <span aria-hidden="true" className="mt-0.5 font-bold text-ink">
                       −
                     </span>
-                    <span>{arg}</span>
+                    <span>{toArgument(arg).text}</span>
                   </li>
                 ))}
               </ul>

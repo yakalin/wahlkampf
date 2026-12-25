@@ -1,6 +1,7 @@
 import type { Phase } from '@wk/protocol';
 import { useContent } from '../../lib/content';
 import { formatClock, useCountdown } from './useCountdown';
+import { toArgument } from '@wk/content-schema';
 
 type DiscussionPhase = Extract<Phase, { type: 'discussion' }>;
 
@@ -57,7 +58,7 @@ export function HostDiscussion({ phase }: { phase: DiscussionPhase }) {
                 <span aria-hidden="true" className="mt-1 shrink-0 text-[var(--color-ans-p2)]">
                   +
                 </span>
-                <span>{arg}</span>
+                <span>{toArgument(arg).text}</span>
               </li>
             ))}
           </ul>
@@ -76,7 +77,7 @@ export function HostDiscussion({ phase }: { phase: DiscussionPhase }) {
                 <span aria-hidden="true" className="mt-1 shrink-0 text-[var(--color-ans-m2)]">
                   −
                 </span>
-                <span>{arg}</span>
+                <span>{toArgument(arg).text}</span>
               </li>
             ))}
           </ul>

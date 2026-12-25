@@ -271,4 +271,55 @@ describe('Einfache Sprache', () => {
     expect(errors.some((e) => e.includes('unbekannte These "gibt-es-nicht"'))).toBe(true);
     expect(errors.some((e) => e.includes('unbekannte Wissensfrage "quiz-x"'))).toBe(true);
   });
+
+  it('Diskussionsimpulse: Leitfragen/Rollen werden vereinfacht, Argument-Quellen bleiben erhalten', async () => {
+    const { applyEasyLanguage } = await import('./easy.ts');
+    const b = makeBundle();
+    b.theses[0]!.pro = [{ text: 'Der Verkehr verfehlt seine Ziele.', source: 'src-1', kind: 'fact' }];
+    b.theses[0]!.discussion = {
+      questions: ['Was wäre ein fairer Weg?'],
+      perspectives: [
+        { role: 'Pendlerin', prompt: 'Was heißt das für dich?' },
+        { role: 'Zulieferer', prompt: 'Was heißt das für Jobs?' },
+      ],
+    };
+    b.easy = [
+      {
+        topic: 'klima',
+        scenes: [],
+        theses: [
+          {
+            id: 'klima-01',
+            statement: 'Ab 2035 sollen keine neuen Benzin-Autos mehr verkauft werden.',
+            pro: ['Der Verkehr schafft seine Ziele nicht.'],
+            discussion: { questions: ['Was ist ein fairer Weg?'] },
+          },
+        ],
+        quiz: [],
+      },
+    ];
+    expect(validateBundle(b)).toEqual([]);
+    const easy = applyEasyLanguage(b);
+    expect(easy.theses[0]!.pro[0]).toEqual({ text: 'Der Verkehr schafft seine Ziele nicht.', source: 'src-1', kind: 'fact' });
+    expect(easy.theses[0]!.discussion?.questions).toEqual(['Was ist ein fairer Weg?']);
+    expect(easy.theses[0]!.discussion?.perspectives?.[0]?.role).toBe('Pendlerin');
+  });
+
+  it('Diskussion: Fakten-Argumente brauchen Quellen, Anzahl in Einfacher Sprache muss passen', () => {
+    const b = makeBundle();
+    b.theses[0]!.contra = [{ text: 'Zahl ohne Beleg', kind: 'fact' }, { text: 'x', source: 'gibt-es-nicht' }];
+    b.theses[0]!.discussion = { questions: ['Frage eins?', 'Frage zwei?'] };
+    b.easy = [
+      {
+        topic: 'klima',
+        scenes: [],
+        theses: [{ id: 'klima-01', statement: 'Eine einfache These hier.', discussion: { questions: ['Nur eine?'] } }],
+        quiz: [],
+      },
+    ];
+    const errors = validateBundle(b);
+    expect(errors.some((e) => e.includes('contra[0]: Fakten brauchen eine Quelle'))).toBe(true);
+    expect(errors.some((e) => e.includes('unbekannte Quelle "gibt-es-nicht"'))).toBe(true);
+    expect(errors.some((e) => e.includes('braucht 2 Leitfragen'))).toBe(true);
+  });
 });

@@ -1,4 +1,5 @@
-import type { ContentBundle } from './index.ts';
+import type { ContentBundle, Thesis } from './index.ts';
+import { toArgument } from './index.ts';
 
 /**
  * Prüft Querverweise und redaktionelle Regeln eines Bundles.
@@ -32,6 +33,8 @@ export function validateBundle(b: ContentBundle): string[] {
   // Pack
   for (const p of b.pack.parties) if (!partyIds.has(p)) err(`pack.parties: unbekannte Partei "${p}"`);
   for (const t of b.pack.topics) if (!topicIds.has(t)) err(`pack.topics: unbekanntes Thema "${t}"`);
+  for (const t of b.pack.default_topics ?? [])
+    if (!b.pack.topics.includes(t)) err(`pack.default_topics: Thema "${t}" steht nicht in pack.topics`);
 
   // Themen
   for (const t of b.topics) {
@@ -65,6 +68,13 @@ export function validateBundle(b: ContentBundle): string[] {
     if (!topicIds.has(th.topic)) err(`These ${th.id}: unbekanntes Thema "${th.topic}"`);
     th.sources.forEach((s) => src(`These ${th.id}`, s));
     if (!b.topics.some((t) => t.theses.includes(th.id))) err(`These ${th.id} ist keinem Thema zugeordnet`);
+    for (const [side, list] of [['pro', th.pro], ['contra', th.contra]] as const) {
+      list.forEach((a, i) => {
+        const arg = toArgument(a);
+        src(`These ${th.id} ${side}[${i}]`, arg.source);
+        if (arg.kind === 'fact' && !arg.source) err(`These ${th.id} ${side}[${i}]: Fakten brauchen eine Quelle`);
+      });
+    }
   }
 
   // Quiz
@@ -165,8 +175,26 @@ export function validateBundle(b: ContentBundle): string[] {
     }
     for (const et of e.theses) {
       const thesis = b.theses.find((t) => t.id === et.id);
-      if (!thesis) err(`${where}: unbekannte These "${et.id}"`);
-      else if (thesis.topic !== e.topic) err(`${where}: These "${et.id}" gehört zu Thema "${thesis.topic}"`);
+      if (!thesis) {
+        err(`${where}: unbekannte These "${et.id}"`);
+        continue;
+      }
+      if (thesis.topic !== e.topic) err(`${where}: These "${et.id}" gehört zu Thema "${thesis.topic}"`);
+      if (et.pro && et.pro.length !== thesis.pro.length)
+        err(`${where}: These "${et.id}" braucht ${thesis.pro.length} Pro-Argumente`);
+      if (et.contra && et.contra.length !== thesis.contra.length)
+        err(`${where}: These "${et.id}" braucht ${thesis.contra.length} Contra-Argumente`);
+      if (et.discussion) {
+        if (!thesis.discussion) err(`${where}: These "${et.id}" hat im Original keine Diskussionsimpulse`);
+        else {
+          const q = et.discussion.questions;
+          if (q && q.length !== thesis.discussion.questions.length)
+            err(`${where}: These "${et.id}" braucht ${thesis.discussion.questions.length} Leitfragen`);
+          const p = et.discussion.perspectives;
+          if (p && p.length !== (thesis.discussion.perspectives?.length ?? 0))
+            err(`${where}: These "${et.id}" braucht ${thesis.discussion.perspectives?.length ?? 0} Rollenkarten`);
+        }
+      }
     }
     for (const eq of e.quiz) {
       const quiz = b.quiz.find((q) => q.id === eq.id);
@@ -186,4 +214,28 @@ export function validateBundle(b: ContentBundle): string[] {
   }
 
   return errors;
+}
+
+/**
+ * Redaktionelle Hinweise (nicht blockierend): Balance der Argumente, mögliche Suggestivfragen,
+ * Thesen ohne Diskussionsimpulse. Ausgabe in `pnpm content:build` (Anzahl) und `content:report`.
+ */
+export function contentLint(b: ContentBundle): string[] {
+  const warnings: string[] = [];
+  const SUGGESTIVE = [
+    /^(sollte|müsste|darf|kann) (man|der staat|deutschland|die politik) (nicht|etwa)\b/i,
+    /^(ist|wäre) es nicht\b/i,
+    /\b(nicht auch|doch auch|etwa nicht)\b/i,
+    /^warum (sollte|darf|kann)\b.*\bnicht\b/i,
+  ];
+  const check = (th: Thesis) => {
+    if (th.pro.length !== th.contra.length)
+      warnings.push(`These ${th.id}: ${th.pro.length} Pro- vs. ${th.contra.length} Contra-Argumente (Balance)`);
+    for (const q of th.discussion?.questions ?? []) {
+      if (SUGGESTIVE.some((re) => re.test(q.trim()))) warnings.push(`These ${th.id}: mögliche Suggestivfrage „${q}“`);
+    }
+    if (!th.discussion) warnings.push(`These ${th.id}: keine Diskussionsimpulse (discussion.questions)`);
+  };
+  b.theses.forEach(check);
+  return warnings;
 }

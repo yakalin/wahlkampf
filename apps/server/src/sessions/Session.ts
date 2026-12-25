@@ -192,7 +192,8 @@ export class Session {
     if (this.phase.type !== 'lobby') {
       const restricted = entries.filter(
         // reine Anzeige-/Timer-Optionen dürfen jederzeit geändert werden
-        ([key]) => key !== 'fighterMode' && key !== 'discussionSeconds' && key !== 'plainLanguage',
+        ([key]) =>
+          key !== 'fighterMode' && key !== 'discussionSeconds' && key !== 'discussionMethod' && key !== 'plainLanguage',
       );
       if (restricted.length > 0) {
         return err('Diese Einstellung kann nur in der Lobby geändert werden.');

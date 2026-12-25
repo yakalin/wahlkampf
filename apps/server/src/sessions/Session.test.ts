@@ -111,6 +111,11 @@ describe('Session – Ablauf und Timer', () => {
     // Einfache Sprache ist reine Anzeige und jederzeit umschaltbar
     expect(session.setOptions({ plainLanguage: true })).toEqual({ ok: true });
     expect(session.getPublicState().options.plainLanguage).toBe(true);
+    // Diskussionsmethode ebenso (Runde 12)
+    expect(session.options.discussionMethod).toBe('open');
+    expect(session.setOptions({ discussionMethod: 'line' })).toEqual({ ok: true });
+    expect(session.getPublicState().options.discussionMethod).toBe('line');
+    expect(session.setOptions({ discussionMethod: 'gibt-es-nicht' as never })).toMatchObject({ ok: false });
   });
 
   it('baut den Ablauf in der Lobby neu, wenn Diskussionsrunden abgeschaltet werden', () => {

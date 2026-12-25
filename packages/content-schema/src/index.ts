@@ -47,6 +47,11 @@ export const PackSchema = z.object({
   parties: z.array(id).min(2),
   /** Standard-Reihenfolge der Themenräume */
   topics: z.array(id).min(1),
+  /**
+   * Themen, die im Gruppenmodus (Host-Setup) standardmäßig vorausgewählt sind.
+   * Ohne Angabe: alle Themen. Hält die Standard-Session kurz, wenn das Pack viele Räume hat.
+   */
+  default_topics: z.array(id).min(1).optional(),
   /** Hinweise/Disclaimer, die auf Start- und Ergebnisseite angezeigt werden */
   disclaimer: z.string(),
   /** Status der redaktionellen Prüfung. "draft" wird in der UI deutlich gekennzeichnet. */
@@ -300,6 +305,48 @@ export const TopicSchema = z.object({
 });
 export type Topic = z.infer<typeof TopicSchema>;
 
+/**
+ * Argument für/gegen eine These. Einfacher Text (wie bisher) oder Objekt mit optionaler
+ * Quelle und Einordnung. `kind: fact` braucht eine Quelle (geprüft in `validateBundle`).
+ */
+export const ThesisArgumentSchema = z.union([
+  z.string().min(1),
+  z.object({
+    text: z.string().min(1),
+    source: id.optional(),
+    kind: z.enum(['fact', 'demand', 'interpretation']).optional(),
+  }),
+]);
+export type ThesisArgument = z.infer<typeof ThesisArgumentSchema>;
+export interface ThesisArgumentObject {
+  text: string;
+  source?: string;
+  kind?: 'fact' | 'demand' | 'interpretation';
+}
+/** Vereinheitlicht ein Argument zu `{ text, source?, kind? }`. */
+export function toArgument(a: ThesisArgument): ThesisArgumentObject {
+  return typeof a === 'string' ? { text: a } : a;
+}
+
+/** Rollenkarte für den Perspektivwechsel in der Diskussion. */
+export const PerspectiveSchema = z.object({
+  /** z. B. "Pendlerin vom Land" – ausgewogen, keine Karikaturen */
+  role: z.string().min(1).max(48),
+  /** Frage aus Sicht der Rolle */
+  prompt: z.string().min(1).max(160),
+});
+export type Perspective = z.infer<typeof PerspectiveSchema>;
+
+/**
+ * Diskussionsimpulse für den Gruppenmodus (und „Zum Weiterdenken“ solo). Offen und neutral
+ * formulieren (Beutelsbacher Konsens) – keine Suggestivfragen.
+ */
+export const ThesisDiscussionSchema = z.object({
+  questions: z.array(z.string().min(5).max(140)).min(1).max(3),
+  perspectives: z.array(PerspectiveSchema).min(2).max(4).optional(),
+});
+export type ThesisDiscussion = z.infer<typeof ThesisDiscussionSchema>;
+
 export const ThesisSchema = z.object({
   id,
   topic: id,
@@ -311,9 +358,11 @@ export const ThesisSchema = z.object({
   core: z.boolean().default(false),
   /** Kurze, neutrale Hintergrunderklärung */
   explainer: z.string(),
-  pro: z.array(z.string()).min(1),
-  contra: z.array(z.string()).min(1),
+  pro: z.array(ThesisArgumentSchema).min(1),
+  contra: z.array(ThesisArgumentSchema).min(1),
   sources: z.array(id).default([]),
+  /** Optionale Leitfragen/Rollenkarten für die Diskussion */
+  discussion: ThesisDiscussionSchema.optional(),
 });
 export type Thesis = z.infer<typeof ThesisSchema>;
 
@@ -428,8 +477,16 @@ export const EasyThesisSchema = z.object({
   id,
   statement: z.string().min(10),
   explainer: z.string().min(1).optional(),
-  pro: z.array(z.string().min(1)).min(1).optional(),
-  contra: z.array(z.string().min(1)).min(1).optional(),
+  /** Gleiche Anzahl wie im Original; Quelle/Einordnung bleiben die des Originals. */
+  pro: z.array(ThesisArgumentSchema).min(1).optional(),
+  contra: z.array(ThesisArgumentSchema).min(1).optional(),
+  /** Leitfragen/Rollen in Einfacher Sprache (gleiche Anzahl wie im Original) */
+  discussion: z
+    .object({
+      questions: z.array(z.string().min(5).max(140)).min(1).max(3).optional(),
+      perspectives: z.array(PerspectiveSchema).min(2).max(4).optional(),
+    })
+    .optional(),
 });
 export type EasyThesis = z.infer<typeof EasyThesisSchema>;
 

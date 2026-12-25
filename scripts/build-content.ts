@@ -22,6 +22,7 @@ import {
   SourceSchema,
   ThesisSchema,
   TopicSchema,
+  contentLint,
   VoteSchema,
   discriminationReport,
   formatDiscriminationReport,
@@ -122,12 +123,18 @@ function main() {
       // Trennschärfe: Warnungen (nicht blockierend), vollständiger Bericht mit --report
       const all = discriminationReport(bundle);
       const coreOnly = discriminationReport(bundle, { coreOnly: true });
+      const lint = contentLint(bundle);
       if (fullReport) {
+        if (lint.length) {
+          console.log(`\nRedaktionelle Hinweise (${bundle.pack.id}):`);
+          for (const l of lint) console.log(`  ⚠ ${l}`);
+        }
         console.log(formatDiscriminationReport(all, `${bundle.pack.id} – alle Thesen`));
         console.log(formatDiscriminationReport(coreOnly, `${bundle.pack.id} – Kernthesen (Express/Gruppe)`));
       } else {
         const n = all.warnings.length + coreOnly.warnings.length;
         if (n) console.warn(`  ⚠ ${n} Trennschärfe-Warnungen – Details: pnpm content:report`);
+        if (lint.length) console.warn(`  ⚠ ${lint.length} redaktionelle Hinweise – Details: pnpm content:report`);
       }
     } catch (e) {
       failed = true;
