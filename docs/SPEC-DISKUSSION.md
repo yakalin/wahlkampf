@@ -136,7 +136,7 @@ Feste Schnittstellen beachten (AGENTS.md Abschnitt 6); Test-Fixtures in `package
    erweitert (Diskussion durchklicken).
 8. Inhalte: alle Leitfragen gelesen – neutral, offen, nicht suggestiv; Rollen ausgewogen.
 
-## 7. Offene Entscheidungen (vor Umsetzung mit dem Auftraggeber klären)
+## 7. Offene Entscheidungen (vor Umsetzung mit dem Projektinhaber klären)
 
 - Sollen Argumente standardmäßig gestuft (3.2) oder alle sofort erscheinen? Empfehlung: gestuft, mit „Alles zeigen“.
 - Positionslinie (`line`) gewünscht? Braucht physischen Raum – für Online-Seminare ungeeignet.

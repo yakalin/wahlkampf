@@ -8,7 +8,7 @@ Arbeitsweise und offenen Stand zusammen. Ausführlicher: `docs/PLAN.md` (Ursprun
 
 ## 1. Projekt in Kürze
 
-**„Wahlkampf – Politik erleben“** (Wortspiel: Wahl-*Kampf*): Web-App zur politischen Bildung für eine **politische Weiterbildungsakademie**.
+**„Wahlkampf – Politik erleben“** (Wortspiel: Wahl-*Kampf*): Web-App zur politischen Bildung, ein **privates Projekt** ohne Institution oder Partei dahinter.
 Kombination aus Wahl-O-Mat (Thesen → Übereinstimmung mit Parteien), virtuellem Rundgang durch einen stilisierten
 3D-Bundestag und Kahoot-artigem Gruppenmodus. Abschluss: humorvoller 3D-Arcade-Wahlkampf der Kandidat:innen
 („Showdown“ ist der interne Code-/Routenname) als **Grand Reveal** vor der transparenten Auswertung.
@@ -34,8 +34,8 @@ Ablauf Gruppe: Host (Beamer) erstellt Session (Code + QR), Teilnehmende antworte
 - UI-Sprache **Deutsch, du-Form**, sachlich-freundlich. Barrierearm (Tastatur, ARIA, `prefers-reduced-motion` → 2D).
 - Inhalte müssen **ohne Code-Änderung** pflegbar sein (YAML im Content-Pack).
 
-### Entscheidungen des Auftraggebers (chronologisch)
-1. Kontext: politische Weiterbildungsakademie. Tech-Stack: „was am besten passt“ (siehe unten).
+### Entscheidungen des Projektinhabers (chronologisch)
+1. Kontext: privates Projekt zur politischen Bildung. Tech-Stack: „was am besten passt“ (siehe unten).
 2. Showdown-Figuren: **Kanzler-/Spitzenkandidat:innen als Karikaturen** (Merz, Weidel, Scholz, Habeck, Reichinnek),
    „Nur Logos“-Modus als Fallback umschaltbar.
 3. Datenquellen: **Wahlprogramme UND namentliche Abstimmungen** (abgeordnetenwatch.de), getrennt ausgewiesen.
@@ -45,7 +45,7 @@ Ablauf Gruppe: Host (Beamer) erstellt Session (Code + QR), Teilnehmende antworte
 7. 3D-Assets: **Code-Geometrie + CC0** (keine Designer-Modelle).
 8. Showdown vor den Ergebnissen; echte **Echtzeit-Rauferei** mit Ragdoll-Physik; Sieger steht am Ende triumphierend;
    **individuelle lustige Sieger-Animation** je Kandidat:in.
-9. Die inhaltliche Datenprüfung (`[PRÜFEN]`-Stellen) macht der Auftraggeber selbst später.
+9. Die inhaltliche Datenprüfung (`[PRÜFEN]`-Stellen) macht der Projektinhaber selbst später.
 
 ---
 
@@ -195,7 +195,7 @@ Fallbacks: kein WebGL → 2D-PixiJS, Reduced Motion → statische Rundenkarten; 
 
 ## 7. Arbeitsweise mit Sub-Agents
 
-Der Auftraggeber möchte, dass größere Teilaufgaben an **DeepSeek-Subagents** gehen:
+Der Projektinhaber möchte, dass größere Teilaufgaben an **DeepSeek-Subagents** gehen:
 Modell `opencode-go/deepseek-v4.1-flash` (Agent-Typ `general`).
 
 **Nur dort Subagents einsetzen, wo es sich lohnt.** Kleine, überschaubare Aufgaben direkt selbst erledigen –
@@ -328,7 +328,7 @@ Offen / bekannte Mängel:
 - **Inhalte sind Entwurf** (`review_status: draft`): ~83 `[PRÜFEN]`-Stellen (v. a. Parteipositionen), Zahlen in
   Intros prüfen. Abstimmungen aus `content/imports/` noch nicht mit Thesen verknüpft → Vergleich „laut
   Abstimmungsverhalten“ wird ausgeblendet, bis `positions/*.yaml` `votes:` enthält.
-- Datenschutzerklärung: `[PLATZHALTER]` für verantwortliche Stelle/Kontakt der Akademie.
+- Datenschutzerklärung: `[PLATZHALTER]` für verantwortliche Person/Kontakt.
 - Weidel-Karikatur: Pferdeschwanz wirkt in manchen Ansichten gestreift/zu hell; Karikaturen allgemein noch grob.
 - Startseite: ganz schwacher Kasten des nächsten Abschnitts am unteren Rand sichtbar.
 - 3D/Showdown nur headless (SwiftShader) geprüft – Performance, Flüssigkeit der Kamerafahrten und Ton auf echter
@@ -338,4 +338,4 @@ Offen / bekannte Mängel:
 - Doppelte Namensanzeige im Showdown (Figur-Label + HUD) teilweise noch vorhanden.
 - `three`-Warnung „THREE.Clock deprecated“ (aus R3F, harmlos).
 - Ideen für später: weitere Content-Packs (Landtagswahlen, BTW 2029), Lehrkräfte-Material,
-  juristische Prüfung der Karikaturen durch die Akademie.
+  juristische Prüfung der Karikaturen.

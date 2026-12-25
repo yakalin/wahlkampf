@@ -1,6 +1,6 @@
 # Umsetzungsplan: Interaktive, gamifizierte Bundestags-App
 
-Stand: 2026-12-23 · Auftraggeber: Politische Weiterbildungsakademie
+Stand: 2026-12-23 · Privates Projekt
 
 ---
 
@@ -8,7 +8,7 @@ Stand: 2026-12-23 · Auftraggeber: Politische Weiterbildungsakademie
 
 | Thema | Entscheidung |
 |---|---|
-| Kontext | Projekt einer politischen Weiterbildungsakademie → Beutelsbacher Konsens gilt |
+| Kontext | Privates Projekt zur politischen Bildung → Orientierung am Beutelsbacher Konsens |
 | Showdown | Kanzlerkandidaten/Spitzenpersonen als Kämpfer (austauschbar, mit „Nur Logos“-Fallback) |
 | Datenquellen | Wahlprogramme **und** namentliche Abstimmungen (abgeordnetenwatch.de API), getrennt ausgewiesen |
 | Wahlbezug | Wahlunabhängig: Inhalte als austauschbare „Content-Packs“ (z. B. `btw2025`, später `btw2029`, Landtagswahlen) |
@@ -286,8 +286,8 @@ Beim Haupt-Agent bleiben: Architektur, `content-schema`, `matching`, `protocol`,
 
 ## 10. Offene Punkte
 
-- Parteiauswahl-Kriterium (z. B. „im aktuellen Bundestag vertreten“) – Entscheidung der Akademie
+- Parteiauswahl-Kriterium (z. B. „im aktuellen Bundestag vertreten“) – noch zu entscheiden
 - Welche Personen als Fighter, solange die Kandidaten für 2029 unbekannt sind (Vorschlag: aktuelle Partei-/Fraktionsvorsitzende)
 - Wer illustriert die Figuren / Räume (intern, Freelancer, KI-gestützt mit Nachbearbeitung)?
 - Redaktionsteam + Freigabeprozess für Inhalte
-- Hosting-Verantwortung bei der Akademie (Domain, Server, Impressum)
+- Hosting-Verantwortung beim Betreiber (Domain, Server, Impressum)

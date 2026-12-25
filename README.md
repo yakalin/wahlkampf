@@ -9,6 +9,15 @@
 
 > Ein Orientierungsangebot – **keine Wahlempfehlung**.
 
+> [!IMPORTANT]
+> **Privates Projekt im Entwurfsstadium.**
+> - **Inhalte ungeprüft:** Parteipositionen, Zahlen und Quellen sind noch nicht vollständig redaktionell geprüft
+>   (offene Stellen sind mit `[PRÜFEN]` markiert). Bitte nicht als verlässliche Quelle zitieren.
+> - **Satire:** Die Figuren sind Karikaturen von Personen des öffentlichen Lebens. Kampf, Sprüche und
+>   Sieger-Animationen sind satirisch überzeichnet und keine Tatsachenbehauptungen.
+> - **Unabhängig:** Es besteht keine Verbindung zu Parteien, zu den dargestellten Personen, zum Deutschen Bundestag
+>   oder zur Bundeszentrale für politische Bildung (bpb) und ihrem Wahl-O-Mat.
+
 ## Trailer
 
 

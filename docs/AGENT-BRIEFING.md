@@ -1,7 +1,6 @@
 # Briefing für parallele Entwicklungs-Agents
 
-Projekt: **„Wahlkampf“** (bis Runde 3: „Plenum“) – interaktive, gamifizierte Web-App zur politischen Bildung (Auftraggeber: politische
-Weiterbildungsakademie). Nutzer machen einen virtuellen Rundgang durch einen stilisierten Bundestag:
+Projekt: **„Wahlkampf“** (bis Runde 3: „Plenum“) – interaktive, gamifizierte Web-App zur politischen Bildung (privates Projekt). Nutzer machen einen virtuellen Rundgang durch einen stilisierten Bundestag:
 Themenräume → filmische Einführung (animierte Szenen) → Thesen beantworten (5er-Skala) → Ergebnis
 (Übereinstimmung mit Parteien) → humorvoller Arcade-„Showdown“. Außerdem Gruppenmodus à la Kahoot
 (Host-Bildschirm + Smartphones). Vollständiger Plan: `docs/PLAN.md` (unbedingt lesen).
@@ -47,7 +46,7 @@ Wenn du an einer festen Schnittstelle etwas brauchst: **nicht ändern**, sondern
 
 ## Runde 2 (Stand: neu)
 
-Entscheidungen des Auftraggebers:
+Entscheidungen des Projektinhabers:
 - **Gruppensession max. 15–30 min** → Gruppenmodus nutzt standardmäßig nur **Kernthesen** (`thesis.core`, 2 pro Raum),
   Revote aus, Diskussion 60 s. Solo: „Komplett“ (alle Thesen) oder „Express“ (nur Kernthesen) via `useSolo().thesisSet`.
   Thesen-Auswahl: `selectTheses(bundle, topic, set)` aus `@wk/protocol`. Dauer: `estimateDurationSeconds(bundle, options)`.
@@ -75,7 +74,7 @@ Neue feste Schnittstellen:
 
 ## Runde 3
 
-Feedback des Auftraggebers: Text auf der Startseite schlecht lesbar (Licht vom Reichstag); Übergänge in/aus
+Feedback des Projektinhabers: Text auf der Startseite schlecht lesbar (Licht vom Reichstag); Übergänge in/aus
 Gebäude und Räumen nicht smooth; Interface erscheint, bevor man im Raum ist; Plenarsaal soll mehr wie der echte
 aussehen; Lebensanzeige im Showdown nicht immer korrekt; Kommentartexte wiederholen sich; Kampf wirkt
 rundenbasiert → gewünscht ist eine echte Rauferei mit viel Action; Sieger steht am Ende triumphierend da, mit
@@ -92,7 +91,7 @@ Neue feste Schnittstellen:
 
 ## Runde 4
 
-Feedback/Entscheidungen des Auftraggebers:
+Feedback/Entscheidungen des Projektinhabers:
 1. **Umbenennung + Redesign: „Wahlkampf“** (Wortspiel: Wahl-*Kampf*). Nicht nur Name tauschen, sondern
    Look & Feel passend gestalten (Box-Plakat trifft Wahlplakat). Politisch neutral: kein Parteifarben-Übergewicht.
    Interner Paket-Scope `@wk/*` und localStorage-Keys (`plenum-solo-v1`) bleiben unverändert. „Plenum“/„Plenarsaal“
@@ -131,7 +130,7 @@ Parallelbetrieb (wichtig!): Mehrere Agents arbeiten gleichzeitig im selben Worki
 
 ## Runde 5
 
-Feedback des Auftraggebers zu Runde 4:
+Feedback des Projektinhabers zu Runde 4:
 1. **Redesign gefällt nicht → Comic-Style** (Comic-/Pop-Art-Look statt Plakat-Look).
 2. **„Showdown“ heißt in der UI jetzt überall „Wahlkampf“** („Zum Showdown“ → „Zum Wahlkampf“, „Finaler Showdown“ →
    „Der Wahlkampf“ o. ä.). Nur sichtbare Texte; Routen (`/showdown`), Dateinamen, Typen, Code-Bezeichner bleiben.
@@ -149,7 +148,7 @@ Parallelbetrieb wie in Runde 4 (kein `pnpm build`/`e2e`/`start`, eigener Vite-Po
 
 ### Nachbesserung Runde 5 (Comic-3D & helle Overlays)
 
-Feedback des Auftraggebers nach dem ersten Comic-Redesign:
+Feedback des Projektinhabers nach dem ersten Comic-Redesign:
 1. **3D-Overlays hell**: Der Comic-Look kam fast nur im 2D-Modus an; Overlays über der 3D-Welt (Header,
    Glas-Panels, Startseite, Tour, Räume, Auswertung) sind jetzt helle Comic-Papierpanels (Cremeweiß mit
    Ben-Day-Raster, dicke Tinte-Kontur, harter Versatzschatten, dunkle Schrift, opak genug für Lesbarkeit).
@@ -172,7 +171,7 @@ dort über die Tokens in `styles.css`/`world.css`.
 
 ## Runde 6
 
-Feedback des Auftraggebers zu Runde 5:
+Feedback des Projektinhabers zu Runde 5:
 1. **Übergänge**: Beim Wechsel zwischen Räumen (Halle ↔ Themenraum, → Plenarsaal) ist es kurz „blank“ – man sieht
    nur den Himmel. Ursache vermutlich: `World.tsx` mountet Zonen erst bei Stationswechsel (`showKind`/`showRoom`) und
    blendet Gruppen per Kameraposition aus (Shader-Kompilierung/Leerframes). → aussmoothen.
@@ -189,7 +188,7 @@ nicht committen, Prozesse per PID beenden – nie `pkill -f`/`pgrep -f` mit Must
 
 ## Runde 7
 
-Feedback des Auftraggebers zu Runde 6:
+Feedback des Projektinhabers zu Runde 6:
 1. **Geführter Raum statt Klicken**: Hotspots sind cool, aber man soll automatisch durch den Raum geführt werden
    (Kamera fährt passend zur Intro-Szene/Phase zu den Requisiten, Infos erscheinen dort), ohne klicken zu müssen.
    **Hauptinfos wieder in der Mitte** (nicht nur in der rechten Seitenspalte), abgestimmt mit Raum und Requisiten –
@@ -207,7 +206,7 @@ Parallelbetrieb wie zuvor.
 
 ## Runde 8
 
-Feedback des Auftraggebers zu Runde 7:
+Feedback des Projektinhabers zu Runde 7:
 1. **K.O.-Flüge** gehen teils in andere Objekte hinein (Figuren, Ringpfosten, Seile, Requisiten, Saalgeometrie) → fixen.
 2. **Raum-Hauptelement** zu klein, Text zu klein → so groß wie möglich. Darf anfangs (Einstieg/Kontext-Szenen) die
    Requisiten überdecken und bei Szenen mit Requisite kompakter werden bzw. zur Seite gehen, damit die Kamera die
@@ -218,7 +217,7 @@ Feedback des Auftraggebers zu Runde 7:
    Bildschirm→DigitalPakt, Kaffeetasse entfernt.
 4. **Karikaturen ähnlicher an den echten Personen** (respektvoll, wiedererkennbar): Merz mit seiner typischen
    Frisur (hohe Stirn/zurückweichender Haaransatz mit markanter Strähne/„Insel“ vorn), Weidel bleibt **dunkelbraun**
-   (Entscheidung Auftraggeber) mit glatt zurückgebundenem Haar, usw.
+   (Entscheidung Projektinhaber) mit glatt zurückgebundenem Haar, usw.
 
 Parallelbetrieb wie zuvor.
 
@@ -226,7 +225,7 @@ Parallelbetrieb wie zuvor.
 
 ## Runde 9
 
-Feedback des Auftraggebers zu Runde 8:
+Feedback des Projektinhabers zu Runde 8:
 1. **K.O.-Kamera im Finale** („Auszählung“, der Sieger knockt alle nacheinander aus): Kameraführung wirkt komisch,
    man sieht die K.O.s nicht vollständig → jeder K.O. muss klar im Bild sein (Angreifer + Getroffener + Flug bis zur
    Landung), ruhige, nachvollziehbare Kamera.
@@ -242,7 +241,7 @@ Parallelbetrieb wie zuvor.
 
 ## Runde 10 – 3D-Welt im Gruppen-Host
 
-Wunsch des Auftraggebers: Die 3D-Features des Solo-Rundgangs sollen auch im Host-Modus (Beamer) laufen. Beim
+Wunsch des Projektinhabers: Die 3D-Features des Solo-Rundgangs sollen auch im Host-Modus (Beamer) laufen. Beim
 Hosten sollen die Teilnehmenden **auf dem Vorplatz als Figuren aufploppen** (ähnlich den Abgeordneten), mit
 **Namen über dem Kopf**.
 
@@ -268,7 +267,7 @@ Parallelbetrieb wie zuvor.
 
 ## Runde 11 – Einfache Sprache
 
-Wunsch des Auftraggebers: ein Schalter „Einfache Sprache“ (Solo-Rundgang und Gruppenmodus).
+Wunsch des Projektinhabers: ein Schalter „Einfache Sprache“ (Solo-Rundgang und Gruppenmodus).
 
 Technik (vom Hauptagenten gebaut): Pro Thema eine Datei `content/packs/btw2025/easy/<thema>.yaml`
 (Schema `EasyTopicSchema` in `packages/content-schema/src/index.ts`, Prüfung in `validate.ts`, Anwendung in
@@ -290,7 +289,7 @@ Regeln für die Texte (Einfache Sprache, NICHT die strengere „Leichte Sprache�
 
 ## Runde 12 – Neue Themenräume & Diskussionsimpulse
 
-Specs: `docs/SPEC-NEUE-RAEUME.md` und `docs/SPEC-DISKUSSION.md` (beide lesen). Entscheidungen des Auftraggebers:
+Specs: `docs/SPEC-NEUE-RAEUME.md` und `docs/SPEC-DISKUSSION.md` (beide lesen). Entscheidungen des Projektinhabers:
 - Neue Räume **Wohnen & Mieten** (`wohnen`), **Gesundheit & Pflege** (`gesundheit`), **Europa & Außenpolitik**
   (`europa`) – alle drei, je ein Agent.
 - Halle: **Variante A** (Bogen bis ±60°, Raum-Korridore gestaffelt). Wahlkampf: **dynamische Rundenlänge**

@@ -119,7 +119,7 @@ export default function Datenschutz() {
           <dl className="mt-2 grid gap-1.5 text-muted">
             <div>
               <dt className="inline font-semibold text-ink">Verantwortliche Stelle: </dt>
-              <dd className="inline">[PLATZHALTER] Name und Anschrift der politischen Weiterbildungsakademie</dd>
+              <dd className="inline">[PLATZHALTER] Name und Anschrift</dd>
             </div>
             <div>
               <dt className="inline font-semibold text-ink">Vertretungsberechtigte Person: </dt>
