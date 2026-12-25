@@ -1,6 +1,6 @@
 # Spec: Diskussionsimpulse & Moderationshilfe (Gruppenmodus)
 
-Status: geplant · Zielrunde: 12 · Verantwortlich: neue Session (siehe `AGENTS.md`, Arbeitsweise mit Sub-Agents)
+Status: **umgesetzt in Runde 12** (Entscheidungen siehe `docs/AGENT-BRIEFING.md`, Runde 12) · ursprünglich: geplant · Zielrunde: 12 · Verantwortlich: neue Session (siehe `AGENTS.md`, Arbeitsweise mit Sub-Agents)
 
 ## 1. Ziel
 

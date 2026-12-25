@@ -1,6 +1,6 @@
 # Spec: Neue Themenräume (Wohnen & Mieten, Gesundheit & Pflege, Europa & Außenpolitik)
 
-Status: geplant · Zielrunde: 12/13 · Verantwortlich: neue Session (siehe `AGENTS.md`)
+Status: **umgesetzt in Runde 12** (Entscheidungen siehe `docs/AGENT-BRIEFING.md`, Runde 12) · ursprünglich: geplant · Zielrunde: 12/13 · Verantwortlich: neue Session (siehe `AGENTS.md`)
 
 ## 1. Ziel
 

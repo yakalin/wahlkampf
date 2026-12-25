@@ -15,7 +15,7 @@ Kombination aus Wahl-O-Mat (Thesen → Übereinstimmung mit Parteien), virtuelle
 Erscheinungsbild seit Runde 5: Comic-/Pop-Art (helle Papierfläche, Ben-Day-Punktraster, dicke Tinte-Konturen,
 harte Versatzschatten, CMYK-Akzente Gelb/Cyan/Magenta; Schriften Bangers + Comic Neue, Arcade Press Start 2P).
 
-Ablauf Solo: Startseite (Vorplatz) → Eingangshalle mit Türen → 6 Themenräume (filmisches Intro → Wissensquiz →
+Ablauf Solo: Startseite (Vorplatz) → Eingangshalle mit Türen → 9 Themenräume (filmisches Intro → Wissensquiz →
 Thesen) → Einzug in den Plenarsaal → Wahlkampf → Auswertung (Anzeigetafel im Plenarsaal).
 Ablauf Gruppe: Host (Beamer) erstellt Session (Code + QR), Teilnehmende antworten am Handy; je Raum Intro → Quiz
 (mit Rangliste) → These → anonyme Verteilung → Diskussion (→ optional Revote) … → Wahlkampf → Gruppenauswertung.
@@ -57,9 +57,9 @@ pnpm dev                 # Content bauen, Web (http://localhost:5173, proxied /s
 pnpm content:build       # YAML → apps/web/public/content/<pack>.json (+ index.json)
 pnpm content:validate    # nur prüfen (CI)
 pnpm content:report      # Trennschärfe-Bericht (Spiegel-Matrix + Warnungen), alle Thesen + Kernthesen
-pnpm test                # Vitest (126 Tests: Pakete, Server inkl. Socket-Integration, Timeline-Invarianten)
+pnpm test                # Vitest (215 Tests: Pakete, Server inkl. Socket-Integration, Timeline-Invarianten, Hallen-Layout)
 pnpm typecheck           # tsc in allen Paketen
-pnpm e2e                 # Playwright (System-Chromium, baut & startet Server auf :3111; Solo + Gruppe)
+pnpm e2e                 # Playwright (System-Chromium, baut & startet Server auf :3111 bzw. $E2E_PORT; Solo + Gruppe)
 pnpm build && pnpm start # Produktion: Server liefert SPA + Socket.IO auf :3001
 docker build -t wahlkampf . && docker run -p 3001:3001 wahlkampf
 pnpm tsx scripts/import-votes.ts --list [--search <text>]          # Abstimmungen auflisten
@@ -165,13 +165,15 @@ die Thesenauswahl, nicht durch die Formel (Formel bewusst NICHT künstlich sprei
 
 **Trennschärfe** (`pnpm content:report`): Spiegel-Matrix („antwortet exakt wie Partei X → % bei Y“), Ziele:
 jedes Parteienpaar unterscheidet sich bei ≥ 25 % aller Thesen (Kern: ≥ 20 %), max. 4 (Kern: 2) Thesen mit
-identischem Lager-Muster, keine These ohne Unterschied. Aktuell: 6 Räume, 30 Thesen, 12 Kernthesen (2/Raum),
-**keine Warnungen**. Regeln: jedes Sachthema nur einmal, Thesen thematisch im richtigen Raum, keine bereits
+identischem Lager-Muster, keine These ohne Unterschied. Aktuell: 9 Räume, 45 Thesen, 18 Kernthesen (2/Raum),
+**keine Warnungen** (SPD/Grüne knapp: 26,7 %, hängt u. a. an europa-04 Mercosur). Außerdem redaktionelle Hinweise
+(`contentLint`: Balance Pro/Contra, Suggestivfragen, fehlende Leitfragen) – aktuell keine. Regeln: jedes Sachthema nur einmal, Thesen thematisch im richtigen Raum, keine bereits
 geltende Rechtslage als Forderung, Positiv-/Negativformulierungen mischen.
 
 **Sessions** (`packages/protocol` + Server): Plan = lobby → je Thema [intro → (quiz → quiz-reveal)* → je These
 (thesis r1 → reveal r1 → discussion → (thesis r2 → reveal r2)?)] → **showdown → summary** → ended.
-Defaults: `thesisSet: 'core'`, `revote: false`, `discussionSeconds: 60`, `minGroupSize: 5`, `quiz: true`.
+Defaults: `thesisSet: 'core'`, `revote: false`, `discussionSeconds: 60`, `discussionMethod: 'open'`, `minGroupSize: 5`,
+`quiz: true`; Host-Vorauswahl der Themen: `pack.default_topics`.
 
 **Wahlkampf (Showdown)**: `buildShowdownScript` (Ausgang, K.O.-Reihenfolge = Gesamtranking, Gleichstand =
 „KOALITIONSVERHANDLUNGEN!“) → `buildBrawlTimeline` verteilt den Schaden je Runde auf viele Austausche; HUD liest
@@ -216,7 +218,25 @@ Commits: kleine, thematische Commits auf `main`, deutsche Commit-Messages.
 
 ---
 
-## 8. Stand (Runde 11) & offene Punkte
+## 8. Stand (Runde 12) & offene Punkte
+
+Runde 12 (erledigt): **Drei neue Räume + gestufte Diskussion** (Specs `docs/SPEC-NEUE-RAEUME.md`,
+`docs/SPEC-DISKUSSION.md`, Briefing Runde 12). Neue Räume `wohnen` (inkl. verschobener Vergesellschaftungs-These
+`wohnen-05`; Rente bekam `rente-06`), `gesundheit`, `europa` – Content je Raum in eigenen Dateien
+(`topics|theses|positions|quiz|sources|easy/<id>.yaml`), 3D je Raum in `world3d/rooms/topics/<id>.tsx`
+(Requisiten, Ambiente, `<ID>_SPEC`); `propVariantForTopic` ordnet neue Räume vor den alten Regeln zu. Halle für 6–9
+Türen (Variante A: Bogen bis ±60°, Korridore gestaffelt 24/34 m, äußerste bei 9 Türen 50 m wegen Plenarsaal,
+Hallen-FOV nach Türzahl, `layout.test.ts`). Wahlkampf: `defaultRoundMs` (8,4 s bis 6 Runden, mind. 6 s → ≤ 90 s).
+Diskussion: Schema `thesis.discussion` (Leitfragen/Rollen), Argumente optional `{text, source, kind}` (lesen über
+`toArgument`), Leitfragen für alle 45 Thesen; Host-Unterschritte (`group-host/discussionControl.ts`, Leitfrage →
+Pro/Contra paarweise mit Seed → Rollen, „Alles zeigen“, Methoden `open|line|perspectives`), Handy: Leitfrage +
+zufällige Rollenkarte (`group-player/perspective.ts`), Solo: „Zum Weiterdenken“. E2E-Port per `E2E_PORT`.
+Offen: Inhalte der neuen Räume sind Entwurf (viele `[PRÜFEN]`-Positionen, v. a. europa-03/-04, gesundheit-04/-05,
+wohnen-02/-03); gesundheit-04 (Pflegevollversicherung) und -05 (Eigenanteil-Deckel) liegen thematisch nah
+beieinander; Quizfragen im Raum Europa wiederholen Intro-Zahlen. Standard-Session (6 Räume, Kernthesen) wird auf
+≈ 40 min geschätzt (Ziel 15–30) – Vorauswahl/Ablauf ggf. kürzen. Halle mit 9 Türen nutzt sehr weiten Blickwinkel
+(Hochformat: Türen klein); 3D-Diskussion „Alles zeigen“ bei 1366×768 recht kleine Schrift; `/room-preview.html`
+u. a. Vorschauen laufen nur im Vite-Dev-Server. Hardware-Test weiterhin offen.
 
 Runde 11 (erledigt): **Einfache Sprache** – je Thema `content/packs/btw2025/easy/<thema>.yaml` (Schema
 `EasyTopicSchema`, Prüfung in `validate.ts`, Anwendung `applyEasyLanguage` in `packages/content-schema/src/easy.ts`);
@@ -315,5 +335,5 @@ Offen / bekannte Mängel:
   aus der Tour-Kamera in den Showdown).
 - Doppelte Namensanzeige im Showdown (Figur-Label + HUD) teilweise noch vorhanden.
 - `three`-Warnung „THREE.Clock deprecated“ (aus R3F, harmlos).
-- Ideen für später: Einfache Sprache, weitere Content-Packs (Landtagswahlen, BTW 2029), Lehrkräfte-Material,
+- Ideen für später: weitere Content-Packs (Landtagswahlen, BTW 2029), Lehrkräfte-Material,
   juristische Prüfung der Karikaturen durch die Akademie.
