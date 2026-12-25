@@ -318,6 +318,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<S
           'fighterMode',
           'discussion',
           'discussionSeconds',
+          'plainLanguage',
           'topics',
         ] as const;
         for (const key of keys) {

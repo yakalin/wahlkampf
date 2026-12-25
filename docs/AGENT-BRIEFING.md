@@ -263,3 +263,27 @@ der globale „3D an/aus“-Schalter (`WorldCanvas`) und reduzierte Bewegung zei
 Teilnehmer-Handys (`/join`, `/play`) bekommen weiterhin KEIN 3D.
 
 Parallelbetrieb wie zuvor.
+
+---
+
+## Runde 11 – Einfache Sprache
+
+Wunsch des Auftraggebers: ein Schalter „Einfache Sprache“ (Solo-Rundgang und Gruppenmodus).
+
+Technik (vom Hauptagenten gebaut): Pro Thema eine Datei `content/packs/btw2025/easy/<thema>.yaml`
+(Schema `EasyTopicSchema` in `packages/content-schema/src/index.ts`, Prüfung in `validate.ts`, Anwendung in
+`easy.ts`). Der `ContentProvider` ersetzt bei aktiver Einfacher Sprache die Texte zentral; fehlt eine Fassung,
+erscheint das Original. Solo: Schalter unten links (`lib/plainLanguage.ts`, lokal gespeichert). Gruppe:
+Session-Option `plainLanguage` (Host-Setup + Umschalter in der Host-Leiste), gilt für Beamer und alle Handys.
+
+Regeln für die Texte (Einfache Sprache, NICHT die strengere „Leichte Sprache“):
+- Kurze Sätze (Richtwert ≤ 15 Wörter), ein Gedanke pro Satz, aktiv statt passiv, Verben statt Nominalstil.
+- Alltagswörter; Fachbegriffe ersetzen oder in einem kurzen Satz erklären (z. B. „Schuldenbremse: Regel, wie viele
+  Schulden der Staat machen darf“). Keine Abkürzungen ohne Erklärung.
+- **Thesen: gleiche Aussage und gleiche Richtung wie das Original.** Wer der einfachen Fassung zustimmt, muss auch
+  dem Original zustimmen (die Antworten werden mit denselben Parteipositionen verglichen). Keine Abschwächung,
+  keine Zuspitzung, keine zusätzliche Bedingung. Verneinungen nur, wenn das Original sie braucht.
+- Keine neuen Fakten, Zahlen oder Wertungen. Zahlen exakt wie im Original (als Ziffern). `[PRÜFEN]`-Marker des
+  Originals bleiben erhalten. Neutralität und Kontroversität bleiben: Pro/Contra gleich viele Punkte, gleiche
+  Argumente, gleich fair formuliert.
+- du-Form, sachlich-freundlich, keine Kindersprache.

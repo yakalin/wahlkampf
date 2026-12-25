@@ -128,5 +128,62 @@ export function validateBundle(b: ContentBundle): string[] {
     }
   }
 
+  // Einfache Sprache: nur vorhandene Themen/Szenen/Thesen/Fragen, passende Felder je Szenentyp
+  const ALLOWED_SCENE_FIELDS: Record<string, string[]> = {
+    title: ['title', 'subtitle'],
+    text: ['heading', 'text'],
+    stat: ['label'],
+    chart: ['title'],
+    positions: ['heading', 'items'],
+  };
+  const easyTopicSeen = new Set<string>();
+  for (const e of b.easy ?? []) {
+    const where = `Einfache Sprache ${e.topic}`;
+    if (easyTopicSeen.has(e.topic)) err(`${where}: Thema mehrfach vorhanden`);
+    easyTopicSeen.add(e.topic);
+    const topic = b.topics.find((t) => t.id === e.topic);
+    if (!topic) {
+      err(`${where}: unbekanntes Thema`);
+      continue;
+    }
+    const sceneSeen = new Set<number>();
+    for (const es of e.scenes) {
+      if (sceneSeen.has(es.scene)) err(`${where}: Szene ${es.scene} mehrfach vorhanden`);
+      sceneSeen.add(es.scene);
+      const scene = topic.intro.scenes[es.scene];
+      if (!scene) {
+        err(`${where}: Szene ${es.scene} existiert nicht (${topic.intro.scenes.length} Szenen)`);
+        continue;
+      }
+      const allowed = ALLOWED_SCENE_FIELDS[scene.type] ?? [];
+      for (const key of ['title', 'subtitle', 'heading', 'text', 'label', 'items'] as const) {
+        if (es[key] !== undefined && !allowed.includes(key))
+          err(`${where}: Szene ${es.scene} (${scene.type}) erlaubt kein Feld "${key}"`);
+      }
+      if (scene.type === 'positions' && es.items && es.items.length !== scene.items.length)
+        err(`${where}: Szene ${es.scene} braucht ${scene.items.length} Einträge in "items"`);
+    }
+    for (const et of e.theses) {
+      const thesis = b.theses.find((t) => t.id === et.id);
+      if (!thesis) err(`${where}: unbekannte These "${et.id}"`);
+      else if (thesis.topic !== e.topic) err(`${where}: These "${et.id}" gehört zu Thema "${thesis.topic}"`);
+    }
+    for (const eq of e.quiz) {
+      const quiz = b.quiz.find((q) => q.id === eq.id);
+      if (!quiz) {
+        err(`${where}: unbekannte Wissensfrage "${eq.id}"`);
+        continue;
+      }
+      if (quiz.topic !== e.topic) err(`${where}: Wissensfrage "${eq.id}" gehört zu Thema "${quiz.topic}"`);
+      if (eq.options) {
+        if (quiz.type !== 'choice') err(`${where}: Wissensfrage "${eq.id}" ist eine Schätzfrage (keine Optionen)`);
+        else if (eq.options.length !== quiz.options.length)
+          err(`${where}: Wissensfrage "${eq.id}" braucht ${quiz.options.length} Antwortoptionen`);
+      }
+      if (eq.unit !== undefined && quiz.type !== 'estimate')
+        err(`${where}: Wissensfrage "${eq.id}": "unit" nur bei Schätzfragen`);
+    }
+  }
+
   return errors;
 }

@@ -41,6 +41,8 @@ export const SessionOptionsSchema = z.object({
   discussion: z.boolean().default(true),
   /** Dauer der Diskussionsphase in Sekunden (0 = ohne Timer) */
   discussionSeconds: z.number().int().min(0).max(1800).default(60),
+  /** Texte in Einfacher Sprache (Beamer und alle Handys; jederzeit umschaltbar) */
+  plainLanguage: z.boolean().default(false),
   /** Optional nur eine Auswahl an Themen (Default: alle in Pack-Reihenfolge) */
   topics: z.array(z.string()).optional(),
 });

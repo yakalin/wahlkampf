@@ -9,6 +9,8 @@ import { useHostStore } from '../features/group-host/hostStore';
 import { useHostWorld } from '../features/group-host/useHostWorld';
 import { hostIntroController } from '../features/group-host/introControl';
 import { useWorld } from '../features/world3d/store';
+import { useSessionPlainLanguage } from '../lib/plainLanguage';
+import { useContent } from '../lib/content';
 
 export default function Host() {
   const init = useHostStore((s) => s.init);
@@ -27,6 +29,10 @@ export default function Host() {
 
   // Runde 10: 3D-Welt folgt der Session-Phase (Vorplatz → Räume → Plenarsaal)
   useHostWorld(session ?? null, aggregate);
+  // Einfache Sprache: Session-Vorgabe gilt für Beamer und alle Handys
+  useSessionPlainLanguage(session?.options.plainLanguage);
+  const { plainLanguageAvailable } = useContent();
+  const setOptions = useHostStore((s) => s.setOptions);
 
   useEffect(() => {
     init();
@@ -218,6 +224,16 @@ export default function Host() {
               </span>
             </div>
             <div className="flex items-center gap-2">
+              {plainLanguageAvailable && session && (
+                <Button
+                  variant="ghost"
+                  aria-pressed={session.options.plainLanguage}
+                  title="Einfache Sprache für Beamer und alle Handys umschalten"
+                  onClick={() => void setOptions({ plainLanguage: !session.options.plainLanguage })}
+                >
+                  Einfache Sprache: {session.options.plainLanguage ? 'an' : 'aus'}
+                </Button>
+              )}
               <Button variant="secondary" onClick={toggleFullscreen}>
                 {isFullscreen ? 'Vollbild beenden' : 'Vollbild'}
               </Button>

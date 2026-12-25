@@ -13,6 +13,7 @@ import { z } from 'zod';
 import {
   CommentarySchema,
   ContentBundleSchema,
+  EasyTopicSchema,
   FighterSchema,
   PackSchema,
   PartySchema,
@@ -83,6 +84,7 @@ function buildPack(packDir: string): ContentBundle {
     commentary: existsSync(join(packDir, 'showdown', 'commentary.yaml'))
       ? parseWith(CommentarySchema, readYaml(join(packDir, 'showdown', 'commentary.yaml')), join(packDir, 'showdown', 'commentary.yaml'))
       : undefined,
+    easy: loadDir(packDir, 'easy', EasyTopicSchema),
     built_at: new Date().toISOString(),
   };
   // Themen in Pack-Reihenfolge sortieren

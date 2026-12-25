@@ -108,6 +108,16 @@ describe('Session – Ablauf und Timer', () => {
     });
     expect(session.options.fighterMode).toBe('logo');
     expect(session.options.discussionSeconds).toBe(15);
+    // Einfache Sprache ist reine Anzeige und jederzeit umschaltbar
+    expect(session.setOptions({ plainLanguage: true })).toEqual({ ok: true });
+    expect(session.getPublicState().options.plainLanguage).toBe(true);
+  });
+
+  it('baut den Ablauf in der Lobby neu, wenn Diskussionsrunden abgeschaltet werden', () => {
+    const session = makeSession({ options: { revote: false, quiz: false } });
+    const before = session.getPublicState().totalSteps;
+    expect(session.setOptions({ discussion: false })).toEqual({ ok: true });
+    expect(session.getPublicState().totalSteps).toBeLessThan(before);
   });
 
   it('aktualisiert bei Diskussions-Option die laufende Diskussionsphase', () => {

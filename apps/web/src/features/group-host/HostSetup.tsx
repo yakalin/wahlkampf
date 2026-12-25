@@ -54,7 +54,7 @@ function ToggleRow({
 }
 
 export function HostSetup() {
-  const { bundle } = useContent();
+  const { bundle, plainLanguageAvailable } = useContent();
   const create = useHostStore((s) => s.create);
   const creating = useHostStore((s) => s.creating);
   const error = useHostStore((s) => s.error);
@@ -66,6 +66,7 @@ export function HostSetup() {
   const [revote, setRevote] = useState(false);
   const [discussionSeconds, setDiscussionSeconds] = useState(60);
   const [discussion, setDiscussion] = useState(true);
+  const [plainLanguage, setPlainLanguage] = useState(false);
   const [minGroupSize, setMinGroupSize] = useState(5);
   const [fighterMode, setFighterMode] = useState<'person' | 'logo'>('person');
 
@@ -83,9 +84,10 @@ export function HostSetup() {
       fighterMode,
       discussion,
       discussionSeconds,
+      plainLanguage,
       topics: selectedTopicIds,
     }),
-    [minGroupSize, revote, thesisSet, quiz, fighterMode, discussion, discussionSeconds, selectedTopicIds],
+    [minGroupSize, revote, thesisSet, quiz, fighterMode, discussion, discussionSeconds, plainLanguage, selectedTopicIds],
   );
 
   const estimatedSeconds = useMemo(
@@ -251,6 +253,17 @@ export function HostSetup() {
                 ))}
               </div>
             </fieldset>
+            <ToggleRow
+              label="Einfache Sprache"
+              hint={
+                plainLanguageAvailable
+                  ? 'Kürzere Sätze, einfache Wörter – auf dem Beamer und allen Handys (auch später umschaltbar)'
+                  : 'Für dieses Content-Paket noch nicht verfügbar'
+              }
+              checked={plainLanguageAvailable && plainLanguage}
+              onChange={setPlainLanguage}
+              disabled={!plainLanguageAvailable}
+            />
             <ToggleRow
               label="Wissensfragen"
               hint="Fakten- und Schätzfragen mit Punkten und Rangliste (aus = direkt von der Einführung zu den Thesen)"

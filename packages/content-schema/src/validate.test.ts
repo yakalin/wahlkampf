@@ -223,3 +223,52 @@ describe('validateBundle', () => {
     );
   });
 });
+
+describe('Einfache Sprache', () => {
+  it('wendet vereinfachte Texte an und lässt IDs/Quellen unverändert', async () => {
+    const { applyEasyLanguage, hasEasyLanguage } = await import('./easy.ts');
+    const b = makeBundle();
+    expect(hasEasyLanguage(b)).toBe(false);
+    expect(applyEasyLanguage(b)).toBe(b);
+    b.easy = [
+      {
+        topic: 'klima',
+        title: 'Klima',
+        scenes: [{ scene: 0, title: 'Klima und Strom' }],
+        theses: [{ id: 'klima-01', statement: 'Ab 2035 sollen keine neuen Benzin-Autos mehr verkauft werden.' }],
+        quiz: [],
+      },
+    ];
+    expect(validateBundle(b)).toEqual([]);
+    expect(hasEasyLanguage(b)).toBe(true);
+    const easy = applyEasyLanguage(b);
+    expect(easy.topics[0]!.title).toBe('Klima');
+    expect(easy.topics[0]!.intro.scenes[0]).toMatchObject({ type: 'title', title: 'Klima und Strom' });
+    expect(easy.theses[0]!.statement).toContain('Benzin-Autos');
+    expect(easy.theses[0]!.id).toBe('klima-01');
+    expect(easy.theses[0]!.sources).toEqual(['src-1']);
+    expect(easy.theses[0]!.pro).toEqual(['Klimaschutz']); // ohne Fassung → Original
+    expect(easy.positions).toBe(b.positions);
+    expect(b.theses[0]!.statement).toContain('Verbrenner'); // Original unverändert
+  });
+
+  it('erkennt unbekannte Szenen, falsche Felder und fremde Thesen', () => {
+    const b = makeBundle();
+    b.easy = [
+      {
+        topic: 'klima',
+        scenes: [
+          { scene: 3, text: 'Gibt es nicht' },
+          { scene: 0, label: 'Nur bei Zahlen-Szenen' },
+        ],
+        theses: [{ id: 'gibt-es-nicht', statement: 'Eine These, die es nicht gibt.' }],
+        quiz: [{ id: 'quiz-x', question: 'Frage?' }],
+      },
+    ];
+    const errors = validateBundle(b);
+    expect(errors.some((e) => e.includes('Szene 3 existiert nicht'))).toBe(true);
+    expect(errors.some((e) => e.includes('erlaubt kein Feld "label"'))).toBe(true);
+    expect(errors.some((e) => e.includes('unbekannte These "gibt-es-nicht"'))).toBe(true);
+    expect(errors.some((e) => e.includes('unbekannte Wissensfrage "quiz-x"'))).toBe(true);
+  });
+});

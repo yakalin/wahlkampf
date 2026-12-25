@@ -17,6 +17,7 @@ import {
 import * as THREE from 'three';
 import { useWorld, type WorldQuality } from './store';
 import { useContent } from '../../lib/content';
+import { usePlainLanguageStore } from '../../lib/plainLanguage';
 import { useLocation, useNavigate } from 'react-router';
 import { HALL_CAMERA } from './layout';
 import { cancelTravelAndArrive, forceRevealOverlay, notifyLocationCommitted, setTravelNavigator, syncOverlayClass, useTravelNavigate } from './transition';
@@ -235,7 +236,12 @@ export default function WorldCanvas() {
   const travelling = useWorld((s) => s.travelling);
 
   const caps = useCapabilities();
-  const { bundle } = useContent();
+  const { bundle, plainLanguageAvailable } = useContent();
+  const plainPreference = usePlainLanguageStore((s) => s.preference);
+  const plainOverride = usePlainLanguageStore((s) => s.sessionOverride);
+  const setPlainPreference = usePlainLanguageStore((s) => s.setPreference);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const [langLeft, setLangLeft] = useState<number | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const travelTo = useTravelNavigate();
@@ -274,6 +280,25 @@ export default function WorldCanvas() {
   }, [sceneActive]);
 
   const showToggle = caps.supported && station.kind !== 'none';
+  // Einfache Sprache: nur im Solo-Rundgang (im Gruppenmodus entscheidet der Host)
+  const soloRoute = stationForPath(location.pathname) !== null;
+  const showLangToggle = plainLanguageAvailable && soloRoute && plainOverride === null;
+
+  // Sprach-Schalter rechts neben den 3D-Schalter setzen (folgt dessen Position/Breite)
+  useEffect(() => {
+    if (!showLangToggle) return;
+    const update = () => {
+      const r = toggleRef.current?.getBoundingClientRect();
+      setLangLeft(r && r.width > 0 ? Math.round(r.right + 8) : null);
+    };
+    update();
+    const id = window.setInterval(update, 500);
+    window.addEventListener('resize', update);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('resize', update);
+    };
+  }, [showLangToggle, showToggle]);
 
   return (
     <>
@@ -297,6 +322,7 @@ export default function WorldCanvas() {
 
       {showToggle && (
         <button
+          ref={toggleRef}
           type="button"
           className="wk-3d-toggle"
           aria-pressed={enabled}
@@ -306,6 +332,21 @@ export default function WorldCanvas() {
         >
           <span className="wk-3d-toggle-dot" aria-hidden="true" />
           <span>3D {enabled ? 'an' : 'aus'}</span>
+        </button>
+      )}
+
+      {showLangToggle && (
+        <button
+          type="button"
+          className="wk-3d-toggle wk-lang-toggle"
+          style={langLeft !== null ? { left: langLeft } : undefined}
+          aria-pressed={plainPreference}
+          aria-label={`Einfache Sprache ${plainPreference ? 'ausschalten' : 'einschalten'}`}
+          title="Kürzere Sätze und einfache Wörter"
+          onClick={() => setPlainPreference(!plainPreference)}
+        >
+          <span className="wk-3d-toggle-dot" aria-hidden="true" />
+          <span>Einfache Sprache {plainPreference ? 'an' : 'aus'}</span>
         </button>
       )}
     </>

@@ -191,7 +191,8 @@ export class Session {
 
     if (this.phase.type !== 'lobby') {
       const restricted = entries.filter(
-        ([key]) => key !== 'fighterMode' && key !== 'discussionSeconds',
+        // reine Anzeige-/Timer-Optionen dürfen jederzeit geändert werden
+        ([key]) => key !== 'fighterMode' && key !== 'discussionSeconds' && key !== 'plainLanguage',
       );
       if (restricted.length > 0) {
         return err('Diese Einstellung kann nur in der Lobby geändert werden.');
@@ -214,6 +215,7 @@ export class Session {
       prev.revote !== this.options.revote ||
       prev.thesisSet !== this.options.thesisSet ||
       prev.quiz !== this.options.quiz ||
+      prev.discussion !== this.options.discussion ||
       JSON.stringify(prev.topics ?? null) !== JSON.stringify(this.options.topics ?? null);
 
     if (this.phase.type === 'lobby' && planAffectingChanged) {

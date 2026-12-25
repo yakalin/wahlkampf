@@ -7,6 +7,7 @@ import { PlayerQuiz } from '../features/group-player/PlayerQuiz';
 import { PlayerResult } from '../features/group-player/PlayerResult';
 import { PlayerThesis } from '../features/group-player/PlayerThesis';
 import { usePlayerStore } from '../features/group-player/playerStore';
+import { useSessionPlainLanguage } from '../lib/plainLanguage';
 
 export default function Play() {
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ export default function Play() {
   const status = usePlayerStore((s) => s.status);
   const code = usePlayerStore((s) => s.code);
   const session = usePlayerStore((s) => s.session);
+  useSessionPlainLanguage(session?.options.plainLanguage);
   const self = usePlayerStore((s) => s.self);
   const error = usePlayerStore((s) => s.error);
   const endReason = usePlayerStore((s) => s.endReason);

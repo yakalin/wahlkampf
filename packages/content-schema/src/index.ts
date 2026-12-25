@@ -399,6 +399,62 @@ export const VoteSchema = z.object({
 export type Vote = z.infer<typeof VoteSchema>;
 
 /* ------------------------------------------------------------------ */
+/* Einfache Sprache (optionale Textfassungen je Thema)                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Vereinfachte Textfassung einer Intro-Szene. Nur Textfelder; welche Felder erlaubt sind,
+ * hängt vom Szenentyp ab (wird in `validateBundle` geprüft). Zahlen, Quellen, Diagrammdaten
+ * und die Einordnung (`kind`) bleiben immer die des Originals.
+ */
+export const EasySceneSchema = z.object({
+  /** 0-basierter Index in `topic.intro.scenes` */
+  scene: z.number().int().nonnegative(),
+  title: z.string().min(1).optional(),
+  subtitle: z.string().min(1).optional(),
+  heading: z.string().min(1).optional(),
+  text: z.string().min(1).optional(),
+  label: z.string().min(1).optional(),
+  narration: z.string().min(1).optional(),
+  items: z.array(z.object({ label: z.string().min(1), text: z.string().min(1) })).optional(),
+});
+export type EasyScene = z.infer<typeof EasySceneSchema>;
+
+/**
+ * Vereinfachte These. WICHTIG: gleiche Aussage und gleiche Richtung wie das Original –
+ * die Antworten werden mit denselben Parteipositionen verglichen.
+ */
+export const EasyThesisSchema = z.object({
+  id,
+  statement: z.string().min(10),
+  explainer: z.string().min(1).optional(),
+  pro: z.array(z.string().min(1)).min(1).optional(),
+  contra: z.array(z.string().min(1)).min(1).optional(),
+});
+export type EasyThesis = z.infer<typeof EasyThesisSchema>;
+
+/** Vereinfachte Wissensfrage (Antwortoptionen: gleiche Anzahl und Reihenfolge wie das Original). */
+export const EasyQuizSchema = z.object({
+  id,
+  question: z.string().min(1),
+  explanation: z.string().min(1).optional(),
+  options: z.array(z.string().min(1)).min(2).max(4).optional(),
+  unit: z.string().optional(),
+});
+export type EasyQuiz = z.infer<typeof EasyQuizSchema>;
+
+/** Einfache Sprache für ein Thema (Datei `easy/<thema>.yaml`). Fehlende Texte → Original. */
+export const EasyTopicSchema = z.object({
+  topic: id,
+  title: z.string().min(1).optional(),
+  subtitle: z.string().min(1).optional(),
+  scenes: z.array(EasySceneSchema).default([]),
+  theses: z.array(EasyThesisSchema).default([]),
+  quiz: z.array(EasyQuizSchema).default([]),
+});
+export type EasyTopic = z.infer<typeof EasyTopicSchema>;
+
+/* ------------------------------------------------------------------ */
 /* Bundle                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -414,6 +470,8 @@ export const ContentBundleSchema = z.object({
   sources: z.array(SourceSchema),
   /** Showdown-Kommentar (optional; ohne → Standardtexte im Code) */
   commentary: CommentarySchema.optional(),
+  /** Einfache Sprache je Thema (optional) */
+  easy: z.array(EasyTopicSchema).default([]),
   /** Build-Zeitpunkt (ISO) */
   built_at: z.string(),
 });
@@ -449,3 +507,4 @@ export type TopicWeights = Record<string, boolean>;
 
 export * from './validate.ts';
 export * from './discrimination.ts';
+export * from './easy.ts';

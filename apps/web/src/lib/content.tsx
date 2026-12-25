@@ -1,5 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { ContentBundle, Party, Quiz, Source, Thesis, Topic } from '@wk/content-schema';
+import {
+  applyEasyLanguage,
+  hasEasyLanguage,
+  type ContentBundle,
+  type Party,
+  type Quiz,
+  type Source,
+  type Thesis,
+  type Topic,
+} from '@wk/content-schema';
+import { usePlainLanguage } from './plainLanguage';
 
 export const DEFAULT_PACK = 'btw2025';
 
@@ -12,11 +22,18 @@ export interface ContentApi {
   source(id: string): Source | undefined;
   /** Parteien in Pack-Reihenfolge */
   parties: Party[];
+  /** Werden gerade Texte in Einfacher Sprache angezeigt? */
+  plainLanguage: boolean;
+  /** Enthält das Content-Pack überhaupt Texte in Einfacher Sprache? */
+  plainLanguageAvailable: boolean;
 }
 
 const Ctx = createContext<ContentApi | null>(null);
 
-export function makeContentApi(bundle: ContentBundle): ContentApi {
+export function makeContentApi(bundle: ContentBundle, plainLanguage = false): ContentApi {
+  const plainLanguageAvailable = hasEasyLanguage(bundle);
+  const active = plainLanguage && plainLanguageAvailable;
+  if (active) bundle = applyEasyLanguage(bundle);
   const by = <T extends { id: string }>(xs: T[]) => new Map(xs.map((x) => [x.id, x]));
   const topics = by(bundle.topics);
   const theses = by(bundle.theses);
@@ -31,6 +48,8 @@ export function makeContentApi(bundle: ContentBundle): ContentApi {
     party: (id) => parties.get(id),
     source: (id) => sources.get(id),
     parties: bundle.pack.parties.map((id) => parties.get(id)).filter((p): p is Party => !!p),
+    plainLanguage: active,
+    plainLanguageAvailable,
   };
 }
 
@@ -53,7 +72,8 @@ export function ContentProvider({ packId = DEFAULT_PACK, children }: { packId?: 
       alive = false;
     };
   }, [packId]);
-  const api = useMemo(() => (bundle ? makeContentApi(bundle) : null), [bundle]);
+  const plain = usePlainLanguage();
+  const api = useMemo(() => (bundle ? makeContentApi(bundle, plain) : null), [bundle, plain]);
 
   if (error)
     return (
