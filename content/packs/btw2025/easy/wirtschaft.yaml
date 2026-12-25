@@ -50,6 +50,19 @@ theses:
       - "Höhere Schulden belasten die nächsten Generationen und den Haushalt."
       - "Steigende Zinszahlungen lassen weniger Geld für andere Aufgaben."
       - "Mehr Spielraum kann auch durch Umschichten im Haushalt entstehen. Dafür braucht man keine neuen Schulden."
+    discussion:
+      questions:
+        - "Für welche Aufgaben soll der Staat Geld leihen dürfen?"
+        - "Wie findet man einen guten Weg zwischen Investitionen heute und Lasten für die nächste Generation?"
+      perspectives:
+        - role: "Eltern mit kleinen Kindern"
+          prompt: "Was heißt es für eure Kinder, wenn der Staat heute Schulden macht?"
+        - role: "Bürgermeisterin einer armen Gemeinde"
+          prompt: "Welche Investitionen fehlen bei dir? Wer soll sie bezahlen?"
+        - role: "Rentnerin"
+          prompt: "Für welche Aufgaben soll der Staat zuerst Geld ausgeben?"
+        - role: "Unternehmer im Bau"
+          prompt: "Was bräuchtest du, um öffentliche Aufträge gut zu planen?"
   - id: wirtschaft-02
     statement: "Beim Bürgergeld sollen die Leistungen ganz gestrichen werden können, wenn jemand seine Pflichten verletzt."
     explainer: "Das Bürgergeld sichert den Lebensunterhalt. Wer Bürgergeld bekommt, muss bei der Arbeitssuche mithelfen und Termine wahrnehmen. Bei Pflichtverletzungen sind Kürzungen möglich. Ob das Geld ganz wegfallen darf, ist umstritten."
@@ -61,6 +74,19 @@ theses:
       - "Fällt das Bürgergeld ganz weg, trifft das auch Kinder. Gesundheit und Wohnung sind dann gefährdet."
       - "Kritiker halten Strafen für unwirksam und für zu viel Bürokratie."
       - "Bei der Vermittlung in Arbeit hilft Förderung mehr als Druck."
+    discussion:
+      questions:
+        - "Was ist gut an klaren Strafen beim Bürgergeld? Was kann problematisch sein, wenn die Leistung ganz wegfällt?"
+        - "Wie kann der Staat bei der Arbeitssuche helfen und zugleich Pflichten verlangen?"
+      perspectives:
+        - role: "Frau mit Bürgergeld, die Arbeit sucht"
+          prompt: "Wie wirkt die Angst vor Strafen auf deine Suche nach Arbeit?"
+        - role: "Mitarbeiter im Jobcenter"
+          prompt: "Was brauchst du, um Menschen gut in Arbeit zu bringen?"
+        - role: "Vater in einer Familie mit Bürgergeld"
+          prompt: "Was würde ein vollständiger Wegfall für deine Kinder bedeuten?"
+        - role: "Chef eines Betriebs"
+          prompt: "Was erwartest du von Bewerbern, die Bürgergeld bekommen?"
   - id: wirtschaft-03
     statement: "Für sehr hohe Vermögen soll es wieder eine Vermögensteuer geben."
     explainer: "Die Vermögensteuer ist eine Steuer auf das gesamte Vermögen, zum Beispiel Geld, Häuser und Firmenanteile. Das Grundgesetz kennt diese Steuer. Seit 1997 wird sie aber nicht mehr erhoben. Ob sehr hohe Vermögen wieder besteuert werden sollen, ist politisch umstritten."
@@ -72,6 +98,19 @@ theses:
       - "Die Steuer braucht aufwendige Bewertungen und kann Investitionen belasten."
       - "Kleine und mittlere Betriebe könnten durch eine Steuer auf ihr Vermögen getroffen werden."
       - "Andere Steuern sind einfacher. Dazu gehören höhere Steuern auf Einkommen oder Erbschaften."
+    discussion:
+      questions:
+        - "Nach welchen Regeln sollen sehr reiche Menschen mehr Steuern zahlen?"
+        - "Was kann eine Vermögensteuer für Betriebe und Investitionen bedeuten?"
+      perspectives:
+        - role: "Chefin eines mittelständischen Betriebs"
+          prompt: "Was würde eine Steuer auf Firmenvermögen für deine Planung bedeuten?"
+        - role: "Betriebsrätin"
+          prompt: "Was könnte die Steuer für die Beschäftigten in deinem Betrieb ändern?"
+        - role: "Steuerberaterin"
+          prompt: "Welche Schwierigkeiten gibt es, wenn man große Vermögen bewerten muss?"
+        - role: "Angestellter im öffentlichen Dienst"
+          prompt: "Welche Aufgaben soll der Staat mit Steuergeld finanzieren?"
   - id: wirtschaft-04
     statement: "Die Steuerregel für Ehepaare (Ehegattensplitting) soll abgeschafft werden."
     explainer: "Beim Ehegattensplitting werden die Einkommen von Ehepartnern zusammen betrachtet. Das senkt die Steuer, besonders wenn einer viel und der andere wenig verdient. Kritiker sehen darin einen Anreiz für die klassische Rollenverteilung. Befürworter sagen: Die Regel anerkennt Arbeit in der Familie."
@@ -83,6 +122,19 @@ theses:
       - "Die Regel berücksichtigt Arbeit in der Familie, etwa Versorgung und Betreuung."
       - "Eine Abschaffung kann Familien mit niedrigem Einkommen belasten."
       - "Übergangslösungen und ein Ausgleich sind sehr kompliziert."
+    discussion:
+      questions:
+        - "Was ändert sich am Arbeiten und Geldverdienen von Paaren, wenn die Steuerregel wegfällt?"
+        - "Wie kann das Steuerrecht Familien in verschiedenen Lebensformen unterstützen?"
+      perspectives:
+        - role: "Paar mit einer Hauptverdienerin"
+          prompt: "Was bedeutet die Steuerregel für eure Steuerlast und eure Aufgaben zu Hause?"
+        - role: "Vater in Teilzeit"
+          prompt: "Wie wirkt die Steuerregel auf die Aufteilung von Arbeit und Betreuung bei euch?"
+        - role: "Alleinerziehende Person"
+          prompt: "Welche Hilfe wünschst du dir vom Steuerrecht für Familien?"
+        - role: "Steuerberaterin"
+          prompt: "Was müsste bei einem Ende der Regel für Paare gelten?"
   - id: wirtschaft-05
     statement: "Die 40-Stunden-Woche soll verkürzt werden. Der Lohn soll dabei gleich bleiben."
     explainer: "Viele Beschäftigte arbeiten heute 40 Stunden pro Woche. Gewerkschaften und Parteien diskutieren, ob kürzere Arbeitszeiten besser sind. Das soll der Gesundheit, der Vereinbarkeit von Beruf und Familie und dem Arbeitsmarkt helfen. Tarifautonomie bedeutet: Gewerkschaften und Arbeitgeber handeln Arbeitsbedingungen selbst aus."
@@ -94,6 +146,19 @@ theses:
       - "Die Tarifautonomie und Vereinbarungen in den Betrieben sollten entscheiden."
       - "Die Kosten für den vollen Lohnausgleich können kleinere Betriebe überfordern."
       - "Der Mangel an Fachkräften spricht gegen eine feste gesetzliche Kürzung."
+    discussion:
+      questions:
+        - "Was ändert sich für Beschäftigte und Betriebe, wenn alle weniger Stunden arbeiten und der Lohn gleich bleibt?"
+        - "Wer soll entscheiden, wie lange man arbeitet: der Staat oder Betriebe und Gewerkschaften?"
+      perspectives:
+        - role: "Pflegerin im Schichtdienst"
+          prompt: "Was würde dir weniger Arbeitszeit bei gleichem Lohn bringen?"
+        - role: "Chef eines Handwerksbetriebs"
+          prompt: "Wie könntest du kürzere Arbeitszeiten bei gleichem Lohn bezahlen?"
+        - role: "Betriebsrätin in einer Fabrik"
+          prompt: "Was wünschen sich die Beschäftigten zu ihrer Arbeitszeit?"
+        - role: "Auszubildender"
+          prompt: "Was bedeutet eine kürzere Woche für deinen Start ins Berufsleben?"
 quiz:
   - id: wirtschaft-q1
     question: "Wie viel Euro beträgt der gesetzliche Mindestlohn in Deutschland seit dem 1. Januar 2026?"

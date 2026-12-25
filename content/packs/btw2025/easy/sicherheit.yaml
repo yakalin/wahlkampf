@@ -50,6 +50,19 @@ theses:
       - "Militärhilfe verlängert den Krieg. Sie macht Verhandlungen schwieriger."
       - "Deutschland könnte stärker in eine Konfrontation mit Russland geraten."
       - "Das Geld fehlt dann für Aufgaben im Inland, die nicht militärisch sind."
+    discussion:
+      questions:
+        - "Welche Gründe sprechen für die militärische Unterstützung der Ukraine? Wo sollen Grenzen sein?"
+        - "Wie kann Militärhilfe mit Verhandlungen und Friedensgesprächen zusammengehen?"
+      perspectives:
+        - role: "Ukrainerin in Deutschland"
+          prompt: "Was bedeutet die deutsche Militärhilfe für deine Familie?"
+        - role: "Soldat der Bundeswehr"
+          prompt: "Was erwartest du von der Politik bei Waffenlieferungen?"
+        - role: "Student in Deutschland"
+          prompt: "Wie soll der Staat Geld zwischen Verteidigung und anderen Aufgaben aufteilen?"
+        - role: "Ehemalige Diplomatin"
+          prompt: "Welche Wege zum Frieden sollte die Politik prüfen?"
   - id: sicherheit-02
     statement: "Deutschland soll die Sanktionen (Strafmaßnahmen) gegen Russland beenden."
     explainer: "Nach dem Angriff auf die Ukraine beschlossen viele westliche Staaten Sanktionen gegen Russland. Auch die Europäische Union (EU) war dabei. Sanktionen sind Strafmaßnahmen, etwa beim Handel. Es ist umstritten, ob sie bleiben oder aufgehoben werden sollen."
@@ -61,6 +74,19 @@ theses:
       - "Die Sanktionen setzen Russland wirtschaftlich unter Druck."
       - "Wenn die Sanktionen ohne Gegenleistung enden, wird der Angriff nachträglich belohnt."
       - "Bündnispartner würden daran zweifeln, ob Deutschland verlässlich ist."
+    discussion:
+      questions:
+        - "Was bewirken die Sanktionen gegen Russland? Was würde ihr Ende bewirken?"
+        - "Unter welchen Bedingungen kann man Sanktionen lockern oder beenden?"
+      perspectives:
+        - role: "Unternehmer im Maschinenbau"
+          prompt: "Was machen die Sanktionen mit deinen Aufträgen?"
+        - role: "Ukrainerin auf der Flucht"
+          prompt: "Was erwartest du von den Sanktionen gegen Russland?"
+        - role: "Mitarbeiterin in der Nothilfe"
+          prompt: "Was siehst du von den Folgen der Sanktionen für die Menschen?"
+        - role: "Diplomat"
+          prompt: "Was muss passieren, bevor man Sanktionen lockert?"
   - id: sicherheit-03
     statement: "Deutschland soll weiterhin Mitglied der NATO (Militärbündnis) bleiben."
     explainer: "Deutschland ist seit 1955 Mitglied der NATO. Die NATO ist ein Militärbündnis. Die Mitgliedschaft prägt die Verteidigungspolitik und internationale Pflichten."
@@ -72,6 +98,19 @@ theses:
       - "Pflichten im Bündnis können Deutschland in Konflikte hineinziehen."
       - "Kritiker fordern eine eigenständige Sicherheitspolitik für Europa."
       - "Militärische Bündnisse lösen keine Konflikte."
+    discussion:
+      questions:
+        - "Was bringt die NATO-Mitgliedschaft Deutschland? Welche Pflichten hat Deutschland dadurch?"
+        - "Wie kann Europa eigene Sicherheitspolitik machen: allein oder mit der NATO?"
+      perspectives:
+        - role: "Offizierin bei der Bundeswehr"
+          prompt: "Warum ist die NATO für die Zusammenarbeit der Armeen wichtig?"
+        - role: "Friedensforscherin"
+          prompt: "Welche anderen Wege als ein Militärbündnis gibt es für Sicherheit?"
+        - role: "Bürger in einer Grenzregion"
+          prompt: "Was bedeutet das Bündnis für deine Region?"
+        - role: "Studentin der Politik"
+          prompt: "Wie soll sich Europa in Sicherheitsfragen aufstellen?"
   - id: sicherheit-04
     statement: "Die allgemeine Wehrpflicht (Pflicht zum Militärdienst) soll wieder eingeführt werden."
     explainer: "Die allgemeine Wehrpflicht steht im Grundgesetz. Seit 2011 ist sie aber ausgesetzt. Die Bundeswehr braucht mehr Personal. Deshalb wird über eine Rückkehr diskutiert."
@@ -83,6 +122,19 @@ theses:
       - "Ein Zwangsdienst greift in die Freiheitsrechte ein."
       - "Die Bundeswehr braucht vor allem freiwillige Fachkräfte."
       - "Die Ausbildung und Betreuung vieler junger Menschen wären teuer."
+    discussion:
+      questions:
+        - "Was kann eine Wehrpflicht für die Gesellschaft bringen? Welche Last ist sie für junge Menschen?"
+        - "Wie soll man den Bedarf der Bundeswehr und die Freiheit junger Menschen abwägen?"
+      perspectives:
+        - role: "Schülerin, 17 Jahre"
+          prompt: "Wie würde eine Dienstpflicht deine Pläne nach der Schule ändern?"
+        - role: "Offizier, der neue Leute sucht"
+          prompt: "Was braucht die Bundeswehr, um Menschen für sich zu gewinnen?"
+        - role: "Mutter eines jungen Mannes"
+          prompt: "Was erwartest du von einem Dienst für junge Menschen?"
+        - role: "Freiwillige im sozialen Jahr"
+          prompt: "Was bedeutet dir dein freiwilliges Jahr?"
   - id: sicherheit-05
     statement: "Die Vorratsdatenspeicherung von Kommunikationsdaten (Speichern von Verbindungsdaten auf Vorrat) soll wieder eingeführt werden."
     explainer: "Bei der Vorratsdatenspeicherung speichern Anbieter Verbindungsdaten ohne konkreten Anlass. Verbindungsdaten sagen, wer wann mit wem telefoniert oder schreibt. Der Europäische Gerichtshof und das Bundesverfassungsgericht haben strenge Grenzen gesetzt."
@@ -94,6 +146,19 @@ theses:
       - "Das massenhafte Speichern greift tief in die Privatsphäre ein."
       - "Gerichte haben die Speicherung ohne Anlass mehrfach eingeschränkt."
       - "Es ist umstritten, ob die Speicherung hilft, Straftaten aufzuklären."
+    discussion:
+      questions:
+        - "Wann helfen gespeicherte Verbindungsdaten bei der Aufklärung schwerer Straftaten?"
+        - "Wie kann man Sicherheit und Privatsphäre gut abwägen?"
+      perspectives:
+        - role: "Polizistin bei der Ermittlung"
+          prompt: "Welche Informationen brauchst du, um schwere Straftaten aufzuklären?"
+        - role: "Journalist mit geheimen Kontakten"
+          prompt: "Warum ist der Schutz deiner Kontakte wichtig?"
+        - role: "Datenschutzbeauftragter"
+          prompt: "Welche Grenzen soll es beim Speichern und Abrufen von Daten geben?"
+        - role: "Angehörige eines Kriminalitätsopfers"
+          prompt: "Was erwartest du von der Polizei bei der Aufklärung?"
 quiz:
   - id: sicherheit-q1
     question: "Wie viele Mitgliedstaaten hat die NATO (Militärbündnis)?"

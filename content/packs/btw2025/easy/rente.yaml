@@ -50,6 +50,19 @@ theses:
       - "Die Finanzmärkte schwanken. Das Risiko trägt der Steuerzahler."
       - "Das Geld für Aktien müsste aus Schulden kommen. Oder es würde für die Umlage fehlen."
       - "Die gesetzliche Rente muss im Kern solidarisch bleiben. Das heißt: Die Gemeinschaft trägt sie gemeinsam."
+    discussion:
+      questions:
+        - "Was kann ein staatlicher Fonds am Finanzmarkt bringen? Welche Risiken hat er?"
+        - "Wie soll die Rente bezahlt werden: mit höheren Beiträgen, Steuern oder Erträgen aus dem Fonds?"
+      perspectives:
+        - role: "Junge Erwerbstätige"
+          prompt: "Wie sollen junge und ältere Menschen die Kosten der Rente gemeinsam tragen?"
+        - role: "Rentnerin mit kleiner Rente"
+          prompt: "Was brauchst du für eine sichere Rente?"
+        - role: "Anlegerin mit Erfahrung"
+          prompt: "Welche Chancen und Risiken hat ein staatlicher Fonds am Finanzmarkt?"
+        - role: "Mitarbeiter im Finanzministerium"
+          prompt: "Wie soll über Kredite und Gewinne des Fonds informiert werden?"
   - id: rente-02
     statement: "Wer im Rentenalter freiwillig weiterarbeitet, soll bis zu 2.000 Euro im Monat steuerfrei hinzuverdienen dürfen."
     explainer: "Das Modell heißt Aktivrente. Es gilt für Menschen, die die Regelaltersgrenze (das gesetzliche Rentenalter) erreicht haben. Wer freiwillig weiterarbeitet, kann bis zu 2.000 Euro im Monat steuerfrei hinzuverdienen. Befürworter hoffen auf einen Anreiz, länger zu arbeiten. Kritiker sehen darin eine Steuersubvention mit begrenzter Wirkung."
@@ -61,6 +74,19 @@ theses:
       - "Vor allem Rentner mit hohem Einkommen profitieren von den Steuerausfällen."
       - "Der Anreiz löst den Mangel an Fachkräften nur begrenzt."
       - "Kritiker sehen darin eine staatliche Unterstützung statt einer dauerhaften Rentenreform."
+    discussion:
+      questions:
+        - "Was ändert die steuerfreie Grenze für Menschen, die im Rentenalter weiterarbeiten wollen?"
+        - "Wer hat etwas von der Regel? Wer zahlt die fehlenden Steuern?"
+      perspectives:
+        - role: "Rentnerin, die weiterarbeiten möchte"
+          prompt: "Was bräuchtest du, um im Rentenalter weiterzuarbeiten?"
+        - role: "Chef mit älteren Beschäftigten"
+          prompt: "Warum sind ältere Beschäftigte für deinen Betrieb wichtig?"
+        - role: "Steuerzahlerin ohne Nebenjob"
+          prompt: "Was hältst du davon, dass manche Rentner auf Nebenverdienst keine Steuern zahlen?"
+        - role: "Beraterin für Personal"
+          prompt: "Was kann die Regel gegen den Mangel an Fachkräften tun?"
   - id: rente-03
     statement: "Die gesetzliche Rente soll zu einer Erwerbstätigenversicherung ausgebaut werden. Das ist eine Versicherung für alle, die arbeiten. Alle Erwerbstätigen sollen einzahlen."
     explainer: "Heute zahlen vor allem Beschäftigte ein, die Pflichtbeiträge zur Sozialversicherung zahlen. Eine Erwerbstätigenversicherung würde auch Beamte, Selbstständige und andere Gruppen einbeziehen."
@@ -72,6 +98,19 @@ theses:
       - "Die Einbeziehung achtet nicht genug auf bestehende Systeme für das Alter."
       - "Beamte und Selbstständige könnten doppelt zahlen oder stärker belastet werden."
       - "Der Übergang zwischen den Systemen braucht viel Verwaltung und dauert lange."
+    discussion:
+      questions:
+        - "Was würde es für Beamte, Selbstständige und Angestellte bedeuten, wenn alle in die gesetzliche Rente einzahlen?"
+        - "Was muss beim Übergang von alten Versicherungen in das neue System beachtet werden?"
+      perspectives:
+        - role: "Selbstständige Designerin"
+          prompt: "Wie soll die Rente für selbstständige Menschen funktionieren?"
+        - role: "Beamtin an einer Schule"
+          prompt: "Was bedeutet es für dich, in die gesetzliche Rente einzuzahlen?"
+        - role: "Angestellter in einer Firma"
+          prompt: "Wie sollen die Beiträge auf alle Schultern verteilt werden?"
+        - role: "Beraterin für Rente"
+          prompt: "Welche Fragen haben Menschen beim Wechsel zwischen den Systemen?"
   - id: rente-04
     statement: "Die gesetzliche Rente soll stärker mit Geld aus Steuern finanziert werden."
     explainer: "Der Bund gibt schon jetzt Geld aus Steuern zur Rentenversicherung dazu. Das gilt etwa für Leistungen, die nicht aus Beiträgen stammen. Soll dieser Anteil steigen? Das ist eine Frage der Verteilung zwischen Beitragszahlern und Steuerzahlern."
@@ -83,6 +122,19 @@ theses:
       - "Mehr Zuschüsse für die Rente konkurrieren mit Ausgaben für Bildung, Gesundheit und Infrastruktur."
       - "Das verlagert die Lasten auf Menschen mit wenig Einkommen."
       - "Wenn die Rente aus Beiträgen finanziert wird, bleibt die Sozialversicherung eine Versicherung."
+    discussion:
+      questions:
+        - "Welche Teile der Rente sollen aus Steuern bezahlt werden?"
+        - "Was bedeutet mehr Steuergeld für die Rente für die Beitragszahler? Und für andere Aufgaben des Staates?"
+      perspectives:
+        - role: "Arbeitnehmerin mit normalem Gehalt"
+          prompt: "Was ist dir wichtiger: niedrige Beiträge oder Steuergeld für die Rente?"
+        - role: "Selbstständiger mit eigener Vorsorge"
+          prompt: "Welche Aufgaben soll die Allgemeinheit mit Steuern bezahlen?"
+        - role: "Lehrerin an einer Schule"
+          prompt: "Was bedeuten mehr Steuern für die Rente? Was fehlt dann woanders?"
+        - role: "Rentnerin mit kleiner Rente"
+          prompt: "Was brauchst du für eine sichere Rente: stabile Beiträge oder mehr Steuergeld?"
   - id: rente-05
     statement: "Große Wohnungskonzerne sollen vergesellschaftet werden. Das heißt: Ihre Wohnungen sollen in die Hand der Allgemeinheit übergehen."
     explainer: "Bei einer Vergesellschaftung geht viel privater Wohnraum in die Hand der Allgemeinheit über. Befürworter hoffen auf dauerhaft bezahlbare Mieten. Gegner warnen vor hohen Entschädigungen und weniger Investitionen."

@@ -50,6 +50,19 @@ theses:
       - "Ohne ein starkes Netz an Ladestationen kann der Umstieg scheitern."
       - "Verbrenner mit E-Fuels und andere Antriebe würden unnötig ausgeschlossen."
       - "Die Vorgabe belastet Verbraucher und Industrie beim Umbau."
+    discussion:
+      questions:
+        - "Was bedeutet das Aus für neue Diesel- und Benzinautos ab 2035 für Firmen und Käufer?"
+        - "Welche Antriebe sollen im Verkehr in Zukunft eine Rolle spielen?"
+      perspectives:
+        - role: "Beschäftigte in einem Autowerk"
+          prompt: "Was bedeutet der Umstieg auf Elektroautos für deinen Arbeitsplatz?"
+        - role: "Familie auf dem Land"
+          prompt: "Was bräuchtest du, um ein Elektroauto zu fahren?"
+        - role: "Ingenieurin bei einem Autozulieferer"
+          prompt: "Welche Antriebe soll die Autoindustrie weiterentwickeln?"
+        - role: "Frau in der Stadt an einer großen Straße"
+          prompt: "Was erwartest du von neuen Autos bei Lärm und Luft?"
   - id: klima-02
     statement: "Deutschland soll wieder Kernenergie (Atomkraft) nutzen. Zum Beispiel sollen stillgelegte Atomkraftwerke wieder in Betrieb gehen."
     explainer: "Deutschland hat 2023 die letzten Atomkraftwerke abgeschaltet. Befürworter sagen: Kernenergie liefert rund um die Uhr CO2-armen Strom. Gegner warnen vor hohen Kosten, der Endlagerung des Mülls und Risiken."
@@ -61,6 +74,19 @@ theses:
       - "Atomkraft ist teuer und hinterlässt lange strahlenden Müll."
       - "Die Risiken für die Sicherheit und die Frage nach einem Endlager sind ungelöst."
       - "Erneuerbare Energien und Speicher haben langfristig mehr Vorteile."
+    discussion:
+      questions:
+        - "Welche Rolle kann Atomkraft beim Ausstieg aus Kohle und Gas spielen?"
+        - "Wie soll man Nutzen, Kosten, Sicherheit und Atommüll gegeneinander abwägen?"
+      perspectives:
+        - role: "Anwohnerin eines alten Atomkraftwerks"
+          prompt: "Was würde es dir bedeuten, wenn das Kraftwerk wieder läuft?"
+        - role: "Technikerin im Stromnetz"
+          prompt: "Was könnte Atomkraft für ein sicheres Stromnetz bringen?"
+        - role: "Mitglied einer Bürgerinitiative gegen Atomkraft"
+          prompt: "Welche Risiken sollen zuerst geklärt werden?"
+        - role: "Student der Energietechnik"
+          prompt: "Welche Energiequellen soll Deutschland in Zukunft vor allem nutzen?"
   - id: klima-03
     statement: "Deutschland soll das Ziel aufgeben, bis 2045 treibhausgasneutral zu werden."
     explainer: "Das Klimaschutzgesetz verpflichtet Deutschland, bis 2045 treibhausgasneutral zu werden. Treibhausgasneutral heißt: Es kommen nicht mehr Treibhausgase in die Luft, als wieder gebunden werden. Ob das Ziel bleiben oder wegfallen soll, betrifft Klimaschutz, Wirtschaft und internationale Pflichten."
@@ -72,6 +98,19 @@ theses:
       - "Das Ziel gibt Wirtschaft und Kommunen Sicherheit bei der Planung und bei Investitionen."
       - "Deutschland hat Verpflichtungen im Völkerrecht zum Klimaschutz übernommen."
       - "Wenn man den Klimaschutz aufschiebt, werden die Kosten später höher."
+    discussion:
+      questions:
+        - "Was ändert sich für Firmen und Gemeinden, wenn Deutschland das Klimaziel 2045 aufgibt?"
+        - "Wie soll man mit Unsicherheit über neue Technik bei langen Klimazielen umgehen?"
+      perspectives:
+        - role: "Chefin einer Firma mit hohem Energiebedarf"
+          prompt: "Was bedeutet das Zieljahr 2045 für deine Investitionen?"
+        - role: "Bürgermeisterin einer Stadt am Meer"
+          prompt: "Was bedeutet das Klimaziel für die Planung in deiner Stadt?"
+        - role: "Arbeiter in der Industrie"
+          prompt: "Was bedeutet der Umbau zu klimafreundlicher Produktion für deine Arbeit?"
+        - role: "Jugendliche in einer Klimagruppe"
+          prompt: "Welche Entscheidungen von heute soll deine Generation später mittragen?"
   - id: klima-04
     statement: "Auf Autobahnen sollen Autos höchstens 130 km/h fahren dürfen."
     explainer: "Auf vielen Autobahn-Abschnitten in Deutschland gibt es kein Tempolimit. Ein allgemeines Limit soll Sicherheit und Klimaschutz verbessern. Kritiker sagen: Jeder ist selbst verantwortlich, und der Verkehr soll fließen."
@@ -83,6 +122,19 @@ theses:
       - "Fachleute bewerten die Wirkung auf Unfallzahlen unterschiedlich."
       - "Moderne Verkehrsleitsysteme sind flexibler als ein festes Limit."
       - "Der Fahrspaß und der Zeitgewinn auf langen Strecken würden eingeschränkt."
+    discussion:
+      questions:
+        - "Was bringt ein Tempolimit von 130 km/h für Sicherheit, Klima und Verkehr?"
+        - "Welche anderen Regeln auf Autobahnen sollte man mit einem Tempolimit vergleichen?"
+      perspectives:
+        - role: "Pendlerin vom Land"
+          prompt: "Was würde ein Tempolimit für deinen Weg zur Arbeit ändern?"
+        - role: "Polizistin auf der Autobahn"
+          prompt: "Was erlebst du bei Unfällen und Tempolimits?"
+        - role: "Vertreter, der viel fährt"
+          prompt: "Was bedeutet Zeit für dich auf deinen Fahrten?"
+        - role: "Anwohnerin an einer Autobahn"
+          prompt: "Was erwartest du von Regeln für Sicherheit und Lärm?"
   - id: klima-05
     statement: "Der CO2-Preis für fossile Brennstoffe soll deutlich steigen."
     explainer: "Fossile Brennstoffe sind zum Beispiel Öl, Gas, Kohle und Kraftstoffe. Bei ihnen wird ein Preis für das CO2 erhoben. Das regeln der EU-Emissionshandel und nationale Regeln. Höhere Preise sollen weniger Emissionen bringen. Sie können aber Haushalte und Betriebe belasten."
@@ -94,6 +146,19 @@ theses:
       - "Höhere Preise belasten Pendler und Haushalte mit geringem Einkommen."
       - "Die Industrie könnte wegen der Energiekosten ins Ausland abwandern."
       - "Auf dem Land fehlen oft Alternativen zum Auto."
+    discussion:
+      questions:
+        - "Was soll der Staat mit dem Geld aus höheren CO2-Preisen machen?"
+        - "Wer wäre von teurerem Benzin und Heizen besonders getroffen? Wie kann man die Lasten verteilen?"
+      perspectives:
+        - role: "Pendlerin vom Dorf"
+          prompt: "Wie würde teureres Benzin deinen Alltag ändern?"
+        - role: "Familie mit älterer Wohnung"
+          prompt: "Was würde teureres Heizen für euch bedeuten?"
+        - role: "Chefin einer Fabrik"
+          prompt: "Was würde ein höherer CO2-Preis für eure Produktion bedeuten?"
+        - role: "Handwerkerin für Heizungen"
+          prompt: "Was macht deine Kundschaft, wenn Öl und Gas teurer werden?"
 quiz:
   - id: klima-q1
     question: "Welche erneuerbare Energie erzeugte 2024 in Deutschland am meisten Strom?"

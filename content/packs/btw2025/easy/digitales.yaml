@@ -47,6 +47,19 @@ theses:
       - "Der Markt versorgt ländliche und benachteiligte Gebiete nicht ausreichend."
       - "Private Monopole (ein einziger Anbieter) können die Preise hoch halten."
       - "Schnelles Internet ist Teil der Infrastruktur, wie Straßen und Stromnetze. Es braucht staatliche Steuerung."
+    discussion:
+      questions:
+        - "Wo kann der Markt schnelles Internet gut ausbauen? Wo muss der Staat helfen?"
+        - "Was bedeutet ein Ausbau durch Firmen für die Preise und für das Internet auf dem Land?"
+      perspectives:
+        - role: "Landwirt mit langsamem Internet"
+          prompt: "Was fehlt dir für schnelles Internet?"
+        - role: "Chef eines regionalen Netzbetreibers"
+          prompt: "Was brauchst du, um auf dem Land in Netze zu investieren?"
+        - role: "Bürgermeisterin eines Dorfes"
+          prompt: "Wie läuft der Internetausbau in deiner Gemeinde?"
+        - role: "Kundin in einer großen Stadt"
+          prompt: "Was erwartest du von deinem Anbieter bei Preis und Qualität?"
   - id: digitales-02
     statement: "Bund und Länder sollen ein Sondervermögen (einen eigenen Geldtopf) für die Digitalisierung der Schulen einrichten."
     explainer: "Der DigitalPakt Schule unterstützt Länder und Kommunen bei Geräten, WLAN (Funknetz) und Fortbildung. Es wird unterschiedlich bewertet, ob ein dauerhaftes Sondervermögen nötig ist."
@@ -58,6 +71,19 @@ theses:
       - "Für die Schulbildung sind die Länder zuständig."
       - "Dauerhaftes Geld sollte im normalen Haushalt stehen, nicht in einem Sondervermögen."
       - "Geld allein reicht nicht. Es fehlen Fortbildung und Konzepte."
+    discussion:
+      questions:
+        - "Welche Vor- und Nachteile hat ein eigener Geldtopf für Schulen gegenüber dem normalen Haushalt?"
+        - "Was muss neben Geräten und WLAN passieren, damit digitaler Unterricht gut wird?"
+      perspectives:
+        - role: "Lehrerin an einer Grundschule"
+          prompt: "Was brauchst du für digitalen Unterricht im Alltag?"
+        - role: "Schulleiterin einer Schule"
+          prompt: "Welche Geräte und Fortbildungen braucht deine Schule?"
+        - role: "Politikerin im Landtag für den Haushalt"
+          prompt: "Wie soll die Digitalisierung der Schulen bezahlt und geprüft werden?"
+        - role: "Elternvertreterin"
+          prompt: "Was erwartest du von Bund und Ländern für die Schulen?"
   - id: digitales-03
     statement: "Der Bund soll bei der Schulbildung und ihrer Digitalisierung mehr Zuständigkeiten (Entscheidungsrechte) bekommen."
     explainer: "Nach dem Grundgesetz kontrollieren die Länder die Schulen. Der Bund darf nur mit Zustimmung der Länder in Schulen investieren. Das gilt etwa beim DigitalPakt. Es ist politisch umstritten, ob sich die Zuständigkeiten ändern sollen."
@@ -69,6 +95,19 @@ theses:
       - "Bildungspolitik gehört zu den Ländern und sollte nah an den Bürgern bleiben."
       - "Zentrale Steuerung kann regionale Unterschiede übersehen."
       - "Zusammenarbeit statt Verschiebung von Zuständigkeiten sei der bessere Weg."
+    discussion:
+      questions:
+        - "Welche Aufgaben in der Schule kann der Bund besser lösen? Welche die Länder?"
+        - "Wie können Bund und Länder bei der Digitalisierung der Schulen zusammenarbeiten, ohne sich zu streiten?"
+      perspectives:
+        - role: "Lehrerin an einer Gesamtschule"
+          prompt: "Wer soll dir bei Fragen zur Schule helfen: das Land oder der Bund?"
+        - role: "Schuldezernentin im Landkreis"
+          prompt: "Welche Entscheidungen sollen vor Ort bleiben?"
+        - role: "Schülerin auf dem Land"
+          prompt: "Was erwartest du von gleichen Regeln in allen Bundesländern?"
+        - role: "Vater im Elternbeirat"
+          prompt: "Wen soll die Schule bei Fragen zum Geld ansprechen?"
   - id: digitales-04
     statement: "Der Staat soll öffentliche Leistungen auch ohne Internet und Smartphone erreichbar halten."
     explainer: "Viele Gänge zu Behörden und viele öffentliche Angebote werden digital. Sollen Behörden auch weiterhin Wege ohne Internet anbieten? Dazu gehören Papieranträge, Telefon oder Termine vor Ort. Das wird kontrovers diskutiert."
@@ -80,6 +119,19 @@ theses:
       - "Angebote doppelt anzubieten – digital und ohne Internet – verursacht höhere Kosten."
       - "Der Staat sollte die Digitalisierung der Verwaltung klar vorrangig behandeln."
       - "Wege ohne Internet sollten gezielt angeboten werden, nicht für alle."
+    discussion:
+      questions:
+        - "Welche öffentlichen Angebote sollen immer auch ohne Internet erreichbar sein?"
+        - "Wie können Ämter Wege ohne Internet anbieten, ohne zu viel Arbeit zu haben?"
+      perspectives:
+        - role: "Ältere Frau ohne Smartphone"
+          prompt: "Wie erledigst du Behördengänge?"
+        - role: "Mitarbeiter im Bürgeramt"
+          prompt: "Wie viel Arbeit wäre es, alles digital und auf Papier anzubieten?"
+        - role: "Familie ohne Internet zu Hause"
+          prompt: "Welche Wege brauchst du für Anträge und Termine?"
+        - role: "Beraterin für digitale Ämter"
+          prompt: "Wie können Ämter digitale und einfache Wege zugleich anbieten?"
   - id: digitales-05
     statement: "Der Staat soll KI-Systeme (Künstliche Intelligenz) in Behörden nur nach Freigabe einsetzen. Die Freigabe muss von einem unabhängigen Kontrollgremium (einer unabhängigen Prüfgruppe) kommen."
     explainer: "Behörden nutzen immer mehr automatisierte Entscheidungshilfen. Das sind Programme, die bei Entscheidungen helfen. Es ist umstritten, ob vorher ein unabhängiges Kontrollgremium zustimmen muss. Es soll Risiken und Folgen für Grundrechte prüfen."
@@ -91,6 +143,19 @@ theses:
       - "Zusätzliche Prüfungen können neue Ideen und die Digitalisierung der Verwaltung bremsen."
       - "Bestehende Regeln zum Datenschutz und zur Vergabe könnten ausreichen."
       - "Den Behörden fehlt Personal für aufwendige Prüfungen."
+    discussion:
+      questions:
+        - "Was kann Künstliche Intelligenz in Ämtern verbessern? Welche Risiken gibt es?"
+        - "Was soll eine unabhängige Prüfgruppe vor dem Einsatz prüfen?"
+      perspectives:
+        - role: "Frau stellt einen Antrag im Amt"
+          prompt: "Was möchtest du über eine automatische Entscheidung wissen?"
+        - role: "Mitarbeiterin in der Computerabteilung des Amtes"
+          prompt: "Was kann KI bei deiner Arbeit leichter machen?"
+        - role: "Datenschutzbeauftragter einer Stadt"
+          prompt: "Welche Prüfung wünschst du dir vor dem Einsatz von KI?"
+        - role: "Leiter eines Bürgerbüros"
+          prompt: "Was brauchst du, um KI in deinem Amt sicher zu nutzen?"
 quiz:
   - id: digitales-q1
     question: "Wofür steht die Abkürzung „5G“ beim Mobilfunk?"

@@ -47,6 +47,19 @@ theses:
       - "Zurückweisungen ohne Zustimmung der Nachbarstaaten sind rechtlich und in Europa umstritten."
       - "Kritiker warnen: Die Beziehungen zu den Nachbarländern könnten leiden."
       - "Hilfsorganisationen halten Grenzschließungen für unvereinbar mit dem Schutz von Geflüchteten."
+    discussion:
+      questions:
+        - "Deutschland weist Menschen an der Grenze zurück. Was heißt das für die Nachbarländer?"
+        - "Wie kann man Grenzschutz und den Schutz von Geflüchteten gut abwägen?"
+      perspectives:
+        - role: "Geflüchtete Person an der Grenze"
+          prompt: "Wie geht es dir, wenn du an der Grenze sofort zurückgeschickt wirst?"
+        - role: "Anwohnerin an der Grenze"
+          prompt: "Was erwartest du von Kontrollen an der Grenze und von den Nachbarländern?"
+        - role: "Mitarbeiterin einer Hilfsorganisation"
+          prompt: "Was siehst du, wenn Menschen an der Grenze zurückgeschickt werden?"
+        - role: "Polizist im Grenzschutz"
+          prompt: "Welche Regeln brauchst du, damit du an der Grenze richtig handelst?"
   - id: migration-02
     statement: "Behörden sollen Menschen auch ohne vorherige Ankündigung abschieben dürfen."
     explainer: "Abschiebung heißt: Ein Staat bringt eine Person ohne Aufenthaltsrecht in ihr Herkunftsland zurück. Abschiebungen werden meist vorher angekündigt. So können Betroffene rechtliche Schritte prüfen. Ob eine Abschiebung ohne Ankündigung erlaubt sein soll, ist umstritten."
@@ -58,6 +71,19 @@ theses:
       - "Ohne Ankündigung bleibt kaum Zeit für Einspruch und Härtefallprüfungen."
       - "Familien mit Kindern und kranke Menschen könnten unvorbereitet betroffen sein."
       - "Der Rechtsstaat braucht durchsichtige Abläufe."
+    discussion:
+      questions:
+        - "Was bringt eine Ankündigung von Abschiebungen? Was bringt sie nicht?"
+        - "Wie können Behörden Ausreisepflichten durchsetzen und trotzdem die Rechte der Betroffenen sichern?"
+      perspectives:
+        - role: "Betroffene Person mit Ausreisepflicht"
+          prompt: "Wie viel Zeit brauchst du, um rechtliche Schritte zu prüfen?"
+        - role: "Mitarbeiterin in der Ausländerbehörde"
+          prompt: "Was ändert sich für deine Arbeit, wenn Abschiebungen kurzfristig kommen?"
+        - role: "Anwältin für Ausländerrecht"
+          prompt: "Was brauchen Betroffene, um ihre Rechte noch zu nutzen?"
+        - role: "Ehrenamtliche Helferin"
+          prompt: "Wie kannst du Betroffene vor einer Abschiebung unterstützen?"
   - id: migration-03
     statement: "Ehepartner, die nach Deutschland nachziehen, sollen keinen Nachweis über Deutschkenntnisse mehr brauchen."
     explainer: "Wer zu seinem Ehepartner nach Deutschland zieht, braucht meist einen Nachweis über einfache Deutschkenntnisse. Ob diese Hürde Integration fördert oder Familien unnötig trennt, ist umstritten."
@@ -69,6 +95,19 @@ theses:
       - "Deutschkenntnisse erleichtern die Integration und den Einstieg in den Arbeitsmarkt von Anfang an."
       - "Der Nachweis kann Missbrauch bei Eheschließungen verhindern."
       - "Mit Integrationskursen lassen sich die Anforderungen erfüllen."
+    discussion:
+      questions:
+        - "Was macht der Sprachnachweis mit Familien? Was macht er mit der Integration?"
+        - "Wie kann man Deutschförderung und Schutz vor Missbrauch gut verbinden?"
+      perspectives:
+        - role: "Ehepartnerin im Ausland"
+          prompt: "Was bedeutet der Sprachnachweis für deinen Wunsch, nach Deutschland zu kommen?"
+        - role: "Ehepaar vor dem Nachzug"
+          prompt: "Welche Schwierigkeiten habt ihr mit dem Sprachkurs im Ausland?"
+        - role: "Deutschlehrerin im Integrationskurs"
+          prompt: "Wie starten Menschen bei dir, die schon Deutsch können? Und die es nicht können?"
+        - role: "Mitarbeiter in der Ausländerbehörde"
+          prompt: "Was bedeutet der Sprachnachweis für deine Prüfung?"
   - id: migration-04
     statement: "Ausländer aus Drittstaaten (Ländern außerhalb der EU) sollen bei Kommunalwahlen in Deutschland wählen dürfen."
     explainer: "Bei Kommunalwahlen dürfen EU-Bürger hier wählen. Menschen aus Ländern außerhalb der EU dürfen das bisher nicht. Umstritten ist, ob sie bei örtlichen Wahlen mitbestimmen sollen."
@@ -80,6 +119,19 @@ theses:
       - "Das Wahlrecht gehört zur Staatsbürgerschaft."
       - "Ein Wahlrecht auf Gemeindeebene für Menschen aus Drittstaaten könnte den Anreiz zur Einbürgerung verringern."
       - "Die Regeln des Grundgesetzes müssen beachtet werden."
+    discussion:
+      questions:
+        - "Welche Regeln soll es geben, damit Menschen aus Ländern außerhalb der EU bei Kommunalwahlen wählen dürfen?"
+        - "Was könnte sich für das Zusammenleben in der Gemeinde ändern, wenn mehr Menschen wählen dürfen?"
+      perspectives:
+        - role: "Einwohnerin aus einem Drittstaat"
+          prompt: "Was möchtest du bei Wahlen in deiner Gemeinde mitbestimmen?"
+        - role: "Deutscher Einwohner seit vielen Jahren"
+          prompt: "Was sollte jemand können, um in deiner Gemeinde wählen zu dürfen?"
+        - role: "Beraterin für Einbürgerung"
+          prompt: "Wie kann ein Wahlrecht für Zugewanderte den Weg zur Staatsbürgerschaft beeinflussen?"
+        - role: "Mitglied im Gemeinderat"
+          prompt: "Welche Menschen in der Gemeinde sollen im Rat mehr mitreden?"
   - id: migration-05
     statement: "Asylsuchende sollen schon während ihres laufenden Asylverfahrens stärker in den Arbeitsmarkt eingebunden werden."
     explainer: "Ob Asylsuchende arbeiten dürfen, hängt von ihrem Aufenthaltsstatus und von Wartezeiten ab. Betriebe und Kommunen sehen darin eine Chance gegen den Mangel an Arbeitskräften. Andere wollen Zuwanderung nicht auf diesem Weg öffnen."
@@ -91,6 +143,19 @@ theses:
       - "Arbeitsmigration könnte falsche Anreize für Asylbewerber schaffen."
       - "Bevor jemand in Arbeit kommt, muss zuerst sein Aufenthaltsstatus geklärt sein."
       - "Eine Ausweitung kann Kommunen und Ämter zusätzlich belasten."
+    discussion:
+      questions:
+        - "Was ist gut daran, wenn Asylsuchende schon im Verfahren arbeiten? Was kann schwierig sein?"
+        - "Was muss passieren, damit frühe Arbeit gut klappt?"
+      perspectives:
+        - role: "Asylsuchender im laufenden Verfahren"
+          prompt: "Was würde Arbeit für deinen Alltag und deinen Aufenthalt bedeuten?"
+        - role: "Inhaberin eines Betriebs"
+          prompt: "Was erwartest du von Beschäftigten, die noch im Asylverfahren sind?"
+        - role: "Mitarbeiter in der Ausländerbehörde"
+          prompt: "Welche Probleme siehst du, solange der Aufenthaltsstatus noch unklar ist?"
+        - role: "Mitarbeiterin in der Gemeinde"
+          prompt: "Welche Aufgaben kommen auf die Gemeinde zu, wenn mehr Asylsuchende arbeiten?"
 quiz:
   - id: migration-q1
     question: "Welche Behörde prüft in Deutschland die Asylanträge?"

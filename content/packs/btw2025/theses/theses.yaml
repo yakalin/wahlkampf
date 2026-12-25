@@ -14,6 +14,19 @@
   sources:
     - bamf-asyl-2025
     - gg-asyl-16a
+  discussion:
+    questions:
+      - "Welche Folgen hätte eine Grenzpolitik ohne Zustimmung der Nachbarstaaten für die Zusammenarbeit?"
+      - "Wie sollte zwischen Grenzschutz und dem Schutz von Geflüchteten abgewogen werden?"
+    perspectives:
+      - role: "Asylsuchende Person an der Grenze"
+        prompt: "Was bedeutet eine schnelle Zurückweisung an der Grenze für dich?"
+      - role: "Anwohnerin einer Grenzregion"
+        prompt: "Welche Erwartungen hast du an Kontrollen und an die Zusammenarbeit mit dem Nachbarland?"
+      - role: "Mitarbeiterin einer Hilfsorganisation"
+        prompt: "Was beobachtest du, wenn Menschen an der Grenze zurückgewiesen werden?"
+      - role: "Polizeibeamter im Grenzschutz"
+        prompt: "Welche Regeln brauchst du, um an der Grenze rechtssicher zu handeln?"
 - id: migration-02
   core: false
   topic: migration
@@ -29,6 +42,19 @@
     - Rechtsstaatliche Verfahren setzen transparente Abläufe voraus.
   sources:
     - bamf-asyl-2025
+  discussion:
+    questions:
+      - "Welche Vor- und Nachteile hat eine Ankündigung von Abschiebungen für Betroffene und Behörden?"
+      - "Wie lassen sich rechtsstaatliche Verfahren und ein wirksamer Vollzug von Ausreisepflichten verbinden?"
+    perspectives:
+      - role: "Betroffene Person mit Ausreisepflicht"
+        prompt: "Wie viel Vorbereitungszeit brauchst du, um rechtliche Schritte zu prüfen?"
+      - role: "Beamtin in der Ausländerbehörde"
+        prompt: "Welche Folgen hat eine kurzfristige Abschiebung für deine Arbeit?"
+      - role: "Anwältin im Ausländerrecht"
+        prompt: "Was braucht es, damit Betroffene ihre Rechte noch wahrnehmen können?"
+      - role: "Polizeibeamter bei der Rückführung"
+        prompt: "Welche Vorbereitung brauchst du, damit eine Rückführung geordnet abläuft?"
 - id: migration-03
   core: false
   topic: migration
@@ -44,6 +70,19 @@
     - Die Anforderungen seien mit Integrationskursen erfüllbar.
   sources:
     - bamf-asyl-2025
+  discussion:
+    questions:
+      - "Wie wirkt ein Sprachnachweis vor der Einreise auf Familien und auf die Integration nach der Ankunft?"
+      - "Welche Alternativen gäbe es, um Sprachförderung und Schutz vor Missbrauch zu verbinden?"
+    perspectives:
+      - role: "Ehepartnerin im Ausland"
+        prompt: "Was bedeutet der Sprachnachweis für deine Pläne, nach Deutschland zu kommen?"
+      - role: "Ehepaar vor dem Nachzug"
+        prompt: "Welche Hürden entstehen euch durch Kurs und Prüfung im Herkunftsland?"
+      - role: "Deutschlehrerin im Integrationskurs"
+        prompt: "Wie erlebst du den Start von Menschen mit und ohne Vorkenntnisse?"
+      - role: "Sachbearbeiter in der Ausländerbehörde"
+        prompt: "Welche Rolle spielt der Sprachnachweis bei der Prüfung von Ehe und Aufenthalt?"
 - id: migration-04
   core: true
   topic: migration
@@ -60,6 +99,19 @@
   sources:
     - bamf-asyl-2025
     - gg-asyl-16a
+  discussion:
+    questions:
+      - "Welche Kriterien sollten für ein Wahlrecht auf lokaler Ebene gelten?"
+      - "Wie könnte ein kommunales Wahlrecht für Drittstaatsangehörige das Zusammenleben in der Gemeinde verändern?"
+    perspectives:
+      - role: "Einwohnerin aus einem Drittstaat"
+        prompt: "Was würdest du bei Kommunalwahlen mitentscheiden wollen?"
+      - role: "Langjähriger deutscher Einwohner"
+        prompt: "Welche Voraussetzungen sollte jemand erfüllen, um hier bei Kommunalwahlen zu wählen?"
+      - role: "Einbürgerungsberaterin"
+        prompt: "Wie könnte ein kommunales Wahlrecht den Weg zur Staatsbürgerschaft beeinflussen?"
+      - role: "Mitglied eines Gemeinderats"
+        prompt: "Welche Stimmen in der Gemeinde sollten im Rat stärker vertreten sein?"
 - id: migration-05
   core: false
   topic: migration
@@ -75,6 +127,19 @@
     - Eine Ausweitung kann Kommunen und Verwaltung zusätzlich belasten.
   sources:
     - bamf-asyl-2025
+  discussion:
+    questions:
+      - "Welche Chancen und Risiken entstehen, wenn Asylsuchende schon während des Verfahrens arbeiten?"
+      - "Unter welchen Bedingungen könnte eine frühe Arbeitsintegration gelingen?"
+    perspectives:
+      - role: "Asylsuchender im laufenden Verfahren"
+        prompt: "Was würde Arbeit für deinen Alltag und deinen Aufenthalt bedeuten?"
+      - role: "Betriebsinhaberin mit offenen Stellen"
+        prompt: "Welche Erwartungen hast du an die Beschäftigung von Asylsuchenden?"
+      - role: "Mitarbeiter in einer Ausländerbehörde"
+        prompt: "Welche Probleme siehst du, solange der Aufenthaltsstatus unklar ist?"
+      - role: "Kommunalpolitikerin"
+        prompt: "Welche Aufgaben kommen durch eine frühe Arbeitsfreigabe auf deine Gemeinde zu?"
 - id: wirtschaft-01
   core: true
   topic: wirtschaft
@@ -90,6 +155,19 @@
     - Spielräume könnten durch Umschichtungen statt neue Schulden entstehen.
   sources:
     - destatis-bip-2025
+  discussion:
+    questions:
+      - "Für welche öffentlichen Aufgaben sollte der Staat zusätzliche Kredite aufnehmen dürfen?"
+      - "Wie lässt sich zwischen Investitionen in die Zukunft und der Belastung künftiger Generationen abwägen?"
+    perspectives:
+      - role: "Junge Familie"
+        prompt: "Was bedeutet staatliche Verschuldung heute für eure Kinder?"
+      - role: "Bürgermeisterin einer finanzschwachen Kommune"
+        prompt: "Welche Investitionen fehlen bei dir, und wie sollen sie bezahlt werden?"
+      - role: "Rentnerin"
+        prompt: "Welche Ausgaben soll der Staat vorrangig finanzieren?"
+      - role: "Bauunternehmer"
+        prompt: "Was würde mehr Planungssicherheit für öffentliche Aufträge bedeuten?"
 - id: wirtschaft-02
   core: true
   topic: wirtschaft
@@ -105,6 +183,19 @@
     - Vermittlung brauche Förderung statt Druck.
   sources:
     - bundesagentur-arbeit-buergergeld
+  discussion:
+    questions:
+      - "Was spricht für klare Sanktionen und was gegen einen vollständigen Wegfall der Leistungen?"
+      - "Wie können Mitwirkung bei der Arbeitssuche und die Existenzsicherung verbunden werden?"
+    perspectives:
+      - role: "Bürgergeld-Empfängerin auf Arbeitssuche"
+        prompt: "Wie wirkt die Aussicht auf Sanktionen auf deine Suche nach Arbeit?"
+      - role: "Mitarbeiter im Jobcenter"
+        prompt: "Was brauchst du, um Menschen wirksam in Arbeit zu vermitteln?"
+      - role: "Elternteil einer Familie mit Bürgergeld"
+        prompt: "Was würde ein vollständiger Wegfall für deine Kinder bedeuten?"
+      - role: "Arbeitgeber mit offener Stelle"
+        prompt: "Welche Erwartungen hast du an die Mitwirkung von Bewerberinnen und Bewerbern?"
 - id: wirtschaft-03
   core: false
   topic: wirtschaft
@@ -120,6 +211,19 @@
     - Alternativen wie höhere Einkommen- oder Erbschaftsteuern seien einfacher.
   sources:
     - bmf-steuern
+  discussion:
+    questions:
+      - "Nach welchen Kriterien sollten sehr hohe Vermögen besteuert werden?"
+      - "Wie wirkt eine Vermögensteuer auf Betriebe und Investitionen?"
+    perspectives:
+      - role: "Inhaberin eines mittelständischen Betriebs"
+        prompt: "Was würde eine Steuer auf Betriebsvermögen für deine Planung bedeuten?"
+      - role: "Betriebsrätin"
+        prompt: "Welche Folgen hätte die Steuer für die Beschäftigten in deinem Betrieb?"
+      - role: "Steuerberaterin"
+        prompt: "Welche Schwierigkeiten entstehen bei der Bewertung großer Vermögen?"
+      - role: "Angestellter im öffentlichen Dienst"
+        prompt: "Welche öffentlichen Aufgaben sollten aus Steuermitteln finanziert werden?"
 - id: wirtschaft-04
   core: false
   topic: wirtschaft
@@ -135,6 +239,19 @@
     - Übergangslösungen und Ausgleich fordern hohe Komplexität.
   sources:
     - bmf-steuern
+  discussion:
+    questions:
+      - "Wie beeinflusst das Ehegattensplitting die Entscheidung, wie viel beide Partner arbeiten?"
+      - "Welche Steuerregeln würden Familien in verschiedenen Lebensmodellen unterschiedlich treffen?"
+    perspectives:
+      - role: "Paar mit einem Hauptverdiener"
+        prompt: "Was bedeutet das Splitting für eure Steuerlast und eure Aufgabenteilung?"
+      - role: "Vater in Teilzeit"
+        prompt: "Wie wirkt die Steuerregel auf die Aufteilung von Arbeit und Betreuung bei euch?"
+      - role: "Alleinerziehende Person"
+        prompt: "Welche Unterstützung wünschst du dir im Steuerrecht für Familien?"
+      - role: "Steuerberaterin"
+        prompt: "Welche Übergangsregeln wären bei einer Abschaffung nötig?"
 - id: wirtschaft-05
   core: false
   topic: wirtschaft
@@ -150,6 +267,19 @@
     - Fachkräftemangel spricht gegen eine starre gesetzliche Kürzung.
   sources:
     - destatis-bip-2025
+  discussion:
+    questions:
+      - "Welche Folgen hätte eine kürzere Wochenarbeitszeit bei gleichem Lohn für Beschäftigte und Betriebe?"
+      - "Wer sollte über Arbeitszeiten entscheiden: Gesetzgeber oder Tarifpartner?"
+    perspectives:
+      - role: "Pflegekraft im Schichtdienst"
+        prompt: "Was würde dir eine kürzere Arbeitswoche bei gleichem Lohn bringen?"
+      - role: "Inhaber eines Handwerksbetriebs"
+        prompt: "Wie könntest du weniger Arbeitsstunden bei gleichem Lohn stemmen?"
+      - role: "Betriebsrätin in einem Industrieunternehmen"
+        prompt: "Welche Wünsche haben die Beschäftigten zu ihrer Arbeitszeit?"
+      - role: "Berufseinsteigerin"
+        prompt: "Was bedeutet eine kürzere Arbeitswoche für deine beruflichen Pläne?"
 - id: klima-01
   core: true
   topic: klima
@@ -165,6 +295,19 @@
     - Die Vorgabe belaste Verbraucher und Industrie in der Transformation.
   sources:
     - eu-vo-2023-851
+  discussion:
+    questions:
+      - "Welche Chancen und Herausforderungen bringt ein festes Aus für neue Verbrenner ab 2035 für Industrie und Verbraucher?"
+      - "Wie könnten E-Fuels oder andere Antriebe in die Klimaziele des Verkehrs passen?"
+    perspectives:
+      - role: "Beschäftigte in einem Autowerk"
+        prompt: "Was bedeutet der Umstieg auf Elektroautos für deinen Arbeitsplatz?"
+      - role: "Familie auf dem Land ohne eigene Ladestation"
+        prompt: "Welche Voraussetzungen bräuchtest du für ein Elektroauto?"
+      - role: "Ingenieurin bei einem Autozulieferer"
+        prompt: "Welche Antriebe soll die Industrie entwickeln und warum?"
+      - role: "Stadtbewohnerin an einer Hauptstraße"
+        prompt: "Was erwartest du von neuen Autos bei Lärm und Luftqualität?"
 - id: klima-02
   core: false
   topic: klima
@@ -180,6 +323,19 @@
     - Erneuerbare Energien und Speicher sind zukunftsfähiger.
   sources:
     - uba-thg-2025
+  discussion:
+    questions:
+      - "Welche Rolle könnte Kernenergie beim Ausstieg aus Kohle und Gas spielen?"
+      - "Wie sind Nutzen, Kosten, Sicherheit und Endlagerung gegeneinander abzuwägen?"
+    perspectives:
+      - role: "Anwohnerin eines ehemaligen Atomkraftwerks"
+        prompt: "Was würdest du von einer Wiederinbetriebnahme in deiner Nähe halten?"
+      - role: "Energietechnikerin bei einem Netzbetreiber"
+        prompt: "Welche Aufgabe könnte Kernenergie für ein stabiles Stromnetz übernehmen?"
+      - role: "Aktive in einer Bürgerinitiative gegen Atomkraft"
+        prompt: "Welche Risiken müssten aus deiner Sicht zuerst geklärt werden?"
+      - role: "Studentin der Energietechnik"
+        prompt: "Welche Energiequellen soll Deutschland in den nächsten Jahrzehnten ausbauen?"
 - id: klima-03
   core: false
   topic: klima
@@ -196,6 +352,19 @@
   sources:
     - ksg-2021
     - uba-thg-2025
+  discussion:
+    questions:
+      - "Welche Folgen hätte es für Wirtschaft und Kommunen, das Klimaziel für 2045 aufzugeben?"
+      - "Wie sollten technische Unsicherheiten bei langfristigen Klimazielen berücksichtigt werden?"
+    perspectives:
+      - role: "Inhaberin eines energieintensiven Betriebs"
+        prompt: "Was bedeutet ein festes Zieljahr 2045 für deine Investitionen?"
+      - role: "Bürgermeisterin einer Küstenstadt"
+        prompt: "Welche Bedeutung hat das Klimaziel für die Planung in deiner Gemeinde?"
+      - role: "Industriearbeiter in der Grundstoffbranche"
+        prompt: "Was bedeutet der Umbau zu klimaneutraler Produktion für deinen Arbeitsplatz?"
+      - role: "Jugendliche aus einer Klimagruppe"
+        prompt: "Welche Entscheidungen von heute soll deine Generation später mittragen?"
 - id: klima-04
   core: true
   topic: klima
@@ -211,6 +380,19 @@
     - Der Fahrspaß und Zeitgewinn auf langen Strecken würden eingeschränkt.
   sources:
     - uba-tempolimit
+  discussion:
+    questions:
+      - "Wie wirkt ein allgemeines Tempolimit auf Sicherheit, Klima und Verkehrsfluss?"
+      - "Welche Rolle spielen feste Tempolimits im Vergleich zu anderen Regeln auf Autobahnen?"
+    perspectives:
+      - role: "Pendlerin auf dem Land"
+        prompt: "Wie würde ein Tempolimit deinen Arbeitsweg verändern?"
+      - role: "Polizistin auf der Autobahn"
+        prompt: "Welche Erfahrungen hast du mit Tempolimits und Unfallstellen?"
+      - role: "Vertreterin, die beruflich viel fährt"
+        prompt: "Welche Bedeutung hat Zeit auf der Autobahn für deinen Arbeitsalltag?"
+      - role: "Anwohnerin an einer Autobahn"
+        prompt: "Was erwartest du von Temporegeln für Lärm und Sicherheit?"
 - id: klima-05
   core: false
   topic: klima
@@ -227,6 +409,19 @@
   sources:
     - ksg-2021
     - uba-thg-2025
+  discussion:
+    questions:
+      - "Wie sollten Einnahmen aus höheren CO2-Preisen verwendet werden?"
+      - "Wer wäre von höheren Brennstoffpreisen besonders betroffen, und wie könnten Lasten verteilt werden?"
+    perspectives:
+      - role: "Pendlerin aus einem Dorf ohne Bus"
+        prompt: "Wie würde ein deutlich höherer Spritpreis deinen Alltag verändern?"
+      - role: "Familie in einer älteren Wohnung"
+        prompt: "Was würde ein höherer Preis für Heizöl oder Gas für euren Haushalt bedeuten?"
+      - role: "Unternehmerin in der Industrie"
+        prompt: "Welche Folgen hätte ein höherer CO2-Preis für deine Produktion?"
+      - role: "Handwerkerin für Heizungsumstellung"
+        prompt: "Was verändert sich für deine Kundschaft, wenn fossile Brennstoffe teurer werden?"
 - id: rente-01
   core: true
   topic: rente
@@ -243,6 +438,19 @@
   sources:
     - drv-rentenversicherung
     - bmas-rentenniveau
+  discussion:
+    questions:
+      - "Welche Chancen und Risiken hat ein staatlicher Fonds, der am Kapitalmarkt angelegt wird?"
+      - "Wie sollte zwischen höheren Beiträgen, Steuermitteln und Kapitalerträgen abgewogen werden?"
+    perspectives:
+      - role: "Junge Erwerbstätige"
+        prompt: "Wie sollen die Lasten der Rente zwischen deiner Generation und Älteren verteilt werden?"
+      - role: "Rentnerin mit kleiner Rente"
+        prompt: "Was brauchst du für eine verlässliche Rente im Alter?"
+      - role: "Anlegerin mit Erfahrung am Finanzmarkt"
+        prompt: "Welche Risiken und Chancen siehst du bei einem staatlichen Fonds?"
+      - role: "Mitarbeiter im Finanzministerium"
+        prompt: "Wie sollten Kredite und Erträge des Fonds transparent gemacht werden?"
 - id: rente-02
   core: true
   topic: rente
@@ -259,6 +467,19 @@
   sources:
     - drv-rentenversicherung
     - bmas-rentenniveau
+  discussion:
+    questions:
+      - "Wie könnte die steuerfreie Hinzuverdienstgrenze die Entscheidung zum Weiterarbeiten beeinflussen?"
+      - "Wer hat etwas von der Regelung, und wer trägt die Steuerausfälle?"
+    perspectives:
+      - role: "Rentnerin, die gern weiterarbeiten würde"
+        prompt: "Was müsste sich ändern, damit du im Rentenalter weiterarbeitest?"
+      - role: "Betriebsinhaber mit erfahrenen Beschäftigten"
+        prompt: "Warum sind ältere Beschäftigte für deinen Betrieb wichtig?"
+      - role: "Steuerzahlerin ohne Nebenverdienst"
+        prompt: "Wie beurteilst du Steuerausfälle durch die Regelung?"
+      - role: "Personalberaterin"
+        prompt: "Welche Rolle kann die Regelung bei der Suche nach Fachkräften spielen?"
 - id: rente-03
   core: false
   topic: rente
@@ -274,6 +495,19 @@
     - Der Übergang zwischen den Systemen ist bürokratisch und langwierig.
   sources:
     - drv-rentenversicherung
+  discussion:
+    questions:
+      - "Wie würde eine Rentenversicherung für alle Erwerbstätigen Beamte, Selbstständige und Angestellte treffen?"
+      - "Welche Übergangslösungen wären nötig, um bestehende Alterssicherungen zu berücksichtigen?"
+    perspectives:
+      - role: "Selbstständige Designerin"
+        prompt: "Wie müsste eine Rentenversicherung für dich aussehen?"
+      - role: "Beamtin im Schuldienst"
+        prompt: "Was würde eine Einbeziehung in die gesetzliche Rente für deine Absicherung bedeuten?"
+      - role: "Angestellter in der Privatwirtschaft"
+        prompt: "Welche Erwartungen hast du an die Verteilung der Beitragslasten?"
+      - role: "Rentenberaterin"
+        prompt: "Welche Fragen entstehen beim Übergang zwischen den Systemen?"
 - id: rente-04
   core: false
   topic: rente
@@ -290,6 +524,19 @@
   sources:
     - bmas-rentenniveau
     - drv-rentenversicherung
+  discussion:
+    questions:
+      - "Welche Rentenleistungen sollten aus Steuern statt aus Beiträgen finanziert werden?"
+      - "Wie wirkt eine höhere Steuerfinanzierung auf Beitragszahler und auf andere öffentliche Aufgaben?"
+    perspectives:
+      - role: "Arbeitnehmerin mit durchschnittlichem Gehalt"
+        prompt: "Wie wichtig ist dir eine niedrige Beitragslast im Vergleich zu anderen Steuern?"
+      - role: "Selbstständiger mit eigener Vorsorge"
+        prompt: "Welche Ausgaben soll die Allgemeinheit über Steuern tragen?"
+      - role: "Lehrerin an einer öffentlichen Schule"
+        prompt: "Was bedeutet mehr Geld für die Rente für andere öffentliche Aufgaben?"
+      - role: "Rentnerin mit kleiner Rente"
+        prompt: "Was ist dir für eine sichere Rente wichtiger: stabile Beiträge oder höhere Steuerzuschüsse?"
 - id: rente-05
   core: false
   topic: rente
@@ -321,6 +568,19 @@
   sources:
     - bnetza-breitband
     - bmbf-digitalpakt
+  discussion:
+    questions:
+      - "Wo kann privater Wettbewerb schnelles Internet voranbringen, und wo braucht es staatliche Förderung?"
+      - "Welche Folgen hat ein privater Ausbau für Preise und Versorgung im ländlichen Raum?"
+    perspectives:
+      - role: "Landwirt mit schlechtem Internetanschluss"
+        prompt: "Was fehlt dir, um schnelles Internet nutzen zu können?"
+      - role: "Leiterin eines regionalen Netzbetreibers"
+        prompt: "Welche Bedingungen brauchst du, um in ländliche Netze zu investieren?"
+      - role: "Bürgermeisterin eines Dorfes"
+        prompt: "Wie erlebt deine Gemeinde den Ausbau der Netze?"
+      - role: "Kundin in einer Großstadt"
+        prompt: "Was erwartest du von Anbietern bei Preis und Qualität?"
 - id: digitales-02
   core: true
   topic: digitales
@@ -337,6 +597,19 @@
   sources:
     - bmbf-digitalpakt
     - oecd-pisa-2022
+  discussion:
+    questions:
+      - "Welche Vor- und Nachteile hat ein Sondervermögen gegenüber dem normalen Haushalt für Schulinvestitionen?"
+      - "Welche Voraussetzungen müssen erfüllt sein, damit zusätzliche Geräte und WLAN zu besserem Lernen führen?"
+    perspectives:
+      - role: "Lehrerin an einer Grundschule"
+        prompt: "Was brauchst du im Schulalltag für digitalen Unterricht?"
+      - role: "Schulleiter einer Berufsschule"
+        prompt: "Welche Anschaffungen und Fortbildungen stehen bei dir an?"
+      - role: "Haushaltspolitikerin im Landtag"
+        prompt: "Wie sollte die Digitalisierung der Schulen finanziert und kontrolliert werden?"
+      - role: "Elternvertreterin"
+        prompt: "Was erwartest du von Bund und Ländern bei der Ausstattung der Schulen?"
 - id: digitales-03
   core: false
   topic: digitales
@@ -353,6 +626,19 @@
   sources:
     - bmbf-digitalpakt
     - oecd-pisa-2022
+  discussion:
+    questions:
+      - "Welche Aufgaben der Schulbildung passen besser zum Bund und welche zu den Ländern?"
+      - "Wie könnte eine Zusammenarbeit von Bund und Ländern bei der Digitalisierung der Schulen aussehen?"
+    perspectives:
+      - role: "Lehrerin an einer Gesamtschule"
+        prompt: "Wo brauchst du Unterstützung: vom Land oder vom Bund?"
+      - role: "Schuldezernentin einer Kreisverwaltung"
+        prompt: "Welche Entscheidungen sollten vor Ort bleiben?"
+      - role: "Schülerin aus einer ländlichen Region"
+        prompt: "Was erwartest du von gleichen Standards in allen Ländern?"
+      - role: "Elternbeiratsvorsitzender"
+        prompt: "Wen soll die Schule bei Streit um Finanzierung ansprechen können?"
 - id: digitales-04
   core: false
   topic: digitales
@@ -368,6 +654,19 @@
     - Analoge Zugänge sollten gezielter statt flächendeckend angeboten werden.
   sources:
     - destatis-ikt
+  discussion:
+    questions:
+      - "Welche öffentlichen Leistungen sollten dauerhaft ohne Internet erreichbar bleiben?"
+      - "Welche analogen Angebote sind nötig, und wie lassen sich Kosten begrenzen?"
+    perspectives:
+      - role: "Ältere Frau ohne Smartphone"
+        prompt: "Wie erledigst du Behördenangelegenheiten bisher?"
+      - role: "Sachbearbeiter im Bürgeramt"
+        prompt: "Wie belastend wären doppelte Wege digital und auf Papier für deine Arbeit?"
+      - role: "Familie ohne Internetanschluss zu Hause"
+        prompt: "Welche Wege brauchst du für Anträge und Termine?"
+      - role: "Beraterin für digitale Verwaltung"
+        prompt: "Unter welchen Bedingungen können analoge und digitale Angebote nebeneinander bestehen?"
 - id: digitales-05
   core: false
   topic: digitales
@@ -384,6 +683,19 @@
   sources:
     - eu-ai-act
     - bnetza-breitband
+  discussion:
+    questions:
+      - "Welche Risiken und Chancen bringt der Einsatz von KI in Behörden?"
+      - "Welche Aufgaben sollte ein unabhängiges Kontrollgremium vor dem Einsatz prüfen?"
+    perspectives:
+      - role: "Antragstellerin bei einer Behörde"
+        prompt: "Was müsstest du über eine automatische Entscheidung wissen dürfen?"
+      - role: "Mitarbeiterin in der IT-Abteilung der Verwaltung"
+        prompt: "Welche Chancen siehst du bei KI-Unterstützung in deiner Arbeit?"
+      - role: "Datenschutzbeauftragter einer Kommune"
+        prompt: "Welche Prüfung wünschst du dir vor dem Einsatz einer KI?"
+      - role: "Leiter eines Bürgerbüros"
+        prompt: "Was brauchst du, um KI im Arbeitsalltag verantwortlich einzusetzen?"
 - id: sicherheit-01
   core: true
   topic: sicherheit
@@ -400,6 +712,19 @@
   sources:
     - bmvg-bundeswehr
     - nato-members
+  discussion:
+    questions:
+      - "Unter welchen Bedingungen sollte Deutschland militärische Unterstützung fortsetzen oder beenden?"
+      - "Wie lässt sich Militärhilfe mit Bemühungen um Verhandlungen und Diplomatie verbinden?"
+    perspectives:
+      - role: "Ukrainerin, die in Deutschland lebt"
+        prompt: "Was bedeutet die deutsche Militärhilfe für deine Familie in der Ukraine?"
+      - role: "Soldat in einer Ausbildungseinheit"
+        prompt: "Was erwartest du von der Politik bei Auslandseinsätzen und Lieferungen?"
+      - role: "Studentin mit begrenztem Budget"
+        prompt: "Wie sollten Steuermittel zwischen Verteidigung und anderen Aufgaben aufgeteilt werden?"
+      - role: "Diplomatin im Ruhestand"
+        prompt: "Welche Wege zur Deeskalation sollte die Politik prüfen?"
 - id: sicherheit-02
   core: true
   topic: sicherheit
@@ -416,6 +741,19 @@
   sources:
     - nato-members
     - bmvg-bundeswehr
+  discussion:
+    questions:
+      - "Welche Wirkungen haben die Sanktionen auf Russland, Deutschland und andere Länder?"
+      - "Unter welchen Bedingungen wären Lockerungen oder ein Ende der Sanktionen denkbar?"
+    perspectives:
+      - role: "Unternehmer im Maschinenbau"
+        prompt: "Wie wirken die Sanktionen auf deine Aufträge?"
+      - role: "Geflüchtete Ukrainerin"
+        prompt: "Was erwartest du von deutschen Sanktionen gegen Russland?"
+      - role: "Mitarbeiterin einer humanitären Organisation"
+        prompt: "Welche humanitären Folgen beobachtest du von Sanktionen?"
+      - role: "Diplomat"
+        prompt: "Welche Bedingungen müssten für eine Lockerung der Sanktionen erfüllt sein?"
 - id: sicherheit-03
   core: false
   topic: sicherheit
@@ -432,6 +770,19 @@
   sources:
     - nato-members
     - gg-12a
+  discussion:
+    questions:
+      - "Welche Vorteile und Verpflichtungen bringt die NATO-Mitgliedschaft für Deutschland?"
+      - "Wie könnte eine europäische Sicherheitspolitik neben oder innerhalb der NATO aussehen?"
+    perspectives:
+      - role: "Berufsoffizierin bei der Bundeswehr"
+        prompt: "Welche Rolle spielt die NATO für die Zusammenarbeit mit anderen Armeen?"
+      - role: "Friedensforscherin"
+        prompt: "Welche Alternativen zur militärischen Bündnispolitik siehst du?"
+      - role: "Bürger in einer Grenzregion"
+        prompt: "Was bedeutet Bündnisverteidigung für deine Region?"
+      - role: "Studentin der Politikwissenschaft"
+        prompt: "Wie sollte sich Europa sicherheitspolitisch zwischen Bündnis und Eigenständigkeit positionieren?"
 - id: sicherheit-04
   core: false
   topic: sicherheit
@@ -448,6 +799,19 @@
   sources:
     - gg-12a
     - bmvg-bundeswehr
+  discussion:
+    questions:
+      - "Welche Aufgaben könnte eine Wehrpflicht für die Gesellschaft erfüllen, und welche Belastungen entstehen?"
+      - "Wie sollte zwischen dem Personalbedarf der Bundeswehr und der Freiheit junger Menschen abgewogen werden?"
+    perspectives:
+      - role: "Siebzehnjährige Schülerin"
+        prompt: "Wie würde eine Dienstpflicht deine Pläne nach der Schule verändern?"
+      - role: "Offizier in der Personalgewinnung"
+        prompt: "Was braucht die Bundeswehr, um Personal zu gewinnen?"
+      - role: "Mutter eines jungen Erwachsenen"
+        prompt: "Welche Erwartungen hast du an einen möglichen Dienst für junge Menschen?"
+      - role: "Freiwillige im sozialen Jahr"
+        prompt: "Was spricht aus deiner Erfahrung für oder gegen einen freiwilligen Dienst?"
 - id: sicherheit-05
   core: false
   topic: sicherheit
@@ -464,3 +828,16 @@
   sources:
     - bverfg-vorratsdaten
     - gg-12a
+  discussion:
+    questions:
+      - "Welche Rolle spielen gespeicherte Verbindungsdaten bei der Aufklärung schwerer Straftaten?"
+      - "Wie lassen sich Ermittlungsinteressen und Schutz der Privatsphäre gegeneinander abwägen?"
+    perspectives:
+      - role: "Ermittlerin bei der Polizei"
+        prompt: "Welche Informationen brauchst du, um schwere Straftaten aufzuklären?"
+      - role: "Journalist mit vertraulichen Kontakten"
+        prompt: "Was bedeutet anlasslose Datenspeicherung für den Schutz deiner Quellen?"
+      - role: "Datenschutzbeauftragter"
+        prompt: "Welche Grenzen müssten für Speicherung und Zugriff gelten?"
+      - role: "Angehörige eines Kriminalitätsopfers"
+        prompt: "Was erwartest du von den Ermittlungsbehörden?"
