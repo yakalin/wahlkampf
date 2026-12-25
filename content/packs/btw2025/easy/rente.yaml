@@ -1,0 +1,101 @@
+# Einfache Sprache – Entwurf (redaktionell prüfen)
+topic: rente
+title: "Rente und Soziales"
+subtitle: "Alter, Beiträge und Zusammenhalt"
+scenes:
+  - scene: 0
+    title: "Rente und Soziales"
+    subtitle: "Alter, Beiträge und Zusammenhalt"
+    narration: "Willkommen im Themenraum Rente und Soziales. Wie soll die Gesellschaft Menschen im Alter absichern?"
+  - scene: 1
+    heading: "Worum es geht"
+    text: "Die Gesellschaft wird älter. Die gesetzliche Rentenversicherung muss klären: Wie bezahlt sie die Renten? Wie bleiben die Beiträge stabil?"
+    narration: "Immer mehr Menschen bekommen länger Rente. Gleichzeitig zahlen weniger Menschen, die arbeiten, Beiträge. Das macht die Finanzierung schwieriger."
+  - scene: 2
+    label: "Allgemeiner Beitragssatz (Anteil vom Lohn) für die gesetzliche Rentenversicherung (2025/2026)"
+    narration: "Der Beitragssatz zur gesetzlichen Rentenversicherung liegt bei 18,6 Prozent. So viel vom Lohn geht in die Rentenkasse."
+  - scene: 3
+    title: "Beitragssatz zur gesetzlichen Rentenversicherung (Anteil vom Lohn)"
+    narration: "In den letzten Jahrzehnten lag der Beitragssatz zwischen etwa 18,6 und knapp 20 Prozent."
+  - scene: 4
+    label: "Gesetzliche Untergrenze (Haltelinie) beim Rentenniveau (Verhältnis von Rente zu Lohn) bis 2025"
+    narration: "Bis 2025 galt eine Haltelinie. Sie garantierte ein Rentenniveau von mindestens 48 Prozent. Das Rentenniveau zeigt, wie hoch die Rente im Vergleich zum Lohn ist."
+  - scene: 5
+    heading: "Verschiedene Meinungen"
+    text: "Die Rentenkasse hat eine Lücke. Soll man höhere Beiträge zahlen? Soll man länger arbeiten? Soll der Staat Steuermittel geben? Soll man Geld anlegen? Diese Fragen werden unterschiedlich bewertet."
+    narration: "Für die Finanzierung der Rente gibt es verschiedene Möglichkeiten. Der Streit geht darum, wer die Lasten trägt."
+  - scene: 6
+    heading: "Verschiedene Positionen"
+    items:
+      - label: "Umlage stärken"
+        text: "Die gesetzliche Rente sichern und die Beiträge stabil halten. Die Umlage finanziert Renten aus den Beiträgen der Menschen, die heute arbeiten."
+      - label: "Kapital nutzen"
+        text: "Die Umlage mit Teilen ergänzen, die aus angelegtem Geld stammen (Kapitaldeckung)."
+      - label: "Solidarisch erweitern"
+        text: "Alle Menschen einbeziehen, die arbeiten. Die Renten erhöhen."
+    narration: "Die Umlage finanziert Renten aus den Beiträgen der Menschen, die heute arbeiten. Kapitaldeckung nutzt angelegtes Geld. Die Positionen reichen von mehr Umlage bis zu einer breiteren Finanzierung durch alle."
+  - scene: 7
+    heading: "Weiter geht es"
+    text: "Gleich kommen 5 Thesen zu Rente und Sozialem."
+    narration: "Jetzt bist du gefragt. Gleich kommen 5 Thesen zu Rente und Sozialem."
+theses:
+  - id: rente-01
+    statement: "Die gesetzliche Rente soll durch einen zusätzlichen Baustein ergänzt und ausgebaut werden. Dieser Baustein wird mit angelegtem Geld finanziert (Generationenkapital)."
+    explainer: "Mit dem Generationenkapital nimmt der Bund erstmals Kredite auf. Dieses Geld legt er an den Finanzmärkten an. So will er die Rentenversicherung stützen. Ob der Ausbau dieses Bausteins sinnvoll ist, ist umstritten."
+    pro:
+      - "Erträge aus dem angelegten Geld können die Rentenfinanzierung entlasten. Das ist wichtig, weil die Gesellschaft älter wird."
+      - "Die Umlage allein wird belastet. Denn immer weniger Menschen arbeiten und zahlen Beiträge."
+      - "Wer das Geld lange anlegt, kann Schwankungen ausgleichen."
+    contra:
+      - "Die Finanzmärkte schwanken. Das Risiko trägt der Steuerzahler."
+      - "Das Geld für Aktien müsste aus Schulden kommen. Oder es würde für die Umlage fehlen."
+      - "Die gesetzliche Rente muss im Kern solidarisch bleiben. Das heißt: Die Gemeinschaft trägt sie gemeinsam."
+  - id: rente-02
+    statement: "Wer im Rentenalter freiwillig weiterarbeitet, soll bis zu 2.000 Euro im Monat steuerfrei hinzuverdienen dürfen."
+    explainer: "Das Modell heißt Aktivrente. Es gilt für Menschen, die die Regelaltersgrenze (das gesetzliche Rentenalter) erreicht haben. Wer freiwillig weiterarbeitet, kann bis zu 2.000 Euro im Monat steuerfrei hinzuverdienen. Befürworter hoffen auf einen Anreiz, länger zu arbeiten. Kritiker sehen darin eine Steuersubvention mit begrenzter Wirkung."
+    pro:
+      - "Weniger Steuern können freiwilliges Weiterarbeiten im Rentenalter attraktiver machen."
+      - "Erfahrene Arbeitskräfte bleiben länger für die Betriebe da."
+      - "Wer arbeitet, soll einen Teil des Zusatzverdienstes ohne Steuer behalten."
+    contra:
+      - "Vor allem Rentner mit hohem Einkommen profitieren von den Steuerausfällen."
+      - "Der Anreiz löst den Mangel an Fachkräften nur begrenzt."
+      - "Kritiker sehen darin eine staatliche Unterstützung statt einer dauerhaften Rentenreform."
+  - id: rente-03
+    statement: "Die gesetzliche Rente soll zu einer Erwerbstätigenversicherung ausgebaut werden. Das ist eine Versicherung für alle, die arbeiten. Alle Erwerbstätigen sollen einzahlen."
+    explainer: "Heute zahlen vor allem Beschäftigte ein, die Pflichtbeiträge zur Sozialversicherung zahlen. Eine Erwerbstätigenversicherung würde auch Beamte, Selbstständige und andere Gruppen einbeziehen."
+    pro:
+      - "Mehr Menschen zahlen Beiträge. Das macht die Einnahmen der Rentenversicherung stabiler."
+      - "Das System würde gerechter, weil alle Arten von Arbeit einbezogen werden."
+      - "Die Finanzierung der Renten würde auf mehr Schultern verteilt."
+    contra:
+      - "Die Einbeziehung achtet nicht genug auf bestehende Systeme für das Alter."
+      - "Beamte und Selbstständige könnten doppelt zahlen oder stärker belastet werden."
+      - "Der Übergang zwischen den Systemen braucht viel Verwaltung und dauert lange."
+  - id: rente-04
+    statement: "Die gesetzliche Rente soll stärker mit Geld aus Steuern finanziert werden."
+    explainer: "Der Bund gibt schon jetzt Geld aus Steuern zur Rentenversicherung dazu. Das gilt etwa für Leistungen, die nicht aus Beiträgen stammen. Soll dieser Anteil steigen? Das ist eine Frage der Verteilung zwischen Beitragszahlern und Steuerzahlern."
+    pro:
+      - "Steuermittel entlasten die Beitragszahler und die Arbeitgeber."
+      - "Leistungen, die nicht aus Beiträgen stammen, sollten aus dem allgemeinen Haushalt kommen."
+      - "So kann der Bund die Renten gezielt sichern."
+    contra:
+      - "Mehr Zuschüsse für die Rente konkurrieren mit Ausgaben für Bildung, Gesundheit und Infrastruktur."
+      - "Das verlagert die Lasten auf Menschen mit wenig Einkommen."
+      - "Wenn die Rente aus Beiträgen finanziert wird, bleibt die Sozialversicherung eine Versicherung."
+  - id: rente-05
+    statement: "Große Wohnungskonzerne sollen vergesellschaftet werden. Das heißt: Ihre Wohnungen sollen in die Hand der Allgemeinheit übergehen."
+    explainer: "Bei einer Vergesellschaftung geht viel privater Wohnraum in die Hand der Allgemeinheit über. Befürworter hoffen auf dauerhaft bezahlbare Mieten. Gegner warnen vor hohen Entschädigungen und weniger Investitionen."
+    pro:
+      - "Wohnraum in Gemeineigentum kann die Mieten dauerhaft bezahlbar halten."
+      - "Große Konzerne haben mit steigenden Mieten Gewinne gemacht."
+      - "So kann der Staat die Versorgung mit sozialem Wohnraum langfristig sichern."
+    contra:
+      - "Entschädigungen würden die öffentlichen Haushalte stark belasten."
+      - "Private Investitionen in neue Wohnungen und in die Sanierung könnten sinken."
+      - "Verwaltung und Instandhaltung wären eine neue Aufgabe für den Staat."
+quiz:
+  - id: rente-q1
+    question: "Wie hoch ist der allgemeine Beitragssatz (Anteil vom Lohn) für die gesetzliche Rentenversicherung?"
+    explanation: "Der allgemeine Beitragssatz liegt bei 18,6 Prozent des Bruttoeinkommens. Das ist das Einkommen vor Abzug der Steuern. Arbeitgeber und Beschäftigte zahlen je die Hälfte."
+    unit: "%"

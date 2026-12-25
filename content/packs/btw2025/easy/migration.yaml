@@ -1,0 +1,102 @@
+# Einfache Sprache – Entwurf (redaktionell prüfen)
+topic: migration
+title: "Migration"
+subtitle: "Ankommen, steuern, zusammenleben"
+scenes:
+  - scene: 0
+    title: "Migration"
+    subtitle: "Ankommen, steuern, zusammenleben"
+    narration: "Willkommen im Themenraum Migration. Wie soll Deutschland mit Menschen umgehen, die kommen oder Schutz suchen?"
+  - scene: 1
+    heading: "Worum es geht"
+    text: "Deutschland nimmt Einwanderer auf und schützt Menschen vor Verfolgung. Die Frage ist: Wie lassen sich Schutz, Grenzkontrolle und Integration gut verbinden?"
+    narration: "Migration berührt viele Bereiche: Schutz, Arbeit, Bildung und Zusammenleben. Hier geht es um die grundlegenden Entscheidungen."
+  - scene: 2
+    label: "Erste Asylanträge in Deutschland im Jahr 2024 [PRÜFEN]"
+    narration: "Rund 236.000 Menschen stellten 2024 zum ersten Mal einen Asylantrag in Deutschland."
+  - scene: 3
+    title: "Erste Asylanträge in Deutschland [PRÜFEN]"
+    narration: "Die Zahl der ersten Asylanträge schwankte stark. 2023 war sie am höchsten. 2024 ging sie deutlich zurück."
+  - scene: 4
+    heading: "Bewertung"
+    text: "Die Menschen bewerten unterschiedlich, ob ein strengerer oder ein offenerer Kurs besser ist. Deshalb zeigt dieser Raum die verschiedenen Schwerpunkte, ohne sie Parteien zuzuordnen."
+    narration: "Über den richtigen Weg gibt es unterschiedliche Meinungen. Wir zeigen die ganze Bandbreite der Positionen."
+  - scene: 5
+    heading: "Die verschiedenen Positionen"
+    items:
+      - label: "Begrenzen"
+        text: "Mehr Kontrollen an den Grenzen und Zuwanderung stärker steuern."
+      - label: "Gesteuert öffnen"
+        text: "Einheitliche Verfahren in der ganzen EU mit klaren Regeln und schneller Integration."
+      - label: "Schutz und Teilhabe"
+        text: "Flüchtlingsschutz ausbauen und Wege zum Bleiben schaffen."
+    narration: "Die Positionen reichen von stärkerer Begrenzung über gesteuerte Öffnung bis zu Schutz und Teilhabe."
+  - scene: 6
+    heading: "Es geht weiter"
+    text: "Am Ende entscheidest du selbst. Gleich kommen fünf Thesen zur Migration."
+    narration: "Bild dir deine eigene Meinung! Gleich kommen fünf Thesen zur Migration."
+theses:
+  - id: migration-01
+    statement: "Deutschland soll Asylsuchende an den Grenzen zurückweisen. Das soll auch ohne Zustimmung der Nachbarstaaten gelten."
+    explainer: "Nach dem Asylrecht und dem Schengen-System (offene Grenzen zwischen vielen EU-Staaten) gelten Regeln für Grenzkontrollen und Zurückweisungen. Politisch ist umstritten, ob Deutschland allein an der Grenze zurückweisen darf. Das ist rechtlich und praktisch umstritten."
+    pro:
+      - "Stärkere Grenzkontrollen sollen stoppen, dass Menschen unkontrolliert einreisen."
+      - "Befürworter sehen darin ein Zeichen: Der Staat schützt seine Grenzen."
+      - "Eine schnelle Entscheidung an der Grenze kann lange Verfahren vermeiden."
+    contra:
+      - "Zurückweisungen ohne Zustimmung der Nachbarstaaten sind rechtlich und in Europa umstritten."
+      - "Kritiker warnen: Die Beziehungen zu den Nachbarländern könnten leiden."
+      - "Hilfsorganisationen halten Grenzschließungen für unvereinbar mit dem Schutz von Geflüchteten."
+  - id: migration-02
+    statement: "Behörden sollen Menschen auch ohne vorherige Ankündigung abschieben dürfen."
+    explainer: "Abschiebung heißt: Ein Staat bringt eine Person ohne Aufenthaltsrecht in ihr Herkunftsland zurück. Abschiebungen werden meist vorher angekündigt. So können Betroffene rechtliche Schritte prüfen. Ob eine Abschiebung ohne Ankündigung erlaubt sein soll, ist umstritten."
+    pro:
+      - "Wenn Abschiebungen vorher angekündigt werden, könnten Betroffene untertauchen."
+      - "Wenn Behörden konsequent abschieben, stärkt das die Akzeptanz des Aufenthaltsrechts."
+      - "Behörden können so die Pflicht zur Ausreise wirksamer durchsetzen."
+    contra:
+      - "Ohne Ankündigung bleibt kaum Zeit für Einspruch und Härtefallprüfungen."
+      - "Familien mit Kindern und kranke Menschen könnten unvorbereitet betroffen sein."
+      - "Der Rechtsstaat braucht durchsichtige Abläufe."
+  - id: migration-03
+    statement: "Ehepartner, die nach Deutschland nachziehen, sollen keinen Nachweis über Deutschkenntnisse mehr brauchen."
+    explainer: "Wer zu seinem Ehepartner nach Deutschland zieht, braucht meist einen Nachweis über einfache Deutschkenntnisse. Ob diese Hürde Integration fördert oder Familien unnötig trennt, ist umstritten."
+    pro:
+      - "Sprachkurse im Herkunftsland sind oft teuer und schwer zu erreichen."
+      - "Der Nachweis trifft besonders Familien mit geringem Einkommen."
+      - "Nach der Einreise kann man Integration wirksamer fördern."
+    contra:
+      - "Deutschkenntnisse erleichtern die Integration und den Einstieg in den Arbeitsmarkt von Anfang an."
+      - "Der Nachweis kann Missbrauch bei Eheschließungen verhindern."
+      - "Mit Integrationskursen lassen sich die Anforderungen erfüllen."
+  - id: migration-04
+    statement: "Ausländer aus Drittstaaten (Ländern außerhalb der EU) sollen bei Kommunalwahlen in Deutschland wählen dürfen."
+    explainer: "Bei Kommunalwahlen dürfen EU-Bürger hier wählen. Menschen aus Ländern außerhalb der EU dürfen das bisher nicht. Umstritten ist, ob sie bei örtlichen Wahlen mitbestimmen sollen."
+    pro:
+      - "Wer hier lebt und Steuern zahlt, sollte bei lokalen Entscheidungen mitbestimmen."
+      - "Entscheidungen in der Gemeinde betreffen alle Einwohner direkt."
+      - "Das Wahlrecht kann Integration und die Bindung an die Demokratie stärken."
+    contra:
+      - "Das Wahlrecht gehört zur Staatsbürgerschaft."
+      - "Ein Wahlrecht auf Gemeindeebene für Menschen aus Drittstaaten könnte den Anreiz zur Einbürgerung verringern."
+      - "Die Regeln des Grundgesetzes müssen beachtet werden."
+  - id: migration-05
+    statement: "Asylsuchende sollen schon während ihres laufenden Asylverfahrens stärker in den Arbeitsmarkt eingebunden werden."
+    explainer: "Ob Asylsuchende arbeiten dürfen, hängt von ihrem Aufenthaltsstatus und von Wartezeiten ab. Betriebe und Kommunen sehen darin eine Chance gegen den Mangel an Arbeitskräften. Andere wollen Zuwanderung nicht auf diesem Weg öffnen."
+    pro:
+      - "Frühe Arbeit erleichtert die Integration und senkt die staatliche Unterstützung."
+      - "Betriebe können dringend gesuchte Arbeitskräfte gewinnen."
+      - "Wer arbeitet, lernt schneller die Sprache und den Arbeitsalltag."
+    contra:
+      - "Arbeitsmigration könnte falsche Anreize für Asylbewerber schaffen."
+      - "Bevor jemand in Arbeit kommt, muss zuerst sein Aufenthaltsstatus geklärt sein."
+      - "Eine Ausweitung kann Kommunen und Ämter zusätzlich belasten."
+quiz:
+  - id: migration-q1
+    question: "Welche Behörde prüft in Deutschland die Asylanträge?"
+    explanation: "Das Bundesamt für Migration und Flüchtlinge (BAMF) prüft in Deutschland die Asylanträge."
+    options:
+      - "Das Bundesamt für Migration und Flüchtlinge (BAMF)"
+      - "Das Auswärtige Amt"
+      - "Das Bundesinnenministerium"
+      - "Die Bundespolizei"

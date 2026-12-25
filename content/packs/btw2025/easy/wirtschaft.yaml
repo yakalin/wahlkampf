@@ -1,0 +1,101 @@
+# Einfache Sprache – Entwurf (redaktionell prüfen)
+topic: wirtschaft
+title: "Wirtschaft & Steuern"
+subtitle: "Wohlstand, Arbeit, Staat"
+scenes:
+  - scene: 0
+    title: "Wirtschaft & Steuern"
+    subtitle: "Wohlstand, Arbeit, Staat"
+    narration: "Willkommen im Themenraum Wirtschaft und Steuern. Wie bleibt unser Wohlstand sicher? Und wie bezahlt der Staat seine Aufgaben?"
+  - scene: 1
+    heading: "Worum es geht"
+    text: "Die deutsche Wirtschaft wächst derzeit nur schwach. Die Energiepreise sind hoch. Außerdem ist unklar, wie viel Geld der Staat über Schulden und Steuern ausgeben kann."
+    narration: "Wirtschaftspolitik betrifft Arbeitsplätze, Preise und die öffentlichen Kassen. Sie entscheidet mit, wie viel der Staat investieren kann."
+  - scene: 2
+    label: "Veränderung der Wirtschaftsleistung 2024 (Preissteigerungen herausgerechnet) [PRÜFEN]"
+    narration: "2024 schrumpfte die deutsche Wirtschaft leicht. Sie wurde um rund 0,2 Prozent kleiner."
+  - scene: 3
+    title: "Inflation in Deutschland"
+    narration: "Inflation heißt: Das Leben wird teurer. 2022 stieg die Inflation auf fast 7 Prozent. 2024 sank sie wieder auf gut 2 Prozent."
+  - scene: 4
+    label: "Gesetzlicher Mindestlohn in Deutschland 2025"
+    narration: "Der gesetzliche Mindestlohn lag 2025 bei 12,82 Euro pro Stunde."
+  - scene: 5
+    heading: "Bewertung"
+    text: "Mehr Investitionen, niedrigere Steuern oder ein stärkerer Staat: Über den Weg zu mehr Wachstum wird politisch gestritten. Die Antwort hängt davon ab, was man wichtig findet."
+    narration: "Über den richtigen Kurs in der Wirtschaftspolitik wird intensiv gestritten."
+  - scene: 6
+    heading: "Positionen im Überblick"
+    items:
+      - label: "Markt und Haushalt"
+        text: "Die Schuldenbremse halten, Steuern senken und private Investitionen stärken."
+      - label: "Investieren und entlasten"
+        text: "Steueranreize mit gezielten Investitionen des Staates verbinden."
+      - label: "Staat stärker lenken"
+        text: "Öffentliche Investitionen ausbauen und über Steuern Geld umverteilen."
+    narration: "Die Positionen reichen von einem starken Markt mit sparsamem Haushalt bis zu stärkerer Lenkung durch den Staat."
+  - scene: 7
+    heading: "Es geht weiter"
+    text: "Fünf Thesen zu Wirtschaft und Steuern warten auf dich."
+    narration: "Jetzt bist du dran: Gleich kommen fünf Thesen zu Wirtschaft und Steuern."
+theses:
+  - id: wirtschaft-01
+    statement: "Die Schuldenbremse im Grundgesetz soll gelockert werden. So soll der Staat mehr öffentliche Investitionen machen können."
+    explainer: "Die Schuldenbremse ist eine Regel im Grundgesetz. Sie begrenzt, wie viele neue Schulden Bund und Länder machen dürfen. Mit Infrastruktur sind zum Beispiel Straßen, Bahnen, Netze und öffentliche Gebäude gemeint. Befürworter wollen mehr Spielraum für Infrastruktur, Bildung und Klimaschutz. Gegner betonen einen sparsamen Haushalt und die Rechte der nächsten Generationen."
+    pro:
+      - "Mehr Investitionen in Infrastruktur und Bildung können das Wachstum stärken."
+      - "Kredite mit niedrigen Zinsen sind langfristig billiger als spätere Reparaturen."
+      - "Der Staat muss auch in einer Krise handlungsfähig bleiben."
+    contra:
+      - "Höhere Schulden belasten die nächsten Generationen und den Haushalt."
+      - "Steigende Zinszahlungen lassen weniger Geld für andere Aufgaben."
+      - "Mehr Spielraum kann auch durch Umschichten im Haushalt entstehen. Dafür braucht man keine neuen Schulden."
+  - id: wirtschaft-02
+    statement: "Beim Bürgergeld sollen die Leistungen ganz gestrichen werden können, wenn jemand seine Pflichten verletzt."
+    explainer: "Das Bürgergeld sichert den Lebensunterhalt. Wer Bürgergeld bekommt, muss bei der Arbeitssuche mithelfen und Termine wahrnehmen. Bei Pflichtverletzungen sind Kürzungen möglich. Ob das Geld ganz wegfallen darf, ist umstritten."
+    pro:
+      - "Klare Strafen sichern die Akzeptanz der Grundsicherung."
+      - "Pflichten zur Mitarbeit müssen spürbare Folgen haben."
+      - "Wer eine zumutbare (also angemessene) Arbeit oder Termine ablehnt, soll die Folgen tragen."
+    contra:
+      - "Fällt das Bürgergeld ganz weg, trifft das auch Kinder. Gesundheit und Wohnung sind dann gefährdet."
+      - "Kritiker halten Strafen für unwirksam und für zu viel Bürokratie."
+      - "Bei der Vermittlung in Arbeit hilft Förderung mehr als Druck."
+  - id: wirtschaft-03
+    statement: "Für sehr hohe Vermögen soll es wieder eine Vermögensteuer geben."
+    explainer: "Die Vermögensteuer ist eine Steuer auf das gesamte Vermögen, zum Beispiel Geld, Häuser und Firmenanteile. Das Grundgesetz kennt diese Steuer. Seit 1997 wird sie aber nicht mehr erhoben. Ob sehr hohe Vermögen wieder besteuert werden sollen, ist politisch umstritten."
+    pro:
+      - "Sehr hohe Vermögen könnten mehr zur Finanzierung öffentlicher Aufgaben beitragen."
+      - "Die Steuer kann verhindern, dass die Unterschiede zwischen Arm und Reich weiter wachsen."
+      - "Offene Fragen zum Grundgesetz lassen sich mit einem Gesetz regeln."
+    contra:
+      - "Die Steuer braucht aufwendige Bewertungen und kann Investitionen belasten."
+      - "Kleine und mittlere Betriebe könnten durch eine Steuer auf ihr Vermögen getroffen werden."
+      - "Andere Steuern sind einfacher. Dazu gehören höhere Steuern auf Einkommen oder Erbschaften."
+  - id: wirtschaft-04
+    statement: "Die Steuerregel für Ehepaare (Ehegattensplitting) soll abgeschafft werden."
+    explainer: "Beim Ehegattensplitting werden die Einkommen von Ehepartnern zusammen betrachtet. Das senkt die Steuer, besonders wenn einer viel und der andere wenig verdient. Kritiker sehen darin einen Anreiz für die klassische Rollenverteilung. Befürworter sagen: Die Regel anerkennt Arbeit in der Familie."
+    pro:
+      - "Ohne die Regel kann es sich mehr lohnen, dass beide Partner arbeiten und verdienen."
+      - "Die Regel hilft vor allem Paaren mit großen Unterschieden beim Einkommen."
+      - "Das Steuerrecht soll alle Familienformen gleich behandeln."
+    contra:
+      - "Die Regel berücksichtigt Arbeit in der Familie, etwa Versorgung und Betreuung."
+      - "Eine Abschaffung kann Familien mit niedrigem Einkommen belasten."
+      - "Übergangslösungen und ein Ausgleich sind sehr kompliziert."
+  - id: wirtschaft-05
+    statement: "Die 40-Stunden-Woche soll verkürzt werden. Der Lohn soll dabei gleich bleiben."
+    explainer: "Viele Beschäftigte arbeiten heute 40 Stunden pro Woche. Gewerkschaften und Parteien diskutieren, ob kürzere Arbeitszeiten besser sind. Das soll der Gesundheit, der Vereinbarkeit von Beruf und Familie und dem Arbeitsmarkt helfen. Tarifautonomie bedeutet: Gewerkschaften und Arbeitgeber handeln Arbeitsbedingungen selbst aus."
+    pro:
+      - "Kürzere Arbeitszeiten können Gesundheit und Vereinbarkeit verbessern."
+      - "Der technische Fortschritt soll allen zugutekommen."
+      - "Weniger Arbeitsstunden pro Woche können Arbeit gerechter verteilen."
+    contra:
+      - "Die Tarifautonomie und Vereinbarungen in den Betrieben sollten entscheiden."
+      - "Die Kosten für den vollen Lohnausgleich können kleinere Betriebe überfordern."
+      - "Der Mangel an Fachkräften spricht gegen eine feste gesetzliche Kürzung."
+quiz:
+  - id: wirtschaft-q1
+    question: "Wie viel Euro beträgt der gesetzliche Mindestlohn in Deutschland seit dem 1. Januar 2026?"
+    explanation: "Der gesetzliche Mindestlohn stieg am 1. Januar 2026 auf 13,90 Euro pro Stunde."
+    unit: "€ pro Stunde"

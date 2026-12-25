@@ -1,0 +1,101 @@
+# Einfache Sprache – Entwurf (redaktionell prüfen)
+topic: sicherheit
+title: "Sicherheit und Verteidigung"
+subtitle: "Bündnis, Wehrdienst, Überwachung"
+scenes:
+  - scene: 0
+    title: "Sicherheit und Verteidigung"
+    subtitle: "Bündnis, Wehrdienst, Überwachung"
+    narration: "Willkommen im Themenraum Sicherheit und Verteidigung. Wie soll Deutschland auf Bedrohungen reagieren? Militärisch, mit Verhandlungen oder im Inneren?"
+  - scene: 1
+    heading: "Worum es geht"
+    text: "Russland greift die Ukraine an. Sicherheitspolitik steht wieder im Mittelpunkt. Es geht um die Bundeswehr und den Wehrdienst. Es geht um Bündnisse und Waffenlieferungen. Es geht auch um Überwachung durch die Polizei."
+    narration: "Verteidigung, Bündnisse und innere Sicherheit betreffen Grundrechte und den Haushalt. Sie betreffen auch die Rolle Deutschlands in Europa."
+  - scene: 2
+    label: "Mitgliedstaaten der NATO (Militärbündnis) seit dem Beitritt Schwedens im Jahr 2024"
+    narration: "Seit Schweden 2024 beigetreten ist, hat die NATO 32 Mitgliedstaaten. Die NATO ist ein Militärbündnis."
+  - scene: 3
+    title: "Mitgliedstaaten der NATO (Militärbündnis)"
+    narration: "2019 hatte die NATO 29 Mitglieder. 2024 waren es 32."
+  - scene: 4
+    label: "Die allgemeine Wehrpflicht (Pflicht zum Militärdienst) ist in Deutschland ausgesetzt. Artikel 12a des Grundgesetzes erlaubt sie weiterhin."
+    narration: "Die allgemeine Wehrpflicht ist seit 2011 ausgesetzt. Sie steht aber weiterhin im Grundgesetz."
+  - scene: 5
+    heading: "Verschiedene Meinungen"
+    text: "Menschen bewerten unterschiedlich, wie viel Militär nötig ist. Sie bewerten auch unterschiedlich, welche Bündnisse nötig sind. Und sie bewerten unterschiedlich, welche Rechte die Sicherheitsbehörden brauchen. Dabei muss man Sicherheit und Freiheit gegeneinander abwägen."
+    narration: "Über das richtige Maß an Verteidigung und Überwachung gibt es unterschiedliche Meinungen."
+  - scene: 6
+    heading: "Verschiedene Positionen"
+    items:
+      - label: "Abschreckung und Bündnis"
+        text: "Die Bundeswehr und die NATO (Militärbündnis) stärken. Waffenlieferungen fortsetzen. Die Sicherheitsbehörden ausbauen. Abschreckung heißt: Gegner sollen durch Stärke abgeschreckt werden."
+      - label: "Europäisch und kontrolliert"
+        text: "Verteidigung in Europa gemeinsam abstimmen. Den Wehrdienst freiwillig halten. Überwachung durch Gesetze begrenzen."
+      - label: "Diplomatie und Freiheit"
+        text: "Waffenlieferungen beenden. Rüstung (Waffen und Militär) reduzieren. Grundrechte vor Überwachung schützen."
+    narration: "Die Positionen reichen von Abschreckung und Bündnistreue bis zu Abrüstung und zivilem Schutz. Dazwischen liegt die europäische Abstimmung. Abrüstung heißt: weniger Waffen. Ziviler Schutz heißt: Schutz ohne Militär."
+  - scene: 7
+    heading: "Weiter geht es"
+    text: "Gleich kommen 5 Thesen zu Sicherheit und Verteidigung."
+    narration: "Bild dir deine Meinung. Gleich kommen 5 Thesen zu Sicherheit und Verteidigung."
+theses:
+  - id: sicherheit-01
+    statement: "Deutschland soll die Ukraine weiterhin militärisch unterstützen."
+    explainer: "Deutschland liefert der Ukraine Waffen und Ausrüstung. Damit soll sie sich gegen den russischen Angriff wehren. Es ist umstritten, ob und wie viel Militärhilfe weitergehen soll."
+    pro:
+      - "Die Ukraine wehrt sich gegen einen Angriff, der gegen das Völkerrecht verstößt."
+      - "Die Unterstützung stärkt die Sicherheitsordnung in Europa."
+      - "Ohne Militärhilfe kann die Ukraine nicht verhandeln."
+    contra:
+      - "Militärhilfe verlängert den Krieg. Sie macht Verhandlungen schwieriger."
+      - "Deutschland könnte stärker in eine Konfrontation mit Russland geraten."
+      - "Das Geld fehlt dann für Aufgaben im Inland, die nicht militärisch sind."
+  - id: sicherheit-02
+    statement: "Deutschland soll die Sanktionen (Strafmaßnahmen) gegen Russland beenden."
+    explainer: "Nach dem Angriff auf die Ukraine beschlossen viele westliche Staaten Sanktionen gegen Russland. Auch die Europäische Union (EU) war dabei. Sanktionen sind Strafmaßnahmen, etwa beim Handel. Es ist umstritten, ob sie bleiben oder aufgehoben werden sollen."
+    pro:
+      - "Die Sanktionen treffen auch die deutsche Wirtschaft und die Verbraucher."
+      - "Ohne Sanktionen könnten Verhandlungen leichter werden."
+      - "Die Folgen für die Menschen in betroffenen Ländern würden gemildert."
+    contra:
+      - "Die Sanktionen setzen Russland wirtschaftlich unter Druck."
+      - "Wenn die Sanktionen ohne Gegenleistung enden, wird der Angriff nachträglich belohnt."
+      - "Bündnispartner würden daran zweifeln, ob Deutschland verlässlich ist."
+  - id: sicherheit-03
+    statement: "Deutschland soll weiterhin Mitglied der NATO (Militärbündnis) bleiben."
+    explainer: "Deutschland ist seit 1955 Mitglied der NATO. Die NATO ist ein Militärbündnis. Die Mitgliedschaft prägt die Verteidigungspolitik und internationale Pflichten."
+    pro:
+      - "Die NATO garantiert gemeinsame Verteidigung und Sicherheit."
+      - "Als Mitglied hat Deutschland Einfluss auf die Sicherheitsordnung des Westens."
+      - "Gemeinsame Regeln und Übungen stärken die Bundeswehr."
+    contra:
+      - "Pflichten im Bündnis können Deutschland in Konflikte hineinziehen."
+      - "Kritiker fordern eine eigenständige Sicherheitspolitik für Europa."
+      - "Militärische Bündnisse lösen keine Konflikte."
+  - id: sicherheit-04
+    statement: "Die allgemeine Wehrpflicht (Pflicht zum Militärdienst) soll wieder eingeführt werden."
+    explainer: "Die allgemeine Wehrpflicht steht im Grundgesetz. Seit 2011 ist sie aber ausgesetzt. Die Bundeswehr braucht mehr Personal. Deshalb wird über eine Rückkehr diskutiert."
+    pro:
+      - "Die Bundeswehr braucht mehr Personal für ihre Aufgaben."
+      - "Die Wehrpflicht könnte die Verbindung der Gesellschaft zur Armee stärken."
+      - "Ein Dienstjahr kann Fähigkeiten und Zusammenhalt fördern."
+    contra:
+      - "Ein Zwangsdienst greift in die Freiheitsrechte ein."
+      - "Die Bundeswehr braucht vor allem freiwillige Fachkräfte."
+      - "Die Ausbildung und Betreuung vieler junger Menschen wären teuer."
+  - id: sicherheit-05
+    statement: "Die Vorratsdatenspeicherung von Kommunikationsdaten (Speichern von Verbindungsdaten auf Vorrat) soll wieder eingeführt werden."
+    explainer: "Bei der Vorratsdatenspeicherung speichern Anbieter Verbindungsdaten ohne konkreten Anlass. Verbindungsdaten sagen, wer wann mit wem telefoniert oder schreibt. Der Europäische Gerichtshof und das Bundesverfassungsgericht haben strenge Grenzen gesetzt."
+    pro:
+      - "Gespeicherte Daten können bei schweren Straftaten bei den Ermittlungen helfen."
+      - "Die Polizei braucht wirksame Werkzeuge gegen organisierte Kriminalität."
+      - "Enge Kontrollen durch Gerichte können Missbrauch begrenzen."
+    contra:
+      - "Das massenhafte Speichern greift tief in die Privatsphäre ein."
+      - "Gerichte haben die Speicherung ohne Anlass mehrfach eingeschränkt."
+      - "Es ist umstritten, ob die Speicherung hilft, Straftaten aufzuklären."
+quiz:
+  - id: sicherheit-q1
+    question: "Wie viele Mitgliedstaaten hat die NATO (Militärbündnis)?"
+    explanation: "Seit Schweden im Jahr 2024 beigetreten ist, hat die NATO 32 Mitgliedstaaten."
+    unit: "Mitgliedstaaten"

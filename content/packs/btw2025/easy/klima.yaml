@@ -1,0 +1,105 @@
+# Einfache Sprache – Entwurf (redaktionell prüfen)
+topic: klima
+title: "Klima & Energie"
+subtitle: "Strom, Heizen, Verkehr"
+scenes:
+  - scene: 0
+    title: "Klima & Energie"
+    subtitle: "Strom, Heizen, Verkehr"
+    narration: "Willkommen im Themenraum Klima und Energie. Wie kann Deutschland klimaneutral werden? Und dabei soll es weiter Wohlstand und sichere Energieversorgung geben."
+  - scene: 1
+    heading: "Worum es geht"
+    text: "Deutschland will bis 2045 klimaneutral werden. Dafür müssen sich Strom, Heizen und Verkehr ändern. Das betrifft den Alltag und die Industrie."
+    narration: "Klimaschutz verändert, wie wir heizen, fahren und Strom erzeugen. Das betrifft jeden Haushalt und viele Betriebe."
+  - scene: 2
+    label: "Anteil erneuerbarer Energien am gesamten Stromverbrauch 2024 [PRÜFEN]"
+    narration: "2024 kamen etwa 54 Prozent des Stroms in Deutschland aus erneuerbaren Energien."
+  - scene: 3
+    title: "Treibhausgase in Deutschland"
+    narration: "Seit 1990 ist der Ausstoß von Treibhausgasen stark gesunken. Er fiel von über 1 Milliarde auf rund 650 Millionen Tonnen."
+  - scene: 4
+    label: "Bis dahin soll Deutschland laut Klimaschutzgesetz treibhausgasneutral sein"
+    narration: "Das Klimaschutzgesetz legt fest: Deutschland soll bis 2045 treibhausgasneutral sein. Das heißt: Es kommen nicht mehr Treibhausgase in die Luft, als wieder gebunden werden."
+  - scene: 5
+    heading: "Bewertung"
+    text: "Klimaschutz betrifft auch Wirtschaft und Gesellschaft. Wie schnell der Umbau geht, wer die Kosten trägt und welche Technik erlaubt ist, wird unterschiedlich bewertet."
+    narration: "Wie schnell der Umbau gehen soll und wer die Kosten trägt, ist politisch umstritten."
+  - scene: 6
+    heading: "Positionen im Überblick"
+    items:
+      - label: "Offen für Technik und Markt"
+        text: "Klimaziele erreichen, aber auf Erfindungen, Markt und alle Energieträger setzen."
+      - label: "Geplanter Umbau"
+        text: "Den Ausbau erneuerbarer Energien beschleunigen. Mit klaren Zielen und Förderung durch den Staat."
+      - label: "Sozialer und ökologischer Umbau"
+        text: "Klimaschutz mit einem starken Staat und Ausgleich für die Menschen verbinden."
+    narration: "Die Positionen unterscheiden sich darin, wie stark der Staat den Umbau steuert. Sie unterscheiden sich auch darin, welche Rolle einzelne Energieträger spielen."
+  - scene: 7
+    heading: "Es geht weiter"
+    text: "Gleich kommen fünf Thesen zu Klima und Energie."
+    narration: "Bild dir deine Meinung: Jetzt kommen fünf Thesen zu Klima und Energie."
+theses:
+  - id: klima-01
+    statement: "Das Aus für neue Autos mit Verbrennungsmotor in der EU ab 2035 soll bleiben. Es soll nicht abgeschwächt werden."
+    explainer: "Die EU hat beschlossen: Neue Autos sollen ab 2035 kein CO2 mehr ausstoßen. Verbrenner sind Autos mit Benzin- oder Dieselmotor. Das bedeutet praktisch das Aus für reine Verbrenner. Über E-Fuels und eine mögliche Änderung der Regel wird diskutiert."
+    pro:
+      - "Klare Vorgaben für die Autoindustrie erleichtern Investitionen in Elektroautos."
+      - "Der Verkehr muss einen Beitrag zu den Klimazielen leisten."
+      - "Die EU-Regel soll Herstellern Sicherheit für ihre Planung geben."
+    contra:
+      - "Ohne ein starkes Netz an Ladestationen kann der Umstieg scheitern."
+      - "Verbrenner mit E-Fuels und andere Antriebe würden unnötig ausgeschlossen."
+      - "Die Vorgabe belastet Verbraucher und Industrie beim Umbau."
+  - id: klima-02
+    statement: "Deutschland soll wieder Kernenergie (Atomkraft) nutzen. Zum Beispiel sollen stillgelegte Atomkraftwerke wieder in Betrieb gehen."
+    explainer: "Deutschland hat 2023 die letzten Atomkraftwerke abgeschaltet. Befürworter sagen: Kernenergie liefert rund um die Uhr CO2-armen Strom. Gegner warnen vor hohen Kosten, der Endlagerung des Mülls und Risiken."
+    pro:
+      - "Kernenergie liefert rund um die Uhr CO2-armen Strom, unabhängig vom Wetter."
+      - "Stillgelegte Atomkraftwerke könnten schneller wieder ans Netz gehen als neue Kraftwerke."
+      - "Weniger Strom aus Kohle und Gas stärkt die Versorgungssicherheit."
+    contra:
+      - "Atomkraft ist teuer und hinterlässt lange strahlenden Müll."
+      - "Die Risiken für die Sicherheit und die Frage nach einem Endlager sind ungelöst."
+      - "Erneuerbare Energien und Speicher haben langfristig mehr Vorteile."
+  - id: klima-03
+    statement: "Deutschland soll das Ziel aufgeben, bis 2045 treibhausgasneutral zu werden."
+    explainer: "Das Klimaschutzgesetz verpflichtet Deutschland, bis 2045 treibhausgasneutral zu werden. Treibhausgasneutral heißt: Es kommen nicht mehr Treibhausgase in die Luft, als wieder gebunden werden. Ob das Ziel bleiben oder wegfallen soll, betrifft Klimaschutz, Wirtschaft und internationale Pflichten."
+    pro:
+      - "Befürworter wollen andere Prioritäten in der Wirtschaft setzen. Klimaschutz soll später folgen."
+      - "Ein festes Zieljahr hält unrealistische Vorgaben für Industrie und Verkehr fest."
+      - "Technische Entwicklungen kann man nicht vorhersagen."
+    contra:
+      - "Das Ziel gibt Wirtschaft und Kommunen Sicherheit bei der Planung und bei Investitionen."
+      - "Deutschland hat Verpflichtungen im Völkerrecht zum Klimaschutz übernommen."
+      - "Wenn man den Klimaschutz aufschiebt, werden die Kosten später höher."
+  - id: klima-04
+    statement: "Auf Autobahnen sollen Autos höchstens 130 km/h fahren dürfen."
+    explainer: "Auf vielen Autobahn-Abschnitten in Deutschland gibt es kein Tempolimit. Ein allgemeines Limit soll Sicherheit und Klimaschutz verbessern. Kritiker sagen: Jeder ist selbst verantwortlich, und der Verkehr soll fließen."
+    pro:
+      - "Ein Tempolimit kann Unfälle verhindern und schwere Verletzungen verringern."
+      - "Es senkt den Verbrauch und den CO2-Ausstoß im Straßenverkehr."
+      - "Die Regel wäre einfach umzusetzen und gut zu kontrollieren."
+    contra:
+      - "Fachleute bewerten die Wirkung auf Unfallzahlen unterschiedlich."
+      - "Moderne Verkehrsleitsysteme sind flexibler als ein festes Limit."
+      - "Der Fahrspaß und der Zeitgewinn auf langen Strecken würden eingeschränkt."
+  - id: klima-05
+    statement: "Der CO2-Preis für fossile Brennstoffe soll deutlich steigen."
+    explainer: "Fossile Brennstoffe sind zum Beispiel Öl, Gas, Kohle und Kraftstoffe. Bei ihnen wird ein Preis für das CO2 erhoben. Das regeln der EU-Emissionshandel und nationale Regeln. Höhere Preise sollen weniger Emissionen bringen. Sie können aber Haushalte und Betriebe belasten."
+    pro:
+      - "Ein höherer CO2-Preis macht klimafreundliche Alternativen früher konkurrenzfähig."
+      - "Preise wirken direkt auf den Verbrauch und legen keine Technik fest."
+      - "Die Einnahmen können für Entlastungen oder ein Klimageld genutzt werden."
+    contra:
+      - "Höhere Preise belasten Pendler und Haushalte mit geringem Einkommen."
+      - "Die Industrie könnte wegen der Energiekosten ins Ausland abwandern."
+      - "Auf dem Land fehlen oft Alternativen zum Auto."
+quiz:
+  - id: klima-q1
+    question: "Welche erneuerbare Energie erzeugte 2024 in Deutschland am meisten Strom?"
+    explanation: "Windenergie an Land und auf See lieferte 2024 den größten Beitrag zur Stromerzeugung aus erneuerbaren Energien."
+    options:
+      - "Windenergie"
+      - "Solarenergie (Photovoltaik)"
+      - "Wasserkraft"
+      - "Biomasse"
