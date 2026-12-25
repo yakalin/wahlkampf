@@ -1,0 +1,26 @@
+- id: "wohnen-q1"
+  topic: "wohnen"
+  type: choice
+  question: "Was begrenzt die Mietpreisbremse bei neuen Mietverträgen?"
+  options:
+    - "Die zulässige Miethöhe in angespannten Wohnungsmärkten"
+    - "Die Heizkostenabrechnung"
+    - "Die Höhe der Grunderwerbsteuer"
+    - "Die maximale Dauer eines Mietvertrags"
+  correct: 0
+  explanation: "Die Mietpreisbremse begrenzt die zulässige Miethöhe bei Mietbeginn in angespannten Wohnungsmärkten. Die gesetzlichen Grundlagen gelten bis Ende 2029."
+  source: bgb-556d
+  time_limit: 20
+- id: "wohnen-q2"
+  topic: "wohnen"
+  type: estimate
+  question: "Wie hoch war 2022 die durchschnittliche Mietbelastung von Mieterhaushalten in Deutschland (Anteil der Bruttokaltmiete am Haushaltseinkommen)?"
+  answer: 27.8
+  min: 10
+  max: 50
+  step: 0.1
+  unit: "%"
+  tolerance: 1.5
+  explanation: "Mieterhaushalte wendeten 2022 durchschnittlich 27,8 Prozent ihres Haushaltsnettoeinkommens für die Bruttokaltmiete auf."
+  source: destatis-mietbelastung
+  time_limit: 25

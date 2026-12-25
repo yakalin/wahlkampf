@@ -1,0 +1,164 @@
+# Einfache Sprache – Entwurf (redaktionell prüfen)
+topic: wohnen
+title: "Wohnen und Mieten"
+subtitle: "Bauen, Mieten, Zuhause"
+scenes:
+  - scene: 0
+    title: "Wohnen und Mieten"
+    subtitle: "Bauen, Mieten, Zuhause"
+    narration: "Willkommen im Themenraum Wohnen und Mieten. Wie können Wohnungen in Deutschland bezahlbar bleiben? Und wie können genug neue Wohnungen entstehen?"
+  - scene: 1
+    heading: "Worum es geht"
+    text: "Wohnen ist eine wichtige Aufgabe für die Gesellschaft. Bund, Länder und Kommunen regeln Mieten, Baukosten und Bauland. Es ist umstritten, was am besten hilft: mehr Wohnungen bauen, strengere Regeln für Mieten oder mehr öffentlicher Wohnungsbau."
+    narration: "Bei Mieterhöhungen, Neubau und Sozialwohnungen geht es um fast alle. Bund, Länder und Kommunen entscheiden gemeinsam."
+  - scene: 2
+    label: "Durchschnittliche Belastung durch die Miete bei Mieterhaushalten 2022 (Anteil der Bruttokaltmiete am Einkommen nach Steuern)"
+    narration: "Im Jahr 2022 gaben Mieterhaushalte durchschnittlich 27,8 Prozent ihres Einkommens für die Miete aus. 3,1 Millionen Haushalte zahlten 40 Prozent oder mehr."
+  - scene: 3
+    title: "Erlaubte neue Wohnungen in Deutschland (Baugenehmigungen)"
+    narration: "Im Jahr 2021 wurden 380.736 Wohnungen genehmigt. 2024 waren es nur 215.289. 2025 stieg die Zahl leicht auf 238.063."
+  - scene: 4
+    label: "Sozialwohnungen in Deutschland Ende 2024 (Wohnungen mit fester Mietbindung für Haushalte mit wenig Geld)"
+    narration: "Ende 2024 gab es in Deutschland rund 1,05 Millionen Sozialwohnungen. Der Bestand ist im Vergleich zum Vorjahr um etwa 20.600 Wohnungen gesunken."
+  - scene: 5
+    heading: "Einordnung"
+    text: "Fachleute schätzen, dass bis 2030 jedes Jahr knapp 320.000 neue Wohnungen gebraucht werden. Es ist umstritten, ob weniger Vorschriften, mehr Förderung oder strengere Mietregeln das Wohnen bezahlbarer machen."
+    narration: "Fachleute schätzen, dass bis 2030 jedes Jahr knapp 320.000 neue Wohnungen gebraucht werden. Die Parteien bewerten die Wege dorthin unterschiedlich."
+  - scene: 6
+    heading: "Verschiedene Positionen"
+    items:
+      - label: "Mehr Wohnungen ermöglichen"
+        text: "Bauvorschriften lockern. Bauland bereitstellen. Privaten Neubau mit Steuervorteilen ankurbeln."
+      - label: "Mieten strenger regeln"
+        text: "Die Mietpreisbremse verschärfen und ausweiten. Lücken schließen. Kommunen sollen Wohnungen leichter kaufen können."
+      - label: "Gemeinnützig und öffentlich bauen"
+        text: "Sozialwohnungen mit dauerhafter Bindung ausbauen. Gemeinnützige Wohnungsunternehmen und öffentlichen Wohnraum fördern."
+    narration: "Die Meinungen reichen von mehr Angebot und weniger Regeln über strengere Mietregeln bis zu gemeinnützigem und öffentlichem Wohnungsbau."
+  - scene: 7
+    heading: "Weiter geht es"
+    text: "Gleich kommen 5 Thesen zu Wohnen und Mieten."
+    narration: "Jetzt bist du gefragt. Gleich kommen 5 Thesen zu Wohnen und Mieten."
+theses:
+  - id: wohnen-01
+    statement: "Die Mietpreisbremse soll für immer gelten und strenger werden."
+    explainer: "Die Mietpreisbremse begrenzt in Städten mit stark steigenden Mieten, wie viel Miete bei einem neuen Mietvertrag verlangt werden darf. Sie gilt zurzeit bis Ende 2029. Es ist umstritten, ob sie dauerhaft gelten und strenger werden soll."
+    pro:
+      - "Wenn Mieten planbar sind, können Menschen eher in ihrer Wohngegend bleiben."
+      - "Eine dauerhafte Regelung schützt Mieter besser vor starken Mieterhöhungen."
+      - "Weniger Ausnahmen stoppen Tricks mit möblierten oder kurzen Mietverträgen."
+    contra:
+      - "Strengere Mietregeln könnten Vermieter davon abhalten, in neue Wohnungen oder Reparaturen zu investieren."
+      - "Wenn die Regeln dauerhaft streng sind, verkaufen manche Eigentümer ihre Wohnung lieber oder wohnen selbst darin."
+      - "Gegen zu wenig Wohnraum helfen vor allem mehr Wohnungen und schnellere Genehmigungen."
+    discussion:
+      questions:
+        - "Wie wirkt die Mietpreisbremse deiner Meinung nach in Städten mit hohen Mieten?"
+        - "Wer soll entscheiden, wie stark Mieten steigen dürfen: die Gemeinde, der Bund oder Vermieter?"
+      perspectives:
+        - role: "Mieterin in der Großstadt"
+          prompt: "Was würde eine dauerhafte Mietpreisbremse für deine Miete und deine Wohnungssuche bedeuten?"
+        - role: "Vermieter mit einer Wohnung"
+          prompt: "Was wäre die Folge einer strengeren Mietpreisbremse für deine geplanten Reparaturen?"
+        - role: "Politikerin in der Gemeinde"
+          prompt: "Was würde eine dauerhafte Mietpreisbremse für Wohnungen und Neubau in deiner Stadt bedeuten?"
+  - id: wohnen-02
+    statement: "Beim ersten Kauf eines eigenen Hauses oder einer eigenen Wohnung zur Selbstnutzung soll die Grunderwerbsteuer durch einen Freibetrag sinken."
+    explainer: "Die Grunderwerbsteuer wird beim Kauf einer Immobilie fällig. Wie hoch sie ist, hängt vom Bundesland ab. Es ist umstritten, ob ein Freibetrag für das erste eigene Heim den Start erleichtert."
+    pro:
+      - "Ein Freibetrag senkt die Nebenkosten beim Kauf. Besonders Familien können sich so leichter ein eigenes Heim kaufen."
+      - "Mehr Wohneigentum kann die Altersvorsorge stärken und den Mietmarkt entlasten."
+      - "Im Jahr 2022 lag die Eigentumsquote in Deutschland bei 41,9 Prozent. Rund 58 Prozent der Haushalte wohnten zur Miete."
+    contra:
+      - "Ein Freibetrag hilft vor allem Haushalten, die sich den Kauf sowieso leisten können."
+      - "Den Bundesländern fehlen Steuereinnahmen für öffentliche Aufgaben."
+      - "Ein Steuervorteil beim Kauf kann zu höheren Kaufpreisen führen."
+    discussion:
+      questions:
+        - "Wie soll der Staat den ersten Kauf eines eigenen Hauses oder einer eigenen Wohnung unterstützen?"
+        - "Wer profitiert von einem Freibetrag bei der Grunderwerbsteuer? Und wer nicht?"
+      perspectives:
+        - role: "Junge Familie auf Haussuche"
+          prompt: "Wie würde dir ein Freibetrag bei der Grunderwerbsteuer beim ersten eigenen Heim helfen?"
+        - role: "Mieter mit mittlerem Einkommen"
+          prompt: "Was bedeutet ein Steuervorteil für Käufer für dich als Mieterin oder Mieter?"
+        - role: "Politikerin für Finanzen"
+          prompt: "Wie viel Steuergeld fehlt den Bundesländern durch einen Freibetrag? Wie könnte man das ausgleichen?"
+  - id: wohnen-03
+    statement: "Für einfache Wohnhäuser sollen die Bauvorschriften gelockert werden (Gebäudetyp E)."
+    explainer: "Der Gebäudetyp E steht für einfaches Bauen. Er erlaubt, von Komfortregeln abzuweichen, die der Staat nicht zwingend vorschreibt. Es ist umstritten, ob das Bauen dadurch günstiger wird, ohne dass Qualität und Klimaschutz leiden."
+    pro:
+      - "Einfachere Bauvorschriften können neue Wohnungen schneller und günstiger machen."
+      - "Bauherren könnten im Einzelfall freier entscheiden, welche Regeln wirklich nötig sind."
+      - "Weniger übertriebene Regeln erleichtern auch das Aufstocken und Umbauen bestehender Häuser."
+    contra:
+      - "Niedrigere Standards können die Bauqualität verschlechtern und später höhere Kosten verursachen."
+      - "Klimaschutz und Barrierefreiheit könnten unter einfacheren Regeln leiden."
+      - "Es ist nicht sicher, ob Bauherren niedrigere Kosten an Mieter weitergeben."
+    discussion:
+      questions:
+        - "Welche Bauvorschriften sind sinnvoll? Wo könnten sie das Bauen unnötig teuer machen?"
+        - "Wie lassen sich günstiges Bauen, Sicherheit, Klimaschutz und Barrierefreiheit verbinden?"
+      perspectives:
+        - role: "Bauunternehmerin"
+          prompt: "Welche Vorschriften würden deine Baukosten am stärksten senken, ohne die Qualität zu gefährden?"
+        - role: "Beraterin im Mieterverein"
+          prompt: "Welche Gefahren für Wohnqualität und Nebenkosten siehst du beim einfachen Bauen?"
+        - role: "Architekt für Klimaschutz"
+          prompt: "Wie passen einfachere Standards und Anforderungen an den Klimaschutz zusammen?"
+  - id: wohnen-04
+    statement: "Der Bund soll den sozialen Wohnungsbau dauerhaft mit mehr Geld fördern."
+    explainer: "Sozialwohnungen haben eine feste Mietgrenze. Sie sollen Haushalten mit wenig Einkommen helfen. Der Bund beteiligt sich an der Förderung. Der Bestand ist zuletzt gesunken. Es ist umstritten, wie viel Geld der Bund geben soll."
+    pro:
+      - "Ende 2024 gab es in Deutschland rund 1,05 Millionen Sozialwohnungen. Der Bestand ist zuletzt gesunken."
+      - "Sozialwohnungen mit dauerhafter Mietbindung schützen Haushalte mit wenig Einkommen vor Verdrängung."
+      - "Mehr Geld vom Bund kann Kommunen und gemeinnützigen Trägern beim Neubau helfen."
+    contra:
+      - "Dauerhaft mehr Geld vom Bund fehlt an anderer Stelle im Haushalt."
+      - "Wohngeld kann schneller und genauer helfen, wenn Haushalte in Not geraten."
+      - "Sozialwohnungen erreichen nicht alle Berechtigten. Kritiker nennen auch Fehlbelegungen und hohen Verwaltungsaufwand."
+    discussion:
+      questions:
+        - "Was ist wichtiger: dauerhaft gebundene Sozialwohnungen oder Wohngeld?"
+        - "Welche Aufgabe sollen Bund, Länder und Kommunen beim sozialen Wohnungsbau haben?"
+      perspectives:
+        - role: "Bewohnerin einer Sozialwohnung"
+          prompt: "Was würde eine dauerhafte Mietbindung für deine Wohnungssicherheit bedeuten?"
+        - role: "Steuerzahler mit mittlerem Einkommen"
+          prompt: "Wofür soll der Bund mehr Geld ausgeben, wenn er den Wohnungsbau stärker fördert?"
+        - role: "Politikerin in der Gemeinde"
+          prompt: "Wie könnte der Bund Kommunen bei Sozialwohnungen und Grundstücken besser helfen?"
+  - id: wohnen-05
+    statement: "Große Wohnungskonzerne sollen vergesellschaftet werden. Das heißt: Ihre Wohnungen sollen in die Hand der Allgemeinheit übergehen."
+    explainer: "Bei einer Vergesellschaftung geht viel privater Wohnraum in die Hand der Allgemeinheit über. Befürworter hoffen auf dauerhaft bezahlbare Mieten. Gegner warnen vor hohen Entschädigungen und weniger Investitionen."
+    pro:
+      - "Wohnraum in Gemeineigentum kann die Mieten dauerhaft bezahlbar halten."
+      - "Große Konzerne haben mit steigenden Mieten Gewinne gemacht."
+      - "So kann der Staat die Versorgung mit sozialem Wohnraum langfristig sichern."
+    contra:
+      - "Entschädigungen würden die öffentlichen Haushalte stark belasten."
+      - "Private Investitionen in neue Wohnungen und in die Sanierung könnten sinken."
+      - "Verwaltung und Instandhaltung wären eine neue Aufgabe für den Staat."
+    discussion:
+      questions:
+        - "Wie würdest du bezahlbare Mieten und die Kosten einer Vergesellschaftung gegeneinander abwägen?"
+        - "Welche Folgen hätte Wohnraum in Gemeineigentum für Neubau und Sanierung?"
+      perspectives:
+        - role: "Mieterin in einem großen Wohnblock"
+          prompt: "Was würdest du dir von einer Vergesellschaftung deines Wohnhauses erhoffen?"
+        - role: "Eigentümer einer vermieteten Wohnung"
+          prompt: "Was würde eine Vergesellschaftung großer Konzerne für dich als Kleinvermieter bedeuten?"
+        - role: "Beschäftigte im städtischen Wohnungsbau"
+          prompt: "Wie würde sich die Arbeit in einem stark vergrößerten kommunalen Wohnungsbestand verändern?"
+quiz:
+  - id: wohnen-q1
+    question: "Was begrenzt die Mietpreisbremse bei neuen Mietverträgen?"
+    explanation: "Die Mietpreisbremse begrenzt, wie viel Miete bei einem neuen Vertrag in Städten mit angespanntem Wohnungsmarkt verlangt werden darf. Die Regeln gelten bis Ende 2029."
+    options:
+      - "Wie hoch die Miete in Städten mit angespanntem Wohnungsmarkt sein darf"
+      - "Die Rechnung für die Heizung"
+      - "Die Höhe der Grunderwerbsteuer"
+      - "Wie lange ein Mietvertrag höchstens dauern darf"
+  - id: wohnen-q2
+    question: "Wie viel Prozent ihres Einkommens gaben Mieterhaushalte 2022 durchschnittlich für die Miete aus?"
+    explanation: "Mieterhaushalte gaben 2022 durchschnittlich 27,8 Prozent ihres Einkommens nach Steuern für die Miete aus."
+    unit: "%"

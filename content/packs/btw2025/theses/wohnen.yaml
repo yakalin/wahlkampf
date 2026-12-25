@@ -1,0 +1,139 @@
+- id: wohnen-01
+  core: true
+  topic: wohnen
+  statement: Die Mietpreisbremse soll dauerhaft gelten und verschärft werden.
+  explainer: Die Mietpreisbremse begrenzt bei Neuvermietung in angespannten Wohnungsmärkten die zulässige Miete. Derzeit gilt sie bis Ende 2029. Umstritten ist, ob sie dauerhaft gelten und strenger ausgestaltet werden soll.
+  pro:
+    - "Planbare Mieten geben Haushalten Sicherheit, in ihrer Wohngegend bleiben zu können."
+    - "Eine dauerhafte Regelung würde Mieterinnen und Mieter besser vor starken Mieterhöhungen schützen."
+    - "Weniger Ausnahmen könnten Umgehungen über möblierte oder befristete Angebote eindämmen."
+  contra:
+    - "Strengere Mietregeln könnten Vermieter davon abhalten, in Neubau oder Sanierung zu investieren."
+    - "Eine dauerhafte Regulierung kann den Anreiz verringern, Wohnungen zu vermieten statt sie zu verkaufen oder selbst zu nutzen."
+    - "Gegen knappen Wohnraum helfen vor allem mehr Angebot und schnellere Genehmigungen."
+  sources:
+    - bgb-556d
+    - bmj-mietpreisbremse-2029
+    - bmwsb-wohnungsmarkt
+  discussion:
+    questions:
+      - "Welche Wirkung hat die Mietpreisbremse deiner Meinung nach in angespannten Wohnungsmärkten?"
+      - "Wer sollte entscheiden, wie stark Mieten steigen dürfen – Kommunen, Bund oder Vermieter?"
+    perspectives:
+      - role: "Mieterin in der Großstadt"
+        prompt: "Wie würde sich eine dauerhafte Mietpreisbremse auf deine Miete und deine Wohnungssuche auswirken?"
+      - role: "Vermieter mit einer Wohnung"
+        prompt: "Welche Folgen hätte eine verschärfte Mietpreisbremse für deine geplanten Instandhaltungen?"
+      - role: "Kommunalpolitikerin"
+        prompt: "Welche Folgen hätte eine dauerhafte Mietpreisbremse für Wohnungsmarkt und Neubau in deiner Stadt?"
+- id: wohnen-02
+  core: true
+  topic: wohnen
+  statement: Beim erstmaligen Erwerb eines selbstgenutzten Eigenheims soll die Grunderwerbsteuer durch einen Freibetrag gesenkt werden.
+  explainer: Die Grunderwerbsteuer wird beim Kauf einer Immobilie fällig und ist je nach Bundesland unterschiedlich hoch. Ob ein Freibetrag für das erste selbstgenutzte Eigenheim den Einstieg erleichtert, ist politisch umstritten.
+  pro:
+    - "Ein Freibetrag senkt die Kaufnebenkosten und erleichtert insbesondere Familien den Weg ins eigene Heim."
+    - "Mehr Wohneigentum kann die Altersvorsorge stärken und den Mietmarkt entlasten."
+    - text: "Die Eigentumsquote in Deutschland lag 2022 bei 41,9 Prozent; rund 58 Prozent der Haushalte wohnten zur Miete."
+      source: destatis-wohnen
+      kind: fact
+  contra:
+    - "Ein Freibetrag entlastet vor allem Haushalte, die sich den Kauf ohnehin leisten können."
+    - "Den Ländern entgehen Steuereinnahmen, die für öffentliche Aufgaben fehlen."
+    - "Ein Steuervorteil beim Kauf kann auch in höhere Kaufpreise einfließen."
+  sources:
+    - destatis-wohnen
+    - bmf-steuern
+  discussion:
+    questions:
+      - "Wie sollte der Staat den ersten Kauf eines selbstgenutzten Eigenheims unterstützen?"
+      - "Welche Gruppen profitieren von einem Freibetrag bei der Grunderwerbsteuer – und welche nicht?"
+    perspectives:
+      - role: "Junge Familie auf Haussuche"
+        prompt: "Wie würde dir ein Freibetrag bei der Grunderwerbsteuer beim ersten Eigenheim helfen?"
+      - role: "Mieterhaushalt mit mittlerem Einkommen"
+        prompt: "Was bedeutet ein Steuervorteil für Käufer für dich als Mieterin oder Mieter?"
+      - role: "Finanzpolitikerin"
+        prompt: "Welche Einnahmeverluste entstehen den Ländern durch einen Freibetrag, und wie könnten sie ausgeglichen werden?"
+- id: wohnen-03
+  core: false
+  topic: wohnen
+  statement: Für einfache Wohngebäude sollen die Bauvorschriften gelockert werden (Gebäudetyp E).
+  explainer: "Der Gebäudetyp E steht für einfaches Bauen: Er erlaubt Abweichungen von Komfortstandards, die gesetzlich nicht zwingend sind. Ob das Bauen dadurch günstiger wird, ohne Qualität und Klimaschutz zu beeinträchtigen, ist umstritten."
+  pro:
+    - "Einfachere Bauvorschriften können Neubau schneller und günstiger machen."
+    - "Bauherren und Planende könnten im Einzelfall freier entscheiden, welche Standards wirklich nötig sind."
+    - "Weniger überzogene Standards erleichtern auch Aufstockung und Umbau im Bestand."
+  contra:
+    - "Niedrigere Standards können zu schlechterer Bauqualität und höheren Folgekosten führen."
+    - "Klimaschutz und Barrierefreiheit könnten unter vereinfachten Anforderungen leiden."
+    - "Ob Bauherren Kostenvorteile an Mieter weitergeben, ist nicht gesichert."
+  sources:
+    - bmwsb-gebaeudetyp-e
+    - bmwsb-wohnungsmarkt
+  discussion:
+    questions:
+      - "Welche Bauvorschriften sind sinnvoll, und wo könnten sie das Bauen unnötig verteuern?"
+      - "Wie lässt sich günstiges Bauen mit Sicherheit, Klimaschutz und Barrierefreiheit verbinden?"
+    perspectives:
+      - role: "Bauunternehmerin"
+        prompt: "Welche Vorschriften würden deine Baukosten am stärksten senken, ohne die Qualität zu gefährden?"
+      - role: "Beraterin im Mieterverein"
+        prompt: "Welche Risiken für Mietqualität und Nebenkosten siehst du beim einfachen Bauen?"
+      - role: "Architekt in der Klimawende"
+        prompt: "Wie lassen sich reduzierte Standards und energetische Anforderungen miteinander vereinbaren?"
+- id: wohnen-04
+  core: false
+  topic: wohnen
+  statement: Der Bund soll den sozialen Wohnungsbau dauerhaft mit mehr Mitteln fördern.
+  explainer: Sozialwohnungen sind preisgebunden und sollen Haushalte mit geringem Einkommen unterstützen. Der Bund beteiligt sich an der Förderung, während der Bestand zuletzt gesunken ist und über den Umfang der Mittel gestritten wird.
+  pro:
+    - text: "Ende 2024 gab es in Deutschland rund 1,05 Millionen Sozialwohnungen; der Bestand ist zuletzt gesunken."
+      source: bmwsb-wohnungsmarkt
+      kind: fact
+    - "Dauerhaft gebundene Sozialwohnungen schützen Haushalte mit geringem Einkommen vor Verdrängung."
+    - "Mehr Bundesmittel können Kommunen und gemeinnützige Träger beim Neubau unterstützen."
+  contra:
+    - "Dauerhaft höhere Bundesmittel konkurrieren mit anderen Haushaltsaufgaben."
+    - "Wohngeld kann schneller und zielgenauer auf Haushalte in Not reagieren."
+    - "Sozialwohnungen erreichen nicht alle Berechtigten; Fehlbelegungen und Verwaltungsaufwand werden kritisiert."
+  sources:
+    - bmwsb-wohnungsmarkt
+    - bbsr-wohnungsbedarf
+  discussion:
+    questions:
+      - "Wie wichtig sind dauerhaft gebundene Sozialwohnungen im Vergleich zu Wohngeld?"
+      - "Welche Rolle sollten Bund, Länder und Kommunen beim sozialen Wohnungsbau spielen?"
+    perspectives:
+      - role: "Bewohnerin einer Sozialwohnung"
+        prompt: "Was würde eine dauerhafte Mietpreisbindung für deine Wohnsicherheit bedeuten?"
+      - role: "Steuerzahler mit mittlerem Einkommen"
+        prompt: "Welche Prioritäten würdest du bei dauerhaft höheren Bundesmitteln für den Wohnungsbau setzen?"
+      - role: "Kommunalpolitikerin"
+        prompt: "Wie könnte der Bund Kommunen bei Sozialwohnungen und Grundstücken besser unterstützen?"
+- id: wohnen-05
+  core: false
+  topic: wohnen
+  statement: Große Wohnungskonzerne sollen vergesellschaftet werden.
+  explainer: Vergesellschaftung würde große private Wohnungsbestände in gemeinwirtschaftliches Eigentum überführen. Befürworter erhoffen sich dauerhaft bezahlbare Mieten, Gegner warnen vor Entschädigungskosten und Investitionsrückgang.
+  pro:
+    - "Gemeinwirtschaftlicher Wohnraum könne Mieten dauerhaft bezahlbar halten."
+    - "Große Konzerne hätten mit Mietsteigerungen Gewinne erzielt."
+    - "Der Staat könne soziale Wohnungsversorgung langfristig sichern."
+  contra:
+    - "Entschädigungen würden öffentliche Haushalte stark belasten."
+    - "Private Investitionen in Neubau und Sanierung könnten zurückgehen."
+    - "Verwaltung und Instandhaltung wären eine neue öffentliche Aufgabe."
+  sources:
+    - bmwsb-wohnen
+  discussion:
+    questions:
+      - "Wie würdest du abwägen zwischen bezahlbaren Mieten und den Kosten einer Vergesellschaftung?"
+      - "Welche Folgen hätte gemeinwirtschaftliches Eigentum für Neubau und Sanierung?"
+    perspectives:
+      - role: "Mieterin in einem großen Wohnblock"
+        prompt: "Was würdest du dir von einer Vergesellschaftung deines Wohnhauses erhoffen?"
+      - role: "Eigentümer einer vermieteten Wohnung"
+        prompt: "Welche Folgen hätte eine Vergesellschaftung großer Konzerne für dich als Kleinvermieter?"
+      - role: "Beschäftigte im städtischen Wohnungsbau"
+        prompt: "Wie würde sich die Verwaltung eines stark vergrößerten kommunalen Bestands verändern?"
