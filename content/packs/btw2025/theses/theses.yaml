@@ -537,21 +537,33 @@
         prompt: "Was bedeutet mehr Geld für die Rente für andere öffentliche Aufgaben?"
       - role: "Rentnerin mit kleiner Rente"
         prompt: "Was ist dir für eine sichere Rente wichtiger: stabile Beiträge oder höhere Steuerzuschüsse?"
-- id: rente-05
+- id: rente-06
   core: false
   topic: rente
-  statement: Große Wohnungskonzerne sollen vergesellschaftet werden.
-  explainer: Vergesellschaftung würde große private Wohnungsbestände in gemeinwirtschaftliches Eigentum überführen. Befürworter erhoffen sich dauerhaft bezahlbare Mieten, Gegner warnen vor Entschädigungskosten und Investitionsrückgang.
+  statement: Die betriebliche und private Altersvorsorge soll steuerlich stärker gefördert werden.
+  explainer: Neben der gesetzlichen Rente fördert der Staat betriebliche und private Altersvorsorge, etwa über Zulagen und steuerliche Freibeträge. Ob diese Förderung ausgeweitet werden soll, ist zwischen den Parteien umstritten.
   pro:
-    - Gemeinwirtschaftlicher Wohnraum könne Mieten dauerhaft bezahlbar halten.
-    - Große Konzerne hätten mit Mietsteigerungen Gewinne erzielt.
-    - Der Staat könne soziale Wohnungsversorgung langfristig sichern.
+    - Steuerliche Anreize können mehr Menschen zu zusätzlicher Vorsorge bewegen.
+    - Betriebliche und private Vorsorge entlasten die gesetzliche Rentenversicherung angesichts der Alterung.
+    - Geförderte Vorsorge kann den Lebensstandard im Alter ergänzen.
   contra:
-    - Entschädigungen würden öffentliche Haushalte stark belasten.
-    - Private Investitionen in Neubau und Sanierung könnten zurückgehen.
-    - Verwaltung und Instandhaltung wären eine neue öffentliche Aufgabe.
+    - Steuerliche Vorteile nutzen vor allem Menschen mit höherem Einkommen.
+    - Kapitalanlagen tragen Marktrisiken, die die Einzelnen absichern müssen.
+    - Mehr Förderung der Zusatzvorsorge kann Mittel und Aufmerksamkeit von der gesetzlichen Rente abziehen.
   sources:
-    - bmwsb-wohnen
+    - drv-rentenversicherung
+    - bmas-rentenniveau
+  discussion:
+    questions:
+      - "Wie sollte der Staat private und betriebliche Vorsorge fördern?"
+      - "Welche Rolle soll die gesetzliche Rente gegenüber zusätzlicher Vorsorge spielen?"
+    perspectives:
+      - role: "Beschäftigte in Teilzeit"
+        prompt: "Welche staatliche Förderung würde dir helfen, zusätzlich für das Alter vorzusorgen?"
+      - role: "Arbeitgeberin mit kleinem Betrieb"
+        prompt: "Welche Anreize bräuchtest du, um eine Betriebsrente anzubieten?"
+      - role: "Steuerzahlerin mit mittlerem Einkommen"
+        prompt: "Wie fair findest du Steuervorteile, die vor allem höhere Einkommen nutzen können?"
 - id: digitales-01
   core: true
   topic: digitales

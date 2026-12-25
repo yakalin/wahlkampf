@@ -530,33 +530,33 @@
       source: linke-wahlprogramm-2025
       last_updated: 2026-12-23
   votes: []
-- thesis: rente-05
+- thesis: rente-06
   program:
     - party: cdu-csu
-      position: disagree
-      justification: CDU und CSU lehnen laut Wahlprogramm Vergesellschaftungen von Wohnungskonzernen ab und setzen auf Eigentums- und Neubauförderung.
-      source: cdu-wahlprogramm-2025
-      last_updated: 2026-12-23
-    - party: afd
-      position: disagree
-      justification: Die AfD lehnt laut Wahlprogramm Vergesellschaftungen ab. [PRÜFEN]
-      source: afd-wahlprogramm-2025
-      last_updated: 2026-12-23
-    - party: spd
-      position: disagree
-      justification: Die SPD setzt laut Wahlprogramm auf Mietregulierung und öffentlichen Wohnungsbau, nicht auf Vergesellschaftung großer Konzerne. [PRÜFEN]
-      source: spd-wahlprogramm-2025
-      last_updated: 2026-12-23
-    - party: gruene
-      position: disagree
-      justification: Die Grünen setzen laut Wahlprogramm auf Mieterschutz und gemeinnützigen Wohnungsbau und fordern keine Vergesellschaftung großer Konzerne. [PRÜFEN]
-      source: gruene-wahlprogramm-2025
-      last_updated: 2026-12-23
-    - party: linke
       position: agree
-      justification: Die Linke fordert laut Wahlprogramm die Vergesellschaftung großer Wohnungskonzerne.
+      justification: CDU und CSU wollen laut Wahlprogramm betriebliche und private Vorsorge stärken und dafür steuerliche Freibeträge sowie eine Frühstart-Rente nutzen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: agree
+      justification: Die AfD will laut Wahlprogramm die individuelle private und betriebliche Altersvorsorge systematisch steuerlich fördern und ein staatlich gefördertes Junior-Spardepot einführen.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: agree
+      justification: Die SPD will die steuerliche Förderung der Betriebsrente für Geringverdiener ausbauen und staatliche Förderung privater Vorsorge auf kleine und mittlere Einkommen konzentrieren.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen Freibeträge für Kleinsparer erhöhen und die öffentliche Förderung privater Vorsorge auf niedrige und mittlere Einkommen konzentrieren. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: disagree
+      justification: Die Linke will Riester-Verträge in die gesetzliche Rente überführen und die Aktienrente zurückweisen; eine stärkere steuerliche Förderung privater Vorsorge fordert sie nicht. [PRÜFEN]
       source: linke-wahlprogramm-2025
-      last_updated: 2026-12-23
+      last_updated: 2026-12-25
   votes: []
 - thesis: digitales-01
   program:

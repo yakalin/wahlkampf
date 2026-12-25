@@ -135,17 +135,28 @@ theses:
           prompt: "Was bedeuten mehr Steuern für die Rente? Was fehlt dann woanders?"
         - role: "Rentnerin mit kleiner Rente"
           prompt: "Was brauchst du für eine sichere Rente: stabile Beiträge oder mehr Steuergeld?"
-  - id: rente-05
-    statement: "Große Wohnungskonzerne sollen vergesellschaftet werden. Das heißt: Ihre Wohnungen sollen in die Hand der Allgemeinheit übergehen."
-    explainer: "Bei einer Vergesellschaftung geht viel privater Wohnraum in die Hand der Allgemeinheit über. Befürworter hoffen auf dauerhaft bezahlbare Mieten. Gegner warnen vor hohen Entschädigungen und weniger Investitionen."
+  - id: rente-06
+    statement: "Der Staat soll betriebliche und private Altersvorsorge steuerlich stärker fördern."
+    explainer: "Neben der gesetzlichen Rente gibt es betriebliche und private Vorsorge. Der Staat unterstützt sie schon heute mit Zuschüssen und Steuervorteilen. Es ist umstritten, ob diese Förderung steigen soll."
     pro:
-      - "Wohnraum in Gemeineigentum kann die Mieten dauerhaft bezahlbar halten."
-      - "Große Konzerne haben mit steigenden Mieten Gewinne gemacht."
-      - "So kann der Staat die Versorgung mit sozialem Wohnraum langfristig sichern."
+      - "Steuervorteile können mehr Menschen zu einer zusätzlichen Vorsorge bewegen."
+      - "Betriebliche und private Vorsorge entlasten die gesetzliche Rentenversicherung, weil die Gesellschaft älter wird."
+      - "Eine geförderte Vorsorge kann das Einkommen im Alter ergänzen."
     contra:
-      - "Entschädigungen würden die öffentlichen Haushalte stark belasten."
-      - "Private Investitionen in neue Wohnungen und in die Sanierung könnten sinken."
-      - "Verwaltung und Instandhaltung wären eine neue Aufgabe für den Staat."
+      - "Steuervorteile helfen vor allem Menschen mit höherem Einkommen."
+      - "Bei Geldanlagen gibt es Risiken. Diese Risiken tragen die Menschen selbst."
+      - "Mehr Förderung für Zusatzvorsorge kann Geld und Aufmerksamkeit von der gesetzlichen Rente abziehen."
+    discussion:
+      questions:
+        - "Wie soll der Staat private und betriebliche Vorsorge fördern?"
+        - "Welche Rolle soll die gesetzliche Rente neben der zusätzlichen Vorsorge spielen?"
+      perspectives:
+        - role: "Beschäftigte in Teilzeit"
+          prompt: "Welche Hilfe vom Staat würde dir helfen, zusätzlich für das Alter vorzusorgen?"
+        - role: "Arbeitgeberin mit kleinem Betrieb"
+          prompt: "Welche Anreize bräuchtest du, um eine Betriebsrente anzubieten?"
+        - role: "Steuerzahlerin mit mittlerem Einkommen"
+          prompt: "Wie fair sind Steuervorteile, die vor allem Menschen mit hohem Einkommen nutzen?"
 quiz:
   - id: rente-q1
     question: "Wie hoch ist der allgemeine Beitragssatz (Anteil vom Lohn) für die gesetzliche Rentenversicherung?"

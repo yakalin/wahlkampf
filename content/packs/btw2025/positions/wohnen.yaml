@@ -1,0 +1,140 @@
+- thesis: wohnen-01
+  program:
+    - party: cdu-csu
+      position: neutral
+      justification: "CDU und CSU wollen laut Wahlprogramm einen wirksamen Mieterschutz einschließlich der Regeln zur Miethöhe; eine dauerhafte oder verschärfte Mietpreisbremse fordern sie nicht. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm die Mietpreisbremse als staatliche Überregulierung und Investitionshemmnis ab.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: agree
+      justification: Die SPD will die Mietpreisbremse unbefristet gelten lassen, auf weitere Wohnungen ausweiten und Umgehungen eindämmen.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen die Mietpreisbremse verlängern, Ausnahmen abschaffen und in angespannten Märkten einen Mietenstopp ermöglichen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: neutral
+      justification: "Die Linke hält die Mietpreisbremse laut Wahlprogramm für weitgehend wirkungslos und fordert einen bundesweiten Mietendeckel; ob sie einer dauerhaften und verschärften Mietpreisbremse zustimmen würde, ist offen. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: wohnen-02
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: "CDU und CSU wollen den Ländern einen Freibetrag bei der Grunderwerbsteuer von 250.000 Euro pro Erwachsenem und 150.000 Euro pro Kind beim erstmaligen Erwerb selbstgenutzten Wohneigentums ermöglichen."
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: agree
+      justification: Die AfD will die Grunderwerbsteuer für Selbstnutzer abschaffen und geht damit über einen Freibetrag hinaus.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: neutral
+      justification: "Das SPD-Wahlprogramm nennt keinen Freibetrag bei der Grunderwerbsteuer; es setzt beim Eigenheim auf Förderprogramme wie „Jung kauft Alt“ und zinsgünstige Kredite. [PRÜFEN]"
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: neutral
+      justification: "Die Grünen wollen den Erwerb von Wohneigentum mit günstigen Krediten und sinkenden Kaufnebenkosten fördern; einen Freibetrag bei der Grunderwerbsteuer nennt das Wahlprogramm nicht. [PRÜFEN]"
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: neutral
+      justification: "Die Linke will die Grunderwerbsteuer bei anteiligen Immobilienkäufen reformieren und Steuerschlupflöcher schließen; eine Entlastung für das erste Eigenheim fordert sie im Wahlprogramm nicht. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: wohnen-03
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: CDU und CSU wollen das Bauordnungs- und Raumordnungsrecht grundlegend entschlacken und mit dem Gebäudetyp E kostengünstigeres, sicheres Bauen ermöglichen.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: agree
+      justification: Die AfD hält Bauvorschriften für ein Hemmnis beim Bau günstiger Wohnungen und fordert eine Lockerung; den Gebäudetyp E nennt sie nicht ausdrücklich. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: agree
+      justification: Die SPD will vereinfachte Baustandards wie den Gebäudetyp E weiterentwickeln und Bürokratie beim Bauen abbauen.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: neutral
+      justification: "Die Grünen wollen das Baurecht vereinfachen und übertriebene bauliche Standards zurückführen; den Gebäudetyp E nennen sie nicht ausdrücklich, und energetische Anforderungen sollen erhalten bleiben. [PRÜFEN]"
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: neutral
+      justification: "Die Linke will Regulierungen beim Neubau prüfen und unnötige Vorgaben abbauen, betont zugleich die Notwendigkeit energiesparenden Bauens und fragt beim Gebäudetyp E nach Kosten und Qualität. [PRÜFEN]"
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: wohnen-04
+  program:
+    - party: cdu-csu
+      position: agree
+      justification: "CDU und CSU wollen den sozialen Wohnungsbau solide fördern und die Förderung auf den Geschosswohnungsbau in angespannten Märkten konzentrieren; ob sie dauerhaft mehr Bundesmittel anstreben, ist dem Programm nicht eindeutig zu entnehmen. [PRÜFEN]"
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: disagree
+      justification: Die AfD hält den bisherigen sozialen Wohnungsbau für gescheitert und will ihn durch mehr Wohngeld ersetzen.
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: agree
+      justification: Die SPD will die Investitionen in den sozialen Wohnungsbau auf hohem Niveau stärken und verstetigen und eine bundeseigene Wohnungsgesellschaft gründen.
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: agree
+      justification: Die Grünen wollen die Fördermittel des Bundes für den sozialen Wohnungsbau erhöhen und Mietpreisbindungen dauerhaft machen.
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: agree
+      justification: Die Linke fordert jährlich 20 Milliarden Euro für den gemeinnützigen und sozialen Wohnungsbau und dauerhafte Sozialbindungen.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []
+- thesis: wohnen-05
+  program:
+    - party: cdu-csu
+      position: disagree
+      justification: CDU und CSU lehnen laut Wahlprogramm Vergesellschaftungen von Wohnungskonzernen ab und setzen auf Eigentums- und Neubauförderung.
+      source: cdu-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: afd
+      position: disagree
+      justification: Die AfD lehnt laut Wahlprogramm Vergesellschaftungen ab. [PRÜFEN]
+      source: afd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: spd
+      position: disagree
+      justification: Die SPD setzt laut Wahlprogramm auf Mietregulierung und öffentlichen Wohnungsbau, nicht auf Vergesellschaftung großer Konzerne. [PRÜFEN]
+      source: spd-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: gruene
+      position: disagree
+      justification: Die Grünen setzen laut Wahlprogramm auf Mieterschutz und gemeinnützigen Wohnungsbau und fordern keine Vergesellschaftung großer Konzerne. [PRÜFEN]
+      source: gruene-wahlprogramm-2025
+      last_updated: 2026-12-25
+    - party: linke
+      position: agree
+      justification: Die Linke fordert laut Wahlprogramm die Vergesellschaftung großer Wohnungskonzerne.
+      source: linke-wahlprogramm-2025
+      last_updated: 2026-12-25
+  votes: []

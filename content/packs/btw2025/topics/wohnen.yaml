@@ -1,0 +1,96 @@
+id: "wohnen"
+title: "Wohnen & Mieten"
+subtitle: "Bauen, Mieten, Zuhause"
+color: "#c0392b"
+icon: "🏠"
+intro:
+  scenes:
+    - type: title
+      duration: 5
+      title: "Wohnen & Mieten"
+      subtitle: "Bauen, Mieten, Zuhause"
+      narration: "Willkommen im Themenraum Wohnen und Mieten. Wie können Wohnungen in Deutschland bezahlbar bleiben und genug gebaut werden?"
+    - type: text
+      duration: 8
+      kind: context
+      heading: "Worum es geht"
+      text: "Wohnen gehört zur Daseinsvorsorge: Mieten, Baukosten und Bauland werden zwischen Bund, Ländern und Kommunen geregelt. Umstritten ist, ob mehr Angebot, stärkere Mietregeln oder öffentlicher Wohnungsbau die Lage entspannen."
+      narration: "Ob Mieterhöhung, Neubau oder Sozialwohnung: Wohnungspolitik betrifft fast alle und wird zwischen Bund, Ländern und Kommunen ausgehandelt."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "27,8 %"
+      label: "Durchschnittliche Mietbelastung von Mieterhaushalten 2022 (Anteil der Bruttokaltmiete am Haushaltsnettoeinkommen)"
+      source: destatis-mietbelastung
+      narration: "2022 gaben Mieterhaushalte durchschnittlich 27,8 Prozent ihres Einkommens für die Miete aus. 3,1 Millionen Haushalte kamen auf eine Belastung von 40 Prozent oder mehr."
+    - type: chart
+      duration: 9
+      chart: line
+      title: "Baugenehmigungen für Wohnungen in Deutschland"
+      unit: "Wohnungen"
+      source: destatis-baugenehmigungen
+      data:
+        - label: "2021"
+          value: 380736
+        - label: "2022"
+          value: 354162
+        - label: "2023"
+          value: 259639
+        - label: "2024"
+          value: 215289
+        - label: "2025"
+          value: 238063
+      narration: "2021 wurden noch 380.736 Wohnungen genehmigt, 2024 nur 215.289. 2025 stieg die Zahl leicht auf 238.063."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "≈ 1,05 Mio."
+      label: "Sozialwohnungen in Deutschland Ende 2024; Bestand zuletzt rückläufig"
+      source: bmwsb-wohnungsmarkt
+      narration: "Ende 2024 gab es in Deutschland rund 1,05 Millionen Sozialwohnungen. Der Bestand ist im Vergleich zum Vorjahr um etwa 20.600 Wohnungen gesunken."
+    - type: text
+      duration: 8
+      kind: interpretation
+      heading: "Einordnung"
+      text: "Die BBSR-Wohnungsbedarfsprognose schätzt bis 2030 knapp 320.000 neue Wohnungen pro Jahr. Zugleich wird darüber gestritten, ob weniger Vorschriften, mehr Förderung oder stärkere Mietregeln das Wohnen bezahlbarer machen."
+      source: bbsr-wohnungsbedarf
+      narration: "Fachleute schätzen den Neubaubedarf bis 2030 auf knapp 320.000 Wohnungen pro Jahr. Die Wege dorthin werden politisch unterschiedlich bewertet."
+    - type: positions
+      duration: 10
+      heading: "Positionen im Spektrum"
+      items:
+        - label: "Mehr Angebot schaffen"
+          text: "Bauvorschriften lockern, Bauland bereitstellen und privaten Neubau mit Steueranreizen ankurbeln."
+        - label: "Mieten stärker regulieren"
+          text: "Mietpreisbremse verschärfen und ausweiten, Umgehungen schließen und kommunale Vorkaufsrechte stärken."
+        - label: "Gemeinnützig und öffentlich bauen"
+          text: "Dauerhaft gebundene Sozialwohnungen, gemeinnützige Wohnungsunternehmen und öffentlichen Wohnraum ausbauen."
+      narration: "Die Positionen reichen von mehr Angebot und Deregulierung über stärkere Mietregeln bis zu gemeinnützigem und öffentlichem Wohnungsbau."
+    - type: text
+      duration: 6
+      kind: context
+      heading: "Überleitung"
+      text: "Gleich folgen fünf Thesen zu Wohnen und Mieten."
+      narration: "Jetzt bist du gefragt: Gleich kommen fünf Thesen zu Wohnen und Mieten."
+theses:
+  - wohnen-01
+  - wohnen-02
+  - wohnen-03
+  - wohnen-04
+  - wohnen-05
+quiz:
+  - wohnen-q1
+  - wohnen-q2
+next_topics:
+  - wirtschaft
+  - rente
+hotspots:
+  - prop: "mietshaus"
+    label: "Mietshaus"
+    scene: 2
+  - prop: "kran"
+    label: "Baukran"
+    scene: 3
+  - prop: "schluessel"
+    label: "Wohnungsschlüssel"
+    scene: 4
