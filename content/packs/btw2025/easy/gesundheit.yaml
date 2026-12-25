@@ -1,0 +1,169 @@
+# Einfache Sprache – Entwurf (redaktionell prüfen)
+topic: gesundheit
+title: "Gesundheit und Pflege"
+subtitle: "Kassen, Kliniken, Pflege"
+scenes:
+  - scene: 0
+    title: "Gesundheit und Pflege"
+    subtitle: "Kassen, Kliniken, Pflege"
+    narration: "Willkommen im Themenraum Gesundheit und Pflege. Wie bleibt das Gesundheitssystem für alle bezahlbar und gut?"
+  - scene: 1
+    heading: "Worum es geht"
+    text: "Es gibt zwei Krankenversicherungen: die gesetzliche und die private. Die meisten pflegebedürftigen Menschen werden zu Hause versorgt. Viele Menschen im Pflegeheim zahlen hohe Kosten selbst. In den Kliniken streiten Bund und Länder über Reformen. Auch die Versorgung auf dem Land ist ein Thema."
+    narration: "In der Krankenversicherung gibt es zwei Systeme. Pflege findet oft zu Hause statt. Im Heim zahlen viele Menschen viel selbst. In den Kliniken gibt es Reformen und Streit."
+  - scene: 2
+    label: "Menschen, die Anfang 2026 gesetzlich krankenversichert waren"
+    narration: "Rund 74,2 Millionen Menschen waren Anfang 2026 gesetzlich krankenversichert. Dazu kamen 2025 rund 8,8 Millionen privat vollversicherte Menschen."
+  - scene: 3
+    title: "Pflegebedürftige in Deutschland"
+    narration: "2015 waren 2,9 Millionen Menschen pflegebedürftig. Ende 2025 waren es 6,4 Millionen."
+  - scene: 4
+    label: "Durchschnittlicher Eigenanteil im ersten Jahr im Pflegeheim pro Monat (Juli 2026)"
+    narration: "Im ersten Jahr im Pflegeheim zahlten Betroffene 2026 durchschnittlich 3.364 Euro pro Monat selbst."
+  - scene: 5
+    heading: "Einordnung"
+    text: "Bezahlbarkeit, Fachkräfte und Versorgung auf dem Land sind wichtig. Die Vorschläge reichen von einer Bürgerversicherung bis zu einer Rücknahme der Krankenhausreform. Auch die Legalisierung von Cannabis wird unterschiedlich bewertet."
+    narration: "Die Parteien setzen verschiedene Schwerpunkte. Manche wollen mehr Solidarität im Kassensystem. Andere wollen die Pflege entlasten oder die Krankenhauspolitik ändern."
+  - scene: 6
+    heading: "Positionen im Spektrum"
+    items:
+      - label: "Duales System erhalten"
+        text: "Die gesetzliche und die private Krankenversicherung bleiben nebeneinander. Die Krankenkassen sollen stärker im Wettbewerb stehen."
+      - label: "Solidarisch erweitern"
+        text: "Eine Bürgerversicherung soll alle Menschen einbeziehen. Die Eigenanteile in der Pflege sollen begrenzt werden."
+      - label: "Pflege und Versorgung absichern"
+        text: "Eine Pflegevollversicherung soll alle Kosten der Pflege übernehmen. Die Krankenhausreform soll zurückgenommen werden."
+    narration: "Die Positionen reichen von der Erhaltung des dualen Kassensystems bis zu einer Bürgerversicherung. Manche wollen die Pflege voll absichern. Andere wollen die Krankenhauspolitik ändern."
+  - scene: 7
+    heading: "Überleitung"
+    text: "Gleich kommen 5 Thesen zu Gesundheit und Pflege."
+    narration: "Jetzt bist du gefragt. Gleich kommen 5 Thesen zu Gesundheit und Pflege."
+theses:
+  - id: gesundheit-01
+    statement: "Die gesetzliche Krankenversicherung soll zu einer Bürgerversicherung werden. In diese Versicherung sollen auch Privatversicherte und Beamte einzahlen."
+    explainer: "Heute gibt es die gesetzliche und die private Krankenversicherung. Bei einer Bürgerversicherung wären alle Menschen in einem gemeinsamen System. Alle würden je nach Einkommen einzahlen. Befürworter wollen gleichen Zugang für alle und mehr Geld für die Versicherung. Gegner wollen Wahlfreiheit und eigene Tarife behalten."
+    pro:
+      - "Menschen mit viel Einkommen, Beamte und Selbstständige würden dann auch in den gemeinsamen Ausgleich einzahlen."
+      - "Wenn auch Beamte, Selbstständige und Privatversicherte einzahlen, tragen mehr Menschen die Kosten."
+      - "Ein gemeinsames System erleichtert den Zugang zur Versorgung. Niemand muss mehr die Versicherungsform wechseln."
+    contra:
+      - "Private Versicherungen sparen Geld für das Alter an. Sie zahlen Ärzten oft mehr und helfen so vielen Praxen."
+      - "Mit einer Bürgerversicherung würden eigene Tarife und Wahlmöglichkeiten entfallen."
+      - "Ein Wechsel des Systems kann hohe Übergangskosten und viel Bürokratie verursachen."
+    discussion:
+      questions:
+        - "Was würde sich für dich ändern, wenn es nur eine Krankenversicherung gäbe?"
+        - "Welche Rolle sollen private Zusatzversicherungen in einem gemeinsamen System spielen?"
+        - "Wer sollte die Übergangskosten eines Systemwechsels tragen?"
+      perspectives:
+        - role: "Angestellte mit gesetzlicher Kasse"
+          prompt: "Was wäre dir bei einer einheitlichen Krankenversicherung besonders wichtig?"
+        - role: "Selbstständige mit privater Versicherung"
+          prompt: "Welche Leistungen und Wahlmöglichkeiten möchtest du behalten?"
+        - role: "Hausärztin auf dem Land"
+          prompt: "Wie müsste eine Reform die Versorgung vor Ort stärken?"
+  - id: gesundheit-02
+    statement: "Die Krankenhausreform des Bundes von 2024 soll grundlegend geändert werden. So sollen kleine Kliniken auf dem Land erhalten bleiben."
+    explainer: "Die Krankenhausreform von 2024 gilt seit Ende 2024. Sie bringt einheitliche Leistungsgruppen, Qualitätsvorgaben und feste Vorhaltegelder. Die Länder planen die Krankenhäuser weiter. Sie müssen aber die Vorgaben des Bundes beachten. Umstritten ist, ob die Reform die Qualität stärkt. Umstritten ist auch, ob sie ländliche Kliniken unter Druck setzt."
+    pro:
+      - "Gleiche Regeln für ganz Deutschland passen nicht immer zu Gegenden, in denen wenige Menschen wohnen."
+      - "Die Länder zahlen die Investitionen und kennen die Versorgung vor Ort. Deshalb sollen sie die Planung ohne Vorgaben des Bundes steuern."
+      - "Kleine Kliniken sichern die Grundversorgung und die Notfallversorgung auf dem Land. Eine weitere Konzentration kann längere Wege bedeuten."
+    contra:
+      - "Die Reform soll Qualität und Spezialisierung sichern. Eine grundlegende Änderung könnte diesen Prozess verzögern."
+      - "Ohne Vorgaben des Bundes könnten Länder aus Kostengründen Kliniken schließen."
+      - "Unterschiedliche Regeln in den Ländern könnten die Versorgung unübersichtlich machen."
+    discussion:
+      questions:
+        - "Wie weit darf eine Klinik von deinem Wohnort entfernt sein? Du sollst sie im Notfall schnell erreichen."
+        - "Was ist dir wichtiger: eine Klinik in der Nähe oder ein spezialisiertes Zentrum?"
+        - "Welche Rolle sollten die Länder bei der Krankenhausplanung spielen?"
+      perspectives:
+        - role: "Pflegekraft im ländlichen Krankenhaus"
+          prompt: "Was würde eine Schließung deiner Klinik für dich und die Patientinnen und Patienten bedeuten?"
+        - role: "Patient mit seltenem Eingriff"
+          prompt: "Welche Vorteile hat ein spezialisiertes Zentrum für dich?"
+        - role: "Klinikbetreiberin in einer Großstadt"
+          prompt: "Wie wirkt sich die Reform auf Auslastung und Qualität deines Hauses aus?"
+  - id: gesundheit-03
+    statement: "Die Teillegalisierung von Cannabis aus dem Jahr 2024 soll zurückgenommen werden."
+    explainer: "Seit April 2024 erlaubt ein Gesetz Erwachsenen begrenzten Besitz und Anbau von Cannabis. Auch gemeinschaftlicher Anbau in Vereinen ist erlaubt. Befürworter sehen darin einen Weg aus der Kriminalisierung. Sie wollen Jugendliche und die Gesundheit besser schützen. Gegner warnen vor gesundheitlichen Risiken, besonders bei Jugendlichen. Sie wollen die Freigabe zurücknehmen."
+    pro:
+      - "Cannabis kann besonders bei Jugendlichen die Gehirnentwicklung beeinträchtigen. Es kann auch psychische Probleme verstärken."
+      - "Kritiker sagen: Die Freigabe hat den Schwarzmarkt nicht zurückgedrängt."
+      - "Ein Verbot schützt Kinder und Jugendliche besser vor Konsum und Werbung."
+    contra:
+      - "Die Legalisierung bestraft Konsumentinnen und Konsumenten nicht mehr. Sie schafft klare Regeln."
+      - "Verbote haben den Schwarzmarkt nicht beseitigt. Kontrollierte Abgabe kann Qualität und Jugendschutz verbessern."
+      - "Erwachsene sollen selbst entscheiden dürfen, ob sie Cannabis nehmen. Sie dürfen dabei andere nicht gefährden."
+    discussion:
+      questions:
+        - "Welche Regeln im Umgang mit Cannabis helfen Jugendliche zu schützen?"
+        - "Wie sollte die Gesellschaft mit riskantem Konsum umgehen?"
+        - "Welche Erfahrungen gibt es mit Verboten und kontrollierter Abgabe?"
+      perspectives:
+        - role: "Jugendliche in der Großstadt"
+          prompt: "Wie erlebst du Konsum und Verfügbarkeit von Cannabis in deinem Umfeld?"
+        - role: "Suchtberaterin"
+          prompt: "Was brauchen Menschen mit riskantem Konsum, um Hilfe zu bekommen?"
+        - role: "Polizist im Streifendienst"
+          prompt: "Welche Folgen hat die Legalisierung für Kontrollen und Schwarzmarkt?"
+  - id: gesundheit-04
+    statement: "Die Pflegeversicherung soll zu einer Vollversicherung werden. Diese Versicherung soll alle Kosten für die Pflege übernehmen."
+    explainer: "Die Pflegeversicherung zahlt heute nur einen Teil der Pflegekosten. Im Heim zahlen Pflegebedürftige einen Eigenanteil. Dieser Eigenanteil besteht aus Pflege, Unterkunft und Verpflegung sowie Investitionskosten. Eine Pflegevollversicherung würde alle Kosten für die Pflege übernehmen. Umstritten ist, wer sie bezahlt."
+    pro:
+      - "Pflegebedürftigkeit darf nicht arm machen. Hohe Eigenanteile belasten viele Familien."
+      - "Im Juli 2026 lag der durchschnittliche Eigenanteil im ersten Jahr im Pflegeheim bei 3.364 Euro pro Monat."
+      - "Eine Vollversicherung würde Eigenanteile abbauen. Sie würde Pflegebedürftige und pflegende Angehörige entlasten."
+    contra:
+      - "Eine Vollversicherung braucht zusätzliche Beiträge oder Steuern in großer Höhe."
+      - "Steigende Pflegekosten müssten dann alle Beitragszahler tragen. Das trifft auch junge Menschen."
+      - "Ein Umbau könnte die private Pflegevorsorge und Wahlmöglichkeiten verdrängen."
+    discussion:
+      questions:
+        - "Wie viel der Pflegekosten sollte ein Mensch im Heim selbst tragen?"
+        - "Wer sollte die Kosten einer Pflegevollversicherung vor allem bezahlen?"
+        - "Was würde eine Vollversicherung für pflegende Angehörige ändern?"
+      perspectives:
+        - role: "Pflegende Angehörige"
+          prompt: "Wie wirkt sich der Eigenanteil auf die Pflege und das Familienbudget aus?"
+        - role: "Pflegekraft im Heim"
+          prompt: "Was würde eine Vollversicherung für deine Arbeit und die Versorgung ändern?"
+        - role: "Beitragszahlerin mit mittlerem Einkommen"
+          prompt: "Wie viel zusätzliche Beiträge wärst du für eine umfassende Pflegeversicherung bereit zu zahlen?"
+  - id: gesundheit-05
+    statement: "Die pflegebedingten Eigenanteile in der stationären Pflege sollen gesetzlich höchstens 1.000 Euro im Monat betragen."
+    explainer: "Pflegebedürftige im Heim zahlen nach den Leistungen der Pflegeversicherung einen Eigenanteil. Einige Befürworter schlagen eine Obergrenze von 1.000 Euro im Monat vor. Der Eigenanteil besteht aus drei Teilen. Dazu gehören die Pflege, Unterkunft und Verpflegung und die Investitionskosten. Der Vorschlag bezieht sich auf den pflegebedingten Teil. Umstritten ist, ob ein Deckel wirksam entlastet. Umstritten ist auch, ob er zu höheren Beiträgen und Steuern führt."
+    pro:
+      - "Im Juli 2026 lag der durchschnittliche Eigenanteil im ersten Heimjahr bei 3.364 Euro pro Monat. Der pflegebedingte Teil betrug 1.775 Euro."
+      - "Ein Deckel macht die Kosten im Pflegeheim planbarer. Er verhindert, dass Menschen Sozialhilfe brauchen."
+      - "Die Entlastung kommt direkt bei Pflegebedürftigen und ihren Familien an."
+    contra:
+      - "Ein gesetzlicher Deckel verursacht zusätzliche Kosten. Diese Kosten müssen über Beiträge oder Steuern bezahlt werden."
+      - "Die Deckelung bekämpft nur die Folgen. Sie bekämpft nicht die Ursachen steigender Pflegekosten."
+      - "Länder und Kommunen könnten stärker belastet werden. Das gilt, wenn mehr Menschen Unterstützung brauchen."
+    discussion:
+      questions:
+        - "Wie viel sollen Menschen im Pflegeheim selbst bezahlen? Warum?"
+        - "Wer soll die Kosten bezahlen, die über der Grenze liegen?"
+        - "Welche Kosten sollten Pflegebedürftige selbst tragen und welche die Gesellschaft?"
+      perspectives:
+        - role: "Bewohnerin eines Pflegeheims"
+          prompt: "Was bedeutet der Eigenanteil für deine finanzielle Sicherheit?"
+        - role: "Steuerzahler mit mittlerem Einkommen"
+          prompt: "Wie stehst du zu höheren Steuern für einen Pflegekosten-Deckel?"
+        - role: "Heimleitung"
+          prompt: "Wie würde eine Obergrenze die Finanzierung und Ausstattung des Heims beeinflussen?"
+quiz:
+  - id: gesundheit-q1
+    question: "Welche zwei Krankenversicherungen gibt es in Deutschland nebeneinander?"
+    explanation: "Es gibt die gesetzliche und die private Krankenversicherung. Wer als Beschäftigte oder Beschäftigter über der Jahresarbeitsentgeltgrenze verdient, kann zwischen beiden wählen. Die Jahresarbeitsentgeltgrenze ist eine feste Einkommensgrenze."
+    options:
+      - "Gesetzliche und private Krankenversicherung"
+      - "Gesetzliche und betriebliche Krankenversicherung"
+      - "Private und staatliche Krankenversicherung"
+      - "Kommunale und private Krankenversicherung"
+  - id: gesundheit-q2
+    question: "Wie viele Menschen waren Ende 2025 in Deutschland pflegebedürftig?"
+    explanation: "Ende 2025 waren 6,4 Millionen Menschen pflegebedürftig. Das waren 740.000 mehr als Ende 2023."
+    unit: "Millionen"

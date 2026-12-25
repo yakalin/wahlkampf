@@ -1,0 +1,91 @@
+id: "gesundheit"
+title: "Gesundheit & Pflege"
+subtitle: "Kassen, Kliniken, Pflege"
+color: "#65a30d"
+icon: "🩺"
+intro:
+  scenes:
+    - type: title
+      duration: 5
+      title: "Gesundheit & Pflege"
+      subtitle: "Kassen, Kliniken, Pflege"
+      narration: "Willkommen im Themenraum Gesundheit und Pflege. Wie soll das Gesundheitssystem für alle bezahlbar und gut bleiben?"
+    - type: text
+      duration: 8
+      kind: context
+      heading: "Worum es geht"
+      text: "In Deutschland bestehen gesetzliche und private Krankenversicherung nebeneinander. Die meisten Pflegebedürftigen werden zu Hause versorgt, viele Heimbewohnende zahlen hohe Eigenanteile. In den Kliniken ringen Bund, Länder und Träger um Reformen und die Versorgung auf dem Land."
+      narration: "Im Gesundheitswesen treffen zwei Krankenversicherungssysteme aufeinander. In der Pflege entstehen hohe Kosten für Betroffene, und in den Kliniken wird über Reformen gestritten."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "74,2 Mio."
+      label: "Menschen waren Anfang 2026 in der gesetzlichen Krankenversicherung versichert"
+      source: ges-bmg-gkv-versicherte
+      narration: "Rund 74,2 Millionen Menschen waren Anfang 2026 gesetzlich krankenversichert. Hinzu kamen 2025 rund 8,8 Millionen privat vollversicherte Menschen."
+    - type: chart
+      duration: 8
+      chart: line
+      title: "Pflegebedürftige in Deutschland"
+      unit: "Millionen"
+      source: ges-destatis-pflege-2025
+      data:
+        - label: "2015"
+          value: 2.9
+        - label: "2023"
+          value: 5.7
+        - label: "2025"
+          value: 6.4
+      narration: "Die Zahl der Pflegebedürftigen ist von 2,9 Millionen im Jahr 2015 auf 6,4 Millionen Ende 2025 gestiegen."
+    - type: stat
+      duration: 7
+      kind: fact
+      value: "3.364 €"
+      label: "durchschnittlicher Eigenanteil im ersten Jahr im Pflegeheim pro Monat (Juli 2026)"
+      source: ges-vdek-eigenanteile-2026
+      narration: "Pflegebedürftige im Heim zahlten im ersten Aufenthaltsjahr 2026 durchschnittlich 3.364 Euro pro Monat selbst."
+    - type: text
+      duration: 8
+      kind: interpretation
+      heading: "Einordnung"
+      text: "Bezahlbarkeit, Fachkräfte und die Versorgung auf dem Land stehen im Mittelpunkt. Die Vorschläge reichen von einer Bürgerversicherung über einen Pflegekosten-Deckel bis zu einer Rücknahme der Krankenhausreform und der Cannabis-Legalisierung."
+      narration: "Die Parteien setzen unterschiedliche Schwerpunkte: mehr Solidarität im Kassensystem, Entlastung in der Pflege oder eine andere Krankenhaus- und Drogenpolitik."
+    - type: positions
+      duration: 10
+      heading: "Positionen im Spektrum"
+      items:
+        - label: "Duales System erhalten"
+          text: "Gesetzliche und private Krankenversicherung bleiben nebeneinander; mehr Wettbewerb der Kassen."
+        - label: "Solidarisch erweitern"
+          text: "Bürgerversicherung für alle und Begrenzung der Eigenanteile in der Pflege."
+        - label: "Pflege und Versorgung absichern"
+          text: "Pflegevollversicherung und Rücknahme der Krankenhausreform."
+      narration: "Die Positionen reichen von der Erhaltung des dualen Kassensystems über eine Bürgerversicherung bis zu einer Vollversicherung für die Pflege und einer anderen Krankenhauspolitik."
+    - type: text
+      duration: 6
+      kind: context
+      heading: "Überleitung"
+      text: "Gleich folgen fünf Thesen zu Gesundheit und Pflege."
+      narration: "Jetzt bist du gefragt: Gleich kommen fünf Thesen zu Gesundheit und Pflege."
+theses:
+  - gesundheit-01
+  - gesundheit-02
+  - gesundheit-03
+  - gesundheit-04
+  - gesundheit-05
+quiz:
+  - gesundheit-q1
+  - gesundheit-q2
+next_topics:
+  - rente
+  - digitales
+hotspots:
+  - prop: "koffer"
+    label: "Arztkoffer"
+    scene: 2
+  - prop: "rollstuhl"
+    label: "Rollstuhl"
+    scene: 3
+  - prop: "bett"
+    label: "Krankenhausbett"
+    scene: 4
