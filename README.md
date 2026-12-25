@@ -9,6 +9,17 @@
 
 > Ein Orientierungsangebot – **keine Wahlempfehlung**.
 
+## Trailer
+
+[![Wahlkampf-Trailer: Comic-Figuren vor blauem Strahlenhintergrund, Text „Wahlkampf! Geh wählen!“](docs/media/wahlkampf-trailer.jpg)](docs/media/wahlkampf-trailer.mp4)
+
+▶ **[Trailer ansehen](docs/media/wahlkampf-trailer.mp4)** (45 s, mit Ton)
+
+**Unser Ziel:** Nichtwählende zum Wählen bringen, die Wahlbeteiligung erhöhen und die Demokratie stärken. Bei der
+Bundestagswahl 2025 haben über 10 Millionen Wahlberechtigte nicht gewählt
+([Bundeswahlleiterin](https://www.bundeswahlleiterin.de/info/presse/mitteilungen/bundestagswahl-2025/29_25_endgueltiges-ergebnis.html):
+60.510.631 Wahlberechtigte, 49.928.653 Wählende).
+
 ## Schnellstart
 
 ```bash
